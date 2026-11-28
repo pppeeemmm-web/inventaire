@@ -129,3 +129,7 @@ Run on the Docker copy (Chrome, admin account of the copy): #1200 marked « limi
 Found and fixed on the way: the work-row guard ran as the signed-in user and could not call the internal helper (« permission denied for function edition_printed »): saving an edition failed for everyone. Fixed live 2026-11-28 by `supabase/sql/editions_guard_definer.sql` (two `alter function … security definer`, applied on Pem's « Apply the fix »). The test now also runs as a signed-in admin, and fails without the fix.
 
 Not proven: certificates and papers (the local file stub did not start: openssl missing), the phone layout at 390 px (Chrome window in the background), the shipment box for several copies (one box line per edition, as designed).
+
+## 8. More proof sets: EI / PP and BAT (2026-11-29)
+
+Pem 2026-11-29 (« yes »): besides the numbered run, EA and HC, an edition announces and counts **EI** (épreuves d'imprimeur, PP in English) and **BAT** (bon à tirer, one at most). `supabase/sql/editions_pp_bat.sql` live (migration `editions_pp_bat`), proven by `editions_pp_bat.test.sql` on the Docker copy as a signed-in admin. Card: setup fields, run fields, one count line per set; order form: the set picker offers what the edition announces. Checked in Chrome on the copy (« 30 + 5 EA + 2 EI + BAT », run n°2 « 2 EI + 1 BAT »).

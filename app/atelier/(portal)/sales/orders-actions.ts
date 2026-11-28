@@ -23,7 +23,7 @@ import { makeOrderCoas, openShipmentForOrder, syncOrderCalendarQuietly } from '@
 import { inChunks } from '@/lib/supabase/in-chunks'
 import { contactListLabel, contactProseLabel } from '@/lib/contacts/contact-display'
 import { SHIP_OPEN, type ShipmentStatus } from '@/lib/orders/cascade'
-import { copyPhrase, editionOf, type CopyFields, type EditionInfo } from '@/lib/editions'
+import { COPY_SETS, copyPhrase, editionOf, type CopyFields, type CopySet, type EditionInfo } from '@/lib/editions'
 
 /** « entrusted » = « Confié » (framer, restorer…): needs supabase/sql/work_order_r7_decisions.sql first (lib/orders/kinds.ts). */
 export type WorkOrderKind = 'sale' | 'consignment' | 'loan' | 'gift' | 'entrusted'
@@ -138,7 +138,7 @@ export async function fetchWorkOrders(): Promise<FetchWorkOrdersResult> {
   const lines = linesRes.data ?? []
   const refunded = await refundedByOrder(supabase, orderIds)
   const oeuvreIds = [...new Set(lines.map((l) => l.oeuvre_id))]
-  const worksRes = await inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', c))
+  const worksRes = await inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', c))
   if (worksRes.error) return { error: worksRes.error.message }
 
   const workById = new Map((worksRes.data ?? []).map((w) => [w.OeuvreID, w]))
@@ -257,7 +257,7 @@ function strOrNull(v: FormDataEntryValue | null): string | null {
   return typeof v === 'string' && v.trim() !== '' ? v.trim() : null
 }
 
-type CopyLineInput = { oeuvre_id: number; copy_set: 'num' | 'ea' | 'hc'; copy_n: number | null; copies: number }
+type CopyLineInput = { oeuvre_id: number; copy_set: CopySet; copy_n: number | null; copies: number }
 
 /** The order form's copy lines for editions (JSON); the database checks numbers and stock. */
 function parseCopyLines(v: FormDataEntryValue | null): CopyLineInput[] | 'bad' {
@@ -272,10 +272,10 @@ function parseCopyLines(v: FormDataEntryValue | null): CopyLineInput[] | 'bad' {
     const copy_set = r?.copy_set
     const copy_n = r?.copy_n == null || r.copy_n === '' ? null : Number(r.copy_n)
     const copiesN = copy_n != null ? 1 : Number(r?.copies)
-    if (!Number.isInteger(oeuvre_id) || (copy_set !== 'num' && copy_set !== 'ea' && copy_set !== 'hc')) return 'bad'
+    if (!Number.isInteger(oeuvre_id) || !COPY_SETS.includes(copy_set as CopySet)) return 'bad'
     if (copy_n != null && !(Number.isInteger(copy_n) && copy_n >= 1)) return 'bad'
     if (!(Number.isInteger(copiesN) && copiesN >= 1)) return 'bad'
-    out.push({ oeuvre_id, copy_set, copy_n, copies: copiesN })
+    out.push({ oeuvre_id, copy_set: copy_set as CopySet, copy_n, copies: copiesN })
   }
   return out
 }
@@ -926,7 +926,7 @@ export async function getWorksForOrder(ids: number[]): Promise<OrderWorkHit[]> {
   if ('error' in g) return []
   const clean = [...new Set(ids.filter((n) => Number.isInteger(n) && n !== 0))].slice(0, 50)
   if (clean.length === 0) return []
-  const { data } = await g.supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', clean).is('deleted_at', null)
+  const { data } = await g.supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', clean).is('deleted_at', null)
   const byId = new Map((data ?? []).map((w) => [w.OeuvreID, w]))
   return clean.flatMap((id) => {
     const w = byId.get(id)
@@ -1221,7 +1221,7 @@ export async function searchWorksForOrder(q: string): Promise<OrderWorkHit[]> {
   const { supabase } = g
   const term = q.trim().replace(/^#/, '')
   if (!term) return []
-  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').is('deleted_at', null).limit(12)
+  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').is('deleted_at', null).limit(12)
   query = /^\d+$/.test(term) ? query.eq('OeuvreID', Number(term)) : query.ilike('Titre', `%${term.replace(/[%_]/g, '')}%`)
   const { data } = await query.order('OeuvreID', { ascending: false })
   return (data ?? []).map((w) => ({ id: w.OeuvreID, title: w.Titre, statusId: w.statusId, image: w.txtImageNameLink, price: w.Prix == null ? null : Number(w.Prix), tva_rate: w.tva_rate == null ? null : Number(w.tva_rate), edition: editionOf(w) }))
@@ -1286,13 +1286,13 @@ export async function makeOrderPaper(orderId: string): Promise<SimpleOrderResult
   const { data: lines } = await supabase.from('work_order_work').select('oeuvre_id, price, insurance_value, position, line_status, copy_set, copy_n, copies').eq('order_id', o.id).order('position')
   const ids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const [worksRes, partyRes, addrRes, pemRes, pemAddrRes] = await Promise.all([
-    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
+    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
     supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', o.party_id).single(),
     o.place_id ? placeAddressLine(supabase, o.place_id).then((data) => ({ data })) : Promise.resolve({ data: null }),
     supabase.from('Contact').select('NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', PEM).single(),
     supabase.from('contact_place_lines').select('adresse, code_postal, ville, pays, complement, label').eq('contact_id', PEM).ilike('label', 'principal').order('position').limit(1).maybeSingle(),
   ])
-  const works = (worksRes.data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; Technique: number | null; Support: number | null; Hauteur: number | null; Largeur: number | null; Profondeur: string | null; Prix: number | null; txtImageNameLink: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[]
+  const works = (worksRes.data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; Technique: number | null; Support: number | null; Hauteur: number | null; Largeur: number | null; Profondeur: string | null; Prix: number | null; txtImageNameLink: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[]
   const techIds = [...new Set(works.map((w) => w.Technique).filter((x): x is number => x != null))]
   const suppIds = [...new Set(works.map((w) => w.Support).filter((x): x is number => x != null))]
   const [techs, supps] = await Promise.all([

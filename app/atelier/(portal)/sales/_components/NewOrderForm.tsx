@@ -27,11 +27,11 @@ import { confirmIfSimilarContact } from '@/lib/contacts/similar-contact-warning'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
 import { fetchEditionSources, fetchEditionStudio, type EditionSource } from '@/app/atelier/works/edition-actions'
-import { editionAnnounced, editionErrorKey, type CopySet } from '@/lib/editions'
+import { editionAnnounced, editionErrorKey, PROOF_SETS, type CopySet } from '@/lib/editions'
 
 /** One copy row of an edition on the form: a number (one copy) or a count (numbers not known). */
 type CopyRow = { set: CopySet; n: string; count: string }
-const COPY_SET_LABEL: Record<CopySet, DictKey> = { num: 'ed_set_num', ea: 'ed_set_ea', hc: 'ed_set_hc' }
+const COPY_SET_LABEL: Record<CopySet, DictKey> = { num: 'ed_set_num', ea: 'ed_set_ea', hc: 'ed_set_hc', pp: 'ed_set_pp', bat: 'ed_set_bat' }
 
 export type OrderContact = { ContactID: number; NomInstitution: string | null; Nom: string | null; Prénom: string | null; Ville?: string | null; is_private?: boolean | null; is_team_member?: boolean | null; archived_at?: string | null }
 
@@ -317,7 +317,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
     setCopyRows((m) => ({ ...m, [id]: (m[id] ?? []).map((r, j) => (j === i ? { ...r, ...patch } : r)) }))
   const copyEditor = (id: number, ed: NonNullable<OrderWorkHit['edition']>) => {
     const rows = copyRows[id] ?? []
-    const sets: CopySet[] = ['num', ...((ed.ea ?? 0) > 0 ? ['ea' as const] : []), ...((ed.hc ?? 0) > 0 ? ['hc' as const] : [])]
+    const sets: CopySet[] = ['num', ...PROOF_SETS.filter((s) => (ed[s] ?? 0) > 0)]
     const small = { minHeight: 44, fontSize: 14, boxSizing: 'border-box' as const }
     return (
       <div data-testid="order-edition-copies" style={{ margin: '0 0 8px 12px', paddingLeft: 10, borderLeft: '2px solid var(--bd2)', display: 'flex', flexDirection: 'column', gap: 6 }}>

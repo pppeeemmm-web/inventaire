@@ -176,7 +176,7 @@ export async function fetchOrderCascade(orderId: string): Promise<OrderCascadeVi
   const coaIds = lines.map((l) => l.coa_document_id).filter((x): x is string => !!x)
 
   const [worksRes, demandsRes, swRes, coaRes, invLinks, eventsRes] = await Promise.all([
-    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }),
+    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[] }),
     lineIds.length ? supabase.from('work_order_demand').select('id, line_id, kind, note, price, done_at, entrusted_order_id').in('line_id', lineIds).order('created_at') : Promise.resolve({ data: [] }),
     lineIds.length ? supabase.from('shipment_work').select('shipment_id').in('order_line_id', lineIds) : Promise.resolve({ data: [] as { shipment_id: string }[] }),
     coaIds.length ? supabase.from('document').select('id, oeuvre_id, storage_path, cert_id').in('id', coaIds) : Promise.resolve({ data: [] as { id: string; oeuvre_id: number | null; storage_path: string | null; cert_id: string | null }[] }),
@@ -493,8 +493,8 @@ export async function makeOrderCoas(orderId: string): Promise<{ ok: true; made: 
   // An edition's copy gets its own certificate naming it (« épreuve 7/30 »).
   const edIds = [...new Set((lines ?? []).filter((l) => l.copy_set).map((l) => l.oeuvre_id))]
   const { data: eds } = edIds.length
-    ? await supabase.from('Oeuvres').select('OeuvreID, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', edIds)
-    : { data: [] as { OeuvreID: number; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }
+    ? await supabase.from('Oeuvres').select('OeuvreID, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', edIds)
+    : { data: [] as { OeuvreID: number; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[] }
   const edOf = new Map((eds ?? []).map((w) => [w.OeuvreID, editionOf(w)]))
   let made = 0
   for (const l of lines ?? []) {
@@ -595,7 +595,7 @@ export async function issueInvoice(orderIds: string[]): Promise<{ ok: true; numb
   const oids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const lineIds = (lines ?? []).map((l) => l.id)
   const [worksRes, demandsRes, paysRes] = await Promise.all([
-    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Hauteur, Largeur, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }),
+    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Hauteur, Largeur, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[] }),
     lineIds.length ? supabase.from('work_order_demand').select('line_id, kind, note, price').in('line_id', lineIds) : Promise.resolve({ data: [] as { line_id: string; kind: string; note: string | null; price: number | null }[] }),
     supabase.from('payments').select('amount, work_order_id, refunded_at').in('work_order_id', ids),
   ])

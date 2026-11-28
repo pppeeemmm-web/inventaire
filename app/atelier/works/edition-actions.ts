@@ -7,7 +7,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { contactListLabel } from '@/lib/contacts/contact-display'
-import { editionErrorKey, editionOf, type CopySet, type EditionInfo, type EditionKind } from '@/lib/editions'
+import { COPY_SETS, editionErrorKey, editionOf, type CopySet, type EditionInfo, type EditionKind } from '@/lib/editions'
 
 type Supa = Awaited<ReturnType<typeof createClient>>
 type Err = { error: string }
@@ -30,6 +30,8 @@ export interface EditionRunView {
   prints: number
   ea: number
   hc: number
+  pp: number
+  bat: number
   printer_id: number | null
   printer_name: string | null
   process_id: string | null
@@ -88,7 +90,7 @@ export async function fetchWorkEdition(oeuvreId: number): Promise<WorkEditionVie
   if ('error' in g) return g
   const { supabase } = g
   const { data: w, error } = await supabase.from('Oeuvres')
-    .select('edition_kind, edition_size, edition_ea, edition_hc').eq('OeuvreID', oeuvreId).maybeSingle()
+    .select('edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').eq('OeuvreID', oeuvreId).maybeSingle()
   if (error) return { error: error.message }
   if (!w) return { error: 'not_found' }
   const edition = editionOf(w)
@@ -100,7 +102,7 @@ export async function fetchWorkEdition(oeuvreId: number): Promise<WorkEditionVie
 
   const [stockRes, runRes, lineRes, eventRes] = await Promise.all([
     supabase.from('edition_stock').select('copy_set, announced, printed, sold, given, reserved, out_n, studio').eq('oeuvre_id', oeuvreId),
-    supabase.from('edition_run').select('id, run_no, made_on, prints, ea, hc, printer_id, process_id, note').eq('oeuvre_id', oeuvreId).order('run_no'),
+    supabase.from('edition_run').select('id, run_no, made_on, prints, ea, hc, pp, bat, printer_id, process_id, note').eq('oeuvre_id', oeuvreId).order('run_no'),
     supabase.from('work_order_work')
       .select('id, order_id, copy_set, copy_n, copies, line_status, work_order!work_order_work_order_id_fkey(ref, kind, status, party_id, parent_order_id)')
       .eq('oeuvre_id', oeuvreId).not('copy_set', 'is', null).neq('line_status', 'removed'),
@@ -129,7 +131,7 @@ export async function fetchWorkEdition(oeuvreId: number): Promise<WorkEditionVie
     stock: (stockRes.data ?? []).map((r) => ({
       copy_set: r.copy_set as CopySet, announced: r.announced, printed: r.printed ?? 0, sold: r.sold ?? 0, given: r.given ?? 0,
       reserved: r.reserved ?? 0, out_n: r.out_n ?? 0, studio: r.studio ?? 0,
-    })).sort((a, b) => ['num', 'ea', 'hc'].indexOf(a.copy_set) - ['num', 'ea', 'hc'].indexOf(b.copy_set)),
+    })).sort((a, b) => COPY_SETS.indexOf(a.copy_set as CopySet) - COPY_SETS.indexOf(b.copy_set as CopySet)),
     runs: runs.map((r) => ({
       ...r, printer_name: r.printer_id != null ? nameOf.get(r.printer_id) ?? null : null,
       process_name: r.process_id ? processOf.get(r.process_id) ?? null : null,
@@ -140,7 +142,7 @@ export async function fetchWorkEdition(oeuvreId: number): Promise<WorkEditionVie
       parent_ref: l.o!.parent_order_id ? refOf.get(l.o!.parent_order_id) ?? null : null,
       copy_set: l.copy_set as CopySet, copy_n: l.copy_n, copies: l.copies, line_status: l.line_status,
     })).sort((a, b) => (a.order_status === 'cancelled' ? 1 : 0) - (b.order_status === 'cancelled' ? 1 : 0)
-      || ['num', 'ea', 'hc'].indexOf(a.copy_set) - ['num', 'ea', 'hc'].indexOf(b.copy_set)
+      || COPY_SETS.indexOf(a.copy_set as CopySet) - COPY_SETS.indexOf(b.copy_set as CopySet)
       || (a.copy_n ?? 1e9) - (b.copy_n ?? 1e9)),
     events: (eventRes.data ?? []).map((e) => ({ id: e.id, name: e.nom })),
   }
@@ -153,7 +155,7 @@ export async function fetchWorkEdition(oeuvreId: number): Promise<WorkEditionVie
  */
 export async function setWorkEdition(
   oeuvreId: number,
-  input: { kind: EditionKind | null; size: number | null; ea: number | null; hc: number | null },
+  input: { kind: EditionKind | null; size: number | null; ea: number | null; hc: number | null; pp?: number | null; bat?: number | null },
 ): Promise<{ ok: true; view: WorkEditionView } | Err> {
   if (!okId(oeuvreId)) return { error: 'bad_field' }
   const g = await guardTeam()
@@ -165,10 +167,12 @@ export async function setWorkEdition(
   if (kind === 'limited' && !(size && size >= 1)) return { error: 'ed_err_size' }
   const ea = kind ? int(input.ea) : null
   const hc = kind ? int(input.hc) : null
-  if ((ea != null && ea < 0) || (hc != null && hc < 0)) return { error: 'bad_field' }
+  const pp = kind ? int(input.pp ?? null) : null
+  const bat = kind ? int(input.bat ?? null) : null
+  if ([ea, hc, pp, bat].some((n) => n != null && n < 0) || (bat != null && bat > 1)) return { error: 'bad_field' }
   const { data: { user } } = await g.supabase.auth.getUser()
   const { error } = await g.supabase.from('Oeuvres').update({
-    edition_kind: kind, edition_size: size, edition_ea: ea || null, edition_hc: hc || null,
+    edition_kind: kind, edition_size: size, edition_ea: ea || null, edition_hc: hc || null, edition_pp: pp || null, edition_bat: bat || null,
     edited_at: new Date().toISOString(), edited_by: user?.id ?? null,
   }).eq('OeuvreID', oeuvreId)
   if (error) {
@@ -183,19 +187,19 @@ export async function setWorkEdition(
 /** Add or change one run (team). Number = next one when new. Stock caps are the database's (edition_run_*). */
 export async function saveEditionRun(
   oeuvreId: number,
-  input: { id?: number | null; made_on: string | null; prints: number; ea: number; hc: number; printer_id: number | null; process_id: string | null; note: string | null },
+  input: { id?: number | null; made_on: string | null; prints: number; ea: number; hc: number; pp?: number; bat?: number; printer_id: number | null; process_id: string | null; note: string | null },
 ): Promise<{ ok: true; view: WorkEditionView } | Err> {
   if (!okId(oeuvreId)) return { error: 'bad_field' }
   const g = await guardTeam()
   if ('error' in g) return g
   const { supabase } = g
   const n = (v: number) => (Number.isInteger(v) && v >= 0 ? v : -1)
-  const prints = n(input.prints), ea = n(input.ea), hc = n(input.hc)
-  if (prints < 0 || ea < 0 || hc < 0 || prints + ea + hc === 0) return { error: 'ed_err_run_empty' }
+  const prints = n(input.prints), ea = n(input.ea), hc = n(input.hc), pp = n(input.pp ?? 0), bat = n(input.bat ?? 0)
+  if ([prints, ea, hc, pp, bat].some((x) => x < 0) || prints + ea + hc + pp + bat === 0) return { error: 'ed_err_run_empty' }
   if (input.made_on && !/^\d{4}-\d{2}-\d{2}$/.test(input.made_on)) return { error: 'bad_field' }
   if (input.process_id && !/^[0-9a-f-]{36}$/i.test(input.process_id)) return { error: 'bad_field' }
   const note = input.note?.trim() ? input.note.trim().slice(0, 2000) : null
-  const row = { made_on: input.made_on || null, prints, ea, hc, printer_id: input.printer_id || null, process_id: input.process_id || null, note }
+  const row = { made_on: input.made_on || null, prints, ea, hc, pp, bat, printer_id: input.printer_id || null, process_id: input.process_id || null, note }
 
   let error: { message: string } | null
   if (input.id) {

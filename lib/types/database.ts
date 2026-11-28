@@ -56,6 +56,8 @@ export interface Oeuvre {
   edition_size?: number | null;
   edition_ea?: number | null;
   edition_hc?: number | null;
+  edition_pp?: number | null;
+  edition_bat?: number | null;
   ImageURL: string | null;
   /** Soft-delete marker — null = active (apply migration `oeuvres_deleted_at.sql`). */
   deleted_at?: string | null;

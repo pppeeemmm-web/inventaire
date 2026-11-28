@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
-import { copyLabel, editionAnnounced, type EditionKind } from '@/lib/editions'
+import { copyLabel, editionAnnounced, PROOF_SETS, SET_SHORT_KEY, type EditionKind, type ProofSet } from '@/lib/editions'
 import {
   deleteEditionRun,
   fetchWorkEdition,
@@ -20,7 +20,11 @@ import { SectionTitle } from './drawer-widgets'
 
 type PickContact = { ContactID: number }
 
-const SET_KEY: Record<string, DictKey> = { num: 'ed_set_num', ea: 'ed_set_ea', hc: 'ed_set_hc' }
+const SET_KEY: Record<string, DictKey> = { num: 'ed_set_num', ea: 'ed_set_ea_long', hc: 'ed_set_hc_long', pp: 'ed_set_pp_long', bat: 'ed_set_bat_long' }
+/** Setup field label per proof set (announced counts). */
+const SETUP_KEY: Record<ProofSet, DictKey> = { ea: 'ed_ea', hc: 'ed_hc', pp: 'ed_pp', bat: 'ed_bat' }
+type Counts = Record<ProofSet, string>
+const emptyCounts = (): Counts => ({ ea: '', hc: '', pp: '', bat: '' })
 const KIND_KEY: Record<string, DictKey> = {
   sale: 'ord_kind_sale', consignment: 'ord_kind_consignment', loan: 'ord_kind_loan', gift: 'ord_kind_gift', entrusted: 'ord_kind_entrusted',
 }
@@ -42,8 +46,8 @@ export function WorkEditionBlock({
   const [view, setView] = useState<WorkEditionView | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [setup, setSetup] = useState<{ kind: EditionKind; size: string; ea: string; hc: string } | null>(null)
-  const [run, setRun] = useState<{ id: number | null; made_on: string; prints: string; ea: string; hc: string; printer_id: string; process_id: string; note: string } | null>(null)
+  const [setup, setSetup] = useState<({ kind: EditionKind; size: string } & Counts) | null>(null)
+  const [run, setRun] = useState<({ id: number | null; made_on: string; prints: string; printer_id: string; process_id: string; note: string } & Counts) | null>(null)
 
   useEffect(() => {
     let live = true
@@ -88,7 +92,7 @@ export function WorkEditionBlock({
       <details data-testid="work-edition-make" style={{ marginTop: 4 }}>
         <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--tx3)', minHeight: narrow ? 44 : undefined, display: 'flex', alignItems: 'center' }}>{t('ed_make')}</summary>
         <div style={{ fontSize: 12, color: 'var(--tx3)', margin: '6px 0' }}>{t('ed_make_hint')}</div>
-        <button type="button" className="btn sm" style={btn} onClick={() => setSetup({ kind: 'limited', size: '', ea: '', hc: '' })}>{t('ed_make')}</button>
+        <button type="button" className="btn sm" style={btn} onClick={() => setSetup({ kind: 'limited', size: '', ...emptyCounts() })}>{t('ed_make')}</button>
       </details>
     )
   }
@@ -108,30 +112,29 @@ export function WorkEditionBlock({
           <input className="input" type="number" inputMode="numeric" min={1} value={setup.size} onChange={(e) => setSetup({ ...setup, size: e.target.value })} style={input} />
         </label>
       )}
-      <label style={label}>
-        {t('ed_ea')}
-        <input className="input" type="number" inputMode="numeric" min={0} value={setup.ea} onChange={(e) => setSetup({ ...setup, ea: e.target.value })} style={input} />
-      </label>
-      <label style={label}>
-        {t('ed_hc')}
-        <input className="input" type="number" inputMode="numeric" min={0} value={setup.hc} onChange={(e) => setSetup({ ...setup, hc: e.target.value })} style={input} />
-      </label>
+      {PROOF_SETS.map((ps) => (
+        <label key={ps} style={label}>
+          {t(SETUP_KEY[ps])}
+          <input className="input" type="number" inputMode="numeric" min={0} max={ps === 'bat' ? 1 : undefined} value={setup[ps]}
+            onChange={(e) => setSetup({ ...setup, [ps]: e.target.value })} style={input} />
+        </label>
+      ))}
       <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn primary sm" disabled={busy} style={btn}
-          onClick={() => void act(setWorkEdition(oeuvreId, { kind: setup.kind, size: num(setup.size), ea: num(setup.ea), hc: num(setup.hc) }), () => setSetup(null))}>
+          onClick={() => void act(setWorkEdition(oeuvreId, { kind: setup.kind, size: num(setup.size), ea: num(setup.ea), hc: num(setup.hc), pp: num(setup.pp), bat: num(setup.bat) }), () => setSetup(null))}>
           {busy ? t('ed_saving') : t('ed_save')}
         </button>
         {ed && view.runs.length === 0 && view.copies.length === 0 && (
           <button type="button" className="btn ghost sm" disabled={busy} style={btn}
-            onClick={() => void act(setWorkEdition(oeuvreId, { kind: null, size: null, ea: null, hc: null }), () => setSetup(null))}>{t('ed_undo')}</button>
+            onClick={() => void act(setWorkEdition(oeuvreId, { kind: null, size: null, ea: null, hc: null, pp: null, bat: null }), () => setSetup(null))}>{t('ed_undo')}</button>
         )}
         <button type="button" className="btn ghost sm" disabled={busy} style={btn} onClick={() => setSetup(null)}>{t('ed_cancel')}</button>
       </div>
     </div>
   )
 
-  const hasEa = !!ed && ((ed.ea ?? 0) > 0 || view.stock.some((s) => s.copy_set === 'ea' && s.printed > 0))
-  const hasHc = !!ed && ((ed.hc ?? 0) > 0 || view.stock.some((s) => s.copy_set === 'hc' && s.printed > 0))
+  // A proof set shows when announced or printed.
+  const hasSet = (ps: ProofSet) => !!ed && ((ed[ps] ?? 0) > 0 || view.stock.some((s) => s.copy_set === ps && s.printed > 0))
   const totalStudio = view.stock.reduce((n, s) => n + s.studio, 0)
   const totalPrinted = view.stock.reduce((n, s) => n + s.printed, 0)
   const fmt = (k: DictKey, n: number) => t(k).replace('{n}', String(n))
@@ -155,18 +158,12 @@ export function WorkEditionBlock({
         {t('ed_run_prints')}
         <input className="input" type="number" inputMode="numeric" min={0} value={run.prints} onChange={(e) => setRun({ ...run, prints: e.target.value })} style={input} />
       </label>
-      {hasEa && (
-        <label style={label}>
-          {t('ed_set_ea')}
-          <input className="input" type="number" inputMode="numeric" min={0} value={run.ea} onChange={(e) => setRun({ ...run, ea: e.target.value })} style={input} />
+      {PROOF_SETS.filter(hasSet).map((ps) => (
+        <label key={ps} style={label}>
+          {t(SET_SHORT_KEY[ps])}
+          <input className="input" type="number" inputMode="numeric" min={0} value={run[ps]} onChange={(e) => setRun({ ...run, [ps]: e.target.value })} style={input} />
         </label>
-      )}
-      {hasHc && (
-        <label style={label}>
-          {t('ed_set_hc')}
-          <input className="input" type="number" inputMode="numeric" min={0} value={run.hc} onChange={(e) => setRun({ ...run, hc: e.target.value })} style={input} />
-        </label>
-      )}
+      ))}
       <label style={{ ...label, gridColumn: narrow ? '1 / -1' : 'span 2' }}>
         {t('ed_run_printer')}
         <select className="input" value={run.printer_id} onChange={(e) => setRun({ ...run, printer_id: e.target.value })} style={input}>
@@ -190,7 +187,7 @@ export function WorkEditionBlock({
       <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn primary sm" disabled={busy} style={btn}
           onClick={() => void act(saveEditionRun(oeuvreId, {
-            id: run.id, made_on: run.made_on || null, prints: Number(run.prints || 0), ea: Number(run.ea || 0), hc: Number(run.hc || 0),
+            id: run.id, made_on: run.made_on || null, prints: Number(run.prints || 0), ea: Number(run.ea || 0), hc: Number(run.hc || 0), pp: Number(run.pp || 0), bat: Number(run.bat || 0),
             printer_id: run.printer_id ? Number(run.printer_id) : null, process_id: run.process_id || null, note: run.note || null,
           }), () => setRun(null))}>
           {busy ? t('ed_saving') : t('ed_run_save')}
@@ -215,7 +212,7 @@ export function WorkEditionBlock({
           <span style={{ flex: 1 }} />
           {isAdmin && (
             <button type="button" className="btn ghost sm" style={btn}
-              onClick={() => setSetup({ kind: ed.kind, size: ed.size != null ? String(ed.size) : '', ea: ed.ea != null ? String(ed.ea) : '', hc: ed.hc != null ? String(ed.hc) : '' })}>
+              onClick={() => setSetup({ kind: ed.kind, size: ed.size != null ? String(ed.size) : '', ...Object.fromEntries(PROOF_SETS.map((ps) => [ps, ed[ps] != null ? String(ed[ps]) : ''])) as Counts })}>
               {t('ed_edit')}
             </button>
           )}
@@ -229,9 +226,9 @@ export function WorkEditionBlock({
           <div data-testid="work-edition-stock" style={{ border: '1px solid var(--bd)', borderRadius: 4, padding: '6px 8px', display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
             {totalPrinted === 0 && view.runs.length === 0 ? (
               <span style={{ color: 'var(--tx3)' }}>{t('ed_none_printed')}</span>
-            ) : view.stock.filter((s) => s.copy_set === 'num' || (s.copy_set === 'ea' ? hasEa : hasHc)).map((s) => (
+            ) : view.stock.filter((s) => s.copy_set === 'num' || hasSet(s.copy_set as ProofSet)).map((s) => (
               <div key={s.copy_set} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: narrow ? 'wrap' : 'nowrap' }}>
-                <span style={{ width: 90, flex: 'none', color: 'var(--tx2)' }}>{t(SET_KEY[s.copy_set])}</span>
+                <span style={{ width: narrow ? 120 : 170, flex: 'none', color: 'var(--tx2)' }}>{t(SET_KEY[s.copy_set])}</span>
                 <span style={{ minWidth: 0 }}>{stockLine(s)}</span>
               </div>
             ))}
@@ -241,7 +238,7 @@ export function WorkEditionBlock({
             <span className="t-label" style={{ flex: 1 }}>{t('ed_runs')}</span>
             {!run && (
               <button type="button" className="btn sm" data-testid="work-edition-run-add" style={btn}
-                onClick={() => setRun({ id: null, made_on: new Date().toISOString().slice(0, 10), prints: '', ea: '', hc: '', printer_id: '', process_id: '', note: '' })}>
+                onClick={() => setRun({ id: null, made_on: new Date().toISOString().slice(0, 10), prints: '', ...emptyCounts(), printer_id: '', process_id: '', note: '' })}>
                 {t('ed_run_add')}
               </button>
             )}
@@ -249,7 +246,7 @@ export function WorkEditionBlock({
           {runForm}
           {view.runs.map((r) => (
             <button key={r.id} type="button" onClick={() => setRun({
-              id: r.id, made_on: r.made_on ?? '', prints: String(r.prints), ea: String(r.ea), hc: String(r.hc),
+              id: r.id, made_on: r.made_on ?? '', prints: String(r.prints), ea: String(r.ea), hc: String(r.hc), pp: String(r.pp), bat: String(r.bat),
               printer_id: r.printer_id != null ? String(r.printer_id) : '', process_id: r.process_id ?? '', note: r.note ?? '',
             })} style={{
               display: 'flex', gap: 8, width: '100%', minHeight: narrow ? 44 : 28, alignItems: 'center', flexWrap: 'wrap',
@@ -258,7 +255,7 @@ export function WorkEditionBlock({
             }}>
               <span className="t-mono-sm">{t('ed_run_no_fmt').replace('{n}', String(r.run_no))}</span>
               {r.made_on && <span>{new Date(`${r.made_on}T12:00:00`).toLocaleDateString(loc)}</span>}
-              <span>{[r.prints ? String(r.prints) : null, r.ea ? `${r.ea} ${t('ed_set_ea')}` : null, r.hc ? `${r.hc} ${t('ed_set_hc')}` : null].filter(Boolean).join(' + ')}</span>
+              <span>{[r.prints ? String(r.prints) : null, ...PROOF_SETS.map((ps) => (r[ps] ? `${r[ps]} ${t(SET_SHORT_KEY[ps])}` : null))].filter(Boolean).join(' + ')}</span>
               {r.printer_name && <span style={{ color: 'var(--tx2)' }}>· {r.printer_name}</span>}
               {r.process_name && <span style={{ color: 'var(--tx3)' }}>· ↗ {r.process_name}</span>}
               {r.note && <span style={{ color: 'var(--tx3)' }}>· {r.note}</span>}
