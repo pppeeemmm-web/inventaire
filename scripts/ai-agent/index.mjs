@@ -233,14 +233,17 @@ async function main() {
     // One pass: the desk shows « En cours » from the running job, then « Dernier passage » from this last check-in.
     log(`PEM AI agent « ${AGENT_ID} »: one pass`)
     await drainQueue()
-    // The desk starts this pass at the click, before its job is saved: look again for a few seconds.
-    for (let i = 0; i < 4; i++) {
+    // The desk starts this pass at the click, before its job is saved — and saving it took 15 s on 2026-11-28
+    // (job 16 landed 0.4 s after a 12 s wait had given up: Pem « nothing works on that AI desk »). Look again every
+    // 3 s for a full minute, and once more after the photos.
+    for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, 3000))
       await drainQueue()
     }
     await heartbeat()
     // After the jobs and the check-in, so a voice note and « Dernier passage » never wait for photos.
     await trayStep()
+    await drainQueue()
     log('nothing left — stopping')
     return
   }

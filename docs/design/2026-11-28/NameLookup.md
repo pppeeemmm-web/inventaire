@@ -1,6 +1,6 @@
 # Unknown names looked up by the PC (design for Pem)
 
-Status: **design, nothing built** (2026-11-28). Pem: « You build a local AI thing to pull website details and stuff like
+Status: **design, answers in (Pem 2026-11-28), nothing built.** Pem: « You build a local AI thing to pull website details and stuff like
 this from suggestions of contacts that are not yet in the database » — after writing « Tintoretto at Thyssen Museum
 Madrid » on an inspiration photo, where clicking the names did nothing. TODO §1 line « `@name` … no match ».
 
@@ -34,11 +34,11 @@ A historical artist (Tintoretto) is not someone Pem will write to: the agent pro
 ago, and says so (« artiste historique — pas une fiche contact »). Such names fit better as `#` links to an idea
 (the Temperone conjecture) or a theme.
 
-## Questions for Pem
+## Pem's answers (2026-11-28) — these replace the scenario above where they differ
 
-1. Searching sends the name (and the few words around it) to a search engine. It contacts nobody and submits
-   nothing, but the words leave the PC. OK, and which engine — DuckDuckGo (no account) or Google?
-2. Only on your « 🔎 Chercher » (one by one), or every unknown `@name` automatically at the next PC pass?
-3. Institutions and galleries only, or also living people (artists, curators)? Private people never.
-4. Keep emails and phone numbers the page prints, or only website, city and country?
-5. Tintoretto-type names: nothing, or a suggestion to link an idea / theme instead?
+1. Search engine: **Google** is fine (the name and the words around it leave the PC; nobody is contacted).
+2.–3. **The `@` is the trigger:** any `@name` with no match launches the search (anyone, person or institution) —
+   no separate « 🔎 Chercher » line, the « + Personne » blank card is no longer the only answer.
+4. **Keep everything** the pages show (emails, phones, addresses, website), with the source page.
+5. Historical names (Tintoretto): later, an art-history network of painters for a world map — its own design, not
+   contact cards. For now the agent says « artiste historique » and proposes nothing.
