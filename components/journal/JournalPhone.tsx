@@ -5,7 +5,8 @@
 // TodayFrame (same doors as before). The default; `/hub?stream=0` (a cookie keeps it) goes back to the
 // day page, `/hub?stream=1` returns here.
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import { PhoneMenuButton } from '@/components/shared/PhoneMenu'
 import { JournalStream } from '@/components/journal/JournalStream'
@@ -15,16 +16,27 @@ import type { JournalStreamPage } from '@/lib/journal/stream'
 export { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 
-export function JournalPhone({ initial }: { initial: JournalStreamPage }) {
+export function JournalPhone({ initial, suggestions = null }: { initial: JournalStreamPage; suggestions?: { total: number; oldest: string | null } | null }) {
   const { t } = useI18n()
   const [scale, setScale] = useState<0 | 1 | 2>(0)
   const labels = [t('js_scale_days'), t('js_scale_months'), t('js_scale_years')]
   return (
-    <div data-testid="journal-phone">
+    <div data-testid="journal-phone" style={{ ['--js-sticky-top' as string]: 'calc(56px + env(safe-area-inset-top))' }}>
       <JournalStreamSwitchKeeper />
-      <header style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '10px 8px 2px' }}>
+      {/* Pinned while the stream scrolls (Kaizen #37: the ☰ went away on scroll), with the open ✦ suggestions at hand. */}
+      <header data-testid="journal-phone-header" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg0)', display: 'flex', alignItems: 'center', gap: 4, minHeight: 'calc(56px + env(safe-area-inset-top))', boxSizing: 'border-box', padding: 'max(6px, env(safe-area-inset-top)) 8px 2px' }}>
         <PhoneMenuButton />
-        <h1 style={{ fontSize: 20, margin: '0 4px', flex: 1 }}>{t('js_title')}</h1>
+        <h1 style={{ fontSize: 20, margin: '0 4px', flex: 1, minWidth: 0 }}>{t('js_title')}</h1>
+        {suggestions && suggestions.total > 0 && suggestions.oldest ? (
+          <Link
+            href={`/hub?day=${suggestions.oldest}`}
+            aria-label={t('js_suggestions_aria').replace('{n}', String(suggestions.total))}
+            data-testid="journal-phone-suggestions"
+            style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 12px', border: '1px solid var(--ac)', borderRadius: 999, color: 'var(--ac)', fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}
+          >
+            ✦ {suggestions.total}
+          </Link>
+        ) : null}
         <button
           type="button"
           aria-label={t('js_scale_aria')}

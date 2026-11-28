@@ -91,11 +91,13 @@ async function readPath(dir: DirHandle, rel: string): Promise<File> {
 
 /** On the PC: open the pem-ai: link (one agent pass, which ends with the tray step). Same as Bureau IA. */
 function startAgentHere() {
-  const f = document.createElement('iframe')
-  f.style.display = 'none'
-  f.src = 'pem-ai:run'
-  document.body.appendChild(f)
-  window.setTimeout(() => f.remove(), 3000)
+  // A real link click inside the button's click (Chrome drops a pem-ai: link opened from a hidden frame, Pem 2026-11-28).
+  const a = document.createElement('a')
+  a.href = 'pem-ai:run'
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
 }
 
 export type PcTray = ReturnType<typeof usePcTray>

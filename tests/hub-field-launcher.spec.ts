@@ -122,7 +122,7 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
   })
 
   test('journal list opens the voice note sheet', async ({ page }) => {
-    await page.goto('/atelier/journal')
+    await page.goto('/atelier/journal?days=1')
     await page.getByTestId('phone-bar-voice').click({ timeout: 45_000 })
     await expect(page.getByTestId('ring-b-voice-sheet')).toBeVisible()
     if ((await page.getByTestId('ring-b-voice-sheet').getAttribute('data-phase')) === 'recording') {

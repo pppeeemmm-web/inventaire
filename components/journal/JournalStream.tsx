@@ -864,7 +864,8 @@ function DayCards({
 
 const dividerStyle = (narrow: boolean): CSSProperties => ({
   position: 'sticky',
-  top: 0,
+  // Below JournalPhone's pinned header when there is one (it sets --js-sticky-top); 0 on the desk.
+  top: 'var(--js-sticky-top, 0px)',
   zIndex: 3,
   display: 'flex',
   alignItems: 'center',

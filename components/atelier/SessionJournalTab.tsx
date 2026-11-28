@@ -707,8 +707,10 @@ function hubDayHref(day: string, today: string): string {
 function phoneDayRedirectFromUrl(): string | null {
   if (typeof window === 'undefined' || !window.matchMedia('(max-width: 767px)').matches) return null
   const day = requestedDayFromUrl()
-  if (!day) return null
-  const href = hubDayHref(day, todayCalendarDayInParis())
+  // A plain /atelier/journal (☰ → Journal, old links) opens the phone Journal, the stream at /hub (Pem 2026-11-28: not
+  // the list of days with its welcome text). The list stays reachable with `?days=1` (📅 on a day page).
+  if (!day && new URLSearchParams(window.location.search).has('days')) return null
+  const href = day ? hubDayHref(day, todayCalendarDayInParis()) : '/hub'
   const write = new URLSearchParams(window.location.search).get('write')
   return write ? `${href}${href.includes('?') ? '&' : '?'}write=${encodeURIComponent(write)}` : href
 }

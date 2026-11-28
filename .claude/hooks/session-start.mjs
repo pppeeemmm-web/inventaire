@@ -53,4 +53,29 @@ const state = read('docs/agent/STATE.md')
 const at = state.indexOf('## Next actions')
 if (at >= 0) out.push('', ...state.slice(at).split('\n').slice(0, 14))
 
+// Pem's open reports (⚑ Revue → Kaizen « App », not yet verified): every session sees them (Pem 2026-11-28 « are you
+// not supposed to catch the Kaizen review things »). Read only; the key stays on this PC (.env.local). A cloud session
+// has no .env.local: it is told to read them with SQL.
+const KAIZEN_SQL = "select id, title, approved_at, done_at from kaizen_item where section = 'app' and verified_at is null order by id"
+async function openKaizen() {
+  const env = Object.fromEntries(read('.env.local').split('\n').map((l) => l.match(/^\s*([A-Z_]+)\s*=\s*"?([^"\r]*)"?/)).filter(Boolean).map((m) => [m[1], m[2].trim()]))
+  const url = env.NEXT_PUBLIC_SUPABASE_URL
+  const key = env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) return [`Kaizen « App »: not read here (no .env.local) — read them first: \`${KAIZEN_SQL}\``]
+  try {
+    const r = await fetch(`${url}/rest/v1/kaizen_item?select=id,title,approved_at,done_at&section=eq.app&verified_at=is.null&order=id`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!r.ok) return [`Kaizen « App »: read failed (${r.status}) — read them with SQL: \`${KAIZEN_SQL}\``]
+    const rows = await r.json()
+    if (!rows.length) return ['Kaizen « App »: nothing open.']
+    const state = (k) => (k.done_at ? 'fixed, to verify' : k.approved_at ? 'open' : 'waits for Pem’s OK')
+    return [`**Kaizen « App » — Pem's open reports (${rows.length}), handle or carry them:**`, ...rows.slice(0, 15).map((k) => `- #${k.id} (${state(k)}): ${String(k.title ?? '').replace(/\s+/g, ' ').slice(0, 110)}`)]
+  } catch {
+    return [`Kaizen « App »: read failed (network) — read them with SQL: \`${KAIZEN_SQL}\``]
+  }
+}
+out.push('', ...(await openKaizen()))
+
 process.stdout.write(out.join('\n') + '\n')

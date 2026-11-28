@@ -68,7 +68,9 @@ async function readBuild(): Promise<string> {
 
 /** One frame of this tab (Chrome asks « share this tab » once per capture), the pointed box drawn on it. */
 async function captureTab(pointed: Pointed | null): Promise<File> {
-  const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, preferCurrentTab: true } as DisplayMediaStreamOptions)
+  // No « current tab »: from the pop-out Chrome took the pop-out itself (about:blank) and filmed the review window
+  // (Pem 2026-11-28). Chrome now shows its picker: choose the app's tab.
+  const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, selfBrowserSurface: 'include' } as DisplayMediaStreamOptions)
   try {
     const video = document.createElement('video')
     video.srcObject = stream
@@ -230,6 +232,40 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     setShots((s) => [...s, ...ready.map((file) => ({ file, url: URL.createObjectURL(file) }))].slice(0, MAX_SHOTS))
   }
 
+  // Desk: an image pasted (Win+Shift+S then Ctrl+V) or dropped anywhere in the window joins the screenshots.
+  // Listened on the panel's own document: in the pop-out that is the pop-out, not the app page.
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const attachRef = useRef(attach)
+  attachRef.current = attach
+  useEffect(() => {
+    if (phone) return
+    const doc = rootRef.current?.ownerDocument
+    if (!doc) return
+    const take = (data: DataTransfer | null, e: Event) => {
+      // In the page, the Journal desk, the Vault and other drop zones keep their own paste / drop: only the panel's own.
+      if (e.defaultPrevented || (!inPip && !(e.target instanceof Node && rootRef.current?.contains(e.target)))) return
+      const dt = new DataTransfer()
+      for (const f of Array.from(data?.files ?? [])) if (f.type.startsWith('image/')) dt.items.add(f)
+      if (!dt.files.length) return
+      e.preventDefault()
+      setKind('bug')
+      void attachRef.current(dt.files)
+    }
+    const onPaste = (e: ClipboardEvent) => take(e.clipboardData, e)
+    const onOver = (e: DragEvent) => {
+      if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) e.preventDefault()
+    }
+    const onDrop = (e: DragEvent) => take(e.dataTransfer, e)
+    doc.addEventListener('paste', onPaste)
+    doc.addEventListener('dragover', onOver)
+    doc.addEventListener('drop', onDrop)
+    return () => {
+      doc.removeEventListener('paste', onPaste)
+      doc.removeEventListener('dragover', onOver)
+      doc.removeEventListener('drop', onDrop)
+    }
+  }, [phone, inPip])
+
   const shoot = async () => {
     if (shots.length >= MAX_SHOTS) return
     try {
@@ -292,7 +328,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   )
 
   return (
-    <div data-testid="review-panel" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: phone ? '4px 0' : 14, color: 'var(--tx)', background: 'var(--bg0)', minHeight: inPip ? '100vh' : undefined, boxSizing: 'border-box' }}>
+    <div ref={rootRef} data-testid="review-panel" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: phone ? '4px 0' : 14, color: 'var(--tx)', background: 'var(--bg0)', minHeight: inPip ? '100vh' : undefined, boxSizing: 'border-box' }}>
       {phone ? null : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div className="serif" style={{ fontSize: 18, flex: 1 }}>⚑ {t('review_title')}</div>
@@ -325,6 +361,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
           </>
         ) : null}
       </div>
+      {kind === 'bug' && !phone ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{t('review_paste_hint')}</p> : null}
       {pointing ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--rust)' }}>{t('review_point_hint')}</p> : null}
       {kind === 'bug' && pointed ? (
         <div className="t-mono-sm" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--tx2)' }}>

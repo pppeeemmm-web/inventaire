@@ -56,6 +56,17 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   Pem stopped the session to restart fresh; nothing else changed → `STATE.md` (`393dd97`).
 - Desk session: local main caught up with the phone sessions (fast-forward to `ecdf981`). SQL hook matcher widened to
   `mcp__.*__execute_sql` on Pem's « Yes, fix it » (the id-named connector was missed); hook tested on both names.
+- Pem: no SIRET planned, « not going to remind me every day » → SIRET removed from STATE and from the 1 Dec routine
+  (now « New 2027 calls check »). Desk commands run (npm install, gen:types + typecheck ok, ai:agent: 5 descriptions,
+  tray 44 new photos). Cause found: Chrome drops the pem-ai: link opened from a hidden iframe (Windows handler fine);
+  review 📷 captures the pop-out itself (preferCurrentTab in a PiP window).
+- Pem « GO 1–8 » (desk batch). Built + checked in Chrome (390 px frame): items 1, 2, 3, 5; flow review found 5 gaps
+  (dividers under the pinned header, paste / drop stealing the Journal desk's and the Vault's, duplicate menu tile,
+  captions / transcripts as plain text, the picker hiding the app's tab) — all fixed. Item 7 SQL proven on a throwaway
+  Postgres (all checks), not live. Mockup for 4 + 6. Field e2e: the local dev server crashed under test load
+  (webpack « Invalid string length ») — not a screen failure, still to fix. Pem on Laboratoire: « writing a book on
+  technique », the book screens « just patches » → redraw with him.
+
 
 ## 2026-11-27
 - PR #10 merged (`34656a2`) on Pem's « All good for me to merge »: phone menu (Pipeline, Ventes), « Tous les champs » ↔ « ← Formulaire court », SQL hook fix. Notes #53 / #54: delete refused by the database (« journal_no_delete », the Journal keeps everything); they stay hidden — Pem to choose a « masqués » toggle or nothing.

@@ -7,6 +7,21 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.112 (2026-11-28 eve) — review window; phone pattern on Coffre, Rapports, Fiscal, Audit, Contacts; « Envoyer au PC »; Laboratoire.
+  wn_phone_journal_pinned_t: { fr: 'Journal au téléphone : le haut reste en place', en: 'Phone Journal: the top stays put' },
+  wn_phone_journal_pinned_d: {
+    fr: '☰ → Journal ouvre le Journal du jour (plus l’ancienne liste). En faisant défiler, ☰ et « ✦ n » restent en haut : « ✦ » ouvre le jour le plus ancien qui a des suggestions à trancher. Les adresses web dans les notes s’ouvrent aussi sur la page d’un jour.',
+    en: '☰ → Journal opens today’s Journal (not the old list). While scrolling, ☰ and « ✦ n » stay at the top: « ✦ » opens the oldest day with suggestions to decide. Web addresses in notes open on a day page too.',
+  },
+  wn_review_paste_drop_t: { fr: '⚑ Revue : coller ou glisser une capture', en: '⚑ Review: paste or drop a screenshot' },
+  wn_review_paste_drop_d: {
+    fr: 'Dans la fenêtre ⚑ : Win+Maj+S puis Ctrl+V, ou glissez une image. 📷 laisse Chrome demander quel onglet filmer — choisissez celui de l’app.',
+    en: 'In the ⚑ window: Win+Shift+S then Ctrl+V, or drop an image. 📷 lets Chrome ask which tab to capture — pick the app’s tab.',
+  },
+  wn_pc_launch_link_t: { fr: '« Lancer sur ce PC » réparé', en: '« Run on this PC » fixed' },
+  wn_pc_launch_link_d: {
+    fr: 'Bureau IA et « Préparer les nouvelles » lancent l’IA du PC par un vrai clic ; la barre jaune ne reste plus bloquée. Une fois sur le PC : relancer scripts/register-ai-agent.ps1, puis Chrome demande « Ouvrir pem-ai ? » — cocher « toujours ».',
+    en: 'Bureau IA and « Prepare the new ones » start the PC’s AI with a real click; the yellow bar no longer hangs. Once on the PC: re-run scripts/register-ai-agent.ps1, then Chrome asks « Open pem-ai? » — tick « always ».',
+  },
   wn_year_pass_t: { fr: 'La passe des années', en: 'The year pass' },
   wn_year_pass_d: {
     fr: 'Menu ☰ → Catalogue → « Passe des années » : les œuvres sans année, une à une sur le téléphone, avec les années déjà connues de leurs thèmes. La sélection Therapeia / Paréidolie d’abord, puis les dessins.',

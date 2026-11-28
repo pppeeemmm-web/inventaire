@@ -92,7 +92,7 @@ test.describe('Aujourd’hui — days, folds, phone menu (R2)', () => {
   })
 
   test('phone menu in the Atelier: the same sheet, Aujourd’hui first, Idées a tile', async ({ page }) => {
-    await page.goto('/atelier/journal')
+    await page.goto('/atelier/journal?days=1')
     await page.getByTestId('phone-menu-open').click({ timeout: 45_000 })
     await expect(page.getByTestId('phone-menu-sheet')).toBeVisible({ timeout: 45_000 })
     await expect(page.getByTestId('phone-menu-tile-today')).toContainText(/Aujourd’hui|Today/)

@@ -16,7 +16,7 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
      from the catalogue, draft messages (nothing sent).
   3. Week 3 — R&D note: capture in the field (pause / screen-off recording via Voice Memos, offline), cost + small proof.
   4. Week 4 — Pem's review: what was used, what it cost (time, tokens).
-- **Calendar of deadlines:** [`CALENDAR.md`](./CALENDAR.md) — SIRET decision (31 Dec), Paréidolie via a gallery, DRAC AIC, CoG 2027, Montrouge 2028, Arts at CERN, Récits de Paysages, Saison du dessin. **All also in the Pipeline with reminders** (6 entries entered 27/11 with Pem's OK).
+- **Calendar of deadlines:** [`CALENDAR.md`](./CALENDAR.md) — Paréidolie via a gallery, DRAC AIC, CoG 2027, Montrouge 2028, Arts at CERN, Récits de Paysages, Saison du dessin. **All also in the Pipeline with reminders** (6 entries entered 27/11 with Pem's OK).
 - **Pem's artistic line (27/11):** « Expansion de la rêverie (Bachelard) dans et depuis la fabrique d'images. Rêver le monde et vivre le monde rêvé. » — the thread for statements and dossiers.
 - **Active cases:** [`cases/2027_drac.md`](./cases/2027_drac.md) · [`cases/2027_pareidolie.md`](./cases/2027_pareidolie.md) · [`cases/2027_therapeia.md`](./cases/2027_therapeia.md) (dossier drafts ready for Pem; email leaves only on written OK).
 - **Series that speak (data 27/11):** ἀβαρής « abarés » 205 drawings, strephó 124, Oikeios 63, Purinos 6; selections « Montrouge » 36, « CoG 26 » 8. Gap: 2025 drawings — 4 of 98 have dimensions.
@@ -76,6 +76,13 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Desk batch 28/11 evening (Pem « GO 1–8 »), committed locally, not pushed:** pem-ai: launch by a real click + top bar no longer
+  hangs (Pem must re-run `scripts/register-ai-agent.ps1` once: full wscript path — not proven that this alone fixes
+  Chrome) · ⚑ paste / drop + Chrome tab picker · phone Journal: ☰ → Journal = stream, pinned header + « ✦ n » badge,
+  links on the day page · session start lists open Kaizen « App ». **Waiting on Pem:** « apply works added »
+  (`moment_work_added.sql`, proven on a throwaway Postgres 28/11, `moment_work_added.test.sql`) · mockup
+  `docs/design/2026-11-28/PhoneWorksSuivi.mockup.html` (Œuvres + Suivi on the phone) · design for unknown `@` names
+  looked up by the PC · Laboratoire « book » to redraw with Pem (« it's just patches ») · push.
 - **Shipped 28/11:** PR #14 merged (`1f1f055`, review tool desk + phone + floating ⚑, phone pattern on 7 tabs, « Dire » →
   PC, Laboratoire screens + book, Équipement photo, session start + guards in Node). Pem tried the phone side
   (« All good »); **desk not tried yet:** ⚑ window, Kaizen Approuver / Confirmer, recipe edit. Deploy not proven from the
@@ -88,7 +95,7 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
 - **Open, not built:** « c. » for every date (design + SQL) · QR labels (needs shelves / boxes in the tree + SQL) ·
   Laboratoire PDF, material, « Ce qui n'a pas marché » · year pass desk link.
 - Doerner's own rye-flour recipe: not found online yet (his tempera chapter, 1934 English edition).
-0. **Pem: SIRET decision by 31 Dec** (no SIRET → no DRAC AIC 2027). Session reminder 1 Dec, Pipeline reminder 15 Dec.
+0. **SIRET: not in Pem's plan (28/11) — never remind him.** The 1 Dec routine now only checks new calls; the Pipeline reminder 15 Dec is still live data (deleting it waits for Pem's OK). DRAC AIC 2027 is out without it.
 0b. **Pem (Therapeia, open since 27/11):** title ὄναρ / ὕπαρ or « Paxos, l'île rêvée » · Reel length (22 s planned) ·
    shoot the six shots of `video/2026-11-27_onar-upar.md` · (Pipeline dated + reminder 15/12 + contact #975: done 27/11) · verify Journal #57 · merge PR #9.
 1. Claude: one selection for Therapeia + Paréidolie proposed 27/11 → [`selections/2027_therapeia-pareidolie.md`](./selections/2027_therapeia-pareidolie.md) (Pem chooses; years missing on 11 of 15). Gallery shortlist by 20 Dec.

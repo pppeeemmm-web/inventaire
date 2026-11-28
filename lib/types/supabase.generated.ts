@@ -264,11 +264,14 @@ export type Database = {
           energie: number | null
           id: string
           image_note: string | null
+          lab_role: string | null
+          lab_version: number | null
           maturity: string
           medium: string | null
           notes: string | null
           oeuvre_id: number | null
           parent_id: string | null
+          position: number | null
           statut: string
           themes: string[] | null
           titre: string
@@ -284,11 +287,14 @@ export type Database = {
           energie?: number | null
           id?: string
           image_note?: string | null
+          lab_role?: string | null
+          lab_version?: number | null
           maturity?: string
           medium?: string | null
           notes?: string | null
           oeuvre_id?: number | null
           parent_id?: string | null
+          position?: number | null
           statut?: string
           themes?: string[] | null
           titre?: string
@@ -304,11 +310,14 @@ export type Database = {
           energie?: number | null
           id?: string
           image_note?: string | null
+          lab_role?: string | null
+          lab_version?: number | null
           maturity?: string
           medium?: string | null
           notes?: string | null
           oeuvre_id?: number | null
           parent_id?: string | null
+          position?: number | null
           statut?: string
           themes?: string[] | null
           titre?: string
@@ -975,6 +984,7 @@ export type Database = {
           oeuvre_ids: number[] | null
           process_id: string | null
           source: string
+          stock_item_id: number | null
           storage_path: string | null
           supply_order_id: number | null
           work_order_id: string | null
@@ -1000,6 +1010,7 @@ export type Database = {
           oeuvre_ids?: number[] | null
           process_id?: string | null
           source?: string
+          stock_item_id?: number | null
           storage_path?: string | null
           supply_order_id?: number | null
           work_order_id?: string | null
@@ -1025,6 +1036,7 @@ export type Database = {
           oeuvre_ids?: number[] | null
           process_id?: string | null
           source?: string
+          stock_item_id?: number | null
           storage_path?: string | null
           supply_order_id?: number | null
           work_order_id?: string | null
@@ -1077,6 +1089,13 @@ export type Database = {
             columns: ["process_id"]
             isOneToOne: false
             referencedRelation: "suivi_process"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_item"
             referencedColumns: ["id"]
           },
           {
@@ -2086,11 +2105,14 @@ export type Database = {
       }
       kaizen_item: {
         Row: {
+          approved_at: string | null
           author_id: string | null
           body: string | null
+          context: Json | null
           created_at: string
           done_at: string | null
           done_by: string | null
+          fixed_sha: string | null
           id: number
           legacy_system_log_id: number | null
           screenshots: string[]
@@ -2098,14 +2120,18 @@ export type Database = {
           suggested_section: string | null
           title: string
           updated_at: string
+          verified_at: string | null
           work_ids: number[]
         }
         Insert: {
+          approved_at?: string | null
           author_id?: string | null
           body?: string | null
+          context?: Json | null
           created_at?: string
           done_at?: string | null
           done_by?: string | null
+          fixed_sha?: string | null
           id?: never
           legacy_system_log_id?: number | null
           screenshots?: string[]
@@ -2113,14 +2139,18 @@ export type Database = {
           suggested_section?: string | null
           title: string
           updated_at?: string
+          verified_at?: string | null
           work_ids?: number[]
         }
         Update: {
+          approved_at?: string | null
           author_id?: string | null
           body?: string | null
+          context?: Json | null
           created_at?: string
           done_at?: string | null
           done_by?: string | null
+          fixed_sha?: string | null
           id?: never
           legacy_system_log_id?: number | null
           screenshots?: string[]
@@ -2128,6 +2158,7 @@ export type Database = {
           suggested_section?: string | null
           title?: string
           updated_at?: string
+          verified_at?: string | null
           work_ids?: number[]
         }
         Relationships: []
@@ -2149,6 +2180,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      lab_assessment: {
+        Row: {
+          criterion: string
+          id: number
+          journal_entry_id: number | null
+          note: string | null
+          score: number | null
+          sign: string
+          source: string
+          source_ref: string | null
+          subject_id: string
+        }
+        Insert: {
+          criterion: string
+          id?: never
+          journal_entry_id?: number | null
+          note?: string | null
+          score?: number | null
+          sign: string
+          source: string
+          source_ref?: string | null
+          subject_id: string
+        }
+        Update: {
+          criterion?: string
+          id?: never
+          journal_entry_id?: number | null
+          note?: string | null
+          score?: number | null
+          sign?: string
+          source?: string
+          source_ref?: string | null
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_assessment_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_assessment_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       moment: {
         Row: {
@@ -3274,6 +3356,102 @@ export type Database = {
         }
         Relationships: []
       }
+      recipe_ingredient: {
+        Row: {
+          amount: number | null
+          id: number
+          label: string | null
+          note: string | null
+          position: number
+          ratio_pct: number | null
+          recipe_id: string
+          stock_item_id: number | null
+          unit: string | null
+        }
+        Insert: {
+          amount?: number | null
+          id?: never
+          label?: string | null
+          note?: string | null
+          position: number
+          ratio_pct?: number | null
+          recipe_id: string
+          stock_item_id?: number | null
+          unit?: string | null
+        }
+        Update: {
+          amount?: number | null
+          id?: never
+          label?: string | null
+          note?: string | null
+          position?: number
+          ratio_pct?: number | null
+          recipe_id?: string
+          stock_item_id?: number | null
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredient_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredient_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_item"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_step: {
+        Row: {
+          body: string
+          duration: string | null
+          equipment_stock_item_id: number | null
+          id: number
+          position: number
+          recipe_id: string
+          warning: string | null
+        }
+        Insert: {
+          body: string
+          duration?: string | null
+          equipment_stock_item_id?: number | null
+          id?: never
+          position: number
+          recipe_id: string
+          warning?: string | null
+        }
+        Update: {
+          body?: string
+          duration?: string | null
+          equipment_stock_item_id?: number | null
+          id?: never
+          position?: number
+          recipe_id?: string
+          warning?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_step_equipment_stock_item_id_fkey"
+            columns: ["equipment_stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_item"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_step_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_report: {
         Row: {
           config: Json
@@ -3596,45 +3774,67 @@ export type Database = {
       }
       stock_item: {
         Row: {
+          acquired_on: string | null
+          acquired_precision: string | null
           category: string | null
+          condition: string | null
           cost_unit: number | null
           created_at: string
           id: number
           min_stock: number
           name: string
           notes: string | null
+          photo_key: string | null
+          place_id: number | null
           quantity: number
           supplier_id: number | null
           unit: string
           updated_at: string
         }
         Insert: {
+          acquired_on?: string | null
+          acquired_precision?: string | null
           category?: string | null
+          condition?: string | null
           cost_unit?: number | null
           created_at?: string
           id?: number
           min_stock?: number
           name: string
           notes?: string | null
+          photo_key?: string | null
+          place_id?: number | null
           quantity?: number
           supplier_id?: number | null
           unit?: string
           updated_at?: string
         }
         Update: {
+          acquired_on?: string | null
+          acquired_precision?: string | null
           category?: string | null
+          condition?: string | null
           cost_unit?: number | null
           created_at?: string
           id?: number
           min_stock?: number
           name?: string
           notes?: string | null
+          photo_key?: string | null
+          place_id?: number | null
           quantity?: number
           supplier_id?: number | null
           unit?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "stock_item_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "place"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "stock_item_supplier_id_fkey"
             columns: ["supplier_id"]
@@ -3722,6 +3922,7 @@ export type Database = {
           priority: string | null
           severity: string | null
           status: string | null
+          stock_item_id: number | null
           type: string | null
           updated_at: string
           work_action_type_id: number | null
@@ -3740,6 +3941,7 @@ export type Database = {
           priority?: string | null
           severity?: string | null
           status?: string | null
+          stock_item_id?: number | null
           type?: string | null
           updated_at?: string
           work_action_type_id?: number | null
@@ -3758,6 +3960,7 @@ export type Database = {
           priority?: string | null
           severity?: string | null
           status?: string | null
+          stock_item_id?: number | null
           type?: string | null
           updated_at?: string
           work_action_type_id?: number | null
@@ -3776,6 +3979,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "Oeuvres"
             referencedColumns: ["OeuvreID"]
+          },
+          {
+            foreignKeyName: "studio_task_stock_item_id_fkey"
+            columns: ["stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_item"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "studio_task_work_action_type_id_fkey"
@@ -5603,6 +5813,10 @@ export type Database = {
           version_id: number
         }[]
       }
+      append_contact_notes: {
+        Args: { p_block: string; p_contact: number }
+        Returns: Json
+      }
       archive_contact: {
         Args: { p_archive: boolean; p_contact: number }
         Returns: Json
@@ -5619,6 +5833,10 @@ export type Database = {
       contact_list_label: {
         Args: { p_inst: string; p_nom: string; p_prenom: string }
         Returns: string
+      }
+      decide_equipment_job: {
+        Args: { p_decision: string; p_id: number }
+        Returns: boolean
       }
       graph_mark_nodes_pending: {
         Args: { p_pk: string; p_type: string }
@@ -5762,6 +5980,7 @@ export type Database = {
           source_ref: string
         }[]
       }
+      place_in_studio: { Args: { p_id: number }; Returns: boolean }
       places_backfill_from_addresses: { Args: never; Returns: Json }
       places_check: { Args: never; Returns: Json }
       private_link_count_open: { Args: { p_token: string }; Returns: undefined }
@@ -5792,6 +6011,8 @@ export type Database = {
       }
       save_moment: { Args: { p: Json }; Returns: Json }
       save_person_link: { Args: { p: Json }; Returns: Json }
+      save_recipe: { Args: { p: Json }; Returns: Json }
+      save_stock_item: { Args: { p: Json }; Returns: Json }
       set_contact_spheres: {
         Args: { p_contact: number; p_keys: string[] }
         Returns: Json

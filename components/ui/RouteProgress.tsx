@@ -7,7 +7,8 @@ function isInternalNav(a: HTMLAnchorElement) {
   const href = a.getAttribute('href') || ''
   if (!href) return false
   if (href.startsWith('#')) return false
-  if (href.startsWith('mailto:') || href.startsWith('tel:')) return false
+  // Only this site's pages: a mailto:, tel: or app link (pem-ai:, pem-embed:) leaves the page as it is, so the bar never ended.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !href.startsWith(window.location.origin)) return false
   if (a.target && a.target !== '_self') return false
   if (a.hasAttribute('download')) return false
   return true

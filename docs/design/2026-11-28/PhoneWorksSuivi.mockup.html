@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Œuvres et Suivi — téléphone (maquette)</title>
+<style>
+  :root { --bg:#f6f4f0; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e4dfd6; --ac:#b8860b; --ko:#b23b2a; --ok:#4f7a4a; --chip:#efe9df; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141311; --bg1:#1e1c19; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --ko:#e0735f; --ok:#8fbf86; --chip:#2a2723; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font: 16px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  .note { font-size: 12px; color: var(--tx3); padding: 8px 16px 0; max-width: 480px; margin: 0 auto; }
+  .pick { display:flex; gap:6px; justify-content:center; padding: 10px 12px 0; }
+  .pick button { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px dashed var(--tx3); background: none; color: var(--tx3); font: inherit; font-size: 13px; }
+  .pick button[aria-pressed="true"] { border-style: solid; color: var(--tx); border-color: var(--tx); }
+  .app { max-width: 480px; margin: 0 auto; padding-bottom: 96px; }
+  .screen[hidden] { display:none; }
+  header.top { display:flex; align-items:center; gap: 4px; padding: 8px 8px; position: sticky; top: 0; z-index: 6; background: var(--bg); }
+  header.top h1 { flex:1; font-size: 22px; margin:0 4px; }
+  .ib { min-width:44px; min-height:44px; border:0; background:none; color:var(--tx); font-size: 22px; border-radius: 12px; }
+  .ib.round { background: var(--ac); color: var(--bg); font-size: 26px; border-radius: 50%; width: 44px; }
+  .sticky { position: sticky; top: 60px; z-index: 5; background: var(--bg); padding: 2px 12px 8px; }
+  .search { display:flex; align-items:center; gap: 8px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; padding: 0 10px; min-height: 44px; }
+  .search input { flex:1; min-width:0; border:0; background:none; font: inherit; color: var(--tx); outline: none; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-top: 8px; mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex: 0 0 auto; display:inline-flex; align-items:center; gap:6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bd);
+          background: var(--bg1); color: var(--tx); font: inherit; font-size: 14px; }
+  .chip.on { background: color-mix(in srgb, var(--ac) 16%, var(--bg1)); border-color: var(--ac); }
+  .chip .n { background: var(--ac); color: var(--bg); border-radius: 9px; font-size: 12px; padding: 0 6px; }
+  .meta { display:flex; align-items:center; font-size: 13px; color: var(--tx3); padding: 6px 16px 4px; gap: 8px; }
+  .meta span { flex:1; } .meta b { color: var(--ko); font-weight: 600; }
+  .toggle { display:flex; border:1px solid var(--bd); border-radius: 10px; overflow:hidden; }
+  .toggle button { min-width: 44px; min-height: 36px; border:0; background: var(--bg1); color: var(--tx3); font-size: 16px; }
+  .toggle button[aria-pressed="true"] { background: var(--tx); color: var(--bg); }
+  ul.list { list-style:none; margin: 0; padding: 0 12px; }
+  ul.list li > button { width:100%; display:flex; align-items:center; gap: 12px; min-height: 68px; padding: 8px 4px; border:0; border-bottom: 1px solid var(--bd);
+                      background:none; color: var(--tx); font: inherit; text-align:left; }
+  .th { width: 52px; height: 52px; border-radius: 8px; flex-shrink:0; background: linear-gradient(135deg, #b9a98c, #6c5f4b); }
+  .th.b { background: linear-gradient(135deg, #d8d2c6, #8f8a80); } .th.c { background: linear-gradient(135deg, #7d8b96, #2f3a44); } .th.d { background: linear-gradient(135deg, #c79a6b, #7a3f22); }
+  .grow { flex:1; min-width:0; } .name { white-space:nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .sub { font-size: 13px; color: var(--tx3); white-space:nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--chip); color: var(--tx3); white-space: nowrap; }
+  .pill.ok { color: var(--ok); } .pill.ko { color: var(--ko); }
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 12px; }
+  .grid div { aspect-ratio: 1; border-radius: 6px; position: relative; }
+  .grid div span { position:absolute; left:4px; bottom:4px; font-size: 11px; color:#fff; text-shadow: 0 1px 2px #000; }
+  .sec { font-size: 13px; color: var(--tx3); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; padding: 14px 16px 4px; }
+  .due { text-align:right; font-size: 13px; white-space: nowrap; } .due.late { color: var(--ko); font-weight: 600; } .due.soon { color: var(--ac); }
+  .rem { display:flex; align-items:center; gap: 10px; margin: 0 12px 6px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ac) 12%, var(--bg1)); border: 1px solid var(--ac); }
+  .rem .grow { font-size: 14px; } .rem button { min-width: 44px; min-height: 44px; border:0; background:none; color: var(--tx3); font-size: 18px; }
+  dialog { border:0; padding:0; width: 100%; max-width: 480px; margin: auto auto 0; border-radius: 18px 18px 0 0; background: var(--bg1); color: var(--tx);
+           padding-bottom: max(16px, env(safe-area-inset-bottom)); max-height: 88vh; }
+  dialog::backdrop { background: rgba(0,0,0,.3); }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--bd); margin: 8px auto 4px; }
+  .sh { padding: 4px 16px 0; } .sh h2 { font-size: 17px; margin: 6px 0 10px; display:flex; align-items:center; gap: 8px; }
+  .sh h2 span { flex:1; } .sh h3 { font-size: 13px; color: var(--tx3); font-weight: 600; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .wrap { display:flex; flex-wrap:wrap; gap: 6px; }
+  .cta { width: 100%; min-height: 50px; margin-top: 16px; border:0; border-radius: 14px; background: var(--ac); color: var(--bg); font: inherit; font-weight: 600; }
+  .link { border:0; background:none; color: var(--ac); font: inherit; min-height: 44px; }
+  .step { display:flex; align-items:center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--bd); }
+  .step input { width: 24px; height: 24px; accent-color: var(--ac); }
+  .step .grow { font-size: 15px; } .step.done .grow { color: var(--tx3); text-decoration: line-through; }
+  nav.bar { position: fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns: repeat(4,1fr); background: var(--bg1); border-top:1px solid var(--bd);
+            padding: 6px 6px max(10px, env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+  nav.bar span { display:flex; flex-direction:column; align-items:center; font-size: 12px; min-height: 52px; justify-content:center; color: var(--tx3); }
+</style>
+</head>
+<body>
+<p class="note">Maquette (rien n’est construit). Deux écrans sur le motif téléphone déjà en place pour Stock / Contacts : un titre, une recherche qui reste en haut, des puces de filtres, une ligne de compte, des lignes ≥ 60 px, une feuille par-dessus la liste. Le bureau ne change pas.</p>
+<div class="pick" role="group">
+  <button aria-pressed="true" data-show="works">Œuvres</button>
+  <button aria-pressed="false" data-show="suivi">Suivi</button>
+</div>
+
+<div class="app">
+  <!-- ═════════════ ŒUVRES ═════════════ -->
+  <section class="screen" id="works">
+    <header class="top"><button class="ib" aria-label="Menu">☰</button><h1>Œuvres</h1><button class="ib" aria-label="Plus">…</button><button class="ib round" aria-label="Nouvelle œuvre">+</button></header>
+    <div class="sticky">
+      <label class="search">🔍<input placeholder="Titre, n°, série, technique…" aria-label="Rechercher"></label>
+      <div class="chips">
+        <button class="chip on" data-open="wfilters">Filtres <span class="n">2</span></button>
+        <button class="chip on">Crayons ✕</button>
+        <button class="chip on">Sans année ✕</button>
+        <button class="chip">À photographier</button>
+        <button class="chip">Prêt</button>
+        <button class="chip">ἀβαρής</button>
+      </div>
+    </div>
+    <div class="meta"><span>211 œuvres sur 1 180 · triées par n° ↓</span>
+      <div class="toggle" role="group" aria-label="Affichage"><button aria-pressed="true" data-view="rows">☰</button><button aria-pressed="false" data-view="grid">▦</button></div>
+    </div>
+    <ul class="list" id="wrows">
+      <li><button data-open="work"><span class="th"></span><span class="grow"><div class="name">#2412 · Sans titre (tête)</div><div class="sub">Crayons · papier · c. 1999 · retrouvée</div></span><span class="pill">Prêt</span></button></li>
+      <li><button data-open="work"><span class="th b"></span><span class="grow"><div class="name">#2408 · ἀβαρής 205</div><div class="sub">Graphite · 29,7 × 21 · année ?</div></span><span class="pill ko">sans année</span></button></li>
+      <li><button data-open="work"><span class="th c"></span><span class="grow"><div class="name">#2361 · strephó 118</div><div class="sub">Crayons · 2025 · format ?</div></span><span class="pill">📷 à faire</span></button></li>
+      <li><button data-open="work"><span class="th d"></span><span class="grow"><div class="name">#2340 · Oikeios 61</div><div class="sub">Pierre noire · 2025 · 50 × 65</div></span><span class="pill ok">Prêt</span></button></li>
+      <li><button data-open="work"><span class="th"></span><span class="grow"><div class="name">#2302 · Étude pour Paxos</div><div class="sub">Crayons · 2024 · 21 × 29,7</div></span><span class="pill">Prêt</span></button></li>
+      <li><button data-open="work"><span class="th b"></span><span class="grow"><div class="name">#2287 · Sans titre</div><div class="sub">Crayons · année ? · format ?</div></span><span class="pill ko">sans année</span></button></li>
+    </ul>
+    <div class="grid" id="wgrid" hidden>
+      <div class="th"><span>#2412</span></div><div class="th b"><span>#2408</span></div><div class="th c"><span>#2361</span></div>
+      <div class="th d"><span>#2340</span></div><div class="th"><span>#2302</span></div><div class="th b"><span>#2287</span></div>
+    </div>
+    <p class="note" style="text-align:center">Les 40 suivantes arrivent en faisant défiler (pages de 40).</p>
+  </section>
+
+  <!-- ═════════════ SUIVI ═════════════ -->
+  <section class="screen" id="suivi" hidden>
+    <header class="top"><button class="ib" aria-label="Menu">☰</button><h1>Suivi</h1><button class="ib" aria-label="Plus">…</button><button class="ib round" aria-label="Nouveau dossier">+</button></header>
+    <div class="sticky">
+      <label class="search">🔍<input placeholder="Dossier, contact, lieu…" aria-label="Rechercher"></label>
+      <div class="chips">
+        <button class="chip" data-open="sfilters">Filtres</button>
+        <button class="chip on">En cours ✕</button>
+        <button class="chip">Résidences</button>
+        <button class="chip">Prix</button>
+        <button class="chip">Salons</button>
+        <button class="chip">Correspondance</button>
+      </div>
+    </div>
+    <div class="sec">Rappels · 2</div>
+    <div class="rem"><span class="grow">Paréidolie — liste de galeries + sélection de dessins, <b>20 déc.</b></span><button aria-label="Vu">✓</button></div>
+    <div class="rem"><span class="grow">CoG 2027 — vérifier l’appel, 15 janv.</span><button aria-label="Vu">✓</button></div>
+    <div class="meta"><span>6 dossiers en cours · le prochain pas d’abord</span></div>
+    <ul class="list">
+      <li><button data-open="dossier"><span class="grow"><div class="name">Paréidolie 2027 — galerie</div><div class="sub">Salon · prochain : liste de galeries + dessins</div></span><span class="due soon">20 déc.<br><span class="sub">dans 22 j</span></span></button></li>
+      <li><button data-open="dossier"><span class="grow"><div class="name">CoG 2027 — Center of Gravity</div><div class="sub">Résidence · prochain : vérifier l’appel 2027</div></span><span class="due">15 janv.<br><span class="sub">1 / 3</span></span></button></li>
+      <li><button data-open="dossier"><span class="grow"><div class="name">Traquandi</div><div class="sub">Correspondance · réponse reçue · étape 3</div></span><span class="due late">sans date<br><span class="sub">2 / 4</span></span></button></li>
+      <li><button data-open="dossier"><span class="grow"><div class="name">DRAC Récits de Paysages 2027</div><div class="sub">Résidence · prochain : lire l’appel 2027</div></span><span class="due">1 juin<br><span class="sub">0 / 3</span></span></button></li>
+      <li><button data-open="dossier"><span class="grow"><div class="name">Arts at CERN — appels 2027</div><div class="sub">Résidence · prochain : surveiller les appels</div></span><span class="due">1 oct.<br><span class="sub">0 / 1</span></span></button></li>
+    </ul>
+    <p class="note">Le diagramme de Gantt et le calendrier restent au bureau ; sur le téléphone « … » → « Calendrier » montre le mois en liste.</p>
+  </section>
+</div>
+
+<nav class="bar"><span>🎙<br>Note</span><span>📷<br>Photo</span><span>✍️<br>Écrire</span><span>⚑<br>Revue</span></nav>
+
+<!-- Œuvres : filtres -->
+<dialog id="wfilters"><div class="grab"></div><div class="sh">
+  <h2><span>Filtres</span><button class="link">Tout effacer</button></h2>
+  <h3>Statut</h3><div class="wrap"><button class="chip">Prêt</button><button class="chip">En cours</button><button class="chip">Vendue</button><button class="chip">Prêtée</button><button class="chip">À la corbeille</button></div>
+  <h3>Technique</h3><div class="wrap"><button class="chip on">Crayons</button><button class="chip">Graphite</button><button class="chip">Pierre noire</button><button class="chip">Encre noire</button><button class="chip">Pastel</button><button class="chip">Huile</button></div>
+  <h3>Série / thème</h3><div class="wrap"><button class="chip">ἀβαρής</button><button class="chip">strephó</button><button class="chip">Oikeios</button><button class="chip">Purinos</button><button class="chip">Sans thème</button></div>
+  <h3>À compléter</h3><div class="wrap"><button class="chip on">Sans année</button><button class="chip">Sans format</button><button class="chip">À photographier</button></div>
+  <h3>Trier</h3><div class="wrap"><button class="chip on">N° ↓</button><button class="chip">Année</button><button class="chip">Titre</button><button class="chip">Dernière modif.</button></div>
+  <button class="cta">Voir 211 œuvres</button>
+</div></dialog>
+
+<!-- Œuvres : une œuvre -->
+<dialog id="work"><div class="grab"></div><div class="sh">
+  <div class="th" style="width:100%;height:220px;border-radius:12px"></div>
+  <h2><span>#2412 · Sans titre (tête)</span><button class="link">Modifier</button></h2>
+  <div class="sub" style="white-space:normal">Crayons sur papier · c. 1999 · retrouvée · Prêt · Marseille</div>
+  <p class="note" style="padding:12px 0 0">La fiche complète s’ouvre comme aujourd’hui (même porte) ; ici d’abord l’essentiel, la liste reste à sa place derrière.</p>
+</div></dialog>
+
+<!-- Suivi : filtres -->
+<dialog id="sfilters"><div class="grab"></div><div class="sh">
+  <h2><span>Filtres</span><button class="link">Tout effacer</button></h2>
+  <h3>Statut</h3><div class="wrap"><button class="chip on">En cours</button><button class="chip">Gagné</button><button class="chip">Perdu</button><button class="chip">Classé</button></div>
+  <h3>Type</h3><div class="wrap"><button class="chip">Correspondance</button><button class="chip">Prix</button><button class="chip">Résidence</button><button class="chip">Salon</button><button class="chip">Exposition</button></div>
+  <h3>Échéance</h3><div class="wrap"><button class="chip">En retard</button><button class="chip">Cette semaine</button><button class="chip">Ce mois</button><button class="chip">Sans date</button></div>
+  <button class="cta">Voir 6 dossiers</button>
+</div></dialog>
+
+<!-- Suivi : un dossier -->
+<dialog id="dossier"><div class="grab"></div><div class="sh">
+  <h2><span>Paréidolie 2027 — galerie</span><button class="link">Modifier</button></h2>
+  <div class="sub" style="white-space:normal">Salon du dessin, Marseille — via une galerie · fin 26 févr. 2027</div>
+  <h3>Étapes · 0 / 3</h3>
+  <label class="step"><input type="checkbox"><span class="grow">Liste de galeries + sélection de dessins</span><span class="due soon">20 déc.</span></label>
+  <label class="step"><input type="checkbox"><span class="grow">Approches (accord écrit de Pem pour chaque envoi)</span><span class="due">15 janv.</span></label>
+  <label class="step"><input type="checkbox"><span class="grow">Dépôt par la galerie</span><span class="due">26 févr.</span></label>
+  <h3>Liens</h3>
+  <div class="wrap"><button class="chip">🔗 p-a-c.fr</button><button class="chip">📁 Coffre</button><button class="chip">🖼 15 dessins</button></div>
+  <p class="note" style="padding:12px 0 0">Cocher une étape = la même porte qu’au bureau (« tickEtape »).</p>
+</div></dialog>
+
+<script>
+  const $ = (s) => document.querySelector(s)
+  document.querySelectorAll('.pick button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.pick button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== b.dataset.show })
+  }))
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.open).showModal()))
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.classList.contains('cta')) d.close() }))
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    $('#wrows').hidden = b.dataset.view !== 'rows'; $('#wgrid').hidden = b.dataset.view !== 'grid'
+  }))
+</script>
+</body>
+</html>

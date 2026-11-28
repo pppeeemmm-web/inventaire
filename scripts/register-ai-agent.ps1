@@ -49,7 +49,10 @@ New-Item -Path $protocolKey -Force | Out-Null
 Set-Item -Path $protocolKey -Value "URL:PEM AI agent"
 Set-ItemProperty -Path $protocolKey -Name "URL Protocol" -Value ""
 New-Item -Path "$protocolKey\shell\open\command" -Force | Out-Null
-Set-Item -Path "$protocolKey\shell\open\command" -Value "wscript.exe `"$vbs`""
+# Full path to wscript (Pem 2026-11-28: with a bare « wscript.exe » Chrome showed no prompt and started nothing, while
+# pem-embed:, registered with pwsh's full path, works from the same page).
+$wscript = Join-Path $env:SystemRoot "System32\wscript.exe"
+Set-Item -Path "$protocolKey\shell\open\command" -Value "`"$wscript`" `"$vbs`""
 Write-Host "pem-ai: link registered -> $vbs"
 
 if ($Now) {

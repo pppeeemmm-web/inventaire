@@ -4,6 +4,7 @@ import { defineMessages } from '../message-core'
 export const journalStreamMessages = defineMessages({
   js_today: { fr: 'Aujourd’hui', en: 'Today' },
   js_title: { fr: 'Journal', en: 'Journal' },
+  js_suggestions_aria: { fr: '{n} suggestions ✦ à trancher — ouvrir la plus ancienne', en: '{n} ✦ suggestions to decide — open the oldest' },
   js_scale_aria: { fr: 'Échelle du temps', en: 'Time scale' },
   js_scale_days: { fr: 'Jours', en: 'Days' },
   js_scale_months: { fr: 'Mois', en: 'Months' },

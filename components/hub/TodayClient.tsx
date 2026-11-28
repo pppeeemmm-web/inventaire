@@ -32,7 +32,7 @@ import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
 import { CaptureQueueFlusher } from '@/components/journal/CaptureQueue'
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { WorkChip as WorkPreviewChip } from '@/components/atelier/WorkChip'
-import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
+import { EntryText } from '@/components/atelier/journal/EntryText'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -138,7 +138,7 @@ export function TodayFrame({ day, today, children, stream = false }: { day: stri
         ) : (
           <Link href={dayHref(shiftDay(day, 1))} aria-label={t('today_next_day')} data-testid="hub-today-next" style={iconLink}>›</Link>
         )}
-        <Link href="/atelier/journal" aria-label={t('today_days')} style={{ ...iconLink, fontSize: 18 }}>📅</Link>
+        <Link href="/atelier/journal?days=1" aria-label={t('today_days')} style={{ ...iconLink, fontSize: 18 }}>📅</Link>
       </header>}
 
       {children}
@@ -323,7 +323,7 @@ export function TodayEntries({
                     </a>
                   </ImageLoupe>
                   {/* The page is server-rendered: after a save, ask it again so the picture's alt, the loupe and a later « back » show the new text. */}
-                  <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin} render={(text) => <WorkRefText text={text} />} onSaved={() => router.refresh()} />
+                  <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin} render={(text) => <EntryText text={text} />} onSaved={() => router.refresh()} />
                   {p.works?.length || p.concepts?.length || p.people?.length || p.oeuvre_id != null || p.conceptTitle ? (
                     <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                       {p.works?.length
@@ -364,7 +364,7 @@ export function TodayEntries({
                   </span>
                   {v.subject?.trim() ? <b style={{ display: 'block' }}>{v.subject}</b> : null}
                   {audio(v.audioKey)}
-                  {v.transcript?.trim() ? <WorkRefText text={v.transcript} /> : null}
+                  {v.transcript?.trim() ? <EntryText text={v.transcript} /> : null}
                   {v.oeuvre_id != null ? (
                     <div style={{ marginTop: 4 }}>
                       <WorkPreviewChip id={v.oeuvre_id} href={workHref(v.oeuvre_id)} size="chip" />
@@ -389,7 +389,7 @@ export function TodayEntries({
                 </span>
                 {e.voiceLinks?.subject?.trim() ? <b style={{ display: 'block' }}>{e.voiceLinks.subject}</b> : null}
                 {audio(e.audioKey)}
-                {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <WorkRefText text={e.body} />}
+                {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <EntryText text={e.body} />}
                 <CorrectedOriginal original={e.original} />
                 {e.voiceLinks?.oeuvre_id != null ? (
                   <div style={{ marginTop: 4 }}>

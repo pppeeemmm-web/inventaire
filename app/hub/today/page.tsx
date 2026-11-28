@@ -10,7 +10,7 @@
 // so the day also shows its voice notes, inspiration photos, the session note (+ admin « Modifier la
 // séance ») and, for an admin, hidden entries dimmed with their tools.
 import { cookies } from 'next/headers'
-import { readJournalStreamPage } from '@/lib/journal/stream'
+import { readJournalStreamPage, readOpenSuggestions } from '@/lib/journal/stream'
 import { JournalPhone } from '@/components/journal/JournalPhone'
 import { JOURNAL_STREAM_COOKIE, streamChosen } from '@/lib/journal/stream-switch'
 import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
@@ -152,8 +152,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 }
 
 async function StreamSection() {
-  const page = await readJournalStreamPage(null, 5)
-  return 'error' in page ? <TodayLoadError /> : <JournalPhone initial={page} />
+  const [page, suggestions] = await Promise.all([readJournalStreamPage(null, 5), readOpenSuggestions().catch(() => null)])
+  return 'error' in page ? <TodayLoadError /> : <JournalPhone initial={page} suggestions={suggestions} />
 }
 
 type Extras = Awaited<ReturnType<typeof getJournalDayExtras>> | { error: string }

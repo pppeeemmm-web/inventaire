@@ -422,3 +422,31 @@ export async function readWorkMentions(workId: number): Promise<JournalWorkMenti
   const w = workRes.data
   return { id: workId, title: w?.Titre ?? null, thumb: w?.txtImageNameLink ?? null, mentions: mentions.slice(0, 30) }
 }
+
+/**
+ * Open ✦ AI link suggestions (not yet ticked or refused) for the phone Journal header (Pem 2026-11-28: « 17 suggestions
+ * … not mentioned anywhere close and quick to reach »). Admins only, as the ✓ / ✕ are. `total` is counted by the
+ * database (principle 7); `oldest` is the oldest day that still has one, where the badge leads.
+ */
+export async function readOpenSuggestions(): Promise<{ total: number; oldest: string | null } | null> {
+  const supabase = await createClient()
+  const { data: admin } = await supabase.rpc('is_admin')
+  if (admin !== true) return null
+  // Same rule as the Journal's ✦ bar (`listJournalSourceDays`): entries shown, not corrections, not photo captions.
+  const { data, count, error } = await supabase
+    .from('journal_entry_link')
+    .select('entry_id, journal_entry!journal_entry_link_entry_id_fkey!inner(event_on)' as never, { count: 'exact' })
+    .eq('proposed_by', 'ai')
+    .is('validated_at', null)
+    .is('rejected_at', null)
+    .is('journal_entry.hidden_at' as never, null)
+    .is('journal_entry.corrects_id' as never, null)
+    .is('journal_entry.photo_id' as never, null)
+    .limit(500)
+  if (error) {
+    await logError('journal: open suggestions read failed', error, { source: 'journal.readOpenSuggestions' })
+    return null
+  }
+  const days = ((data ?? []) as unknown as Array<{ journal_entry: { event_on: string } | null }>).map((r) => r.journal_entry?.event_on).filter((d): d is string => !!d)
+  return { total: count ?? 0, oldest: days.length ? days.reduce((a, b) => (a < b ? a : b)) : null }
+}
