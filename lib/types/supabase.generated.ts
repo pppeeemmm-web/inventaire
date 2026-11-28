@@ -1144,6 +1144,7 @@ export type Database = {
       }
       edition_run: {
         Row: {
+          bat: number
           created_at: string
           created_by: string | null
           ea: number
@@ -1152,12 +1153,14 @@ export type Database = {
           made_on: string | null
           note: string | null
           oeuvre_id: number
+          pp: number
           printer_id: number | null
           prints: number
           process_id: string | null
           run_no: number
         }
         Insert: {
+          bat?: number
           created_at?: string
           created_by?: string | null
           ea?: number
@@ -1166,12 +1169,14 @@ export type Database = {
           made_on?: string | null
           note?: string | null
           oeuvre_id: number
+          pp?: number
           printer_id?: number | null
           prints?: number
           process_id?: string | null
           run_no: number
         }
         Update: {
+          bat?: number
           created_at?: string
           created_by?: string | null
           ea?: number
@@ -1180,6 +1185,7 @@ export type Database = {
           made_on?: string | null
           note?: string | null
           oeuvre_id?: number
+          pp?: number
           printer_id?: number | null
           prints?: number
           process_id?: string | null
@@ -2822,9 +2828,11 @@ export type Database = {
           Discount: number | null
           edited_at: string | null
           edited_by: string | null
+          edition_bat: number | null
           edition_ea: number | null
           edition_hc: number | null
           edition_kind: string | null
+          edition_pp: number | null
           edition_size: number | null
           Encadree: boolean | null
           Exposable: boolean | null
@@ -2881,9 +2889,11 @@ export type Database = {
           Discount?: number | null
           edited_at?: string | null
           edited_by?: string | null
+          edition_bat?: number | null
           edition_ea?: number | null
           edition_hc?: number | null
           edition_kind?: string | null
+          edition_pp?: number | null
           edition_size?: number | null
           Encadree?: boolean | null
           Exposable?: boolean | null
@@ -2940,9 +2950,11 @@ export type Database = {
           Discount?: number | null
           edited_at?: string | null
           edited_by?: string | null
+          edition_bat?: number | null
           edition_ea?: number | null
           edition_hc?: number | null
           edition_kind?: string | null
+          edition_pp?: number | null
           edition_size?: number | null
           Encadree?: boolean | null
           Exposable?: boolean | null
@@ -6359,6 +6371,7 @@ export type Database = {
         }[]
       }
       place_in_studio: { Args: { p_id: number }; Returns: boolean }
+      place_works: { Args: { p_rows: Json }; Returns: Json }
       places_backfill_from_addresses: { Args: never; Returns: Json }
       places_check: { Args: never; Returns: Json }
       private_link_count_open: { Args: { p_token: string }; Returns: undefined }

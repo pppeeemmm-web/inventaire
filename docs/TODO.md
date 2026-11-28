@@ -66,7 +66,11 @@ Checks
 - [ ] **Catalogue gaps for the dossiers** (week-1 report): a phone « year pass » for drawings (211 / 251 Crayons have no year; the selection's 15 first) and a « measuring pass » for 2025–2026 (287 works with no size) — each its own GO → [report](./agent/reports/2026-11-28_system-overview.md)
 
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
-- [ ] **Studio equipment:** open — QR labels for places (first: shelves / boxes in the tree; codes need SQL + a place page), papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
+- [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
+- [ ] **Works in boxes:** one « where is it » read for the work card, Œuvres list, reports and Carte; the stage rule keeps a box; `home_place_id` cleared by the other writers — then switch on « Ranger » / « Sortir » (`SCAN_STORE_LIVE`) → [WorksInBoxes](./design/2026-11-28/WorksInBoxes.md)
+- [ ] « ⏳ n en attente » badge in the hub menu for scans waiting on the phone.
+- [ ] **Active studios:** active from / until, an address becomes a studio for a residency (admin only); Tooreeney / Waterford are former rental studios with past links → [QrLabels §11](./design/2026-11-28/QrLabels.md)
+- [ ] **Offline ramp-up for the hub** — its own design.
 - [ ] **Reverse pricing:** from the net wanted after discount, commission, taxes and costs back to the list price per channel; the wholesale price falls out of it (needs your inputs, §2) → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 - [ ] **Phone outbox on mobile data (designed with the Journal capture):** a « hold uploads until Wi-Fi / Tout envoyer » switch (manual — an iPhone can't tell Wi-Fi from mobile data); an outbox for voice notes, photos, journal entries and captures, a one-time id per item so a resend never duplicates, « send » from /hub too, the phone's capture time trusted past 24 h. Today only work text saves are kept and resent.
 - [ ] **R8 public site:** look decisions A big painting vs true-scale wall, B a work's page, C landing, D one name → [`R8_SiteAssessment.notes.md`](./design/2026-11-17/R8_SiteAssessment.notes.md); then one page per work (`/works/[id]-[slug]`), landing, one name, real FR / EN, About / Practice content, daily feed (`/journal` + RSS → weekly letter + Instagram) → [SITE_REVIEW](./SITE_REVIEW_2026-11-16.md)
@@ -112,6 +116,7 @@ Speed and code health
 
 ## 5. Parked — no GO
 
+- [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
 Separate systems (another time, maybe another tool)
 - Budgets, forecasts, accountancy — VAT per sale from the transaction → [notes](./TODO_NOTES.md#vat)

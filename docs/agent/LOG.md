@@ -3,6 +3,9 @@
 One line per decision or authorised send: date · what · who decided · where it lives. Sends outside (authorised in
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
+## 2026-11-29
+- QR labels for places landed (`a1e9e24`): codes, place page, label sheet, iPhone scanner; SQL `place_code_shape` + `place_works` live (Pem « Yes, apply both »); Pem « Yes, push it » relayed by the QR session.
+
 ## 2026-11-28 (night) — Œuvres + Suivi phone faces
 - Editions built (Pem « Build now »): one entry per edition, copies numbered when known, counted per reseller
   (Pem: « if we can know, we track. If we don't, we go by the reseller ») → `docs/design/2026-11-28/Editions.md`;

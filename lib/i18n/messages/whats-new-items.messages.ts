@@ -7,6 +7,11 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_qr_labels_places_t: { fr: 'Lieux : codes et étiquettes QR', en: 'Places: codes and QR labels' },
+  wn_qr_labels_places_d: {
+    fr: 'Chaque lieu a un code (MRS-1-3…) et une étiquette QR à imprimer (feuille Avery J8160). La page d’un lieu montre ses objets, matériaux et œuvres, en liste PDF / CSV. Le Scanner lit les QR sur iPhone.',
+    en: 'Each place has a code (MRS-1-3…) and a QR label to print (Avery J8160 sheet). A place’s page shows its equipment, materials and works, as a PDF / CSV list. The Scanner reads QR codes on the iPhone.',
+  },
   wn_editions_t: { fr: 'Éditions : une fiche, ses tirages, ses épreuves', en: 'Editions: one entry, its runs, its copies' },
   wn_editions_d: {
     fr: 'Une édition (gravure, tirage photo…) est une seule fiche : ses tirages, et les épreuves vendues, offertes ou en dépôt — au numéro quand on le connaît (7/30), sinon au nombre (10 chez la galerie). La fiche reste au studio ; la carte montre « 5 vendues · 7 sorties · 8 au studio ». Dans une commande, choisissez le numéro ou le nombre, et d’où viennent les épreuves.',

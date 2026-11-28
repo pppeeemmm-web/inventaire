@@ -76,6 +76,7 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **QR labels (29/11):** landed `a1e9e24`; SQL live (`place_code_shape`, `place_works`) on Pem's « Yes, apply both ». Next: Works in boxes (session build-works-in-boxes waits for the push), then « Ranger » / « Sortir » switched on.
 - **Editions (Pem « Build now » 28/11), landed `20668ee`, committed locally, not pushed:** SQL live (`editions.sql`,
   `editions_guard_definer.sql`). Proven on the Docker copy in Chrome. **Pem to try after the push:** mark a real edition
   on a work card, add its first run, sell one copy. Left open in TODO: Exhibitions / Pipeline orders can't carry copies;
