@@ -35,6 +35,7 @@ import { batchEdit } from '@/app/atelier/selection/actions'
 import { consumeInventoryFilter } from '@/lib/atelier/inventory-filter-handoff'
 import { consumeColourFilter, COLOUR_FILTER_EVENT } from '@/lib/atelier/colour-filter-handoff'
 import { ColourFilterPanel, type ColourRank } from './ColourFilterPanel'
+import { InventoryPhone, type InvPhoneSort } from './InventoryPhone'
 import { fetchCoverColourProfiles } from '@/app/atelier/(portal)/inventory/colour-actions'
 import {
   isColourQueryActive,
@@ -458,8 +459,6 @@ export function Inventory({
   const [criteria,    setCriteria]    = useState<Criterion[]>([])
   const [showAdv,     setShowAdv]     = useState(false)
   const [showLegend,  setShowLegend]  = useState(false)
-  // Phone: the ~11 controls above the list sit behind one "Filtres" button (owner review 2026-11-12).
-  const [phoneTools,  setPhoneTools]  = useState(false)
   const [showImagesZip, setShowImagesZip] = useState(false)
   const [showPreview, setShowPreview] = useState(true)
   const [previewExpanded, setPreviewExpanded] = useState(false)
@@ -1034,7 +1033,8 @@ export function Inventory({
       setFocused((prev) => prev ?? filtered[0] ?? null)
       onFocusRequestDone?.(false)
     }
-    if (view !== 'list' || !showPreview) {
+    // Phone: no side panel — the portal's card opens the work, as a row tap does.
+    if (narrow || view !== 'list' || !showPreview) {
       fallBack()
       return
     }
@@ -1072,6 +1072,134 @@ export function Inventory({
     if (next.has(oid)) next.delete(oid)
     else next.add(oid)
     setSelection(next)
+  }
+
+  const selectAllShown = () => {
+    const prev = new Set(selection)
+    const next = new Set(selection)
+    filtered.forEach((o) => next.add(o.OeuvreID))
+    if (setsEqualNum(prev, next)) return
+    setSelection(next)
+    offerSelectionUndo(prev)
+  }
+
+  const trashSelection = async () => {
+    if (!confirm(t('confirmMoveWorksToTrash'))) return
+    const ids = Array.from(selection)
+    const { deleteSelectedWorks, restoreSoftDeletedWorks } = await import('@/app/atelier/works/actions')
+    const res = await deleteSelectedWorks(ids)
+    if ('error' in res) {
+      const gate = gateErrorKey(stringifyError(res.error))
+      const msg =
+        res.error === 'work_delete_no_rows' || res.error === 'work_delete_partial'
+          ? t(res.error as 'work_delete_no_rows')
+          : gate ? t(gate) : `${t('error')}: ${stringifyError(res.error)}`
+      toast.error(msg)
+      if (res.deletedIds?.length) onOeuvreRemoved?.(res.deletedIds)
+      return
+    }
+    onOeuvreRemoved?.(res.deletedIds ?? ids)
+    setSelection(new Set())
+    router.refresh()
+    const runUndo = () => {
+      void (async () => {
+        try {
+          const ok = await consumeUndo()
+          if (!ok) return
+        } catch {
+          toast.error(t('undoFailed'))
+        }
+      })()
+    }
+    const tid = toast.success(t('workTrashHint'), {
+      ttlMs: 8000,
+      action: { label: t('undo'), onClick: runUndo },
+    })
+    registerUndo({
+      ttlMs: 8000,
+      linkedToastId: tid,
+      undo: async () => {
+        const r = await restoreSoftDeletedWorks(ids)
+        if ('error' in r) {
+          toast.error(t('restoreWorkFailed'))
+          throw new Error(r.error)
+        }
+        emitWorksRestored(ids)
+        router.refresh()
+      },
+    })
+  }
+
+  const clearFilters = () => {
+    setQ('')
+    setTech('all')
+    setSupport('all')
+    setStatus('all')
+    setFilterTheme('all')
+    setFilterGroup('all')
+    setFilterPeriod('all')
+    setFilterPlace('all')
+    setFilterSource('all')
+    setCriteria([])
+  }
+
+  // Phone sort chips ↔ the desk's column sort (same state).
+  const phoneSort: InvPhoneSort =
+    sortKey === 'Titre' ? 'title'
+      : sortKey === 'Année' ? (sortDir === 'asc' ? 'year_asc' : 'year_desc')
+        : sortKey === 'Status' || sortKey === 'Stage' ? 'state'
+          : sortDir === 'asc' ? 'id_asc' : 'id_desc'
+  const setPhoneSort = (s: InvPhoneSort) => {
+    setColourRank('off')
+    const [k, d]: [string, 'asc' | 'desc'] =
+      s === 'title' ? ['Titre', 'asc'] : s === 'year_asc' ? ['Année', 'asc'] : s === 'year_desc' ? ['Année', 'desc']
+        : s === 'state' ? ['Status', 'asc'] : s === 'id_asc' ? ['OeuvreID', 'asc'] : ['OeuvreID', 'desc']
+    setSortKey(k)
+    setSortDir(d)
+  }
+
+  if (narrow) {
+    return (
+      <InventoryPhone
+        rows={filtered}
+        catalogueTotal={oeuvresCatalogueTotal}
+        loaded={oeuvres.length}
+        q={q}
+        setQ={setQ}
+        filters={[
+          { key: 'status', label: t('inv_state_filter'), value: status, set: setStatus, options: stateOptions },
+          { key: 'theme', label: t('theme'), value: filterTheme, set: setFilterTheme, options: sortedThemes.map((x) => [String(x.id), x.name]) },
+          { key: 'group', label: t('const_viewGroup'), value: filterGroup, set: setFilterGroup, options: [...groups].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((x) => [x.id, x.name]) },
+          { key: 'period', label: t('ps_period'), value: filterPeriod, set: setFilterPeriod, options: [['none', t('ps_filter_no_period')], ['split', t('cr_filter_split')], ...sortedPeriods.map((x) => [String(x.id), x.name] as [string, string])] },
+          { key: 'place', label: t('ps_place_made'), value: filterPlace, set: setFilterPlace, options: [['none', t('ps_filter_no_place')], ...sortedPlaces.map((x) => [String(x.id), x.name] as [string, string])] },
+          { key: 'source', label: t('ps_source'), value: filterSource, set: setFilterSource, options: [['none', t('ps_filter_no_source')], ...sortedSources.map((x) => [String(x.id), x.name] as [string, string])] },
+        ]}
+        colour={{
+          query: colourQ, setQuery: setColourQ, rank: colourRank, setRank: setColourRank,
+          matches: colourScores?.filterOn ? colourScores.scores.size : null, loading: coverSharesLoading,
+          onOpen: () => setShowColour(true),
+        }}
+        sort={phoneSort}
+        setSort={setPhoneSort}
+        view={view === 'grid' ? 'grid' : 'list'}
+        setView={chooseView}
+        selection={selection}
+        setSelection={setSelection}
+        onSelectAll={selectAllShown}
+        onGiveSource={(id) => void addSourceToSelection(id)}
+        sources={sortedSources}
+        sourceBusy={bulkSourceBusy}
+        onTrash={() => void trashSelection()}
+        onClear={() => { clearFilters(); setColourQ({ include: [], exclude: [], nearby: false }) }}
+        onOpen={onOpen}
+        onLoadMore={onLoadMore}
+        tM={tM}
+        statusLabelMap={statusLabelMap}
+        deskOnly={criteria.length + (tech !== 'all' ? 1 : 0) + (support !== 'all' ? 1 : 0)}
+        onClearDeskOnly={() => { setCriteria([]); setTech('all'); setSupport('all'); setShowAdv(false) }}
+        filterKey={[JSON.stringify(criteria), tech, support, q, status, filterTheme, filterGroup, filterPeriod, filterPlace, filterSource, sortKey, sortDir, colourQ.include.join(), colourQ.exclude.join()].join('|')}
+      />
+    )
   }
 
   // passed to InvList for range selection
@@ -1124,21 +1252,8 @@ export function Inventory({
           }}
         />
 
-        {narrow ? (
-          <button
-            type="button"
-            data-testid="inv-phone-tools"
-            aria-expanded={phoneTools}
-            onClick={() => setPhoneTools((v) => !v)}
-            className={`btn ${phoneTools ? 'primary' : 'ghost'} sm`}
-            style={{ minHeight: 44, fontSize: 12 }}
-          >
-            {t('inv_phone_tools')}
-            {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''} {phoneTools ? '▴' : '▾'}
-          </button>
-        ) : null}
 
-        {!narrow || phoneTools ? (
+        {!narrow ? (
         <>
         {/* Theme */}
         <InvSelect
@@ -1281,14 +1396,7 @@ export function Inventory({
 
         {/* Select all filtered */}
         <button
-          onClick={() => {
-            const prev = new Set(selection)
-            const next = new Set(selection)
-            filtered.forEach(o => next.add(o.OeuvreID))
-            if (setsEqualNum(prev, next)) return
-            setSelection(next)
-            offerSelectionUndo(prev)
-          }}
+          onClick={selectAllShown}
           className="btn sm"
           style={{ 
             fontSize: 12, padding: '8px 16px', 
@@ -1340,52 +1448,7 @@ export function Inventory({
               </select>
             )}
             <button
-              onClick={async () => {
-                if (!confirm(t('confirmMoveWorksToTrash'))) return
-                const ids = Array.from(selection)
-                const { deleteSelectedWorks, restoreSoftDeletedWorks } = await import('@/app/atelier/works/actions')
-                const res = await deleteSelectedWorks(ids)
-                if ('error' in res) {
-                  const gate = gateErrorKey(stringifyError(res.error))
-                  const msg =
-                    res.error === 'work_delete_no_rows' || res.error === 'work_delete_partial'
-                      ? t(res.error as 'work_delete_no_rows')
-                      : gate ? t(gate) : `${t('error')}: ${stringifyError(res.error)}`
-                  toast.error(msg)
-                  if (res.deletedIds?.length) onOeuvreRemoved?.(res.deletedIds)
-                  return
-                }
-                onOeuvreRemoved?.(res.deletedIds ?? ids)
-                setSelection(new Set())
-                router.refresh()
-                const runUndo = () => {
-                  void (async () => {
-                    try {
-                      const ok = await consumeUndo()
-                      if (!ok) return
-                    } catch {
-                      toast.error(t('undoFailed'))
-                    }
-                  })()
-                }
-                const tid = toast.success(t('workTrashHint'), {
-                  ttlMs: 8000,
-                  action: { label: t('undo'), onClick: runUndo },
-                })
-                registerUndo({
-                  ttlMs: 8000,
-                  linkedToastId: tid,
-                  undo: async () => {
-                    const r = await restoreSoftDeletedWorks(ids)
-                    if ('error' in r) {
-                      toast.error(t('restoreWorkFailed'))
-                      throw new Error(r.error)
-                    }
-                    emitWorksRestored(ids)
-                    router.refresh()
-                  },
-                })
-              }}
+              onClick={() => void trashSelection()}
               className="btn sm"
               style={{ fontSize: 12, padding: '8px 16px', background: 'var(--rust)22', color: 'var(--rust)', border: '1px solid var(--rust)44' }}
             >
@@ -1397,18 +1460,7 @@ export function Inventory({
         {/* Clear filters */}
         {(q || tech !== 'all' || support !== 'all' || status !== 'all' || filterTheme !== 'all' || filterGroup !== 'all' || filterPeriod !== 'all' || filterSource !== 'all' || criteria.length > 0) && (
           <button
-            onClick={() => {
-              setQ('')
-              setTech('all')
-              setSupport('all')
-              setStatus('all')
-              setFilterTheme('all')
-              setFilterGroup('all')
-              setFilterPeriod('all')
-              setFilterPlace('all')
-              setFilterSource('all')
-              setCriteria([])
-            }}
+            onClick={clearFilters}
             className="btn ghost sm"
             style={{ fontSize: 12, padding: '6px 10px', color: 'var(--rust)' }}
           >
@@ -1417,7 +1469,7 @@ export function Inventory({
         )}
 
         {/* Rapport: Studio → Rapports on the Œuvres source, like Production / Kaizen / Ventes / Contacts */}
-        {!narrow || phoneTools ? <ReportLinkButton source="works" style={{ minHeight: 36, fontSize: 12 }} /> : null}
+        {!narrow ? <ReportLinkButton source="works" style={{ minHeight: 36, fontSize: 12 }} /> : null}
 
         {/* Bulk image download — whatever the current filter shows (desktop only) */}
         {!narrow && (
@@ -1446,7 +1498,7 @@ export function Inventory({
         )}
 
         {/* Legend toggle */}
-        {!narrow || phoneTools ? (
+        {!narrow ? (
         <div style={{ position: 'relative' }}>
           <button
             onClick={() => setShowLegend((v) => !v)}

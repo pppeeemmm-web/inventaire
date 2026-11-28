@@ -6,6 +6,17 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_phone_works_t: { fr: 'Œuvres au téléphone : recherche, filtres, sélection', en: 'Works on the phone: search, filters, selection' },
+  wn_phone_works_d: {
+    fr: 'La recherche reste en haut (#n, 1-20, texte), « Filtres » ouvre une feuille (État, Thème, Groupe, Période, Lieu, Source, Couleur, Trier) avec « Voir n œuvres ». Lignes avec vignette ou grille de 3. Appui long sur une ligne : sélection, puis Tout / Source / Corbeille (annulable). La case à droite = prêt à diffuser ; appui long sur la vignette = loupe.',
+    en: 'Search stays at the top (#n, 1-20, text), « Filters » opens a sheet (State, Theme, Group, Period, Place, Source, Colour, Sort) with « Show n works ». Rows with a thumbnail or a 3-column grid. Long press a row to select, then All / Source / Trash (undo). The box on the right = ready to broadcast; long press the thumbnail = loupe.',
+  },
+  wn_phone_suivi_t: { fr: 'Suivi au téléphone : dossiers par prochaine étape', en: 'Follow-up on the phone: projects by next step' },
+  wn_phone_suivi_d: {
+    fr: 'Rappels en haut (✓ pour lire), puis les dossiers rangés par prochaine étape (en rouge si en retard). Recherche, « En retard » / « Cette semaine », « Filtres » (Statut, Échéance, Type). Un dossier s’ouvre en feuille : statut, étapes à cocher, « ignorer le retard », liens, Modifier. « … » → le mois en liste.',
+    en: 'Reminders on top (✓ to mark read), then projects ordered by next step (red when overdue). Search, « Overdue » / « This week », « Filters » (Status, Due, Type). A project opens as a sheet: status, steps to tick, « ignore overdue », links, Edit. « … » → the month as a list.',
+  },
   // 3.1.112 (2026-11-28 eve) — review window; phone pattern on Coffre, Rapports, Fiscal, Audit, Contacts; « Envoyer au PC »; Laboratoire.
   wn_phone_journal_pinned_t: { fr: 'Journal au téléphone : le haut reste en place', en: 'Phone Journal: the top stays put' },
   wn_phone_journal_pinned_d: {

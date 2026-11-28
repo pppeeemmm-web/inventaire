@@ -3,6 +3,12 @@
 One line per decision or authorised send: date · what · who decided · where it lives. Sends outside (authorised in
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
+## 2026-11-28 (night) — Œuvres + Suivi phone faces
+- Built on Pem's « Build with additions »: Œuvres and Suivi on the shared phone pattern, same doors only (no table, door or SQL) → `docs/design/2026-11-28/PhonePattern.md` last section, DONE (6).
+- Filter sheet sections fold (the Thème list is hundreds long); reminders fold to two — Pem's « collapsible » rule.
+- Selection on the phone: the shell's dock (count, ✕, Actions) stays; the Œuvres row adds only Tout / Source / Corbeille.
+- One commit for both tabs: `ship.ps1` stages everything (`git add -A`), so « one commit per tab » was not possible without a stash.
+
 ## 2026-11-28
 - Airport (Pem): year pass used (25 dated, selection done) · PR #15 merged (`75bccd8`) · both phone checks pass · triple back-tap free · labels cleaned · « Chronologie » kept · « better autofill » dropped (Pem: « idk »).
 - Journal #53 / #54 deleted on Pem's « delete 53 54 » (guards off for that one transaction; link + nodes with them; verified).

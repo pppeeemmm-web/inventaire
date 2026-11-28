@@ -26,7 +26,7 @@ import { PipelineGanttChart } from '@/components/atelier/pipeline/PipelineGanttC
 import { PipelineProcessDrawer } from '@/components/atelier/pipeline/PipelineProcessDrawer'
 import { PipelineProcessModal } from '@/components/atelier/pipeline/PipelineProcessModal'
 import { PipelineDeadlineSidebar } from '@/components/atelier/pipeline/PipelineDeadlineSidebar'
-import { PipelineMobilePulse } from '@/components/atelier/pipeline/PipelineMobilePulse'
+import { PipelinePhone } from '@/components/atelier/pipeline/PipelinePhone'
 import { PipelineRemindersPanel } from '@/components/atelier/pipeline/PipelineRemindersPanel'
 import { PipelineToolbar } from '@/components/atelier/pipeline/PipelineToolbar'
 import { usePipelineLoad } from '@/components/atelier/pipeline/usePipelineLoad'
@@ -60,9 +60,7 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
   const { processes, setProcesses, reminders, setReminders, loading, load } = usePipelineLoad(initialReminders)
   const [typeFilter,  setTypeFilter]  = useState<ProcessType | 'all'>('all')
   const [showDone,    setShowDone]    = useState(false)
-  const [mainView,    setMainView]    = useState<'gantt' | 'calendar'>(() =>
-    typeof window !== 'undefined' && window.matchMedia(ATELIER_NARROW_MQ).matches ? 'calendar' : 'gantt',
-  )
+  const [mainView,    setMainView]    = useState<'gantt' | 'calendar'>('gantt')
   const [calendarRange, setCalendarRange] = useState<PipelineCalendarRange>('month')
   const [calendarAnchor, setCalendarAnchor] = useState(() => {
     const n = new Date()
@@ -97,21 +95,11 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
   }), [processes, typeFilter, showDone])
 
   const upcoming = useMemo(() => computePipelinePulseItems(processes), [processes])
-  const upcomingFiltered = useMemo(
-    () => computePipelinePulseItems(filtered.map(processToPulseProcess)),
-    [filtered],
-  )
-  const remindersFiltered = useMemo(() => {
-    const allowed = new Set(filtered.map((p) => p.id))
-    return reminders.filter((r) => !r.process_id || allowed.has(r.process_id))
-  }, [reminders, filtered])
-
   const calendarEvents = useMemo(() => {
     const pulseProcs = filtered.map(processToPulseProcess)
     const allowed = new Set(filtered.map((p) => p.id))
     return buildPipelineCalendarEvents(pulseProcs, reminders, { allowedProcessIds: allowed })
   }, [filtered, reminders])
-  const activeMainView = atelierNarrow ? 'calendar' : mainView
 
   const resolveCalendarColor = useCallback(
     (processType: string) => {
@@ -158,7 +146,10 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
   }
   async function cycleStatut(processId: string, current: ProcessStatut) {
     const order: ProcessStatut[] = ['en_cours', 'gagne', 'termine', 'perdu', 'annule']
-    const next = order[(order.indexOf(current) + 1) % order.length]
+    await setStatut(processId, current, order[(order.indexOf(current) + 1) % order.length])
+  }
+  /** One statut write for the Gantt's cycle and the phone's choice: closing a dossier that leaves the list offers an undo. */
+  async function setStatut(processId: string, current: ProcessStatut, next: ProcessStatut) {
     const { error } = await fromSuiviProcess(createClient()).update({ statut: next }).eq('id', processId)
     if (error) alert(`${t('error_prefix')} ${stringifyError(error)}`)
     await load()
@@ -185,14 +176,59 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
 
   if (loading) return <div style={{ padding: 40 }} className="t-mono-sm">{t('pipeline_loading')}</div>
 
+  const dismissReminder = async (rid: string) => {
+    const res = await markSuiviReminderRead(rid)
+    if (!res.ok) {
+      toast.error(`${t('error_prefix')} ${res.error}`)
+      return
+    }
+    setReminders((p) => p.filter((x) => x.id !== rid))
+    await onRemindersMutated?.()
+  }
+
+  const editModal = editing ? (
+    <PipelineProcessModal
+      oeuvres={oeuvres}
+      contacts={contacts}
+      groups={groups}
+      process={editing === 'new' ? null : editing}
+      onClose={() => setEditing(null)}
+      onRemindersMutated={onRemindersMutated}
+      onSaved={async () => {
+        setEditing(null)
+        await load()
+      }}
+    />
+  ) : null
+
+  if (atelierNarrow) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', minHeight: 0, minWidth: 0 }}>
+        <PipelinePhone
+          processes={processes}
+          reminders={reminders}
+          contacts={contacts}
+          openId={inspectedId}
+          setOpenId={setInspectedId}
+          onNew={() => setEditing('new')}
+          onEdit={(p) => { setEditing(p); setInspectedId(null) }}
+          onCycleEtape={cycleEtapeStatut}
+          onOverdueOverride={toggleOverdueOverride}
+          onSetStatut={setStatut}
+          onDismissReminder={dismissReminder}
+        />
+        {editModal}
+      </div>
+    )
+  }
+
   return (
-    <div style={{ display: 'flex', flexDirection: atelierNarrow ? 'column' : 'row', height: '100%', minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'row', height: '100%', minHeight: 0 }}>
 
       {/* ── Main ────────────────────────────────────────────────── */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
 
         <PipelineToolbar
-          atelierNarrow={atelierNarrow}
           mainView={mainView}
           setMainView={setMainView}
           typeFilter={typeFilter}
@@ -207,42 +243,11 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
         {/* ── Content ────────────────────────────────────────────── */}
         <div style={{ flex: 1, overflow: 'auto', minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
 
-        {editing && (
-          <PipelineProcessModal
-            oeuvres={oeuvres}
-            contacts={contacts}
-            groups={groups}
-            process={editing === 'new' ? null : editing}
-            onClose={() => setEditing(null)}
-            onRemindersMutated={onRemindersMutated}
-            onSaved={async () => {
-              setEditing(null)
-              await load()
-            }}
-          />
-        )}
+        {editModal}
 
         {/* Gantt, calendar (desktop), or pulse list (mobile) */}
         <div style={{ flex: 1, overflow: 'auto', minHeight: 0, minWidth: 0 }}>
-          {atelierNarrow ? (
-            <PipelineMobilePulse
-              upcoming={upcomingFiltered}
-              reminders={remindersFiltered}
-              dateLocTag={dateLocTag}
-              t={t as (k: string) => string}
-              onOpenProcess={(id) => setInspectedId(id)}
-              onTickEtape={tickEtape}
-              onDismissReminder={async (rid) => {
-                const res = await markSuiviReminderRead(rid)
-                if (!res.ok) {
-                  toast.error(`${t('error_prefix')} ${res.error}`)
-                  return
-                }
-                setReminders((p) => p.filter((x) => x.id !== rid))
-                await onRemindersMutated?.()
-              }}
-            />
-          ) : activeMainView === 'calendar' ? (
+          {mainView === 'calendar' ? (
             <PipelineCalendarView
               events={calendarEvents}
               range={calendarRange}
@@ -270,11 +275,11 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
               {t('pipeline_no_processes')}
             </div>
           ) : (
-            <PipelineGanttView narrow={atelierNarrow}>
+            <PipelineGanttView narrow={false}>
               <PipelineGanttChart
                 processes={filtered}
                 dateLocaleTag={dateLocTag}
-                narrow={atelierNarrow}
+                narrow={false}
                 onSelect={(p) => setInspectedId(p.id)}
                 onEdit={setEditing}
                 onRefresh={load}
@@ -287,8 +292,7 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
     </div>
 
       {/* ── Right sidebar ────────────────────────────────────────── */}
-      {!atelierNarrow && (
-      <PipelineDeadlineSidebar narrow={atelierNarrow}>
+      <PipelineDeadlineSidebar narrow={false}>
         <div style={{ padding: '16px 16px 0' }}>
           <div className="t-eyebrow" style={{ marginBottom: 12 }}>{t('pipeline_upcoming_deadlines')}</div>
           {upcoming.length === 0
@@ -382,7 +386,6 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
           </PipelineRemindersPanel>
         )}
       </PipelineDeadlineSidebar>
-      )}
 
       {/* Modals */}
       {inspected !== null && (

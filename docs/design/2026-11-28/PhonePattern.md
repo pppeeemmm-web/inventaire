@@ -143,6 +143,8 @@ was read).
 
 ## Œuvres + Suivi on the phone — does the mockup cover the functions? (2026-11-28)
 
+Now (2026-11-28 night): **built, committed locally** — `InventoryPhone.tsx`, `PipelinePhone.tsx`, with the additions below; « Technique » / « À compléter » not built (Pem not asked).
+
 Mockup: [`PhoneWorksSuivi.mockup.html`](./PhoneWorksSuivi.mockup.html). Checked against every desk function (inventory of
 `Inventory.tsx` and `Pipeline.tsx` + its components, 2026-11-28). Pem's question: « does that cover the functions that we need ».
 

@@ -8,7 +8,6 @@ import {
 import { SORTED_PROCESS_TYPES } from '@/components/atelier/pipeline/pipeline-suivi-labels'
 
 interface PipelineToolbarProps {
-  atelierNarrow: boolean
   mainView: 'gantt' | 'calendar'
   setMainView: (view: 'gantt' | 'calendar') => void
   typeFilter: ProcessType | 'all'
@@ -21,7 +20,6 @@ interface PipelineToolbarProps {
 }
 
 export function PipelineToolbar({
-  atelierNarrow,
   mainView,
   setMainView,
   typeFilter,
@@ -34,25 +32,24 @@ export function PipelineToolbar({
 }: PipelineToolbarProps) {
   return (
     <div style={{
-      display: 'flex', flexDirection: atelierNarrow ? 'column' : 'row',
-      alignItems: atelierNarrow ? 'stretch' : 'center',
-      columnGap: atelierNarrow ? 12 : 10,
-      rowGap: atelierNarrow ? 12 : 10,
-      padding: atelierNarrow ? '10px 16px' : '10px 28px', borderBottom: '1px solid var(--bd)',
+      display: 'flex', flexDirection: 'row',
+      alignItems: 'center',
+      columnGap: 10,
+      rowGap: 10,
+      padding: '10px 28px', borderBottom: '1px solid var(--bd)',
       background: 'var(--bg1)', flexShrink: 0,
     }}>
       <div
-        data-testid={atelierNarrow ? 'pipeline-toolbar-compact' : undefined}
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: atelierNarrow ? 8 : 14,
-          flexWrap: atelierNarrow ? 'nowrap' : 'wrap',
+          gap: 14,
+          flexWrap: 'wrap',
           width: '100%',
           minWidth: 0,
         }}
       >
-        {!atelierNarrow ? (
+        {(
           <div
             role="group"
             aria-label={t('pipeline_view_mode_aria')}
@@ -114,22 +111,11 @@ export function PipelineToolbar({
               {t('pipeline_view_calendar')}
             </button>
           </div>
-        ) : null}
-        {atelierNarrow ? (
-          <button
-            type="button"
-            className="btn ghost sm"
-            aria-label={t('pipeline_new_process')}
-            onClick={() => setEditing('new')}
-            style={{ minWidth: 44, minHeight: 44, flexShrink: 0, fontSize: 18, padding: 4 }}
-          >
-            +
-          </button>
-        ) : null}
-        {!atelierNarrow && (
+        )}
+        {(
           <div aria-hidden style={{ width: 1, height: 32, background: 'var(--bd)', flexShrink: 0 }} />
         )}
-        {!atelierNarrow ? (
+        {(
           <div
             className="t-mono-sm"
             style={{
@@ -173,45 +159,9 @@ export function PipelineToolbar({
               ))}
             </div>
           </div>
-        ) : null}
+        )}
       </div>
-      {atelierNarrow ? (
-        <div
-          data-testid="pipeline-toolbar-scroll"
-          className="t-mono-sm"
-          style={{
-            display: 'flex',
-            flexWrap: 'nowrap',
-            alignItems: 'center',
-            gap: 6,
-            width: '100%',
-            maxWidth: '100%',
-            minWidth: 0,
-            overflowX: 'auto',
-            WebkitOverflowScrolling: 'touch' as const,
-            paddingBottom: 2,
-            color: 'var(--tx3)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase',
-          }}
-        >
-          <button type="button" className="btn ghost sm"
-            style={{ flexShrink: 0, background: typeFilter==='all' ? 'var(--ac)' : undefined, color: typeFilter==='all' ? 'var(--bg0)' : undefined }}
-            onClick={() => setTypeFilter('all')}>{t('pipeline_filter_all')}</button>
-          {SORTED_PROCESS_TYPES.map((typ) => (
-            <button key={typ} type="button" className="btn ghost sm"
-              style={{
-                flexShrink: 0,
-                background: typeFilter===typ ? TYPE_COLORS[typ] : undefined,
-                color: typeFilter===typ ? '#111' : undefined,
-                borderColor: `${TYPE_COLORS[typ]}88`,
-                opacity: typeFilter!=='all' && typeFilter!==typ ? 0.35 : 1,
-              }}
-              onClick={() => setTypeFilter(typeFilter===typ ? 'all' : typ)}>
-              {typeLabel(typ)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {!atelierNarrow ? (
+      {(
         <div style={{
           marginLeft: 'auto',
           display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
@@ -222,11 +172,6 @@ export function PipelineToolbar({
           </label>
           <button type="button" className="btn ghost sm" onClick={() => setEditing('new')}>{t('pipeline_new_process')}</button>
         </div>
-      ) : (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--tx3)', cursor: 'pointer', alignSelf: 'flex-start' }}>
-          <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
-          {t('pipeline_show_completed')}
-        </label>
       )}
     </div>
   )

@@ -27,29 +27,30 @@ test.describe('Pipeline calendar view', () => {
     'Set ATELIER_E2E=1 with a logged-in app session to run atelier E2E.',
   )
 
-  test('narrow viewport opens pipeline as mobile pulse list', async ({ page }) => {
+  test('narrow viewport opens pipeline as the phone list; « … » → month as a list', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/atelier/pipeline', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByTestId('pipeline-mobile-pulse')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('pipeline-phone')).toBeVisible({ timeout: 45_000 })
     await expect(page.getByRole('button', { name: /Gantt|gantt/i })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /Calendar|Calendrier/i })).toHaveCount(0)
-    await expect(page.getByText(/Upcoming deadlines|Échéances à venir/i).first()).toBeVisible()
+    await page.getByTestId('pipeline-phone-more-btn').click()
+    await page.getByTestId('pipeline-phone-calendar-btn').click()
+    await expect(page.getByTestId('pipeline-phone-calendar')).toBeVisible()
   })
 
-  test('narrow mobile pulse does not overflow horizontally', async ({ page }) => {
+  test('narrow phone list does not overflow horizontally', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 })
     await page.goto('/atelier/pipeline', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByTestId('pipeline-mobile-pulse')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('pipeline-phone')).toBeVisible({ timeout: 45_000 })
     await expectNoHorizontalOverflow(page, {
-      pulse: '[data-testid="pipeline-mobile-pulse"]',
-      toolbar: '[data-testid="pipeline-toolbar-compact"]',
+      list: '[data-testid="pipeline-phone"]',
+      toolbar: '[data-testid="pipeline-phone-toolbar"]',
     })
   })
 
   test('narrow viewport hides the desktop Gantt switch', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 })
     await page.goto('/atelier/pipeline', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByTestId('pipeline-mobile-pulse')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('pipeline-phone')).toBeVisible({ timeout: 45_000 })
     await expect(page.getByRole('button', { name: /Gantt|gantt/i })).toHaveCount(0)
   })
 

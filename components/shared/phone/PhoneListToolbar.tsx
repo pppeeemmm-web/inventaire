@@ -62,7 +62,7 @@ export function PhoneListToolbar({ query, onQuery, placeholder, activeCount = 0,
           onChange={(e) => onQuery(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          style={{ flex: 1, minWidth: 0, border: 0, background: 'none', font: 'inherit', fontSize: 16, color: 'var(--tx)', outline: 'none' }}
+          style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', minHeight: 44, border: 0, background: 'none', font: 'inherit', fontSize: 16, color: 'var(--tx)', outline: 'none' }}
         />
         {query ? (
           <button type="button" onClick={() => onQuery('')} aria-label={t('phone_search_clear')} style={{ minWidth: 44, minHeight: 44, border: 0, borderRadius: 22, background: 'var(--bg2, var(--bd))', color: 'var(--tx3)', cursor: 'pointer' }}>✕</button>

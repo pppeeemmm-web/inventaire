@@ -76,12 +76,16 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Œuvres + Suivi on the phone (Pem « Build with additions » 28/11), committed locally, not pushed** — side session:
+  `InventoryPhone.tsx`, `PipelinePhone.tsx` (replaces `PipelineMobilePulse`). Checked in Pem's Chrome at 390 / 360 px;
+  phone guard + pipeline specs pass. **Pem to try on the phone after the push:** long press → selection, Corbeille
+  undo, a step tick and a statut change on a real dossier (not tapped in the check: they write). Open question for
+  Pem: the mockup's « Technique » / « À compléter » chips (not built).
 - **Desk batch 28/11 evening (Pem « GO 1–8 »), committed locally, not pushed:** pem-ai: launch by a real click + top bar no longer
   hangs (Pem must re-run `scripts/register-ai-agent.ps1` once: full wscript path — not proven that this alone fixes
   Chrome) · ⚑ paste / drop + Chrome tab picker · phone Journal: ☰ → Journal = stream, pinned header + « ✦ n » badge,
   links on the day page · session start lists open Kaizen « App ». **Waiting on Pem:** « apply works added »
-  (`moment_work_added.sql`, proven on a throwaway Postgres 28/11, `moment_work_added.test.sql`) · mockup
-  `docs/design/2026-11-28/PhoneWorksSuivi.mockup.html` (Œuvres + Suivi on the phone) · design for unknown `@` names
+  (`moment_work_added.sql`, proven on a throwaway Postgres 28/11, `moment_work_added.test.sql`) · design for unknown `@` names
   looked up by the PC · Laboratoire « book » to redraw with Pem (« it's just patches ») · push.
 - **Shipped 28/11:** PR #14 merged (`1f1f055`, review tool desk + phone + floating ⚑, phone pattern on 7 tabs, « Dire » →
   PC, Laboratoire screens + book, Équipement photo, session start + guards in Node). Pem tried the phone side

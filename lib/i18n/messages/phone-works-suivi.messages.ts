@@ -1,0 +1,43 @@
+import { defineMessages } from '../message-core'
+
+/** Phone faces of Œuvres and Suivi (docs/design/2026-11-28/PhonePattern.md, last section). */
+export const phoneWorksSuiviMessages = defineMessages({
+  // Œuvres
+  inv_phone_count_fmt: { fr: '{n} sur {total}', en: '{n} of {total}' },
+  inv_phone_loaded_fmt: { fr: '{n} chargées', en: '{n} loaded' },
+  inv_phone_works_fmt: { fr: '{n} œuvres', en: '{n} works' },
+  inv_phone_sort: { fr: 'Trier', en: 'Sort' },
+  inv_phone_sort_id_desc: { fr: 'N° récents', en: 'Newest no.' },
+  inv_phone_sort_id_asc: { fr: 'N° anciens', en: 'Oldest no.' },
+  inv_phone_sort_title: { fr: 'Titre A→Z', en: 'Title A→Z' },
+  inv_phone_sort_year_desc: { fr: 'Année récente', en: 'Latest year' },
+  inv_phone_sort_year_asc: { fr: 'Année ancienne', en: 'Earliest year' },
+  inv_phone_sort_state: { fr: 'État', en: 'State' },
+  inv_phone_select: { fr: 'Sélectionner', en: 'Select' },
+  inv_phone_select_all_fmt: { fr: 'Tout ({n})', en: 'All ({n})' },
+  inv_phone_select_end: { fr: 'Fin de la sélection', en: 'End selection' },
+  inv_phone_trash: { fr: 'Corbeille', en: 'Trash' },
+  inv_phone_hold_hint: { fr: 'Appui long sur une ligne : sélection', en: 'Long press a row to select' },
+  // Suivi
+  suivi_phone_search_ph: { fr: 'Dossier, contact, lieu', en: 'Project, contact, place' },
+  suivi_phone_count_fmt: { fr: '{n} dossiers', en: '{n} projects' },
+  suivi_phone_status: { fr: 'Statut', en: 'Status' },
+  suivi_phone_type: { fr: 'Type', en: 'Type' },
+  suivi_phone_due: { fr: 'Échéance', en: 'Due' },
+  suivi_phone_due_late: { fr: 'En retard', en: 'Overdue' },
+  suivi_phone_due_week: { fr: 'Cette semaine', en: 'This week' },
+  suivi_phone_due_month: { fr: 'Ce mois', en: 'This month' },
+  suivi_phone_due_none: { fr: 'Sans date', en: 'No date' },
+  suivi_phone_next_none: { fr: 'Aucune étape ouverte', en: 'No open step' },
+  suivi_phone_reminders: { fr: 'Rappels', en: 'Reminders' },
+  suivi_phone_reminders_more_fmt: { fr: '+ {n} rappels', en: '+ {n} reminders' },
+  suivi_phone_reminders_fewer: { fr: 'Moins de rappels', en: 'Fewer reminders' },
+  suivi_phone_reminder_done: { fr: 'Rappel lu', en: 'Mark reminder read' },
+  suivi_phone_calendar: { fr: 'Calendrier du mois', en: 'Month calendar' },
+  suivi_phone_prev_month: { fr: 'Mois précédent', en: 'Previous month' },
+  suivi_phone_next_month: { fr: 'Mois suivant', en: 'Next month' },
+  suivi_phone_month_empty: { fr: 'Rien ce mois-ci', en: 'Nothing this month' },
+  suivi_phone_new: { fr: 'Nouveau dossier', en: 'New project' },
+  suivi_phone_steps: { fr: 'Étapes', en: 'Steps' },
+  suivi_phone_links: { fr: 'Liens', en: 'Links' },
+})

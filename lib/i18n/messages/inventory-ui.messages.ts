@@ -8,7 +8,6 @@ export const inventoryUiMessages = defineMessages({
   },
   cur_dock_actions: { fr: 'Actions', en: 'Actions' },
   cur_dock_actions_title: { fr: 'Actions sur la sélection', en: 'Actions on the selection' },
-  inv_phone_tools: { fr: 'Filtres & vues', en: 'Filters & views' },
   inv_col_location: {
     fr: 'Emplacement',
     en: 'Location',

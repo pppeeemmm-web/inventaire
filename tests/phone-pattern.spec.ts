@@ -96,4 +96,31 @@ test.describe('Phone pattern guard', () => {
       await expect(page.getByTestId('atelier-stock-editor')).toBeVisible()
     }
   })
+
+  for (const [tab, root, filters, rowPrefix, sheet] of [
+    ['inventory', 'inventory-phone', 'inventory-phone-toolbar-filters', 'inventory-phone-row-', 'work-drawer-overlay'],
+    ['pipeline', 'pipeline-phone', 'pipeline-phone-toolbar-filters', 'pipeline-phone-row-', 'pipeline-phone-dossier'],
+  ] as const) {
+    test(`${tab}: 44 px taps, 360 px fit, filter sheet, a row opens`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 })
+      await page.goto(`/atelier/${tab}`, { waitUntil: 'domcontentloaded' })
+      await expect(page.getByTestId(root)).toBeVisible({ timeout: 45_000 })
+      await page.waitForTimeout(1000)
+      expect(await phoneProblems(page)).toEqual([])
+      const small = await page.getByTestId(root).evaluate((el) =>
+        Array.from(el.querySelectorAll('button, a, input:not([type="checkbox"])'))
+          .map((x) => x.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0 && r.top < window.innerHeight && r.height < 44)
+          .length)
+      expect(small).toBe(0)
+      await page.getByTestId(filters).click()
+      await expect(page.getByTestId(`${root}-filters`)).toBeVisible()
+      await page.keyboard.press('Escape')
+      const first = page.locator(`[data-testid^="${rowPrefix}"]`).first()
+      if (await first.count()) {
+        await (tab === 'inventory' ? first.locator('button').first() : first).click()
+        await expect(page.getByTestId(sheet)).toBeVisible()
+      }
+    })
+  }
 })

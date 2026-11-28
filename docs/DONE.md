@@ -2,6 +2,11 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-28 (6) — Œuvres + Suivi on the phone (Pem « Build with additions »)
+
+- Œuvres phone face (`InventoryPhone.tsx`): shared search / chips toolbar, « Filtres » sheet (État, Thème, Groupe, Période, Lieu, Source, Couleur, Trier; sections fold), « n sur N » (+ « m chargées » while partial), rows or 3-column grid in pages of 40, long press → selection row (Tout / Source / Corbeille with undo) above the shell's dock, « prêt à diffuser » box, loupe, `?work=` → the card. Old phone filter bar removed. Not added: « Technique » / « À compléter » chips (Pem not asked).
+- Suivi phone face (`PipelinePhone.tsx`, replaces `PipelineMobilePulse`): reminders (two, then « + n »), dossiers by next open step, search + Statut / Échéance / Type sheet, dossier sheet (statut, étapes, ignorer le retard, liens, notes, Modifier), « … » → month list. Desk toolbar lost its phone branch. Checked in Pem's Chrome at 390 / 360 px; phone guard + pipeline specs pass (`--workers=1`).
+
 ## 2026-11-28 (5) — desk batch (Pem « GO 1–8 »)
 
 - Journal: each added work is a moment « Œuvre ajoutée » (database trigger at creation, linked to the work, nouvelle / retrouvée read from the work), one card per day apart from « modifiées »; one-off for the 5 works since 12 Nov — `moment_work_added.sql` live on Pem's « Apply works added » after the throwaway proof; seen live on the phone day of 24 Nov (« Œuvres ajoutées · 3 »).
