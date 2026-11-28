@@ -67,8 +67,7 @@ Checks
 
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
-- [ ] **Works in boxes:** one « where is it » read for the work card, Œuvres list, reports and Carte; the stage rule keeps a box; `home_place_id` cleared by the other writers — then switch on « Ranger » / « Sortir » (`SCAN_STORE_LIVE`) → [WorksInBoxes](./design/2026-11-28/WorksInBoxes.md)
-- [ ] « ⏳ n en attente » badge in the hub menu for scans waiting on the phone.
+- [ ] First real « Ranger » / « Sortir » of a work Pem names, with Pem watching (works in boxes is live).
 - [ ] **Active studios:** active from / until, an address becomes a studio for a residency (admin only); Tooreeney / Waterford are former rental studios with past links → [QrLabels §11](./design/2026-11-28/QrLabels.md)
 - [ ] **Offline ramp-up for the hub** — its own design.
 - [ ] **Reverse pricing:** from the net wanted after discount, commission, taxes and costs back to the list price per channel; the wholesale price falls out of it (needs your inputs, §2) → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)

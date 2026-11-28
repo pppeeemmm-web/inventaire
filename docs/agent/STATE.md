@@ -83,13 +83,13 @@ Rewritten by the lead 2026-11-29 from `origin/main` (all of 28–29/11 is pushed
   tick, a statut change) · Editions incl. EA / HC / EI / BAT (try: mark a real edition, a run, sell one copy) · QR labels
   for places (print a sheet, scan a box).
 - **« Compléter » pass:** landed `d3466ec` + docs, **committed locally, not pushed** — first real save not tried.
-- **Works in boxes:** built in session build-works-in-boxes, uncommitted; waits for Pem's written OK there to apply
-  `works_in_boxes.sql`, then the lead lands it (« Ranger » / « Sortir » switch on).
+- **Works in boxes:** landed `3f5e82e` (SQL live), **committed locally, not pushed**. Pem: the first real « Ranger » / « Sortir » on a work he names.
 - **Designs waiting on Pem:** Laboratoire → private network of nodes (`TechniqueBook.md` in worktree
   laboratoire-book, 10 questions) · unknown `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own
   batch) · flow streams (Pem 28/11: creative / business / operations as parallel timelines; double tap → input with
   forks, long press → sliding cards; link grammar) — to write up as a design note.
-- **Research (outside the app):** Thyssen 53 works → `Art dbesearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
+- **Research (outside the app):** Thyssen 53 works → `Art db
+esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
   Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.
 - **Next batch (Pem 28/11, fresh session):** the 5 data-safety edge cases, stress-test leftovers, small fixes, 375 px
   guard, « c. » dates + provenance (design first), TODO / MasterPlan / README / CLAUDE.md tidy. People CRM extras

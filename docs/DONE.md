@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Works in boxes (Pem « apply works_in_boxes.sql »)
+
+- One « where is it » read for a work stored in a studio box (`3f5e82e`): work card (+ « sorti de … »), « Lieu » picker, Œuvres list column / sort / export, reports, Carte; Équipement « Sorties »; ☰ « ⏳ n en attente » for scans held on the phone; place moves in version history and the Journal; « Ranger » / « Sortir » switched on. SQL live: `works_in_boxes.sql` (the stage rule keeps a box; « sorti de » cleared by every other writer). Rebase conflicts with editions (two column lists) resolved by the lead.
+
 ## 2026-11-29 — « Compléter » pass (Pem « OK », replaces the measuring pass)
 
 - One phone pass for the works missing a field (`d3466ec`): the Overview's « Santé des données » counts are asked of the database (titre 877, année 554, dimensions 356, support 72, technique 64, adresse 2, photo 1, lieu 0 on 29/11); on the phone a line (Titre, Année, Dimensions, Technique, Support) opens `/atelier/complete?field=…`, one work at a time through `saveWork`. The year pass is its « Année » mode (`/atelier/year-pass` redirects; `YearPassClient` and `setWorkYear` deleted on Pem's « Land the Compléter pass »). Not yet saved for real in a check.

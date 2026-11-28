@@ -7,6 +7,11 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_works_in_boxes_t: { fr: 'Œuvres rangées', en: 'Works in boxes' },
+  wn_works_in_boxes_d: {
+    fr: 'Une œuvre rangée dans une boîte de l’atelier dit où elle est partout : fiche (avec « sorti de … »), liste des œuvres, rapports, carte. Le Scanner range et sort les œuvres ; l’Équipement montre les sorties ; le menu ☰ montre les scans en attente sur le téléphone.',
+    en: 'A work stored in a studio box says where it is everywhere: work card (with « out of … »), works list, reports, map. The Scanner stores and takes out works; Équipement lists the ones taken out; the ☰ menu shows scans waiting on the phone.',
+  },
   wn_complete_pass_t: { fr: 'Compléter : une œuvre à la fois', en: 'Complete: one work at a time' },
   wn_complete_pass_d: {
     fr: 'Sur le téléphone, Vue d’ensemble → Santé des données : touchez Dimensions, Année, Technique, Support ou Titre — chaque œuvre arrive avec son image, vous tapez la valeur, « Je ne sais pas » passe à la suivante. La passe des années en fait partie. Les chiffres de « Santé des données » sont maintenant comptés par la base.',
