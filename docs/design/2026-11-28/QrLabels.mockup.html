@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Étiquettes QR — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; --ko:#a33a2a; --mid:#b07a12; --ok:#3d7a3d; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --ko:#e0735f; --mid:#e0b04a; --ok:#6fb26f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 16px 100px; }
+  .note { font-size: 13px; color: var(--tx3); margin: 0 0 10px; }
+  nav.tabs { display:flex; flex-wrap:wrap; gap:6px; margin: 6px 0 14px; }
+  nav.tabs button { flex:1 1 30%; border:1px solid var(--bd); background:var(--bg1); color:var(--tx); border-radius:20px; min-height:44px; padding:0 12px; font:inherit; font-size:14px; cursor:pointer; }
+  nav.tabs button[aria-pressed="true"] { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--bg1)); }
+  section.view { display:none; } section.view.on { display:block; }
+  .path { display:flex; flex-wrap:wrap; gap:2px 4px; font-size:13px; color:var(--tx3); align-items:center; }
+  .path a { color:inherit; text-decoration:none; min-height:32px; display:inline-flex; align-items:center; }
+  .path .last { color:var(--tx); font-weight:600; }
+  h1 { font-size: 20px; margin: 2px 0 6px; } h2 { font-size: 14px; margin: 18px 0 6px; color: var(--tx3); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .codebar { display:flex; align-items:center; gap:10px; margin: 6px 0 4px; }
+  .bigcode { font: 700 26px/1 ui-monospace, Menlo, monospace; letter-spacing:.04em; border:2px solid var(--tx); border-radius:8px; padding:6px 10px; }
+  .btn { border:1px solid var(--bd); background:var(--bg1); color:var(--tx); border-radius:10px; min-height:44px; padding:0 14px; font:inherit; cursor:pointer; }
+  .btn.pri { background:var(--ac); border-color:var(--ac); color:#fff; font-weight:600; }
+  .warn { font-size:13px; color:var(--mid); }
+  .row { display:flex; align-items:center; gap:10px; min-height: 52px; padding: 6px 10px; background: var(--bg1); border:1px solid var(--bd); border-radius: 10px; margin: 6px 0; }
+  .ph { width: 40px; height: 40px; border-radius: 8px; background: color-mix(in srgb, var(--bd) 70%, var(--bg)); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size: 18px; }
+  .grow { flex:1; min-width:0; } .sub { font-size: 12px; color: var(--tx3); }
+  .code { font: 12px ui-monospace, Menlo, monospace; color: var(--tx3); border:1px solid var(--bd); border-radius: 6px; padding: 1px 6px; }
+  .st { font-size: 12px; font-weight: 600; } .bon { color: var(--ok); } .rep { color: var(--mid); }
+  .thumbs { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; }
+  .thumbs div { aspect-ratio:1; border-radius:6px; background: color-mix(in srgb, var(--bd) 70%, var(--bg)); font-size:11px; color:var(--tx3); display:flex; align-items:flex-end; padding:3px; }
+  .bar { position: fixed; left:0; right:0; bottom:0; display:flex; gap:8px; justify-content:center; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: var(--bg1); border-top:1px solid var(--bd); }
+  .bar .btn { flex:1; max-width: 220px; }
+  .sheet { background:var(--bg1); border:1px solid var(--bd); border-radius:14px; padding:14px; margin-top:10px; }
+  .sheet label { display:block; font-size:13px; color:var(--tx3); margin: 10px 0 4px; }
+  .sheet input, .sheet select { width:100%; min-height:44px; border:1px solid var(--bd); border-radius:10px; padding:0 10px; font:inherit; background:var(--bg); color:var(--tx); }
+  .seg { display:flex; gap:6px; } .seg .btn { flex:1; } .seg .btn[aria-pressed="true"] { border-color:var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--bg1)); }
+  /* iOS camera banner */
+  .cam { position:relative; border-radius:14px; overflow:hidden; background:#2a2722; height: 340px; display:flex; align-items:center; justify-content:center; }
+  .cam .lbl { width: 200px; background:#fff; color:#111; border-radius:4px; padding:8px; display:flex; gap:8px; transform: rotate(-4deg); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+  .cam .banner { position:absolute; top:12px; left:12px; right:12px; background: rgba(250,250,250,.92); color:#111; border-radius:12px; padding:8px 12px; font-size:13px; }
+  /* A4 label sheet (J8160 / L7160: 3 × 7, 63.5 × 38.1 mm) drawn at 1 mm = 2.1 px */
+  .a4 { width: 441px; height: 624px; background:#fff; position:relative; margin: 8px auto; box-shadow: 0 2px 10px rgba(0,0,0,.2); transform-origin: top left; }
+  .a4wrap { width: 100%; overflow: hidden; }
+  .lab { position:absolute; width: 133px; height: 80px; border: 1px dashed #ccc; border-radius: 5px; color:#111; padding: 5px; }
+  .lab .c, .lab .n, .lab .p { max-width: 58px; overflow-wrap: anywhere; }
+  .lab .c { font: 700 11px/1.05 ui-monospace, Menlo, monospace; letter-spacing:.02em; }
+  .lab .n { font-size: 9px; font-weight: 600; margin-top: 3px; } .lab .p { font-size: 7px; color:#555; margin-top: 2px; }
+  .lab .q { position:absolute; right: 5px; top: 9px; width: 61px; height: 61px; }
+  .lab .u { position:absolute; left: 5px; bottom: 3px; font-size: 6px; color:#777; }
+  .lab.used { background: repeating-linear-gradient(45deg,#f3f3f3,#f3f3f3 6px,#fff 6px,#fff 12px); border-style: solid; }
+  .lab.used span { font-size:10px; color:#999; }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">Maquette — téléphone 375 px, lieux et objets inventés. Les deux QR de la feuille sont de vrais QR (adresse live, id inventé) : l'appareil photo d'un iPhone les lit sur l'écran.</p>
+  <nav class="tabs" aria-label="Écrans">
+    <button aria-pressed="true" data-v="v1">1 · Ajouter</button>
+    <button aria-pressed="false" data-v="v2">2 · Imprimer</button>
+    <button aria-pressed="false" data-v="v3">3 · Feuille</button>
+    <button aria-pressed="false" data-v="v4">4 · Scanner</button>
+    <button aria-pressed="false" data-v="v5">5 · Le lieu</button>
+    <button aria-pressed="false" data-v="v6">6 · Ranger</button>
+  </nav>
+
+  <!-- 1 · Add a place, code suggested -->
+  <section class="view on" id="v1">
+    <div class="path"><a href="#">Équipement</a> › <span class="last">Marseille</span></div>
+    <div class="codebar"><span class="bigcode">MRS</span><button class="btn">🏷️ Étiquette</button></div>
+    <p class="warn">Code proposé à la première impression — modifiable.</p>
+    <h2>Dans ce lieu</h2>
+    <div class="row"><div class="ph">▦</div><div class="grow">Coin broyage<div class="sub">zone · 1 lieu · 0 objet</div></div><span class="code">MRS-1</span></div>
+    <div class="sheet">
+      <strong>+ Lieu dans Coin broyage</strong>
+      <label>Sorte</label>
+      <div class="seg"><button class="btn">Zone</button><button class="btn" aria-pressed="true">Meuble</button><button class="btn">Boîte</button></div>
+      <label for="nm">Nom</label><input id="nm" value="Étagère 3">
+      <label for="cd">Code (proposé : le suivant sous MRS-1)</label><input id="cd" value="MRS-1-3" style="font-family:ui-monospace,Menlo,monospace;font-weight:700">
+      <p class="sub">Majuscules, chiffres, tirets ; commence par une lettre. « MRS-1-3 » est libre.</p>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1">Annuler</button><button class="btn pri" style="flex:1">Ajouter</button></div>
+    </div>
+  </section>
+
+  <!-- 2 · Print sheet -->
+  <section class="view" id="v2">
+    <div class="path"><a href="#">Marseille</a> › <a href="#">Coin broyage</a> › <span class="last">Étagère 3</span></div>
+    <h1>Imprimer les étiquettes</h1>
+    <div class="sheet">
+      <label>Quoi</label>
+      <div class="seg"><button class="btn">Ce lieu</button><button class="btn" aria-pressed="true">Et tout ce qu'il contient (2)</button></div>
+      <label for="pr">Feuille A4</label>
+      <select id="pr"><option>3 × 7 · 63,5 × 38 mm — Avery J8160 (laser : L7160)</option></select>
+      <label for="st">Première étiquette libre sur la feuille</label><input id="st" type="number" value="3" min="1" max="21">
+      <p class="sub">Les étiquettes 1 et 2 sont déjà utilisées : la feuille commence à la 3ᵉ.</p>
+      <div style="margin-top:12px"><button class="btn pri" style="width:100%">Créer le PDF</button></div>
+      <p class="sub" style="margin-top:8px">Sur le téléphone : le PDF s'ouvre dans « Partager » → AirPrint, ou l'envoyer au PC.</p>
+    </div>
+  </section>
+
+  <!-- 3 · The A4 sheet -->
+  <section class="view" id="v3">
+    <p class="note">Une seule feuille : Avery J8160 (jet d'encre ; laser : L7160), 3 × 7 = 21 étiquettes 63,5 × 38 mm. Étiquettes 3 et 4 imprimées, 1–2 déjà prises. QR 29 mm → lisible à ~30 cm.</p>
+    <div class="a4wrap"><div class="a4" id="a4">
+      <div class="lab used" style="left:15px;top:32px"><span>prise</span></div>
+      <div class="lab used" style="left:154px;top:32px"><span>prise</span></div>
+      <div class="lab" style="left:293px;top:32px">
+        <div class="c">MRS-1-3</div><div class="n">Étagère 3</div><div class="p">Marseille › Coin broyage</div>
+        <div class="q"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M0 0.5h7m1 0h1m1 0h2m1 0h1m2 0h5m2 0h1m2 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m1 0h1m1 0h4m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h1m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m4 0h1m1 0h2m5 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m4 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h5m4 0h2m1 0h1m2 0h2M0 8.5h1m1 0h2m1 0h3m3 0h1m4 0h6m2 0h1m1 0h1m2 0h1m1 0h2M0 9.5h2m2 0h1m4 0h2m1 0h1m3 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1M2 10.5h2m2 0h1m2 0h3m2 0h1m1 0h2m5 0h1m1 0h1m1 0h3m1 0h2M0 11.5h1m3 0h2m1 0h2m4 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1M5 12.5h3m1 0h2m1 0h1m2 0h1m2 0h2m1 0h1m1 0h3m1 0h3m1 0h1M2 13.5h2m6 0h4m2 0h3m3 0h1m1 0h2m5 0h1M0 14.5h1m2 0h1m1 0h4m2 0h2m2 0h3m8 0h1m2 0h1M0 15.5h4m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m2 0h4m2 0h3m1 0h2M0 16.5h1m2 0h2m1 0h2m2 0h1m3 0h2m2 0h5m2 0h2m1 0h3M0 17.5h1m3 0h2m1 0h2m5 0h2m1 0h1m2 0h2m1 0h1m2 0h1m1 0h2m2 0h1M0 18.5h1m1 0h1m1 0h5m1 0h2m2 0h2m1 0h1m2 0h1m1 0h1m4 0h2m1 0h2M1 19.5h2m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h2M4 20.5h4m3 0h3m1 0h1m2 0h3m4 0h1m1 0h1m1 0h3M0 21.5h1m2 0h2m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1M3 22.5h1m2 0h2m3 0h1m1 0h1m2 0h2m5 0h1m1 0h3m1 0h1m1 0h2M1 23.5h3m1 0h1m4 0h1m3 0h1m1 0h1m2 0h1m2 0h1m3 0h4M0 24.5h1m1 0h1m1 0h4m2 0h3m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5m3 0h1M8 25.5h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m3 0h2M0 26.5h7m1 0h1m1 0h1m1 0h2m2 0h1m2 0h2m1 0h3m1 0h1m1 0h1M0 27.5h1m5 0h1m1 0h3m2 0h1m1 0h1m4 0h5m3 0h5M0 28.5h1m1 0h3m1 0h1m2 0h5m3 0h1m1 0h2m2 0h6m1 0h2M0 29.5h1m1 0h3m1 0h1m1 0h2m7 0h4m2 0h2m2 0h1m2 0h3M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h7m1 0h2M0 31.5h1m5 0h1m2 0h1m3 0h7m2 0h1m2 0h1m1 0h2m3 0h1M0 32.5h7m1 0h1m2 0h2m2 0h1m1 0h2m2 0h1m4 0h1m1 0h1m1 0h1"/></svg>
+</div><div class="u">thepemworkshop.com</div>
+      </div>
+      <div class="lab" style="left:15px;top:112px">
+        <div class="c">MRS-1-3-1</div><div class="n">Boîte · Pinceaux</div><div class="p">Marseille › Coin broyage › Étagère 3</div>
+        <div class="q"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M0 0.5h7m1 0h1m5 0h1m3 0h1m3 0h1m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h3m1 0h3m2 0h2m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m2 0h3m2 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h3m1 0h3m1 0h3m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 7.5h2m1 0h1m1 0h1m3 0h1m4 0h2M0 8.5h1m1 0h1m3 0h2m1 0h1m1 0h2m1 0h3m2 0h1m3 0h1m3 0h1m2 0h1m1 0h1M1 9.5h1m1 0h2m5 0h1m4 0h2m1 0h3m2 0h2m1 0h1m2 0h1m2 0h1M2 10.5h1m1 0h4m1 0h7m1 0h3m1 0h4m4 0h2m1 0h1M4 11.5h2m2 0h1m5 0h2m2 0h3m1 0h8M2 12.5h2m1 0h2m1 0h1m2 0h1m1 0h6m1 0h3m1 0h1m1 0h2m4 0h1M2 13.5h1m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h5m2 0h1m1 0h2M3 14.5h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1M1 15.5h3m1 0h1m1 0h1m4 0h1m2 0h2m1 0h3m1 0h1m1 0h3m2 0h1M1 16.5h2m3 0h2m1 0h1m1 0h4m1 0h1m3 0h1m3 0h1m1 0h2m1 0h1m1 0h1M1 17.5h1m2 0h2m2 0h1m1 0h1m2 0h5m1 0h5m1 0h2m2 0h1m1 0h2M1 18.5h1m3 0h2m2 0h2m2 0h4m2 0h1m3 0h1m1 0h3m1 0h2m1 0h1M0 19.5h2m2 0h2m3 0h2m4 0h3m1 0h3m1 0h2m3 0h2m1 0h1M2 20.5h3m1 0h4m2 0h2m3 0h1m1 0h1m1 0h1m1 0h4m4 0h2M4 21.5h2m3 0h2m1 0h2m3 0h1m8 0h2m1 0h2m1 0h1M0 22.5h2m2 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h4m1 0h1m1 0h3m1 0h1M2 23.5h1m1 0h2m1 0h1m5 0h2m10 0h3m1 0h1m1 0h1M0 24.5h2m4 0h1m1 0h1m2 0h6m2 0h1m3 0h7m1 0h1M8 25.5h1m4 0h3m3 0h2m2 0h2m3 0h1m3 0h1M0 26.5h7m1 0h2m1 0h1m2 0h6m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 27.5h1m5 0h1m3 0h1m1 0h2m4 0h1m1 0h1m1 0h3m3 0h2m1 0h2M0 28.5h1m1 0h3m1 0h1m2 0h3m2 0h5m1 0h9M0 29.5h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h3m1 0h1m1 0h4m1 0h2m1 0h1m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h1m3 0h2m2 0h1m2 0h2m1 0h3M0 31.5h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h5M0 32.5h7m1 0h2m1 0h1m2 0h1m5 0h1m2 0h2m2 0h3m2 0h1"/></svg>
+</div><div class="u">thepemworkshop.com</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4 · iPhone camera -->
+  <section class="view" id="v4">
+    <p class="note">L'app Appareil photo de l'iPhone, ou le scanner de Chrome (appui long sur l'icône Chrome). Le lien s'ouvre dans le navigateur par défaut (Chrome), jamais dans l'icône du hub. Pour rester dans le hub : son propre Scanner (écran 6).</p>
+    <div class="cam">
+      <div class="banner">🧭 <strong>Chrome</strong> — Ouvrir « thepemworkshop.com »</div>
+      <div class="lbl"><div style="flex:1"><div style="font:700 22px ui-monospace,Menlo,monospace">MRS-1-3</div><div style="font-size:11px;margin-top:4px">Étagère 3</div></div><div style="width:64px;height:64px"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M0 0.5h7m1 0h1m1 0h2m1 0h1m2 0h5m2 0h1m2 0h7M0 1.5h1m5 0h1m1 0h1m2 0h3m2 0h1m1 0h1m1 0h4m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h1m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m4 0h1m1 0h2m5 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m4 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h5m4 0h2m1 0h1m2 0h2M0 8.5h1m1 0h2m1 0h3m3 0h1m4 0h6m2 0h1m1 0h1m2 0h1m1 0h2M0 9.5h2m2 0h1m4 0h2m1 0h1m3 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1M2 10.5h2m2 0h1m2 0h3m2 0h1m1 0h2m5 0h1m1 0h1m1 0h3m1 0h2M0 11.5h1m3 0h2m1 0h2m4 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1M5 12.5h3m1 0h2m1 0h1m2 0h1m2 0h2m1 0h1m1 0h3m1 0h3m1 0h1M2 13.5h2m6 0h4m2 0h3m3 0h1m1 0h2m5 0h1M0 14.5h1m2 0h1m1 0h4m2 0h2m2 0h3m8 0h1m2 0h1M0 15.5h4m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m2 0h4m2 0h3m1 0h2M0 16.5h1m2 0h2m1 0h2m2 0h1m3 0h2m2 0h5m2 0h2m1 0h3M0 17.5h1m3 0h2m1 0h2m5 0h2m1 0h1m2 0h2m1 0h1m2 0h1m1 0h2m2 0h1M0 18.5h1m1 0h1m1 0h5m1 0h2m2 0h2m1 0h1m2 0h1m1 0h1m4 0h2m1 0h2M1 19.5h2m2 0h1m2 0h1m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h2M4 20.5h4m3 0h3m1 0h1m2 0h3m4 0h1m1 0h1m1 0h3M0 21.5h1m2 0h2m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1M3 22.5h1m2 0h2m3 0h1m1 0h1m2 0h2m5 0h1m1 0h3m1 0h1m1 0h2M1 23.5h3m1 0h1m4 0h1m3 0h1m1 0h1m2 0h1m2 0h1m3 0h4M0 24.5h1m1 0h1m1 0h4m2 0h3m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5m3 0h1M8 25.5h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m3 0h2M0 26.5h7m1 0h1m1 0h1m1 0h2m2 0h1m2 0h2m1 0h3m1 0h1m1 0h1M0 27.5h1m5 0h1m1 0h3m2 0h1m1 0h1m4 0h5m3 0h5M0 28.5h1m1 0h3m1 0h1m2 0h5m3 0h1m1 0h2m2 0h6m1 0h2M0 29.5h1m1 0h3m1 0h1m1 0h2m7 0h4m2 0h2m2 0h1m2 0h3M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h7m1 0h2M0 31.5h1m5 0h1m2 0h1m3 0h7m2 0h1m2 0h1m1 0h2m3 0h1M0 32.5h7m1 0h1m2 0h2m2 0h1m1 0h2m2 0h1m4 0h1m1 0h1m1 0h1"/></svg>
+</div></div>
+    </div>
+    <p class="sub" style="margin-top:8px">Pas connecté dans ce navigateur → page de connexion, puis retour direct sur l'étagère.</p>
+  </section>
+
+  <!-- 5 · The place page -->
+  <section class="view" id="v5">
+    <div class="path"><a href="#">Marseille</a> › <a href="#">Coin broyage</a> › <span class="last">Étagère 3</span></div>
+    <div class="codebar"><span class="bigcode">MRS-1-3</span><div class="grow"><h1 style="margin:0">Étagère 3</h1><div class="sub">meuble</div></div></div>
+    <div class="seg" style="flex-wrap:wrap;margin-top:8px"><button class="btn" aria-pressed="true">Tout</button><button class="btn">Équipement</button><button class="btn">Matériel</button><button class="btn">Œuvres</button></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><label class="sub" style="display:flex;align-items:center;gap:6px;min-height:44px;flex:1"><input type="checkbox" style="width:22px;height:22px"> avec tout ce qu'il contient</label><button class="btn">⇩ Exporter</button></div>
+    <p class="sub" style="margin:0">Exporter : ce qui est affiché → PDF (feuille du couvercle) ou CSV (assureur, comptable).</p>
+    <h2>Dans ce lieu</h2>
+    <div class="row"><div class="ph">▢</div><div class="grow">Boîte · Pinceaux<div class="sub">6 objets</div></div><span class="code">MRS-1-3-1</span></div>
+    <h2>Équipement &amp; matériel · 4</h2>
+    <div class="row"><div class="ph">⚗︎</div><div class="grow">Molette en verre<div class="sub">Équipement</div></div><span class="st bon">bon</span></div>
+    <div class="row"><div class="ph">⚖︎</div><div class="grow">Balance au centième<div class="sub">Équipement · tâche « recalibrer » 15/12</div></div><span class="st rep">à réparer</span></div>
+    <div class="row"><div class="ph">▭</div><div class="grow">Plaque de verre dépoli<div class="sub">Équipement</div></div><span class="st bon">bon</span></div>
+    <div class="row"><div class="ph">◍</div><div class="grow">Calcite<div class="sub">Pigment · 500 g</div></div></div>
+    <h2>Œuvres ici · 7</h2>
+    <div class="thumbs"><div>#1233</div><div>#1234</div><div>#1241</div><div>#1250</div></div>
+    <p><a href="#" style="color:var(--ac)">Voir les 7 œuvres →</a></p>
+  </section>
+
+  <!-- 6 · Tidy-up session inside the hub, with the phone queue -->
+  <section class="view" id="v6">
+    <p class="note">Scanner du hub › « Ranger ». Le lecteur QR est dans l'app : on reste dans le hub, scan après scan. Ici le réseau est coupé (cave) : les lignes attendent sur le téléphone.</p>
+    <div class="seg"><button class="btn" aria-pressed="true">Ranger</button><button class="btn">Sortir</button></div>
+    <div class="cam" style="height:180px;margin-top:8px"><div class="banner" style="background:rgba(30,30,30,.75);color:#fff">📷 Visez le QR de l'œuvre — bip à chaque lecture</div></div>
+    <div class="row" style="margin-top:10px"><div class="grow"><strong>Ranger dans MRS-1-3</strong><div class="sub">Marseille › Coin broyage › Étagère 3</div></div><span class="code">changer : scanner un lieu</span></div>
+    <div class="row" style="border-color:var(--mid);background:color-mix(in srgb,var(--mid) 10%,var(--bg1))"><div class="grow"><strong>⏳ 3 en attente</strong> — pas de réseau<div class="sub">Gardées sur ce téléphone (Chrome). Envoi automatique au retour du réseau.</div></div></div>
+    <h2>Lignes</h2>
+    <div class="row"><div class="ph">✓</div><div class="grow">#1234 → MRS-1-3<div class="sub">était : Atelier · 14:02 · enregistré</div></div><span class="st bon">enregistré</span></div>
+    <div class="row"><div class="ph">⏳</div><div class="grow">#1241 → MRS-1-3<div class="sub">était : sans emplacement · 14:05</div></div><span class="st rep">en attente</span></div>
+    <div class="row"><div class="ph">⏳</div><div class="grow">#1250 → MRS-1-3<div class="sub">14:05</div></div><span class="st rep">en attente</span></div>
+    <div class="row"><div class="ph">⏳</div><div class="grow">#1233 → MRS-1-3<div class="sub">14:06</div></div><span class="st rep">en attente</span></div>
+    <p class="sub">Au retour du réseau, chaque ligne devient « enregistré », « déjà là » ou « refusé — pourquoi » (ex. « déplacée entre-temps vers TOO-2 par Clara » : un vieux scan n'écrase jamais un déplacement plus récent).</p>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1">Envoyer maintenant</button><button class="btn pri" style="flex:1">Terminer</button></div>
+  </section>
+</main>
+<div class="bar"><button class="btn">🏷️ Étiquette</button><button class="btn pri">＋ Ajouter ici</button></div>
+<script>
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    document.querySelectorAll('section.view').forEach((s) => s.classList.toggle('on', s.id === b.dataset.v)); fit()
+  }))
+  // Fit the A4 drawing to the phone width.
+  const fit = () => { const a = document.getElementById('a4'); const w = a.parentElement.clientWidth; if (!w) return; const k = Math.min(1, w / 441); a.style.transform = `scale(${k})`; a.parentElement.style.height = (624 * k + 16) + 'px' }
+  addEventListener('resize', fit); fit()
+</script>
+</body>
+</html>

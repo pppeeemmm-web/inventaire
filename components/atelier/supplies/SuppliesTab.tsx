@@ -43,6 +43,8 @@ export function SuppliesTab({ contacts }: { contacts: StockContactLike[] }) {
     const next = new URLSearchParams(params.toString())
     if (v === 'stock') next.delete('view'); else next.set('view', v)
     next.delete('order')
+    // A place QR's landing (`/atelier/p/<id>` → `place`, `gone`, `place_missing`) is for that one opening only.
+    next.delete('place'); next.delete('gone'); next.delete('place_missing')
     const qs = next.toString()
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
   }

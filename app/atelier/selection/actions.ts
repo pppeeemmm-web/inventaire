@@ -3,7 +3,7 @@
 // Selection actions — batch edit and export (HTML / PDF).
 // Called from BatchEditModal and ExportModal via useTransition.
 
-import QRCode from 'qrcode'
+import { qrModules } from '@/lib/export/qr-modules'
 import { clampLabelStart, labelLayout, labelPadding, labelPreset, labelSlot, labelText, type LabelPresetId } from '@/lib/export/labels'
 import { workPhysicalBridgeUrl } from '@/lib/atelier/work-physical-bridge-url'
 import {
@@ -1164,13 +1164,6 @@ body{background:#e9e7e3;font-family:'Helvetica Neue',Arial,sans-serif;color:#111
 .i{position:absolute;object-fit:contain}
 @media print{body{background:#fff}.sheet{margin:0}.lb{outline:none}}
 </style></head><body>${pages}</body></html>`
-}
-
-/** QR modules (error correction M) with a 1-module quiet zone inside the square — the label's own
- *  white padding adds the rest. Drawn as vector in both the PDF and the HTML, so it prints sharp. */
-function qrModules(text: string): { n: number; dark: (r: number, c: number) => boolean } {
-  const m = QRCode.create(text, { errorCorrectionLevel: 'M' }).modules
-  return { n: m.size + 2, dark: (r, c) => r >= 1 && c >= 1 && r <= m.size && c <= m.size && m.get(r - 1, c - 1) === 1 }
 }
 
 function qrSvg(text: string): string {

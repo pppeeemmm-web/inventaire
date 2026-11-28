@@ -33,6 +33,7 @@ import { stockUiMessages } from './stock-ui.messages'
 import { phonePatternMessages } from './phone-pattern.messages'
 import { phoneWorksSuiviMessages } from './phone-works-suivi.messages'
 import { equipmentMessages } from './equipment.messages'
+import { qrScanMessages } from './qr-scan.messages'
 import { supplyOrdersMessages } from './supply-orders.messages'
 import { portfolioConfigMessages } from './portfolio-config.messages'
 import { knobsPanelMessages } from './knobs-panel.messages'
@@ -126,6 +127,7 @@ export const featureMessages = {
   ...phonePatternMessages,
   ...phoneWorksSuiviMessages,
   ...equipmentMessages,
+  ...qrScanMessages,
   ...supplyOrdersMessages,
   ...portfolioConfigMessages,
   ...knobsPanelMessages,

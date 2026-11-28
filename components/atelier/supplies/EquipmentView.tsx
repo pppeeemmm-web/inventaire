@@ -12,19 +12,66 @@ import {
   addStudioPlace, closePcProposal, listEquipment, listPcProposals, saveStockItem, sendWalkToPc, setStockItemPhoto,
   type EquipmentCondition, type EquipmentItem, type PcProposal, type StudioKind, type StudioPlace,
 } from '@/app/atelier/(portal)/stock/equipment-actions'
+import {
+  buildPlaceLabels, exportPlaceList, listPlaceWorks, setPlaceCode, type ExportKind, type PlaceWork,
+} from '@/app/atelier/(portal)/stock/place-actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { splitSpokenList } from '@/lib/equipment-lines'
+import { useSearchParams } from 'next/navigation'
 
 /** The « Sans lieu » node: Équipement lines not placed yet. */
 const UNPLACED = -1
 const CONDITIONS: EquipmentCondition[] = ['bon', 'a_reparer', 'hors_service', 'prete']
 const CHILD_KINDS: Exclude<StudioKind, 'studio'>[] = ['zone', 'furniture', 'container']
 const field = { width: '100%', minHeight: 44, fontSize: 16, padding: '8px 10px', border: '1px solid var(--bd)', borderRadius: 8, background: 'var(--bg0)', color: 'var(--tx)' } as const
+const codeField = { ...field, fontFamily: 'ui-monospace, Menlo, monospace', fontWeight: 700, textTransform: 'uppercase' } as const
+const CODE_RE = /^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/
+const WORKS_PAGE = 24
+/** One sheet for all place labels (QrLabels.md §8): Avery J8160 / L7160, 3 × 7. */
+const LABELS_PER_SHEET = 21
 
 type Draft = { id: number | null; readUpdatedAt: string | null; name: string; condition: EquipmentCondition | null; year: string; placeId: number | null; notes: string }
 type Proposed = { name: string; quantity: number; keep: boolean }
-const ERR_CODES = new Set(['auth', 'forbidden', 'bad_field', 'not_found', 'db', 'empty', 'already', 'unchanged', 'too_large', 'invalid_format', 'upload', 'stale'])
+type Show = 'all' | 'equipment' | 'material' | 'works'
+const ERR_CODES = new Set(['auth', 'forbidden', 'bad_field', 'not_found', 'db', 'empty', 'already', 'unchanged', 'too_large', 'invalid_format', 'upload', 'stale', 'code_taken', 'bad_code'])
+
+const normCode = (s: string) => s.trim().toUpperCase().replace(/\s+/g, '-')
+
+/** The code proposed under a parent: its code + the next free number (« MRS-1 » → « MRS-1-3 »); '' when it has none. */
+function suggestCode(places: StudioPlace[], parentId: number): string {
+  const parent = places.find((p) => p.id === parentId)
+  if (!parent?.code) return ''
+  const prefix = `${parent.code}-`
+  let max = 0
+  for (const c of places) {
+    if (c.parent_id !== parentId || !c.code?.startsWith(prefix)) continue
+    const n = Number(c.code.slice(prefix.length))
+    if (Number.isInteger(n) && n > max) max = n
+  }
+  let next = max + 1
+  while (places.some((p) => p.code === `${prefix}${next}`)) next++
+  return `${prefix}${next}`
+}
+
+/** A studio with no code yet proposes the first three letters of its name (Pem picks MRS / TOO / WAT once). */
+function studioCodeProposal(name: string): string {
+  return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)
+}
+
+function download(content: string, mime: string, filename: string, base64: boolean) {
+  const blob = base64
+    ? new Blob([Uint8Array.from(atob(content), (c) => c.charCodeAt(0))], { type: mime })
+    : new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
 
 /**
  * Équipement (Equipment.md steps 3–4): the studio tree, what sits where, one item's card, and the voice walk —
@@ -34,12 +81,41 @@ const ERR_CODES = new Set(['auth', 'forbidden', 'bad_field', 'not_found', 'db', 
  */
 export function EquipmentView() {
   const { t, lang } = useI18n()
+  const params = useSearchParams()
   const [places, setPlaces] = useState<StudioPlace[]>([])
   const [items, setItems] = useState<EquipmentItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [here, setHere] = useState<number | null>(null)
+  // A place QR (`/atelier/p/<id>`) opens the view at that place; an archived one lands on its parent with a line.
+  const [here, setHere] = useState<number | null>(() => {
+    const n = Number(params.get('place'))
+    return Number.isInteger(n) && n > 0 ? n : null
+  })
+  const [goneNote, setGoneNote] = useState<string | null>(() => {
+    const gone = params.get('gone')
+    if (gone) return t('eq_place_gone').replace('{name}', gone)
+    const missing = params.get('place_missing')
+    return missing ? t('eq_place_missing').replace('{ref}', missing) : null
+  })
+  // Another QR opened while this view is already on screen: follow it (the state above reads the address once).
+  const qrKey = `${params.get('place') ?? ''}|${params.get('gone') ?? ''}|${params.get('place_missing') ?? ''}`
+  const seenQr = useRef(qrKey)
+  useEffect(() => {
+    if (seenQr.current === qrKey) return
+    seenQr.current = qrKey
+    const [place, gone, missing] = qrKey.split('|')
+    const n = Number(place)
+    if (Number.isInteger(n) && n > 0) setHere(n)
+    setGoneNote(gone ? t('eq_place_gone').replace('{name}', gone) : missing ? t('eq_place_missing').replace('{ref}', missing) : null)
+  }, [qrKey, t])
+  const [show, setShow] = useState<Show>('all')
+  const [deep, setDeep] = useState(false)
+  const [works, setWorks] = useState<{ placeId: number; deep: boolean; rows: PlaceWork[]; total: number } | null>(null)
+  const [worksBusy, setWorksBusy] = useState(false)
+  const [codeEdit, setCodeEdit] = useState<{ id: number; value: string } | null>(null)
+  const [labels, setLabels] = useState<{ withContents: boolean; start: number } | null>(null)
+  const [exporting, setExporting] = useState<ExportKind | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [newPlace, setNewPlace] = useState<{ name: string; kind: Exclude<StudioKind, 'studio'> } | null>(null)
+  const [newPlace, setNewPlace] = useState<{ name: string; kind: Exclude<StudioKind, 'studio'>; code: string } | null>(null)
   const [walk, setWalk] = useState<{ text: string; listening: boolean; proposed: Proposed[] | null } | null>(null)
   const [busy, setBusy] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
@@ -69,7 +145,21 @@ export function EquipmentView() {
   const children = here == null ? roots : here === UNPLACED ? [] : places.filter((p) => p.parent_id === here)
   // A line whose place is gone from the tree (archived) counts as « Sans lieu », so it never disappears.
   const isUnplaced = (i: EquipmentItem) => i.place_id == null || !byId.has(i.place_id)
-  const hereItems = here == null ? [] : items.filter((i) => (here === UNPLACED ? isUnplaced(i) : i.place_id === here))
+  /** The place and, with « avec tout ce qu'il contient », every place below it. */
+  const scope = useMemo(() => {
+    const s = new Set<number>()
+    if (here == null || here === UNPLACED) return s
+    s.add(here)
+    if (!deep) return s
+    for (let grew = true; grew;) {
+      grew = false
+      for (const p of places) if (p.parent_id != null && s.has(p.parent_id) && !s.has(p.id)) { s.add(p.id); grew = true }
+    }
+    return s
+  }, [here, deep, places])
+  const hereItems = here == null ? [] : here === UNPLACED ? items.filter(isUnplaced) : show === 'works' ? [] : items.filter((i) =>
+    i.place_id != null && scope.has(i.place_id)
+    && (show === 'all' || (show === 'equipment') === (i.category === 'Équipement')))
   const unplacedCount = items.filter(isUnplaced).length
   const current = here != null && here !== UNPLACED ? byId.get(here) : undefined
   const pathLabel = (id: number | null): string => {
@@ -132,12 +222,88 @@ export function EquipmentView() {
 
   const savePlace = async () => {
     if (!newPlace || !newPlace.name.trim() || here == null || here === UNPLACED) return
+    const code = normCode(newPlace.code)
+    if (code && !CODE_RE.test(code)) { toast.error(t('eq_error').replace('{e}', errText('bad_code'))); return }
     setBusy(true)
-    const r = await addStudioPlace(newPlace.name, newPlace.kind, here)
+    const r = await addStudioPlace(newPlace.name, newPlace.kind, here, code || null)
     setBusy(false)
     if ('error' in r) { toast.error(t('eq_error').replace('{e}', errText(r.error))); return }
     setNewPlace(null)
     await load()
+  }
+
+  const openNewPlace = () => {
+    if (here == null || here === UNPLACED) return
+    setNewPlace({ name: '', kind: 'furniture', code: suggestCode(places, here) })
+  }
+
+  const saveCode = async () => {
+    if (!codeEdit) return
+    const code = normCode(codeEdit.value)
+    if (code && !CODE_RE.test(code)) { toast.error(t('eq_error').replace('{e}', errText('bad_code'))); return }
+    setBusy(true)
+    const r = await setPlaceCode(codeEdit.id, code || null)
+    setBusy(false)
+    if ('error' in r) { toast.error(t('eq_error').replace('{e}', errText(r.error))); return }
+    // The label carries the place id, so a stuck label still opens this place; only its printed code is old.
+    if ('ok' in r) toast.success(t('eq_code_saved'))
+    setCodeEdit(null)
+    await load()
+  }
+
+  // Works stored here (or below): first page, then « Plus » (principle 5: pages, the count from the database).
+  const loadWorks = useCallback(async (placeId: number, withBelow: boolean, from: number) => {
+    setWorksBusy(true)
+    const r = await listPlaceWorks(placeId, withBelow, from, WORKS_PAGE)
+    setWorksBusy(false)
+    if ('error' in r) { toast.error(t('eq_load_error').replace('{e}', errText(r.error))); return }
+    setWorks((w) => (from > 0 && w && w.placeId === placeId && w.deep === withBelow
+      ? { ...w, rows: [...w.rows, ...r.rows], total: r.total }
+      : { placeId, deep: withBelow, rows: r.rows, total: r.total }))
+  }, [t, errText])
+  const placeInTree = here != null && here !== UNPLACED && byId.has(here)
+  useEffect(() => {
+    if (!placeInTree || here == null || show === 'equipment' || show === 'material') return
+    void loadWorks(here, deep, 0)
+  }, [placeInTree, here, deep, show, loadWorks])
+
+  /** The places one print covers: the current one, and with its contents every place below it. */
+  const labelPlaces = (withContents: boolean): StudioPlace[] => {
+    if (here == null || here === UNPLACED) return []
+    const ids = new Set([here])
+    for (let grew = withContents; grew;) {
+      grew = false
+      for (const p of places) if (p.parent_id != null && ids.has(p.parent_id) && !ids.has(p.id)) { ids.add(p.id); grew = true }
+    }
+    return places.filter((p) => ids.has(p.id))
+  }
+
+  const printLabels = async () => {
+    if (!labels || here == null || here === UNPLACED) return
+    setBusy(true)
+    const r = await buildPlaceLabels(here, labels.withContents, labels.start)
+    setBusy(false)
+    if ('error' in r) { toast.error(t('eq_error').replace('{e}', errText(r.error))); return }
+    download(r.pdf, 'application/pdf', r.filename, true)
+    toast.success(t('eq_labels_done').replace('{n}', String(r.count)))
+    setLabels(null)
+  }
+
+  const exportList = async (format: 'csv' | 'pdf') => {
+    if (here == null || here === UNPLACED) return
+    const kind: ExportKind = show
+    setExporting(kind)
+    const r = await exportPlaceList({
+      placeId: here, deep, kind, format,
+      labels: {
+        place: t('eq_x_place'), kind: t('eq_x_kind'), name: t('eq_name'), qty: t('eq_x_qty'), state: t('eq_condition'),
+        year: t('eq_x_year'), work: t('eq_show_works'), equipment: t('eq_show_equipment'), material: t('eq_show_material'),
+        untitled: t('eq_x_untitled'), conditions: Object.fromEntries(CONDITIONS.map((c) => [c, condLabel(c)])),
+      },
+    })
+    setExporting(null)
+    if ('error' in r) { toast.error(t('eq_error').replace('{e}', errText(r.error))); return }
+    download(r.content, r.mime, r.filename, r.base64)
   }
 
   const startWalk = async () => {
@@ -247,6 +413,26 @@ export function EquipmentView() {
           {here == null ? t('eq_title_root') : here === UNPLACED ? t('eq_unplaced') : pathLabel(here)}
         </h2>
       </div>
+      {goneNote ? (
+        <p role="status" className="t-mono-sm" style={{ color: 'var(--rust)', margin: '6px 0' }}>
+          {goneNote}{' '}
+          <button type="button" className="btn ghost sm" style={{ minHeight: 32 }} onClick={() => setGoneNote(null)}>{t('eq_ok')}</button>
+        </p>
+      ) : null}
+      {current ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px 0' }}>
+          <button
+            type="button"
+            data-testid="equipment-code"
+            onClick={() => setCodeEdit({ id: current.id, value: current.code ?? (current.kind === 'studio' ? studioCodeProposal(current.name) : suggestCode(places, current.parent_id ?? -1)) })}
+            style={{ minHeight: 44, padding: '4px 10px', border: `2px solid ${current.code ? 'var(--tx)' : 'var(--bd)'}`, borderRadius: 8, background: 'var(--bg0)', color: current.code ? 'var(--tx)' : 'var(--tx3)', font: '700 20px/1 ui-monospace, Menlo, monospace', letterSpacing: '0.03em', cursor: 'pointer' }}
+          >
+            {current.code ?? t('eq_code_none')}
+          </button>
+          <span className="t-mono-sm" style={{ color: 'var(--tx3)', flex: 1, minWidth: 80 }}>{kindLabel(current.kind)}</span>
+          <button type="button" className="btn ghost sm" data-testid="equipment-labels" style={{ minHeight: 44 }} onClick={() => setLabels({ withContents: false, start: 1 })}>{t('eq_labels')}</button>
+        </div>
+      ) : null}
       {pc.length ? (
         <div style={{ margin: '8px 0' }}>
           <PhoneChip label={t('eq_pc_proposed_fmt').replace('{n}', String(pc.filter((p) => p.status === 'done').length))} onClick={() => setPcOpen(true)} testId="equipment-pc-proposed" />
@@ -256,8 +442,25 @@ export function EquipmentView() {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
           <button type="button" className="btn primary sm" data-testid="equipment-say" style={{ minHeight: 44 }} onClick={() => void startWalk()}>{t('eq_say')}</button>
           <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setDraft({ id: null, readUpdatedAt: null, name: '', condition: 'bon', year: '', placeId: inPlace ? here : null, notes: '' })}>{t('eq_add_item')}</button>
-          {inPlace ? <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setNewPlace({ name: '', kind: 'furniture' })}>{t('eq_add_place')}</button> : null}
+          {inPlace ? <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={openNewPlace}>{t('eq_add_place')}</button> : null}
         </div>
+      ) : null}
+      {inPlace ? (
+        <>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '4px 0' }} data-testid="equipment-show">
+            {(['all', 'equipment', 'material', 'works'] as Show[]).map((s) => (
+              <PhoneChip key={s} label={t(`eq_show_${s}` as DictKey)} active={show === s} onClick={() => setShow(s)} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '2px 0 8px' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, flex: 1, minWidth: 0, fontSize: 14, color: 'var(--tx2, var(--tx))' }}>
+              <input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} style={{ width: 22, height: 22, flexShrink: 0 }} />
+              {t('eq_deep')}
+            </label>
+            <button type="button" className="btn ghost sm" disabled={exporting != null} style={{ minHeight: 44 }} onClick={() => void exportList('pdf')}>{t('eq_export_pdf')}</button>
+            <button type="button" className="btn ghost sm" disabled={exporting != null} style={{ minHeight: 44 }} onClick={() => void exportList('csv')}>{t('eq_export_csv')}</button>
+          </div>
+        </>
       ) : null}
 
       {loading ? <p className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('loading')}</p> : null}
@@ -278,7 +481,10 @@ export function EquipmentView() {
               <img src={thumbUrl(it.photo_key) ?? ''} alt="" loading="lazy" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
             ) : undefined}
             title={it.quantity > 1 ? `${it.name} ×${it.quantity}` : it.name}
-            sub={[it.condition ? condLabel(it.condition) : '', it.acquired_on ? it.acquired_on.slice(0, 4) : ''].filter(Boolean).join(' · ')}
+            sub={[
+              deep && it.place_id != null && it.place_id !== here ? (byId.get(it.place_id)?.code ?? byId.get(it.place_id)?.name ?? '') : '',
+              it.condition ? condLabel(it.condition) : '', it.acquired_on ? it.acquired_on.slice(0, 4) : '',
+            ].filter(Boolean).join(' · ')}
             alert={it.condition === 'hors_service' || it.condition === 'a_reparer'}
             value={it.condition && it.condition !== 'bon' ? condLabel(it.condition) : undefined}
             onClick={() => openItem(it)}
@@ -286,7 +492,32 @@ export function EquipmentView() {
           />
         ))}
       </ul>
-      {!loading && here != null && children.length === 0 && hereItems.length === 0 ? <p className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('eq_empty')}</p> : null}
+      {inPlace && (show === 'all' || show === 'works') && works && works.placeId === here && works.deep === deep ? (
+        <section data-testid="equipment-works" style={{ marginTop: 12 }}>
+          <div className="t-eyebrow" style={{ color: 'var(--tx3)', margin: '0 0 6px' }}>{t('eq_works_here').replace('{n}', String(works.total))}</div>
+          {works.rows.length ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 6 }}>
+              {works.rows.map((w) => (
+                <a key={w.id} href={`/atelier/inventory?work=${w.id}`} style={{ display: 'block', textDecoration: 'none', color: 'var(--tx3)' }} title={w.title ?? ''}>
+                  <div style={{ aspectRatio: '1', borderRadius: 6, overflow: 'hidden', background: 'var(--bg1)', border: '1px solid var(--bd)' }}>
+                    {w.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- R2 thumb in a grid; no optimizer by design (see thumbUrl)
+                      <img src={thumbUrl(w.image) ?? ''} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    ) : null}
+                  </div>
+                  <span className="t-mono-sm" style={{ fontSize: 11 }}>#{w.id}{deep && w.placeId !== here ? ` · ${byId.get(w.placeId)?.code ?? ''}` : ''}</span>
+                </a>
+              ))}
+            </div>
+          ) : null}
+          {works.rows.length < works.total ? (
+            <button type="button" className="btn ghost" disabled={worksBusy} style={{ width: '100%', minHeight: 44, marginTop: 8 }} onClick={() => here != null && void loadWorks(here, deep, works.rows.length)}>
+              {t('eq_works_more').replace('{n}', String(works.total - works.rows.length))}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+      {!loading && here != null && children.length === 0 && hereItems.length === 0 && !(works && works.placeId === here && works.total > 0) ? <p className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('eq_empty')}</p> : null}
 
       {draft ? (
         <PhoneSheet
@@ -339,6 +570,47 @@ export function EquipmentView() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
             {CHILD_KINDS.map((k) => <PhoneChip key={k} label={kindLabel(k)} active={newPlace.kind === k} onClick={() => setNewPlace({ ...newPlace, kind: k })} />)}
           </div>
+          <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 12 }}>{t('eq_code')}</label>
+          <input value={newPlace.code} autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder={t('eq_code_ph')} onChange={(e) => setNewPlace({ ...newPlace, code: e.target.value })} style={codeField} data-testid="equipment-new-place-code" />
+          <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '6px 0 0' }}>{newPlace.code ? t('eq_code_rule') : t('eq_code_parent_first')}</p>
+        </PhoneSheet>
+      ) : null}
+
+      {codeEdit ? (
+        <PhoneSheet
+          title={t('eq_code')}
+          onClose={() => setCodeEdit(null)}
+          testId="equipment-code-sheet"
+          footer={<button type="button" className="btn primary" disabled={busy} onClick={() => void saveCode()} style={{ width: '100%', minHeight: 48 }}>{t('eq_save')}</button>}
+        >
+          <input value={codeEdit.value} autoFocus autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder={t('eq_code_ph')} onChange={(e) => setCodeEdit({ ...codeEdit, value: e.target.value })} style={codeField} />
+          <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '8px 0 0' }}>{t('eq_code_rule')}</p>
+          {byId.get(codeEdit.id)?.code ? <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '6px 0 0' }}>{t('eq_code_relabel')}</p> : null}
+        </PhoneSheet>
+      ) : null}
+
+      {labels && current ? (
+        <PhoneSheet
+          title={t('eq_labels_title')}
+          onClose={() => setLabels(null)}
+          testId="equipment-labels-sheet"
+          footer={<button type="button" className="btn primary" disabled={busy} onClick={() => void printLabels()} style={{ width: '100%', minHeight: 48 }}>{busy ? t('eq_labels_making') : t('eq_labels_make')}</button>}
+        >
+          <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('eq_labels_what')}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+            <PhoneChip label={t('eq_labels_this')} active={!labels.withContents} onClick={() => setLabels({ ...labels, withContents: false })} />
+            <PhoneChip label={t('eq_labels_with').replace('{n}', String(labelPlaces(true).length))} active={labels.withContents} onClick={() => setLabels({ ...labels, withContents: true })} />
+          </div>
+          <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '10px 0 0' }}>{t('eq_labels_sheet')}</p>
+          <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 12 }}>{t('eq_labels_start')}</label>
+          <input
+            type="number" inputMode="numeric" min={1} max={LABELS_PER_SHEET} value={labels.start}
+            onChange={(e) => setLabels({ ...labels, start: Math.min(LABELS_PER_SHEET, Math.max(1, Math.floor(Number(e.target.value) || 1))) })}
+            style={{ ...field, width: 120 }}
+          />
+          {labelPlaces(labels.withContents).some((p) => !p.code) ? (
+            <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '10px 0 0' }}>{t('eq_labels_nocode')}</p>
+          ) : null}
         </PhoneSheet>
       ) : null}
 

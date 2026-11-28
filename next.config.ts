@@ -46,7 +46,9 @@ const r2Origin = originOf(process.env.NEXT_PUBLIC_R2_PUBLIC_URL)
 const isDev = process.env.NODE_ENV === 'development'
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  // 'wasm-unsafe-eval': the Scanner's QR reader (ZXing, WebAssembly, served from public/zxing/) — compiles
+  // WebAssembly only, no eval of strings (QrLabels.md §14).
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline' https://unpkg.com",
   "font-src 'self' data:",
   `img-src 'self' data: blob: ${r2Origin} ${supabaseOrigin} https://*.tile.openstreetmap.org https://unpkg.com`,

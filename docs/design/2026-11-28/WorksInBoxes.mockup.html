@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Œuvres rangées — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; --mid:#b07a12; --ko:#a33a2a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --mid:#e0b04a; --ko:#e0735f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 16px 40px; }
+  .note { font-size: 13px; color: var(--tx3); margin: 0 0 10px; }
+  h2 { font-size: 13px; margin: 22px 0 6px; color: var(--tx3); text-transform: uppercase; letter-spacing: .04em; }
+  .card { background: var(--bg1); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; }
+  .row { display:flex; gap:10px; align-items:center; min-height:52px; border-bottom:1px solid var(--bd); padding: 4px 0; }
+  .row:last-child { border-bottom: 0; }
+  .th { width:44px; height:44px; border-radius:6px; background: color-mix(in srgb, var(--bd) 70%, var(--bg)); flex-shrink:0; }
+  .grow { flex:1; min-width:0; } .sub { font-size: 12px; color: var(--tx3); overflow-wrap:break-word; }
+  .sub b, .path b { white-space: nowrap; }
+  .path { display:flex; flex-wrap:wrap; gap:2px 4px; font-size: 14px; }
+  .path b { font-family: ui-monospace, Menlo, monospace; }
+  .out { color: var(--mid); font-size: 13px; }
+  .kv { display:grid; grid-template-columns: 70px minmax(0,1fr); gap: 6px 10px; align-items:start; }
+  .kv .k { font-size: 11px; color: var(--tx3); text-transform: uppercase; letter-spacing: .05em; padding-top: 3px; }
+  select { width:100%; min-height:44px; border:1px solid var(--bd); border-radius:8px; background:var(--bg); color:var(--tx); font:inherit; padding: 0 8px; }
+  .chip { display:inline-block; border:1px solid var(--mid); color: var(--mid); border-radius: 12px; font-size: 11px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">Maquette — téléphone 375 px, œuvres et lieux inventés. Ce qui change : la même phrase « où » partout (liste, fiche, rapports, carte), le chemin jusqu'à la boîte, et « sorti de … ».</p>
+
+  <h2>1 · Liste des œuvres — colonne « Où »</h2>
+  <div class="card">
+    <div class="row"><div class="th"></div><div class="grow">#1234 · Nature morte au bol<div class="sub">Pem · Marseille Atelier › Coin broyage › <b>MRS-1-3</b></div></div></div>
+    <div class="row"><div class="th"></div><div class="grow">#1241 · Étude, bleu<div class="sub">Pem · Tooreeney › <b>TOO-2-1</b></div></div></div>
+    <div class="row"><div class="th"></div><div class="grow">#1250 · Paysage<div class="sub">Pem · Marseille Atelier</div></div></div>
+    <div class="row"><div class="th"></div><div class="grow">#1260 · Portrait<div class="sub">Galerie X · Paris</div></div></div>
+  </div>
+
+  <h2>2 · Fiche de l'œuvre — « Où »</h2>
+  <div class="card kv">
+    <div class="k">Détenteur</div><div>Pem</div>
+    <div class="k">Où</div>
+    <div>
+      <div class="path">Marseille Atelier › Coin broyage › <b>MRS-1-3</b> · Étagère 3</div>
+    </div>
+    <div class="k">Lieu</div>
+    <div>
+      <select aria-label="Lieu">
+        <option>MRS-1-3 · Étagère 3 — actuel</option>
+        <option>Principal — Marseille</option>
+        <option>Atelier — Marseille</option>
+      </select>
+      <div class="sub">Choisir une adresse la sort de la boîte (Pem : « Move it out »).</div>
+    </div>
+  </div>
+
+  <h2>3 · Équipement › MRS-1-3 — œuvres</h2>
+  <div class="card">
+    <div class="sub" style="margin-bottom:6px">ŒUVRES ICI · 7</div>
+    <div class="row"><div class="th"></div><div class="grow">#1233 · #1234 · #1240 … <div class="sub">7 rangées ici</div></div></div>
+    <div class="row"><div class="th"></div><div class="grow">#1250 <span class="chip">sortie</span><div class="sub">depuis le 28/11 — maintenant : Marseille Atelier (haut)</div></div></div>
+  </div>
+
+  <h2>4 · Carte « Œuvres »</h2>
+  <div class="card">
+    <div class="row"><div class="grow">Marseille · 2 œuvres<div class="sub">#1234 (MRS-1-3), #1250 (sortie)</div></div></div>
+    <div class="row"><div class="grow">Tooreeney · 1 œuvre<div class="sub">#1241 (TOO-2-1) — avant : comptée à Marseille par erreur</div></div></div>
+  </div>
+</main>
+</body>
+</html>

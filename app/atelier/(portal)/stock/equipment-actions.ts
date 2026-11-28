@@ -77,16 +77,21 @@ export async function listEquipment(): Promise<{ places: StudioPlace[]; items: E
 }
 
 /** A zone, a piece of furniture or a box under a place of the studio tree. */
-export async function addStudioPlace(name: string, kind: StudioKind, parentId: number): Promise<{ ok: true; place: StudioPlace } | Err> {
+export async function addStudioPlace(name: string, kind: StudioKind, parentId: number, code?: string | null): Promise<{ ok: true; place: StudioPlace } | Err | { error: 'code_taken' | 'bad_code' }> {
   const g = await guardTeam()
   if ('error' in g) return g
   const clean = typeof name === 'string' ? name.trim().slice(0, 120) : ''
   if (!clean || !STUDIO_KINDS.includes(kind) || kind === 'studio') return { error: 'bad_field' }
+  // The label code (QrLabels.md): the one shown in the sheet, same shape as the database check place_code_shape.
+  const c = typeof code === 'string' && code.trim() ? code.trim().toUpperCase().replace(/\s+/g, '-') : null
+  if (c != null && !(/^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/.test(c) && c.length <= 16)) return { error: 'bad_code' }
   const tree = await studioTree(g.sb)
   if ('error' in tree) return tree
   if (!tree.some((p) => p.id === parentId)) return { error: 'not_found' }
-  const { data, error } = await g.sb.from('place').insert({ name: clean, kind, parent_id: parentId })
+  const { data, error } = await g.sb.from('place').insert({ name: clean, kind, parent_id: parentId, code: c })
     .select('id, name, kind, parent_id, code').single()
+  if (error?.code === '23505') return { error: 'code_taken' }
+  if (error?.code === '23514') return { error: 'bad_code' }
   if (error) return dbError('place insert', error)
   return { ok: true, place: data as StudioPlace }
 }
