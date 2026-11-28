@@ -101,7 +101,7 @@ export type WorkRecordPhoneProps = {
 }
 
 /** Select ending with « + Nouveau … » (inline add kept on the phone, Pem v3). */
-function LookupSelect({ value, rows, onChange, onAdd, label, newLabel, testId }: {
+export function LookupSelect({ value, rows, onChange, onAdd, label, newLabel, testId }: {
   value: string
   rows: Row[]
   onChange: (v: string) => void

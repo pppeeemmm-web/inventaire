@@ -14,7 +14,8 @@ import { useRouter } from 'next/navigation'
 import { openReadOr, primeOverviewOpen } from '@/lib/atelier/open-reads'
 import { OVERVIEW_REMINDER_LIMIT, overviewOpenKey } from '@/lib/atelier/open-read-keys'
 import { listUnreadSuiviReminders, markSuiviReminderRead } from '@/app/atelier/reminders-actions'
-import { getOverviewCatalogueCounts } from '@/app/atelier/overview-stats-actions'
+import { getOverviewCatalogueCounts, getOverviewHealthCounts, type OverviewHealthCounts } from '@/app/atelier/overview-stats-actions'
+import type { CompleteField } from '@/lib/atelier/health-gaps'
 import { getOverviewBusiness, type OverviewBusiness } from '@/app/atelier/overview-business-actions'
 import { computeOverviewCounts, type OverviewCounts } from '@/lib/atelier/overview-counts'
 import Link from 'next/link'
@@ -45,6 +46,8 @@ const tint = (kind: SignalKind, pct = 8) =>
   kind === 'wrong' || kind === 'attention' ? `color-mix(in srgb, ${SIGNAL_COLOR[kind]} ${pct}%, transparent)` : undefined
 
 type CountRow = { key: string; label: string; count: number; go: () => void }
+/** A health line: its count is null until the database answers (shown « … », never a loaded-list guess). */
+type GapRow = { key: string; label: string; count: number | null; go: () => void; complete?: CompleteField }
 type Signal = { id: string; kind: SignalKind; label: string; value: string; detail: string; go: () => void }
 /** One line of a card: a label, a value, optionally a jump and a one-tap action (the reminder ✓). */
 type CardRow = {
@@ -123,12 +126,18 @@ export function OverviewTab({
     void getOverviewBusiness().then((b) => { if (!cancelled) setBiz(b) }).catch(() => { /* the cards show « … » */ })
     return () => { cancelled = true }
   }, [])
+  // « Santé des données »: counted by the database on every visit (principle 7, `lib/atelier/health-gaps.ts`).
+  const [health, setHealth] = useState<OverviewHealthCounts | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void getOverviewHealthCounts().then((h) => { if (!cancelled) setHealth(h) }).catch(() => { /* the lines show « … » */ })
+    return () => { cancelled = true }
+  }, [])
   const loadedCounts = useMemo(() => computeOverviewCounts(oeuvres, thisYear), [oeuvres, thisYear])
   const catalogueIn = oeuvresCatalogueTotal == null || oeuvres.length >= oeuvresCatalogueTotal
   const counts = !catalogueIn && serverCounts ? serverCounts : loadedCounts
   const {
-    byYear, withPrice, available, exposable, catalogued, missingDims, missingImages, missingLoc, missingAddress,
-    missingTech, missingSupport, missingYear, missingTitle, needsPhotoValidation, notCatalogued, totalValue,
+    byYear, withPrice, available, exposable, catalogued, needsPhotoValidation, notCatalogued, totalValue,
   } = counts
   const worksTotal = oeuvresCatalogueTotal ?? oeuvres.length
 
@@ -152,17 +161,17 @@ export function OverviewTab({
   ]
   const needsTotal = needsRows.reduce((s, r) => s + r.count, 0)
 
-  const gapRows: CountRow[] = [
-    { key: 'photo', label: t('ov_health_missing_photos'), count: missingImages, go: () => goInventory(t('ov_health_missing_photos'), [{ field: '_hasImage', op: 'est vide' }]) },
-    { key: 'dims', label: t('ov_health_missing_dims'), count: missingDims, go: () => goInventory(t('ov_health_missing_dims'), [{ field: 'Hauteur', op: 'est vide' }]) },
-    { key: 'loc', label: t('ov_health_missing_loc'), count: missingLoc, go: () => goInventory(t('ov_health_missing_loc'), [{ field: 'LocalisationID', op: 'est vide' }]) },
-    { key: 'address', label: t('ov_health_missing_address'), count: missingAddress, go: () => goInventory(t('ov_health_missing_address'), [{ field: 'place_id', op: 'est vide' }]) },
-    { key: 'tech', label: t('ov_health_missing_tech'), count: missingTech, go: () => goInventory(t('ov_health_missing_tech'), [{ field: 'Technique', op: 'est vide' }]) },
-    { key: 'support', label: t('ov_health_missing_support'), count: missingSupport, go: () => goInventory(t('ov_health_missing_support'), [{ field: 'Support', op: 'est vide' }]) },
-    { key: 'year', label: t('ov_health_missing_year'), count: missingYear, go: () => goInventory(t('ov_health_missing_year'), [{ field: 'Année', op: 'est vide' }]) },
-    { key: 'title', label: t('ov_health_missing_title'), count: missingTitle, go: () => goInventory(t('ov_health_missing_title'), [{ field: 'Titre', op: 'est vide' }]) },
-  ].sort((a, b) => b.count - a.count)
-  const gapTotal = gapRows.reduce((s, r) => s + r.count, 0)
+  const gapRows: GapRow[] = [
+    { key: 'photo', label: t('ov_health_missing_photos'), count: health?.photo ?? null, go: () => goInventory(t('ov_health_missing_photos'), [{ field: '_hasImage', op: 'est vide' }]) },
+    { key: 'dims', label: t('ov_health_missing_dims'), count: health?.dims ?? null, complete: 'dims' as const, go: () => goInventory(t('ov_health_missing_dims'), [{ field: 'Hauteur', op: 'est vide' }]) },
+    { key: 'loc', label: t('ov_health_missing_loc'), count: health?.loc ?? null, go: () => goInventory(t('ov_health_missing_loc'), [{ field: 'LocalisationID', op: 'est vide' }]) },
+    { key: 'address', label: t('ov_health_missing_address'), count: health?.address ?? null, go: () => goInventory(t('ov_health_missing_address'), [{ field: 'place_id', op: 'est vide' }]) },
+    { key: 'tech', label: t('ov_health_missing_tech'), count: health?.tech ?? null, complete: 'tech' as const, go: () => goInventory(t('ov_health_missing_tech'), [{ field: 'Technique', op: 'est vide' }]) },
+    { key: 'support', label: t('ov_health_missing_support'), count: health?.support ?? null, complete: 'support' as const, go: () => goInventory(t('ov_health_missing_support'), [{ field: 'Support', op: 'est vide' }]) },
+    { key: 'year', label: t('ov_health_missing_year'), count: health?.year ?? null, complete: 'year' as const, go: () => goInventory(t('ov_health_missing_year'), [{ field: 'Année', op: 'est vide' }]) },
+    { key: 'title', label: t('ov_health_missing_title'), count: health?.title ?? null, complete: 'title' as const, go: () => goInventory(t('ov_health_missing_title'), [{ field: 'Titre', op: 'est vide' }]) },
+  ].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
+  const gapTotal = health ? gapRows.reduce((s, r) => s + (r.count ?? 0), 0) : null
 
   // Reminders — whole unread list, refetched on every visit (the shell snapshot goes stale).
   const [reminderRows, setReminderRows] = useState<SuiviReminderListRow[]>(initialReminders)
@@ -266,10 +275,10 @@ export function OverviewTab({
     const worst = gapRows[0]
     signals.push({
       id: 'catalogue', label: t('od_sig_catalogue'),
-      kind: gapTotal > 0 ? 'wrong' : 'ok',
-      value: num(gapTotal),
-      detail: gapTotal > 0 ? fmt('od_gaps_worst', { n: worst.count, label: worst.label }) : t('od_gaps_none'),
-      go: () => (gapTotal > 0 ? worst.go() : onGoTab('inventory')),
+      kind: gapTotal == null ? 'info' : gapTotal > 0 ? 'wrong' : 'ok',
+      value: gapTotal == null ? '…' : num(gapTotal),
+      detail: gapTotal == null ? '…' : gapTotal > 0 ? fmt('od_gaps_worst', { n: worst.count ?? 0, label: worst.label }) : t('od_gaps_none'),
+      go: () => (gapTotal ? worst.go() : onGoTab('inventory')),
     })
     if (isAdmin) {
       signals.push({
@@ -364,6 +373,9 @@ export function OverviewTab({
   const countRow = (r: CountRow, mark: SignalKind): CardRow => ({
     key: r.key, label: r.label, value: num(r.count), kind: r.count > 0 ? mark : 'ok', dim: r.count === 0, go: r.count > 0 ? r.go : undefined,
   })
+  const gapRow = (r: GapRow): CardRow => r.count == null
+    ? { key: r.key, label: r.label, value: '…', dim: true }
+    : countRow({ ...r, count: r.count }, 'wrong')
   const bars = (v: number[], hot = 0) => {
     const m = Math.max(1, ...v)
     return (
@@ -395,9 +407,15 @@ export function OverviewTab({
   })
   cards.push({
     id: 'catalogue', sig: sig('catalogue'),
-    viz: bars(gapRows.map((r) => r.count), 3),
+    viz: bars(gapRows.map((r) => r.count ?? 0), 3),
     head: fmt('od_gaps_of', { n: num(worksTotal) }),
-    rows: gapRows.map((r) => countRow(r, 'wrong')),
+    rows: gapRows.map(gapRow),
+    // Phone, admin: a typed gap opens the « Compléter » pass for that field (one work at a time); a photo, a place
+    // or an address keep their screen (2026-11-28, Pem « OK »). The desk keeps the filtered Inventory.
+    phoneRows: gapRows.map((r) => {
+      const row = gapRow(r)
+      return isAdmin && r.complete && row.go ? { ...row, go: () => router.push(`/atelier/complete?field=${r.complete}`) } : row
+    }),
   })
   if (isAdmin) {
     cards.push({

@@ -1,29 +1,23 @@
 // Overview catalogue counts (TODO 18 « pipeline pulse on the server », 2026-11-16). One function used on
 // both sides: the server read (`app/atelier/overview-stats-actions.ts`) counts the whole catalogue so the
 // Overview is right from first paint; the Overview counts its loaded rows once the full catalogue is in
-// (live after edits). Plain module: no 'use server' / 'use client'.
+// (live after edits). The « Santé des données » gaps are not here: they are counted by the database
+// (`lib/atelier/health-gaps.ts`, `getOverviewHealthCounts`, principle 7). Plain module: no 'use server' / 'use client'.
 
 /** The Oeuvres columns the counts read (subset of the catalogue row). */
 export type OverviewCountRow = {
   OeuvreID: number
-  Titre: string | null
   Technique: number | null
-  Support: number | null
   Année: string | null
-  Hauteur: string | number | null
-  Largeur: string | number | null
   Prix: number | null
   statusId: number | null
   Exposable?: boolean | null
   Catalogué: boolean | null
-  txtImageNameLink?: string | null
-  LocalisationID?: number | null
-  place_id?: number | null
   NeedsPhotograph?: boolean | null
 }
 
 export const OVERVIEW_COUNT_SELECT =
-  'OeuvreID, Titre, Technique, Support, "Année", Hauteur, Largeur, Prix, statusId, Exposable, "Catalogué", txtImageNameLink, LocalisationID, place_id, NeedsPhotograph'
+  'OeuvreID, Technique, "Année", Prix, statusId, Exposable, "Catalogué", NeedsPhotograph'
 
 export type OverviewCounts = {
   total: number
@@ -33,14 +27,6 @@ export type OverviewCounts = {
   exposable: number
   catalogued: number
   notCatalogued: number
-  missingDims: number
-  missingImages: number
-  missingLoc: number
-  missingAddress: number
-  missingTech: number
-  missingSupport: number
-  missingYear: number
-  missingTitle: number
   /** Photo shot but not yet validated — `addWorkImage` never clears NeedsPhotograph. */
   needsPhotoValidation: number
   totalValue: number
@@ -53,8 +39,7 @@ export function computeOverviewCounts(rows: readonly OverviewCountRow[], year: n
   const yearPrefix = String(year)
   const c: OverviewCounts = {
     total: rows.length, byYear: 0, withPrice: 0, available: 0, exposable: 0, catalogued: 0, notCatalogued: 0,
-    missingDims: 0, missingImages: 0, missingLoc: 0, missingAddress: 0, missingTech: 0, missingSupport: 0,
-    missingYear: 0, missingTitle: 0, needsPhotoValidation: 0, totalValue: 0, byTechnique: [],
+    needsPhotoValidation: 0, totalValue: 0, byTechnique: [],
   }
   const tech = new Map<number | null, number>()
   for (const o of rows) {
@@ -64,14 +49,6 @@ export function computeOverviewCounts(rows: readonly OverviewCountRow[], year: n
       c.available++
       if (o.Exposable) c.exposable++
     }
-    if (!o.Hauteur || !o.Largeur) c.missingDims++
-    if (!o.txtImageNameLink) c.missingImages++
-    if (!o.LocalisationID) c.missingLoc++
-    else if (o.place_id == null) c.missingAddress++
-    if (o.Technique == null) c.missingTech++
-    if (o.Support == null) c.missingSupport++
-    if (!o.Année) c.missingYear++
-    if (!o.Titre?.trim()) c.missingTitle++
     if (o.NeedsPhotograph) c.needsPhotoValidation++
     if (o.Catalogué) c.catalogued++
     else c.notCatalogued++

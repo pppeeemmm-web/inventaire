@@ -1,0 +1,36 @@
+import { defineMessages } from '../message-core'
+
+/** « Compléter » pass (`/atelier/complete`; the year pass is its « Année » mode) — Pem « OK » 2026-11-28. */
+export const completePassMessages = defineMessages({
+  /** ☰ → Catalogue entry: the pass in « Année » mode. */
+  yp_tab: { fr: 'Passe des années', en: 'Year pass' },
+  cp_title: { fr: 'Compléter', en: 'Complete' },
+  cp_fields: { fr: 'Champ à compléter', en: 'Field to complete' },
+  cp_field_year: { fr: 'Année', en: 'Year' },
+  cp_field_dims: { fr: 'Dimensions', en: 'Dimensions' },
+  cp_field_tech: { fr: 'Technique', en: 'Technique' },
+  cp_field_support: { fr: 'Support', en: 'Support' },
+  cp_field_title: { fr: 'Titre', en: 'Title' },
+  cp_left_fmt: { fr: '{n} restantes', en: '{n} left' },
+  cp_done_fmt: { fr: '{n} complétée(s) dans cette passe', en: '{n} completed in this pass' },
+  cp_empty: { fr: 'Plus d’œuvre à compléter pour ce champ dans cette liste.', en: 'No work left to complete for this field in this list.' },
+  cp_untitled: { fr: 'sans titre', en: 'untitled' },
+  cp_in_selection: { fr: 'sélection Therapeia / Paréidolie', en: 'Therapeia / Paréidolie selection' },
+  cp_dated_fmt: { fr: '{n} datées', en: '{n} dated' },
+  cp_year_ph: { fr: 'Année (ex. 2019)', en: 'Year (e.g. 2019)' },
+  cp_dim_h: { fr: 'Hauteur (cm)', en: 'Height (cm)' },
+  cp_dim_w: { fr: 'Largeur (cm)', en: 'Width (cm)' },
+  cp_dim_d: { fr: 'Profondeur (cm, facultatif)', en: 'Depth (cm, optional)' },
+  cp_save: { fr: 'Enregistrer', en: 'Save' },
+  cp_skip: { fr: 'Je ne sais pas', en: 'I don’t know' },
+  cp_back: { fr: '← Précédente', en: '← Previous' },
+  cp_back_overview: { fr: 'Retour à la vue d’ensemble', en: 'Back to the overview' },
+  cp_fix_cancel: { fr: 'Annuler la correction', en: 'Cancel the correction' },
+  cp_fixing_fmt: { fr: 'Correction : elle a « {v} » — tapez la bonne valeur.', en: 'Correcting: it has “{v}” — type the right value.' },
+  cp_fixed: { fr: '#{n} corrigée : {v}', en: '#{n} corrected: {v}' },
+  cp_pending: { fr: '#{n} : « {v} » envoyé pour validation.', en: '#{n}: “{v}” sent for approval.' },
+  cp_unchanged: { fr: '#{n} : rien n’a changé — déjà rempli ailleurs entre-temps.', en: '#{n}: nothing changed — already filled elsewhere meanwhile.' },
+  cp_admin_only: { fr: 'La passe « Compléter » est réservée à Pem (admin).', en: 'The “Complete” pass is for Pem (admin) only.' },
+  cp_err_year: { fr: 'Une année entre 1900 et {max}.', en: 'A year between 1900 and {max}.' },
+  cp_err_network: { fr: 'Pas de réponse du serveur, réessayez.', en: 'No answer from the server, try again.' },
+})

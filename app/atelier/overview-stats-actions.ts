@@ -6,6 +6,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { HEALTH_GAPS, whereGap, type HealthGap } from '@/lib/atelier/health-gaps'
 import { computeOverviewCounts, OVERVIEW_COUNT_SELECT, type OverviewCountRow, type OverviewCounts } from '@/lib/atelier/overview-counts'
 
 /** Keyset pages under PostgREST's 1 000-row cap; stops after 20 pages (18 000 works). */
@@ -37,4 +38,26 @@ export async function getOverviewCatalogueCounts(): Promise<OverviewCounts | nul
     before = page[page.length - 1]!.OeuvreID
   }
   return null
+}
+
+/** « Santé des données »: one exact count per gap, asked of the database (principle 7) — never the loaded list. */
+export type OverviewHealthCounts = Record<HealthGap, number>
+
+export async function getOverviewHealthCounts(): Promise<OverviewHealthCounts | null> {
+  const supabase = await createClient()
+  const { data: isTeam } = await supabase.rpc('is_team')
+  if (!isTeam) return null
+  const counted = await Promise.all(HEALTH_GAPS.map(async (gap) => {
+    const { count, error } = await whereGap(
+      supabase.from('Oeuvres').select('OeuvreID', { count: 'exact', head: true }).is('deleted_at', null),
+      gap,
+    )
+    return { gap, count, error }
+  }))
+  const failed = counted.find((c) => c.error || c.count == null)
+  if (failed) {
+    await logError('getOverviewHealthCounts failed', failed.error, { source: 'getOverviewHealthCounts', metadata: { gap: failed.gap } })
+    return null
+  }
+  return Object.fromEntries(counted.map((c) => [c.gap, c.count ?? 0])) as OverviewHealthCounts
 }

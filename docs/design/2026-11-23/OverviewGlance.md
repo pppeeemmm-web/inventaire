@@ -102,14 +102,15 @@ The phone branch already is « signal rows, worst first + tally + reminders ». 
 6. « 1280 px »: fewer grid columns, nothing truncated, still one screen.
 7. Right phone: rows open in place on tap, worst first; under them the calendar as a list, then works and ideas; the phone page scrolls (as today).
 
-## 5. Readers and count sources — all unchanged
+## 5. Readers and count sources
 
 Every number keeps its source (checked in `OverviewTab.tsx` and the scout map); only where it is drawn changes.
 
 | Signal | Source today = after |
 |---|---|
 | Pour vous rows | `backlog.*` (`atelier-data-actions.ts` bootstrap: pending_changes, studio_task, kaizen_item, work_session), `needsPhotoValidation` / `notCatalogued` (`overview-counts.ts`, server read `getOverviewCatalogueCounts` or loaded rows), `biz.placeUnlinked` (`oeuvre_place_unlinked`) |
-| Catalogue gaps, Collection | `computeOverviewCounts` (same function both sides) |
+| Catalogue gaps (« Santé des données ») | `getOverviewHealthCounts` — exact counts asked of the database per gap, filters in `lib/atelier/health-gaps.ts` (`whereGap`, shared with the « Compléter » pass); read on each Overview visit, « … » until it answers (2026-11-28, principle 7) |
+| Collection | `computeOverviewCounts` (same function both sides) |
 | Intégrité | `conflicts` prop (`fetchContactConflicts`) |
 | Rappels card | `listUnreadSuiviReminders` (+ `markSuiviReminderRead` from the ✓) |
 | Calendar, tally, phone rows | `overviewCalendarEvents` + `overviewEventSpans` + the reminders list; **one function** (`calStatus`, `OverviewCalendar.tsx`) gives « en retard · aujourd'hui », the ■ / ▲ of the tally and the phone's Échéances / Événements rows, so no two numbers can differ. A span already over counts only while the Pipeline still shows its end deadline (`skipDateFin`). Chip counts = every open item of the kind, overdue included (same as the Rappels card). Events are counted once: the chip « Événements » = the calendar items of that kind; the Commandes card no longer lists events. |
