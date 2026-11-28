@@ -73,7 +73,7 @@
         ]
       },
       {
-        "matcher": "mcp__.*[Ss]upabase.*__execute_sql",
+        "matcher": "mcp__.*__execute_sql",
         "hooks": [
           {
             "type": "command",

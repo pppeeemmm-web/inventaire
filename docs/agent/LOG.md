@@ -54,6 +54,8 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - SQL prompt fix **not proven** (later session): the first read was still refused (`permission-rule`, no
   `mcpServerPolicy`); the hook never ran — the connector loaded as `mcp__45c2b1ae…`, which its matcher misses.
   Pem stopped the session to restart fresh; nothing else changed → `STATE.md` (`393dd97`).
+- Desk session: local main caught up with the phone sessions (fast-forward to `ecdf981`). SQL hook matcher widened to
+  `mcp__.*__execute_sql` on Pem's « Yes, fix it » (the id-named connector was missed); hook tested on both names.
 
 ## 2026-11-27
 - PR #10 merged (`34656a2`) on Pem's « All good for me to merge »: phone menu (Pipeline, Ventes), « Tous les champs » ↔ « ← Formulaire court », SQL hook fix. Notes #53 / #54: delete refused by the database (« journal_no_delete », the Journal keeps everything); they stay hidden — Pem to choose a « masqués » toggle or nothing.

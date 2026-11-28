@@ -65,7 +65,9 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   refused — log `toolDenialKind: permission-rule`, no `mcpServerPolicy`. The connector first loaded under an id
   name (`mcp__45c2b1ae…__execute_sql`), which the hook matcher `mcp__.*[Ss]upabase.*__execute_sql` misses — the hook
   never ran; it later reconnected as `mcp__Supabase__…` (matched). Docker works in the cloud container: the review
-  tool's step 1 SQL can be proved on a throwaway copy there before any live read. Kremer's and the Prado's sites sit behind Cloudflare: Pem drops the PDF instead.
+  tool's step 1 SQL can be proved on a throwaway copy there before any live read.
+  **Matcher widened 28/11 (desk):** `mcp__.*__execute_sql` — matches the id name too (script tested on both names:
+  read → allow, delete → ask). Proof still owed: a read in a session NOT in auto mode runs without a prompt. Kremer's and the Prado's sites sit behind Cloudflare: Pem drops the PDF instead.
 - Live SQL is always rebuilt from the live body (md5 guard), never from the repo copy: twice on 27–28/11 the repo
   copy was older (oeuvre_history lacked « Volée », save_contact differed).
 - The Journal never edits or deletes: a day move = `journal_move_entry`'s writes; a change = a correction entry.
