@@ -55,6 +55,7 @@ Production stage (not a status): `Catalogué` + `NeedsPhotograph`. Cascade Catal
 | after | `trg_oeuvre_tasks_follow_stage` (security definer) | INSERT; `Catalogué`, `NeedsPhotograph` | Cataloguer open ⇔ not catalogued; Photographier open ⇔ catalogued + photo to take (rule 6) |
 | after | `trg_oeuvre_status_event` (security definer) | UPDATE where status changed | `system_log` STATUS_CHANGE, source `db` (rule 14) |
 | after | `graph_register_oeuvre_node` / `graph_unregister_oeuvre_node` | INSERT / DELETE | Index node in `nodes` |
+| after | `oeuvre_added_moment` → `moment_on_work_added` / `oeuvre_purged_moment` → `moment_on_work_purged` (security definer) | INSERT / DELETE | A work created by a signed-in person → one `moment` kind `work_added` dated the Paris day + its `moment_work`; machine inserts none; a purged work takes it along ([`moment_work_added.sql`](../supabase/sql/moment_work_added.sql), live 2026-11-28) |
 | after | `graph_oeuvre_embedding_dirty` | `Titre`, `Commentaires`, `Technique`, `Support`, `Année`, `production_started_on` | Marks the work's index text for re-embedding (`Commentaires` is retired and empty since 2026-11-18; note lines feed the index instead, §8) |
 | after | `graph_sync_oeuvre_contact_edges` | `AcheteurID`, `ContactID`, `LocalisationID` | Graph edges work ↔ contacts |
 
@@ -170,7 +171,7 @@ Every `public` function is reachable through PostgREST `/rest/v1/rpc/…` by any
 | `set_contact_spheres(p_contact, p_keys)`, `save_person_link(p)` | no | yes (team checked inside; definer) | yes | People doors ([`people_spheres_dates_links.sql`](../supabase/sql/people_spheres_dates_links.sql)) |
 | `person_links(p_contact)` | no | yes (security invoker) | yes | One read of a person's human links, both directions |
 | `_contact_node`, `_oeuvre_node`, `_merge_person_links` | no | no | no | Helpers of the doors above (definer; EXECUTE revoked) |
-| `save_moment(p jsonb)` | no | yes (team checked inside; definer) | yes | The one writer of `moment` / `moment_person` / `moment_work` ([`people_moments_archive_fil.sql`](../supabase/sql/people_moments_archive_fil.sql)) |
+| `save_moment(p jsonb)` | no | yes (team checked inside; definer) | yes | The writer of `moment` / `moment_person` / `moment_work` for people's moments; kind `work_added` is written only by the `oeuvre_added_moment` trigger and refused to correction / re-kinding (`moment_work_added_guard`) ([`people_moments_archive_fil.sql`](../supabase/sql/people_moments_archive_fil.sql)) |
 | `archive_contact(p_contact, p_archive)` | no | yes (team checked inside; definer) | yes | Archive / recall a person (same SQL file); refuses team-member cards |
 | `inspiration_photo_set_text(p_photo, p_text, p_links)` / `inspiration_photo_remove(p_photo)` | no | yes (admin checked inside) | yes | The photo text / removal doors ([`journal_step_b2.sql`](../supabase/sql/journal_step_b2.sql)) |
 | `person_custody(p_contact, p_before_at, p_before_id, p_before_role, p_limit)` | no | yes (team checked inside; private card admin only; definer) | yes | One page of a person's owner / holder / buyer changes from `oeuvre_versions` (ids only, no snapshot content), keyset (`changed_at`, version id, role) desc ([`person_custody_read.sql`](../supabase/sql/person_custody_read.sql)) |

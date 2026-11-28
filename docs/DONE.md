@@ -2,6 +2,11 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-28 (5) — desk batch (Pem « GO 1–8 »)
+
+- Journal: each added work is a moment « Œuvre ajoutée » (database trigger at creation, linked to the work, nouvelle / retrouvée read from the work), one card per day apart from « modifiées »; one-off for the 5 works since 12 Nov — `moment_work_added.sql` live on Pem's « Apply works added » after the throwaway proof; seen live on the phone day of 24 Nov (« Œuvres ajoutées · 3 »).
+- Phone Journal pinned header with « ✦ n », ☰ → Journal on the stream, links on the day page (Kaizen #36, #37), ⚑ paste / drop / tab picker, pem-ai launch, session start lists open Kaizen (`8d01f91`); the agent waits a minute for the desk's job (`a634c2d`).
+
 ## 2026-11-28 (4)
 
 - Return-period reminders (« Fin du délai de retour — vente … ») no longer listed in Idées « Rappels sans projet » (Pem « C »): Ventes shows the sale's window, Aujourd'hui the reminder on its day.

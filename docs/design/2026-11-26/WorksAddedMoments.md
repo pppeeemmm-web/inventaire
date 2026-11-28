@@ -1,6 +1,6 @@
 # Works added, shown in the Journal as moments
 
-Status: **reader code built on the branch (shows nothing until the SQL is live); SQL not applied** — needs Pem's OK, proof on the throwaway copy first. TODO §1 « Journal: each added work is a moment « Œuvre ajoutée » ».
+Status: **live 2026-11-28** — SQL applied on Pem's « Apply works added » after the throwaway proof (`moment_work_added.test.sql`); 5 works in, seen on the phone day of 24 Nov. TODO §1 « Journal: each added work is a moment « Œuvre ajoutée » ».
 Pem 2026-11-24: « Show in journal new / found again works — they are moments as well in essence. »
 
 ## What kind of thing, which home, what changes

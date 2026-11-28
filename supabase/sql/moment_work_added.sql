@@ -1,7 +1,8 @@
 -- Works added as Journal moments (TODO §1 « Journal: each added work is a moment « Œuvre ajoutée » »;
 -- Pem 2026-11-24: « they are moments as well in essence »). Design: docs/design/2026-11-26/WorksAddedMoments.md.
 --
--- NOT APPLIED. Needs Pem's own OK (SQL), proof on the throwaway Docker copy first, then live.
+-- LIVE 2026-11-28 on Pem's « Apply works added » (proved first on a throwaway Postgres: moment_work_added.test.sql).
+-- Live re-read: 5 work_added moments (#2408–#2409 22 Nov, #2410–#2412 24 Nov), 3 triggers, functions not callable.
 -- Before applying: read the live constraint name (`select conname from pg_constraint where conrelid =
 -- 'public.moment'::regclass and contype = 'c'`) — this file assumes the default `moment_kind_check`.
 -- Re-runnable.
