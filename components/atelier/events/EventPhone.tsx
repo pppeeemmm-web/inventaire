@@ -63,7 +63,7 @@ export function EventPhone({ event, contactsById, tM, statusLabelMap, onBack, h 
     if (moment === 'arrivee' && next !== 'out') return []
     if (moment === 'decrochage' && next !== 'back') return []
     if (moment !== 'arrivee' && moment !== 'decrochage') return []
-    const n = o.lines.filter((l) => l.line_status === 'active').length
+    const n = new Set(o.lines.filter((l) => l.line_status === 'active').map((l) => l.oeuvre_id)).size // an edition's copies: the work once
     return [{ id: o.id, ref: o.ref, label: next === 'out' ? countText(t, n, 'ev_phone_mark_out_fmt', 'ev_phone_mark_out_one') : countText(t, n, 'ev_phone_mark_back_fmt', 'ev_phone_mark_back_one') }]
   })
   const todaySteps = event.steps.filter((s) => s.statut !== 'fait' && s.date_echeance && s.date_echeance <= today)

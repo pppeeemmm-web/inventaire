@@ -38,6 +38,8 @@ export async function getReturnWindowHintForOeuvre(oeuvreId: number): Promise<Sa
     .from('work_order_work')
     .select('order_id, work_order!work_order_work_order_id_fkey(id, kind, status, return_window_days, return_window_starts_at, return_window_skipped, paid_at)')
     .eq('oeuvre_id', oeuvreId)
+    // A copy of an edition sold is not the edition sold: no return window on the edition's card.
+    .is('copy_set', null)
   const sale = (lines ?? [])
     .map((l) => l.work_order as unknown as (SaleRow & { kind: string; paid_at: string | null }) | null)
     .filter((o): o is SaleRow & { kind: string; paid_at: string | null } => !!o && o.kind === 'sale' && (o.status === 'paid' || o.status === 'delivered'))

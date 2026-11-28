@@ -135,6 +135,8 @@ async function workOrderSalePrice(supabase: Awaited<ReturnType<typeof createClie
     .from('work_order_work')
     .select('order_id, price, work_order!work_order_work_order_id_fkey(kind, status, price_final, paid_at)')
     .eq('oeuvre_id', oeuvreId)
+    // An edition's copies are sold one by one: no single « sale price » of the work.
+    .is('copy_set', null)
   const sold = (data ?? [])
     .map((l) => ({ ...l, o: l.work_order as unknown as { kind: string; status: string; price_final: number | null; paid_at: string | null } | null }))
     .filter((l) => l.o && l.o.kind === 'sale' && (l.o.status === 'paid' || l.o.status === 'delivered'))

@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { copyLabel } from '@/lib/editions'
 import { toast } from '@/lib/ui/toast'
 import { DEMAND_KINDS, DEMAND_LABEL, INVOICE_FROM_STATUS, INVOICE_VAT_MENTION, type DemandKind } from '@/lib/orders/cascade'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
@@ -112,7 +113,7 @@ export function OrderCascadePanel({ orderId, narrow, onOrderChanged }: { orderId
           {!finished && (draft ? (
             <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
               <select value={draft.lineId} onChange={(e) => setDraft({ ...draft, lineId: e.target.value })} style={input}>
-                {v.lines.map((l) => <option key={l.id} value={l.id}>#{l.oeuvre_id} {l.title ?? ''}</option>)}
+                {v.lines.map((l) => <option key={l.id} value={l.id}>#{l.oeuvre_id} {l.title ?? ''}{l.copy ? ` · ${copyLabel(l.copy, l.copy.edition, t) ?? ''}` : ''}</option>)}
               </select>
               <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as DemandKind })} style={input}>
                 {DEMAND_KINDS.map((k) => <option key={k} value={k}>{t(DEMAND_LABEL[k])}</option>)}

@@ -15,10 +15,13 @@ export function WorkCostBlock({
   oeuvreId,
   isAdmin,
   catalogPrice,
+  isEdition = false,
 }: {
   oeuvreId: number
   isAdmin: boolean
   catalogPrice: number | null
+  /** An edition: the catalogue price is per copy and the costs are the whole run's — no margin line. */
+  isEdition?: boolean
 }) {
   const { t, lang } = useI18n()
   const [cost, setCost] = useState<WorkCost | null>(null)
@@ -35,7 +38,7 @@ export function WorkCostBlock({
 
   const loc = lang === 'en' ? 'en-GB' : 'fr-FR'
   const eur = (n: number) => n.toLocaleString(loc, { style: 'currency', currency: 'EUR' })
-  const priceForMargin = cost.salePrice ?? (catalogPrice && catalogPrice > 0 ? catalogPrice : null)
+  const priceForMargin = isEdition ? null : cost.salePrice ?? (catalogPrice && catalogPrice > 0 ? catalogPrice : null)
 
   return (
     <section data-testid="work-cost-block">

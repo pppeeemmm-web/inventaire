@@ -26,6 +26,7 @@ import {
   type DemandKind, type ShipmentKind, type ShipmentStatus,
 } from '@/lib/orders/cascade'
 import { inChunks } from '@/lib/supabase/in-chunks'
+import { copyPhrase, editionOf, type CopyFields, type EditionInfo } from '@/lib/editions'
 
 type Supa = Awaited<ReturnType<typeof createClient>>
 type Err = { error: string }
@@ -79,7 +80,8 @@ export interface OrderCascadeView {
   status: string
   delivery_mode: 'ship' | 'pickup' | null
   shipping_charge: number | null
-  lines: { id: string; oeuvre_id: number; title: string | null }[]
+  /** `copy`: an edition's copy on the line (fields + its edition), for « 7/30 » beside the title. */
+  lines: { id: string; oeuvre_id: number; title: string | null; copy: (CopyFields & { edition: EditionInfo | null }) | null }[]
   demands: CascadeDemand[]
   shipments: CascadeShipment[]
   invoices: CascadeInvoice[]
@@ -167,14 +169,14 @@ export async function fetchOrderCascade(orderId: string): Promise<OrderCascadeVi
   ])
   if (error || !o) return { error: error?.message ?? 'not_found' }
 
-  const { data: lineRows } = await supabase.from('work_order_work').select('id, oeuvre_id, coa_document_id, line_status').eq('order_id', orderId).order('position')
+  const { data: lineRows } = await supabase.from('work_order_work').select('id, oeuvre_id, coa_document_id, line_status, copy_set, copy_n, copies').eq('order_id', orderId).order('position')
   const lines = (lineRows ?? []).filter((l) => l.line_status !== 'removed')
   const lineIds = lines.map((l) => l.id)
   const oids = lines.map((l) => l.oeuvre_id)
   const coaIds = lines.map((l) => l.coa_document_id).filter((x): x is string => !!x)
 
   const [worksRes, demandsRes, swRes, coaRes, invLinks, eventsRes] = await Promise.all([
-    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null }[] }),
+    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }),
     lineIds.length ? supabase.from('work_order_demand').select('id, line_id, kind, note, price, done_at, entrusted_order_id').in('line_id', lineIds).order('created_at') : Promise.resolve({ data: [] }),
     lineIds.length ? supabase.from('shipment_work').select('shipment_id').in('order_line_id', lineIds) : Promise.resolve({ data: [] as { shipment_id: string }[] }),
     coaIds.length ? supabase.from('document').select('id, oeuvre_id, storage_path, cert_id').in('id', coaIds) : Promise.resolve({ data: [] as { id: string; oeuvre_id: number | null; storage_path: string | null; cert_id: string | null }[] }),
@@ -226,7 +228,10 @@ export async function fetchOrderCascade(orderId: string): Promise<OrderCascadeVi
     status: o.status,
     delivery_mode: (o.delivery_mode as 'ship' | 'pickup' | null) ?? null,
     shipping_charge: o.shipping_charge == null ? null : Number(o.shipping_charge),
-    lines: lines.map((l) => ({ id: l.id, oeuvre_id: l.oeuvre_id, title: titleOf.get(l.oeuvre_id) ?? null })),
+    lines: lines.map((l) => ({
+      id: l.id, oeuvre_id: l.oeuvre_id, title: titleOf.get(l.oeuvre_id) ?? null,
+      copy: l.copy_set ? { copy_set: l.copy_set, copy_n: l.copy_n, copies: l.copies, edition: editionOf((worksRes.data ?? []).find((w) => w.OeuvreID === l.oeuvre_id)) } : null,
+    })),
     demands: ((demandsRes.data ?? []) as Omit<CascadeDemand, 'oeuvre_id'>[]).map((d) => ({
       ...d, kind: d.kind as DemandKind, price: d.price == null ? null : Number(d.price), oeuvre_id: oeuvreOfLine.get(d.line_id) ?? 0,
     })),
@@ -317,13 +322,16 @@ export async function openShipmentForOrder(orderId: string, pickupProcessId?: st
   const { data: lines } = await supabase.from('work_order_work').select('id, oeuvre_id').eq('order_id', o.id).eq('line_status', 'active')
   const lineIds = (lines ?? []).map((l) => l.id)
   if (lineIds.length === 0) return { error: 'cas_err_nothing_to_ship' }
-  // Lines already on a live shipment of the same direction stay there.
+  // Lines already on a live shipment of the same direction stay there. A box holds one row per work
+  // (unique shipment × work): an edition's copies on this order travel as that one row, so a work counts
+  // as shipped once any of its lines here is on a live box (editions, 2026-11-28).
   const { data: taken } = await supabase.from('shipment_work').select('order_line_id, shipment:shipment!shipment_work_shipment_id_fkey(kind, status)').in('order_line_id', lineIds)
-  const busy = new Set((taken ?? []).filter((t) => {
+  const workOfLine = new Map((lines ?? []).map((l) => [l.id, l.oeuvre_id]))
+  const busyWorks = new Set((taken ?? []).filter((t) => {
     const s = t.shipment as unknown as { kind: string; status: string } | null
     return s && s.status !== 'cancelled' && (s.kind === 'return') === isReturn
-  }).map((t) => t.order_line_id))
-  const todo = (lines ?? []).filter((l) => !busy.has(l.id))
+  }).map((t) => workOfLine.get(t.order_line_id ?? '')))
+  const todo = [...new Map((lines ?? []).filter((l) => !busyWorks.has(l.oeuvre_id)).map((l) => [l.oeuvre_id, l])).values()]
   if (todo.length === 0) return { error: 'cas_err_nothing_to_ship' }
 
   let q = supabase.from('shipment').select('id').eq('kind', kind).eq('to_contact_id', o.party_id).in('status', [...SHIP_OPEN])
@@ -332,8 +340,14 @@ export async function openShipmentForOrder(orderId: string, pickupProcessId?: st
   // Never a box whose orders were all cancelled / returned / closed (B4): it would carry their works too.
   const { data: candidates } = await q.order('created_at').limit(10)
   let shipmentId: string | null = null
+  const todoWorks = new Set(todo.map((l) => l.oeuvre_id))
   for (const c of candidates ?? []) {
-    if (await boxHasLiveOrder(supabase, c.id)) { shipmentId = c.id; break }
+    if (!(await boxHasLiveOrder(supabase, c.id))) continue
+    // A box already carrying one of these works for another order (copies of one edition to two buyers at one
+    // address) would lose that order's line: such orders get their own box.
+    const { data: inBox } = await supabase.from('shipment_work').select('oeuvre_id').eq('shipment_id', c.id)
+    if ((inBox ?? []).some((r) => todoWorks.has(r.oeuvre_id))) continue
+    shipmentId = c.id; break
   }
 
   if (!shipmentId) {
@@ -423,15 +437,17 @@ export async function advanceShipment(id: string, to: ShipmentStatus): Promise<A
 async function moveOrderAfterDelivery(supabase: Supa, orderId: string, shipKind: ShipmentKind): Promise<'moved' | 'waiting' | 'none'> {
   const { data: o } = await supabase.from('work_order').select('id, kind, status').eq('id', orderId).single()
   if (!o) return 'none'
-  const { data: lines } = await supabase.from('work_order_work').select('id').eq('order_id', orderId).eq('line_status', 'active')
+  const { data: lines } = await supabase.from('work_order_work').select('id, oeuvre_id').eq('order_id', orderId).eq('line_status', 'active')
   const lineIds = (lines ?? []).map((l) => l.id)
   if (lineIds.length === 0) return 'none'
   const { data: sw } = await supabase.from('shipment_work').select('order_line_id, shipment:shipment!shipment_work_shipment_id_fkey(kind, status)').in('order_line_id', lineIds)
+  // By work: an edition's copies on this order ride as one box row (see openShipmentForOrder).
+  const workOfLine = new Map((lines ?? []).map((l) => [l.id, l.oeuvre_id]))
   const arrived = new Set((sw ?? []).filter((r) => {
     const s = r.shipment as unknown as { kind: string; status: string } | null
     return s && s.status === 'delivered' && (s.kind === 'return') === (shipKind === 'return')
-  }).map((r) => r.order_line_id))
-  if (!lineIds.every((l) => arrived.has(l))) return 'waiting'
+  }).map((r) => workOfLine.get(r.order_line_id ?? '')))
+  if (!(lines ?? []).every((l) => arrived.has(l.oeuvre_id))) return 'waiting'
 
   const kind = o.kind as WorkOrderKind
   const to = shipKind === 'return'
@@ -472,11 +488,17 @@ export async function makeOrderCoas(orderId: string): Promise<{ ok: true; made: 
   const { supabase } = g
   const { data: o } = await supabase.from('work_order').select('kind').eq('id', orderId).single()
   if (!o || o.kind !== 'sale') return { error: 'cas_err_step' }
-  const { data: lines } = await supabase.from('work_order_work').select('id, oeuvre_id').eq('order_id', orderId)
+  const { data: lines } = await supabase.from('work_order_work').select('id, oeuvre_id, copy_set, copy_n, copies').eq('order_id', orderId)
     .in('line_status', ['active', 'sold']).is('coa_document_id', null)
+  // An edition's copy gets its own certificate naming it (« épreuve 7/30 »).
+  const edIds = [...new Set((lines ?? []).filter((l) => l.copy_set).map((l) => l.oeuvre_id))]
+  const { data: eds } = edIds.length
+    ? await supabase.from('Oeuvres').select('OeuvreID, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', edIds)
+    : { data: [] as { OeuvreID: number; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }
+  const edOf = new Map((eds ?? []).map((w) => [w.OeuvreID, editionOf(w)]))
   let made = 0
   for (const l of lines ?? []) {
-    const res = await generateCOA(l.oeuvre_id)
+    const res = await generateCOA(l.oeuvre_id, l.copy_set ? copyPhrase(l, edOf.get(l.oeuvre_id) ?? null, (k) => resolveMessage('fr', k)) : null)
     if ('error' in res) {
       await logError('COA at payment failed', res.error, { source: 'cascade.makeOrderCoas', metadata: { orderId, oeuvreId: l.oeuvre_id } })
       continue
@@ -569,11 +591,11 @@ export async function issueInvoice(orderIds: string[]): Promise<{ ok: true; numb
   }
   const currency = orders[0].currency
 
-  const { data: lines } = await supabase.from('work_order_work').select('id, order_id, oeuvre_id, position').in('order_id', ids).in('line_status', ['active', 'sold']).order('position')
+  const { data: lines } = await supabase.from('work_order_work').select('id, order_id, oeuvre_id, position, copy_set, copy_n, copies').in('order_id', ids).in('line_status', ['active', 'sold']).order('position')
   const oids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const lineIds = (lines ?? []).map((l) => l.id)
   const [worksRes, demandsRes, paysRes] = await Promise.all([
-    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Hauteur, Largeur').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null }[] }),
+    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Hauteur, Largeur, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[] }),
     lineIds.length ? supabase.from('work_order_demand').select('line_id, kind, note, price').in('line_id', lineIds) : Promise.resolve({ data: [] as { line_id: string; kind: string; note: string | null; price: number | null }[] }),
     supabase.from('payments').select('amount, work_order_id, refunded_at').in('work_order_id', ids),
   ])
@@ -586,7 +608,8 @@ export async function issueInvoice(orderIds: string[]): Promise<{ ok: true; numb
       const w = work.get(l.oeuvre_id)
       const year = w?.Année ? String(w.Année).slice(0, 4) : null
       const dims = w?.Hauteur && w?.Largeur ? `${w.Hauteur} × ${w.Largeur} cm` : null
-      invLines.push({ type: 'work', orderRef: o.ref, label: `#${l.oeuvre_id} ${w?.Titre ?? 'Sans titre'}${year ? ` (${year})` : ''}`, detail: dims, amount: null })
+      const copy = l.copy_set ? copyPhrase(l, editionOf(w), (k) => resolveMessage('fr', k)) : null
+      invLines.push({ type: 'work', orderRef: o.ref, label: `#${l.oeuvre_id} ${w?.Titre ?? 'Sans titre'}${year ? ` (${year})` : ''}${copy ? ` — ${copy}` : ''}`, detail: dims, amount: null })
       for (const d of (demandsRes.data ?? []).filter((x) => x.line_id === l.id && x.price != null && Number(x.price) > 0)) {
         invLines.push({ type: 'demand', orderRef: o.ref, label: `${DEMAND_FR[d.kind] ?? d.kind} — #${l.oeuvre_id}`, detail: d.note, amount: Number(d.price) })
       }

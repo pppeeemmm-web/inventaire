@@ -48,6 +48,9 @@ export async function completeMobileSale(formData: FormData): Promise<CompleteMo
   }
 
   if (takeaway === '1') fd.append('takeaway', '1')
+  // Editions: which copies (a number or a count), checked by the database (editions.sql).
+  const copyLines = formData.get('copy_lines')
+  if (typeof copyLines === 'string' && copyLines) fd.append('copy_lines', copyLines)
   const created = await createWorkOrder(fd)
   if ('error' in created) return { error: created.error }
   const order = { id: created.id, ref: created.ref }
@@ -84,7 +87,7 @@ export async function searchSaleWorks(q: string): Promise<MobileSaleWork[]> {
   if (!term) return []
   let query = supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, Technique, "Année", Prix, PrixFinal, Discount, statusId, "Catalogué", NeedsPhotograph, txtImageNameLink, tva_rate')
+    .select('OeuvreID, Titre, Technique, "Année", Prix, PrixFinal, Discount, statusId, "Catalogué", NeedsPhotograph, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc')
     .is('deleted_at', null)
     .limit(14)
   query = /^-?\d+$/.test(term) ? query.eq('OeuvreID', Number(term)) : query.ilike('Titre', `%${term.replace(/[%_]/g, '')}%`)

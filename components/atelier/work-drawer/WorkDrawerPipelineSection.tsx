@@ -55,6 +55,8 @@ export type WorkDrawerPipelineSectionProps = {
   onGift: () => void
   /** « Dépôt… / Prêt… / Vendu… » chips → the same form on that kind (a draft order, R7). */
   onOrder?: (kind: 'consignment' | 'loan' | 'sale') => void
+  /** An edition (editions.sql): the work row stays in the studio; its copies go through orders, never « Réservé » by hand. */
+  isEdition?: boolean
   /** The order the work is on: the stage chip it set links to it. */
   orderLink?: { id: string; ref: string | null; kind?: string; status?: string; party?: string } | null
   /** Production span, already formatted (« 12 juin 2025 »), or ''. */
@@ -97,6 +99,7 @@ export function WorkDrawerPipelineSection({
   onOpenContact,
   onGift,
   onOrder,
+  isEdition = false,
   orderLink = null,
   startedLabel,
   completedLabel,
@@ -141,6 +144,7 @@ export function WorkDrawerPipelineSection({
     if (locked) return id !== ownStage
     if (id === 'artist_archive' && archiveNeedsCatalogue) return true
     if (id === loadedOwnStage) return false
+    if (isEdition && id === 'reserved') return true
     if (lockedByOrder) return true
     return BY_ORDER.includes(id) || id === 'gift'
   }

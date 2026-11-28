@@ -125,6 +125,13 @@ export type Database = {
             foreignKeyName: "broadcast_events_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "broadcast_events_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -329,6 +336,13 @@ export type Database = {
             foreignKeyName: "concept_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "concept_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -477,6 +491,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "condition_report_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "condition_report_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -1067,6 +1088,13 @@ export type Database = {
             foreignKeyName: "document_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "document_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -1110,6 +1138,94 @@ export type Database = {
             columns: ["work_order_id"]
             isOneToOne: false
             referencedRelation: "work_order"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      edition_run: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ea: number
+          hc: number
+          id: number
+          made_on: string | null
+          note: string | null
+          oeuvre_id: number
+          printer_id: number | null
+          prints: number
+          process_id: string | null
+          run_no: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ea?: number
+          hc?: number
+          id?: never
+          made_on?: string | null
+          note?: string | null
+          oeuvre_id: number
+          printer_id?: number | null
+          prints?: number
+          process_id?: string | null
+          run_no: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ea?: number
+          hc?: number
+          id?: never
+          made_on?: string | null
+          note?: string | null
+          oeuvre_id?: number
+          printer_id?: number | null
+          prints?: number
+          process_id?: string | null
+          run_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edition_run_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "edition_run_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "oeuvre_place_unlinked"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "edition_run_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "Oeuvres"
+            referencedColumns: ["OeuvreID"]
+          },
+          {
+            foreignKeyName: "edition_run_printer_id_fkey"
+            columns: ["printer_id"]
+            isOneToOne: false
+            referencedRelation: "Contact"
+            referencedColumns: ["ContactID"]
+          },
+          {
+            foreignKeyName: "edition_run_process_id_fkey"
+            columns: ["process_id"]
+            isOneToOne: false
+            referencedRelation: "exhibition"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edition_run_process_id_fkey"
+            columns: ["process_id"]
+            isOneToOne: false
+            referencedRelation: "suivi_process"
             referencedColumns: ["id"]
           },
         ]
@@ -1213,6 +1329,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "event_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "event_work_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -1387,6 +1510,13 @@ export type Database = {
             foreignKeyName: "expense_oeuvre_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "expense_oeuvre_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -1465,6 +1595,13 @@ export type Database = {
             foreignKeyName: "forest_pins_work_id_fkey"
             columns: ["work_id"]
             isOneToOne: true
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "forest_pins_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: true
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -1530,6 +1667,13 @@ export type Database = {
           work_order_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "inquiry_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "inquiry_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -1604,6 +1748,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "concept"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspiration_photo_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "inspiration_photo_oeuvre_id_fkey"
@@ -1715,6 +1866,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "condition_report"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_claim_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "insurance_claim_oeuvre_id_fkey"
@@ -2084,6 +2242,13 @@ export type Database = {
             foreignKeyName: "journal_entry_link_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "journal_entry_link_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -2363,6 +2528,13 @@ export type Database = {
             foreignKeyName: "moment_work_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "moment_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -2472,6 +2644,13 @@ export type Database = {
             foreignKeyName: "note_line_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "note_line_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -2529,6 +2708,13 @@ export type Database = {
             foreignKeyName: "oeuvre_broadcasts_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "oeuvre_broadcasts_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -2555,6 +2741,13 @@ export type Database = {
           theme_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "OeuvreTheme_OeuvreID_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "OeuvreTheme_OeuvreID_fkey"
             columns: ["oeuvre_id"]
@@ -2629,6 +2822,10 @@ export type Database = {
           Discount: number | null
           edited_at: string | null
           edited_by: string | null
+          edition_ea: number | null
+          edition_hc: number | null
+          edition_kind: string | null
+          edition_size: number | null
           Encadree: boolean | null
           Exposable: boolean | null
           fate: string | null
@@ -2684,6 +2881,10 @@ export type Database = {
           Discount?: number | null
           edited_at?: string | null
           edited_by?: string | null
+          edition_ea?: number | null
+          edition_hc?: number | null
+          edition_kind?: string | null
+          edition_size?: number | null
           Encadree?: boolean | null
           Exposable?: boolean | null
           fate?: string | null
@@ -2739,6 +2940,10 @@ export type Database = {
           Discount?: number | null
           edited_at?: string | null
           edited_by?: string | null
+          edition_ea?: number | null
+          edition_hc?: number | null
+          edition_kind?: string | null
+          edition_size?: number | null
           Encadree?: boolean | null
           Exposable?: boolean | null
           fate?: string | null
@@ -3005,6 +3210,13 @@ export type Database = {
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "pending_changes_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "pending_changes_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -3282,6 +3494,13 @@ export type Database = {
           token?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "private_link_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "private_link_work_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -3692,6 +3911,13 @@ export type Database = {
             foreignKeyName: "shipment_work_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "shipment_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -3970,6 +4196,13 @@ export type Database = {
             foreignKeyName: "studio_task_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "studio_task_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -4141,6 +4374,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suivi_process"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suivi_process_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "suivi_process_oeuvre_id_fkey"
@@ -4438,6 +4678,13 @@ export type Database = {
             foreignKeyName: "fk_tblimage_oeuvre"
             columns: ["OeuvreID"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "fk_tblimage_oeuvre"
+            columns: ["OeuvreID"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -4513,6 +4760,13 @@ export type Database = {
             foreignKeyName: "tblrelations_source_id_fkey"
             columns: ["source_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "tblrelations_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -4536,6 +4790,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "nodes"
             referencedColumns: ["node_id"]
+          },
+          {
+            foreignKeyName: "tblrelations_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "tblrelations_target_id_fkey"
@@ -4716,6 +4977,13 @@ export type Database = {
             foreignKeyName: "voice_note_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "voice_note_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -4787,6 +5055,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "work_action_type"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_action_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "work_action_oeuvre_id_fkey"
@@ -4873,6 +5148,13 @@ export type Database = {
             foreignKeyName: "work_creation_step_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "work_creation_step_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -4943,6 +5225,13 @@ export type Database = {
           verification?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "work_description_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "work_description_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -5187,6 +5476,9 @@ export type Database = {
           closed_at: string | null
           closed_by_order_id: string | null
           coa_document_id: string | null
+          copies: number
+          copy_n: number | null
+          copy_set: string | null
           id: string
           insurance_value: number | null
           line_status: string
@@ -5200,6 +5492,9 @@ export type Database = {
           closed_at?: string | null
           closed_by_order_id?: string | null
           coa_document_id?: string | null
+          copies?: number
+          copy_n?: number | null
+          copy_set?: string | null
           id?: string
           insurance_value?: number | null
           line_status?: string
@@ -5213,6 +5508,9 @@ export type Database = {
           closed_at?: string | null
           closed_by_order_id?: string | null
           coa_document_id?: string | null
+          copies?: number
+          copy_n?: number | null
+          copy_set?: string | null
           id?: string
           insurance_value?: number | null
           line_status?: string
@@ -5236,6 +5534,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "document"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_order_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "work_order_work_oeuvre_id_fkey"
@@ -5321,6 +5626,13 @@ export type Database = {
           set_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "work_period_override_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: true
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "work_period_override_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -5413,6 +5725,13 @@ export type Database = {
             foreignKeyName: "work_session_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "work_session_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -5460,6 +5779,13 @@ export type Database = {
           source_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "work_source_link_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
           {
             foreignKeyName: "work_source_link_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -5556,6 +5882,13 @@ export type Database = {
             foreignKeyName: "working_group_work_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "working_group_work_oeuvre_id_fkey"
+            columns: ["oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -5645,6 +5978,13 @@ export type Database = {
             foreignKeyName: "tblrelations_source_id_fkey"
             columns: ["legacy_source_oeuvre_id"]
             isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
+          },
+          {
+            foreignKeyName: "tblrelations_source_id_fkey"
+            columns: ["legacy_source_oeuvre_id"]
+            isOneToOne: false
             referencedRelation: "oeuvre_place_unlinked"
             referencedColumns: ["oeuvre_id"]
           },
@@ -5668,6 +6008,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "nodes"
             referencedColumns: ["node_id"]
+          },
+          {
+            foreignKeyName: "tblrelations_target_id_fkey"
+            columns: ["legacy_target_oeuvre_id"]
+            isOneToOne: false
+            referencedRelation: "edition_stock"
+            referencedColumns: ["oeuvre_id"]
           },
           {
             foreignKeyName: "tblrelations_target_id_fkey"
@@ -5698,6 +6045,20 @@ export type Database = {
             referencedColumns: ["node_id"]
           },
         ]
+      }
+      edition_stock: {
+        Row: {
+          announced: number | null
+          copy_set: string | null
+          given: number | null
+          oeuvre_id: number | null
+          out_n: number | null
+          printed: number | null
+          reserved: number | null
+          sold: number | null
+          studio: number | null
+        }
+        Relationships: []
       }
       entity: {
         Row: {
@@ -5837,6 +6198,23 @@ export type Database = {
       decide_equipment_job: {
         Args: { p_decision: string; p_id: number }
         Returns: boolean
+      }
+      edition_held: {
+        Args: {
+          p_except?: string
+          p_oeuvre: number
+          p_order: string
+          p_set: string
+        }
+        Returns: number
+      }
+      edition_printed: {
+        Args: { p_oeuvre: number; p_set: string }
+        Returns: number
+      }
+      edition_taken: {
+        Args: { p_except?: string; p_oeuvre: number; p_set: string }
+        Returns: number
       }
       graph_mark_nodes_pending: {
         Args: { p_pk: string; p_type: string }

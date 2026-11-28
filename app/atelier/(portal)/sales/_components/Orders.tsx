@@ -12,6 +12,7 @@ import { useSearchParams } from 'next/navigation'
 import { ENTRUSTED_LIVE, REFUNDED_AT_LIVE } from '@/lib/orders/kinds'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
 import { WorkLoupeThumb, WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
+import { copyLabel } from '@/lib/editions'
 import { advanceWorkOrder, attachSignedCopy, cancelWorkOrder, fetchWorkOrders, listPartyAddresses, makeOrderPaper, markSaleRefunded, recordOrderPayment, returnSaleOrder, setOrderAddress, updateOrderLineValue, type PartyAddress, type WorkOrderKind, type WorkOrderView } from '@/app/atelier/(portal)/sales/orders-actions'
 import { sharePaperFile } from '@/lib/orders/share-paper-client'
 import { returnDaysLeft, returnLastDay, saleMoneyState } from '@/lib/sales/sale-money'
@@ -400,7 +401,7 @@ export function Orders({ openWork, contacts }: Props) {
     <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center', minWidth: 0, maxWidth: 'min(100%, 260px)', fontSize: 12 }}>
       {o.works.length === 1
         ? <WorkThumbLabel id={o.works[0].oeuvre_id} title={o.works[0].title} image={o.works[0].image} px={size} idStyle={{ fontSize: 12 }} />
-        : o.works.slice(0, max).map((w) => <WorkLoupeThumb key={w.oeuvre_id} id={w.oeuvre_id} image={w.image} title={w.title} px={size} />)}
+        : o.works.slice(0, max).map((w) => <WorkLoupeThumb key={w.line_id} id={w.oeuvre_id} image={w.image} title={w.title} px={size} />)}
       {o.works.length > max && <span style={{ fontSize: 11, color: 'var(--tx3)', marginLeft: 4 }}>{`+${o.works.length - max}`}</span>}
     </span>
   )
@@ -451,15 +452,19 @@ export function Orders({ openWork, contacts }: Props) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 10 }}>
             {o.works.map((w) => {
               const canEdit = !o.reconstituted && w.line_status === 'active' && VALUE_EDITABLE.includes(o.status)
-              const editing = canEdit && valueEdit?.oeuvreId === w.oeuvre_id
+              // An edition's copies of one work share one value: it is edited on the first of them.
+              const editing = canEdit && valueEdit?.oeuvreId === w.oeuvre_id && o.works.find((x) => x.oeuvre_id === w.oeuvre_id)?.line_id === w.line_id
+              const copy = w.copy ? copyLabel(w.copy, w.edition, t) : null
+              const firstOfWork = o.works.find((x) => x.oeuvre_id === w.oeuvre_id)?.line_id === w.line_id
               return (
-                <div key={w.oeuvre_id} data-testid={`order-line-${w.oeuvre_id}`}>
+                <div key={w.line_id} data-testid={`order-line-${w.oeuvre_id}`}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                     <button type="button" onClick={() => openWork(w.oeuvre_id)} style={{
                       display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, background: 'none', border: 'none', padding: 0, flex: 1, minWidth: 0,
                       color: 'var(--tx)', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', fontSize: 13,
                     }}>
                       <WorkThumbLabel id={w.oeuvre_id} title={w.title} image={w.image} px={36} />
+                      {copy && <span className="t-mono-sm" data-testid="order-line-copy" style={{ fontSize: 12, color: 'var(--tx2)', flex: 'none' }}>{w.copy?.copy_n != null ? `${t('ed_copy_word')} ${copy}` : copy}</span>}
                       {w.line_status !== 'active' && LINE_LABEL[w.line_status] && (
                         <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{t(LINE_LABEL[w.line_status])}</span>
                       )}
@@ -467,7 +472,7 @@ export function Orders({ openWork, contacts }: Props) {
                     {w.value != null && VALUE_LABEL[o.kind] && (
                       <span title={t(VALUE_LABEL[o.kind]!)} style={{ fontSize: 12, color: 'var(--tx3)', whiteSpace: 'nowrap', flex: 'none' }}>{fmtMoney(w.value, o.currency)}</span>
                     )}
-                    {canEdit && !editing && (
+                    {canEdit && !editing && firstOfWork && (
                       <button type="button" className="btn ghost sm" data-testid={`order-line-value-edit-${w.oeuvre_id}`}
                         title={`${t('ord_value_edit_tt')} — ${t(VALUE_LABEL[o.kind]!)}`}
                         onClick={() => startValueEdit(w.oeuvre_id, w.value)} style={{ minHeight: 44, flex: 'none' }}>

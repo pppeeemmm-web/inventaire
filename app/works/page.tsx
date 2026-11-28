@@ -14,7 +14,7 @@ import {
 import { hiddenNavRoutes, orderedNavRoutes } from '@/lib/site-block-visibility'
 import { migrate, WORKS_LAYOUT_VALUES, type Block, type SiteBlock, type WorksLayout } from '@/lib/portfolio-config-types'
 import { resolveKnobs, DEFAULT_KNOB_VALUES, type KnobValues } from '@/lib/site-blocks'
-import type { ForestPin } from '@/components/public/works-utils'
+import type { ForestPin, Work } from '@/components/public/works-utils'
 import {
   LANDING_HERO_BEVEL_PX_DEFAULT,
   LANDING_HERO_BEVEL_PROFILE_DEFAULT,
@@ -254,6 +254,30 @@ export default async function WorksPage() {
       .map((r) => [r.SupportID, r.Support!.trim()]),
   )
 
+  // Editions among the public works (editions.sql): the run size and « épuisée » are read with the service role —
+  // the anon role is not granted the edition columns or the stock view.
+  const editionById = new Map<number, NonNullable<Work['edition']>>()
+  {
+    const sb = await createServiceClient()
+    const { data: edData } = await sb.from('Oeuvres').select('OeuvreID, edition_kind, edition_size, edition_ea')
+      .not('edition_kind', 'is', null).eq('is_public', true).is('deleted_at', null)
+    const eds = (edData ?? []) as { OeuvreID: number; edition_kind: string; edition_size: number | null; edition_ea: number | null }[]
+    const edIds = eds.map((e) => e.OeuvreID)
+    const { data: stockData } = edIds.length
+      ? await sb.from('edition_stock').select('oeuvre_id, studio, printed').in('oeuvre_id', edIds)
+      : { data: [] }
+    const stock = (stockData ?? []) as { oeuvre_id: number | null; studio: number | null; printed: number | null }[]
+    for (const e of eds) {
+      const rows = stock.filter((r) => r.oeuvre_id === e.OeuvreID)
+      const printed = rows.reduce((n, r) => n + (r.printed ?? 0), 0)
+      const studio = rows.reduce((n, r) => n + (r.studio ?? 0), 0)
+      editionById.set(e.OeuvreID, {
+        kind: e.edition_kind === 'open' ? 'open' : 'limited', size: e.edition_size, ea: e.edition_ea,
+        soldOut: printed > 0 && studio <= 0 && e.edition_kind === 'limited',
+      })
+    }
+  }
+
   const ROUND_SUPPORT_ID = 16
   const works = Array.isArray(rawWorks)
     ? rawWorks.flatMap((row) => {
@@ -270,6 +294,7 @@ export default async function WorksPage() {
           isRound: w.Support === ROUND_SUPPORT_ID,
           supportId: typeof w.Support === 'number' ? w.Support : null,
           supportLabel: typeof w.Support === 'number' ? supportLabelById.get(w.Support) ?? null : null,
+          edition: editionById.get(w.OeuvreID) ?? null,
         }]
       })
     : []

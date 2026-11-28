@@ -23,6 +23,8 @@ export interface Work {
   /** `Oeuvres.Support` id + its Atelier label — caption medium via `publicWorkMedium`. */
   supportId?: number | null
   supportLabel?: string | null
+  /** An edition (multiple): its run size and whether the studio has none left (read with the service role on the page). */
+  edition?: { kind: 'limited' | 'open'; size: number | null; ea: number | null; soldOut: boolean } | null
 }
 
 export interface Collection {

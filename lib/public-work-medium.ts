@@ -36,3 +36,16 @@ export function publicWorkMedium(
   const raw = work.supportLabel?.trim()
   return raw || null
 }
+
+/** Public caption of an edition: « Édition de 30 + 5 EA », « Édition ouverte », « · Épuisée » (docs/design/2026-11-28/Editions.md). */
+export function publicWorkEdition(
+  w: { edition?: { kind: 'limited' | 'open'; size: number | null; ea: number | null; soldOut: boolean } | null },
+  t: (k: 'ed_public_fmt' | 'ed_public_open' | 'ed_set_ea' | 'ed_sold_out') => string,
+): string | null {
+  const ed = w.edition
+  if (!ed) return null
+  const base = ed.kind === 'limited' && ed.size
+    ? t('ed_public_fmt').replace('{n}', ed.ea ? `${ed.size} + ${ed.ea} ${t('ed_set_ea')}` : String(ed.size))
+    : t('ed_public_open')
+  return ed.soldOut ? `${base} · ${t('ed_sold_out')}` : base
+}

@@ -257,14 +257,16 @@ export function Reports({
       case 'sales': {
         if (!loaded.orders) return null
         // Latest order per work (orders arrive newest first; one order may carry several works).
-        const orderOf = new Map<number, ReportSaleOrder>()
+        // An edition sells copy by copy: one row per sale order of its copies (editions, 2026-11-28).
+        const ordersOf = new Map<number, ReportSaleOrder[]>()
         for (const ord of loaded.orders) {
-          const ids = ord.oeuvre_ids
-          for (const id of ids) if (!orderOf.has(id)) orderOf.set(id, ord)
+          for (const id of new Set(ord.oeuvre_ids)) ordersOf.set(id, [...(ordersOf.get(id) ?? []), ord])
         }
         const rows: SaleRow[] = []
         for (const o of oeuvres) {
-          const order = orderOf.get(o.OeuvreID) ?? null
+          const list = ordersOf.get(o.OeuvreID) ?? []
+          if (o.edition_kind) { for (const order of list) rows.push({ o, order }); continue }
+          const order = list[0] ?? null
           if (order || SALE_STATUSES.has(statusOf(o, statusLabelMap))) rows.push({ o, order })
         }
         return rows

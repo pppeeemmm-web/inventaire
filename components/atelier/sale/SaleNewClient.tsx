@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useId, useMemo, useState, useTransition } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { SaleBuyerPicker } from '@/components/atelier/sale/SaleBuyerPicker'
@@ -29,6 +29,11 @@ export type MobileSaleWork = {
   txtImageNameLink: string | null
   /** VAT rate set on the work (0 / null = not decided yet). */
   tva_rate?: number | null
+  /** Edition (editions.sql): the sale carries copies, a number or a count. */
+  edition_kind?: string | null
+  edition_size?: number | null
+  edition_ea?: number | null
+  edition_hc?: number | null
 }
 
 export type MobileSaleContact = {
@@ -87,6 +92,8 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
   const [step, setStep] = useState(0)
   const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<number[]>([])
+  /** Edition works: the copy sold — a number (« 7 ») or, numbers not known, a count. */
+  const [copyOf, setCopyOf] = useState<Record<number, { n: string; count: string }>>({})
   const [buyerId, setBuyerId] = useState('')
   /** Contacts created here through « + Nouveau contact ». */
   const [newContacts, setNewContacts] = useState<MobileSaleContact[]>([])
@@ -167,9 +174,20 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
     [buyerId, allContacts],
   )
   const selectedTotal = useMemo(
-    () => selectedWorks.reduce((sum, work) => sum + Number(work.PrixFinal ?? work.Prix ?? 0), 0),
-    [selectedWorks],
+    () => selectedWorks.reduce((sum, work) => sum + Number(work.PrixFinal ?? work.Prix ?? 0) * copiesOf(work), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- copiesOf reads copyOf
+    [selectedWorks, copyOf],
   )
+  // A copy count changed on an edition: the prices follow (as when a work is added).
+  const copyKey = JSON.stringify(copyOf)
+  const lastCopyKey = useRef(copyKey)
+  useEffect(() => {
+    if (lastCopyKey.current === copyKey) return
+    lastCopyKey.current = copyKey
+    setCataloguePrice(numberInputValue(selectedTotal))
+    setFinalPrice(recalcFinal(numberInputValue(selectedTotal), discountPct))
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a copy count changes
+  }, [copyKey])
   const finalNumber = Number(finalPrice || 0)
   const paidNumber = Number(paymentAmount || 0)
   const remaining = Math.max(0, finalNumber - paidNumber)
@@ -178,6 +196,13 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
 
   function formatEur(n: number): string {
     return n > 0 ? `€ ${n.toLocaleString(locale)}` : '—'
+  }
+
+  function copiesOf(work: MobileSaleWork): number {
+    if (!work.edition_kind) return 1
+    const c = copyOf[work.OeuvreID]
+    if (!c || c.n.trim()) return 1
+    return Math.max(1, Math.trunc(Number(c.count) || 1))
   }
 
   function addWork(work: MobileSaleWork) {
@@ -248,6 +273,11 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
     setError(null)
     const fd = new FormData()
     selectedIds.forEach((id) => fd.append('oeuvre_ids', String(id)))
+    const copyLines = selectedWorks.filter((w) => w.edition_kind).map((w) => {
+      const c = copyOf[w.OeuvreID] ?? { n: '', count: '1' }
+      return { oeuvre_id: w.OeuvreID, copy_set: 'num', copy_n: c.n.trim() ? Number(c.n) : null, copies: c.n.trim() ? 1 : copiesOf(w) }
+    })
+    if (copyLines.length) fd.set('copy_lines', JSON.stringify(copyLines))
     fd.set('buyer_id', buyerId)
     fd.set('prix_catalogue', cataloguePrice)
     fd.set('discount_pct', discountPct)
@@ -339,7 +369,28 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
             />
             <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
               {selectedWorks.map((work) => (
-                <SelectedWorkRow key={work.OeuvreID} work={work} onRemove={() => removeWork(work.OeuvreID)} />
+                <div key={work.OeuvreID}>
+                  <SelectedWorkRow work={work} onRemove={() => removeWork(work.OeuvreID)} />
+                  {work.edition_kind && (
+                    <div data-testid="mobile-sale-edition-copy" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0 0 12px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--tx3)' }}>
+                        {t('ord_ed_number')}
+                        <input className="input" type="number" inputMode="numeric" min={1} value={copyOf[work.OeuvreID]?.n ?? ''}
+                          onChange={(e) => setCopyOf((m) => ({ ...m, [work.OeuvreID]: { n: e.target.value, count: m[work.OeuvreID]?.count ?? '1' } }))}
+                          style={{ minHeight: 44, width: 84, fontSize: 16, boxSizing: 'border-box' }} />
+                      </label>
+                      {!(copyOf[work.OeuvreID]?.n ?? '').trim() && (
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--tx3)' }}>
+                          {t('ord_ed_count')}
+                          <input className="input" type="number" inputMode="numeric" min={1} value={copyOf[work.OeuvreID]?.count ?? '1'}
+                            onChange={(e) => setCopyOf((m) => ({ ...m, [work.OeuvreID]: { n: '', count: e.target.value } }))}
+                            style={{ minHeight: 44, width: 84, fontSize: 16, boxSizing: 'border-box' }} />
+                        </label>
+                      )}
+                      <span style={{ fontSize: 12, color: 'var(--tx3)', flexBasis: '100%' }}>{t('ord_ed_number_hint')}</span>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
             <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>

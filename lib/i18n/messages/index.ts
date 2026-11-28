@@ -58,6 +58,7 @@ import { custodyMessages } from './custody.messages'
 import { workPaidMessages } from './work-paid.messages'
 import { orderAddressMessages } from './order-address.messages'
 import { ordersMessages } from './orders.messages'
+import { editionsMessages } from './editions.messages'
 import { cascadeMessages } from './cascade.messages'
 import { eventsMessages } from './events.messages'
 import { workPeriodsMessages } from './work-periods.messages'
@@ -150,6 +151,7 @@ export const featureMessages = {
   ...workPaidMessages,
   ...orderAddressMessages,
   ...ordersMessages,
+  ...editionsMessages,
   ...cascadeMessages,
   ...eventsMessages,
   ...workPeriodsMessages,

@@ -158,7 +158,7 @@ export async function loadTimePlaceData(): Promise<TimePlaceData | Err> {
   const worksByOrder = new Map<string, number[]>()
   for (const r of (owRes.data ?? []) as { order_id: string; oeuvre_id: number }[]) {
     const list = worksByOrder.get(r.order_id) ?? []
-    list.push(r.oeuvre_id)
+    if (!list.includes(r.oeuvre_id)) list.push(r.oeuvre_id) // an edition's copies: the work once
     worksByOrder.set(r.order_id, list)
   }
   type OrderRow = {

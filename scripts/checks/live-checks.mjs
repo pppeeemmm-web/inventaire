@@ -41,15 +41,18 @@ const INTEGRITY = {
     select l.oeuvre_id, string_agg(o.ref || ':' || o.status, ', ' order by o.ref) orders
     from public.work_order_work l join public.work_order o on o.id = l.order_id
     where o.kind in ('sale','gift') and o.status not in ('cancelled','draft') and l.line_status = 'active' and not o.reconstituted
+      and l.copy_set is null -- an edition's copies (editions.sql): the database guards each copy
     group by 1 having count(*) > 1`,
   'work on two open deposits / loans at once': `
     select l.oeuvre_id, string_agg(o.ref, ', ') orders from public.work_order_work l join public.work_order o on o.id = l.order_id
-    where o.kind in ('consignment','loan','entrusted') and o.status in ('signed','out') and l.line_status = 'active' group by 1 having count(*) > 1`,
+    where o.kind in ('consignment','loan','entrusted') and o.status in ('signed','out') and l.line_status = 'active' and l.copy_set is null group by 1 having count(*) > 1`,
   'money received above the price': `
     select o.ref, o.price_final, sum(p.amount) received from public.work_order o join public.payments p on p.work_order_id = o.id
     where p.refunded_at is null group by o.id, o.ref, o.price_final having sum(p.amount) > o.price_final + 0.005`,
   'more than one certificate for a work': `
-    select oeuvre_id, count(*) n, string_agg(cert_id, ', ') certs from public.document where cert_id is not null group by 1 having count(*) > 1`,
+    select oeuvre_id, count(*) n, string_agg(cert_id, ', ') certs from public.document d where cert_id is not null
+      and not exists (select 1 from public."Oeuvres" w where w."OeuvreID" = d.oeuvre_id and w.edition_kind is not null) -- one certificate per copy
+    group by 1 having count(*) > 1`,
   'shipment still open, every order on it finished': `
     select s.id, s.kind, s.status, string_agg(distinct o.ref || ':' || o.status, ', ') orders
     from public.shipment s join public.shipment_work sw on sw.shipment_id = s.id

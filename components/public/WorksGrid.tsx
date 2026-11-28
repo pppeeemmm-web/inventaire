@@ -14,7 +14,7 @@ import {
   worksForCollection,
 } from './works-utils'
 import type { Work, WorksMode } from './works-utils'
-import { publicWorkMedium } from '@/lib/public-work-medium'
+import { publicWorkEdition, publicWorkMedium } from '@/lib/public-work-medium'
 import type { PublicSiteTheme } from '@/lib/public-site-theme'
 import { publicSiteBaseCss } from '@/lib/public-site-theme'
 
@@ -341,6 +341,7 @@ export default function WorksGrid({
               <div className="wg-lb-details">
                 {yearOf(lightbox.Annee) && <span>{yearOf(lightbox.Annee)}</span>}
                 {publicWorkMedium(lightbox, t) && <span>{publicWorkMedium(lightbox, t)}</span>}
+                    {publicWorkEdition(lightbox, t) && <span data-testid="public-work-edition">{publicWorkEdition(lightbox, t)}</span>}
                 {lightbox.Hauteur && lightbox.Largeur && (
                   <span>
                     {Number(lightbox.Hauteur).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR')}

@@ -23,6 +23,7 @@ import { makeOrderCoas, openShipmentForOrder, syncOrderCalendarQuietly } from '@
 import { inChunks } from '@/lib/supabase/in-chunks'
 import { contactListLabel, contactProseLabel } from '@/lib/contacts/contact-display'
 import { SHIP_OPEN, type ShipmentStatus } from '@/lib/orders/cascade'
+import { copyPhrase, editionOf, type CopyFields, type EditionInfo } from '@/lib/editions'
 
 /** « entrusted » = « Confié » (framer, restorer…): needs supabase/sql/work_order_r7_decisions.sql first (lib/orders/kinds.ts). */
 export type WorkOrderKind = 'sale' | 'consignment' | 'loan' | 'gift' | 'entrusted'
@@ -36,6 +37,10 @@ export interface WorkOrderLineView {
   value: number | null
   /** The work's VAT rate (0 / null = not decided yet, Pem 2026-11-18). */
   tva_rate: number | null
+  /** Edition copy on this line (« 7/30 », « 3 ép. »): its fields and the edition, null on a unique work. */
+  line_id: string
+  copy: CopyFields | null
+  edition: EditionInfo | null
 }
 
 export interface WorkOrderPaperView {
@@ -119,7 +124,7 @@ export async function fetchWorkOrders(): Promise<FetchWorkOrdersResult> {
 
   // Id lists in chunks: one URL with every order id fails past ~200 orders (« URI too long », stress test B5).
   const [linesRes, partiesRes, papersRes, paymentsRes, addrRes] = await Promise.all([
-    inChunks(orderIds, (c) => supabase.from('work_order_work').select('order_id, oeuvre_id, line_status, position, price, insurance_value').in('order_id', c)),
+    inChunks(orderIds, (c) => supabase.from('work_order_work').select('id, order_id, oeuvre_id, line_status, position, price, insurance_value, copy_set, copy_n, copies').in('order_id', c)),
     inChunks(partyIds, (c) => supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Ville, Pays').in('ContactID', c)),
     inChunks(orderIds, (c) => supabase.from('document').select('id, name, storage_path, folder, work_order_id').in('work_order_id', c)),
     inChunks(orderIds, (c) => supabase.from('payments').select('id, amount, payment_date, method, work_order_id').in('work_order_id', c).order('payment_date', { ascending: false })),
@@ -133,7 +138,7 @@ export async function fetchWorkOrders(): Promise<FetchWorkOrdersResult> {
   const lines = linesRes.data ?? []
   const refunded = await refundedByOrder(supabase, orderIds)
   const oeuvreIds = [...new Set(lines.map((l) => l.oeuvre_id))]
-  const worksRes = await inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, tva_rate').in('OeuvreID', c))
+  const worksRes = await inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', c))
   if (worksRes.error) return { error: worksRes.error.message }
 
   const workById = new Map((worksRes.data ?? []).map((w) => [w.OeuvreID, w]))
@@ -155,7 +160,10 @@ export async function fetchWorkOrders(): Promise<FetchWorkOrdersResult> {
       .map((l) => {
         const w = workById.get(l.oeuvre_id)
         const value = o.kind === 'consignment' ? (l.price ?? l.insurance_value) : o.kind === 'sale' ? l.price : l.insurance_value
-        return { oeuvre_id: l.oeuvre_id, title: w?.Titre ?? null, image: w?.txtImageNameLink ?? null, line_status: l.line_status, value: value == null ? null : Number(value), tva_rate: w?.tva_rate == null ? null : Number(w.tva_rate) }
+        return {
+          oeuvre_id: l.oeuvre_id, title: w?.Titre ?? null, image: w?.txtImageNameLink ?? null, line_status: l.line_status, value: value == null ? null : Number(value), tva_rate: w?.tva_rate == null ? null : Number(w.tva_rate),
+          line_id: l.id, copy: l.copy_set ? { copy_set: l.copy_set, copy_n: l.copy_n, copies: l.copies } : null, edition: editionOf(w),
+        }
       })
     const papers = (papersRes.data ?? [])
       .filter((d) => d.work_order_id === o.id)
@@ -247,6 +255,29 @@ function numOrNull(v: FormDataEntryValue | null): number | null {
 }
 function strOrNull(v: FormDataEntryValue | null): string | null {
   return typeof v === 'string' && v.trim() !== '' ? v.trim() : null
+}
+
+type CopyLineInput = { oeuvre_id: number; copy_set: 'num' | 'ea' | 'hc'; copy_n: number | null; copies: number }
+
+/** The order form's copy lines for editions (JSON); the database checks numbers and stock. */
+function parseCopyLines(v: FormDataEntryValue | null): CopyLineInput[] | 'bad' {
+  if (v == null || v === '') return []
+  if (typeof v !== 'string') return 'bad'
+  let raw: unknown
+  try { raw = JSON.parse(v) } catch { return 'bad' }
+  if (!Array.isArray(raw) || raw.length > 500) return 'bad'
+  const out: CopyLineInput[] = []
+  for (const r of raw as Record<string, unknown>[]) {
+    const oeuvre_id = Number(r?.oeuvre_id)
+    const copy_set = r?.copy_set
+    const copy_n = r?.copy_n == null || r.copy_n === '' ? null : Number(r.copy_n)
+    const copiesN = copy_n != null ? 1 : Number(r?.copies)
+    if (!Number.isInteger(oeuvre_id) || (copy_set !== 'num' && copy_set !== 'ea' && copy_set !== 'hc')) return 'bad'
+    if (copy_n != null && !(Number.isInteger(copy_n) && copy_n >= 1)) return 'bad'
+    if (!(Number.isInteger(copiesN) && copiesN >= 1)) return 'bad'
+    out.push({ oeuvre_id, copy_set, copy_n, copies: copiesN })
+  }
+  return out
 }
 
 /** Work ids already on another open order of the same family (sale / gift vs consignment / loan). */
@@ -379,10 +410,20 @@ export async function createWorkOrder(formData: FormData): Promise<OrderWriteRes
   const allowed = kind === 'sale' ? SALE_ORDER_FROM : kind === 'gift' ? GIFT_FROM : kind === 'entrusted' ? ENTRUST_FROM : CONSIGN_FROM
   const circ = await circulationError(supabase, oeuvreIds, allowed)
   if (circ) return { error: circ }
-  const busy = await busyWorks(supabase, oeuvreIds, kind)
-  if (busy.length) return { error: `ord_err_busy:${busy.map((n) => `#${n}`).join(', ')}` }
-  const { data: prices } = await supabase.from('Oeuvres').select('OeuvreID, Prix').in('OeuvreID', oeuvreIds)
+  const { data: prices } = await supabase.from('Oeuvres').select('OeuvreID, Prix, edition_kind').in('OeuvreID', oeuvreIds)
   const priceOf = new Map((prices ?? []).map((w) => [w.OeuvreID, w.Prix == null ? null : Number(w.Prix)]))
+  // Editions (editions.sql): their copies are checked by the database (number used once, enough copies
+  // where they come from); a unique work keeps the « already on an open order » check here.
+  const editionIds = new Set((prices ?? []).filter((w) => w.edition_kind).map((w) => w.OeuvreID))
+  const busy = await busyWorks(supabase, oeuvreIds.filter((id) => !editionIds.has(id)), kind)
+  if (busy.length) return { error: `ord_err_busy:${busy.map((n) => `#${n}`).join(', ')}` }
+  const copies = parseCopyLines(formData.get('copy_lines'))
+  if (copies === 'bad') return { error: 'ord_err_ed_copies' }
+  for (const id of editionIds) if (!copies.some((c) => c.oeuvre_id === id)) return { error: `ord_err_ed_copies:#${id}` }
+  if (copies.some((c) => !editionIds.has(c.oeuvre_id))) return { error: 'ord_err_not_edition' }
+  // A sale out of a reseller's deposit names it from the draft (the copies come from there).
+  const parentOrderId = kind === 'sale' ? strOrNull(formData.get('parent_order_id')) : null
+  if (parentOrderId && (!UUID_RE.test(parentOrderId) || editionIds.size !== oeuvreIds.length)) return { error: 'ord_err_parent' }
 
   if (addressId) {
     const { data: addr } = await supabase.from('contact_place_lines').select('contact_id').eq('place_id', addressId).eq('contact_id', partyId).limit(1).maybeSingle()
@@ -409,24 +450,26 @@ export async function createWorkOrder(formData: FormData): Promise<OrderWriteRes
       commission_pct: kind === 'consignment' ? numOrNull(formData.get('commission_pct')) : null,
       notes: strOrNull(formData.get('notes')),
       process_id: processId,
+      parent_order_id: parentOrderId,
       shipping_method: kind === 'sale' && formData.get('takeaway') === '1' ? TAKEAWAY : null,
     })
     .select('id, ref')
     .single()
   if (error || !order) return { error: error?.message ?? 'Insert failed' }
 
+  // An edition gives one line per copy (or per counted set); a unique work one line.
+  let position = 0
   const { error: linesErr } = await supabase
     .from('work_order_work')
-    .insert(oeuvreIds.map((oeuvre_id, position) => {
+    .insert(oeuvreIds.flatMap((oeuvre_id) => {
       // Per-line value (Pem 2026-11-17): the work's price that day unless typed in the form.
       // Consignment → agreed price (also its insurance value); loan / entrusted → insurance value;
-      // gift → reference value, kept for the record and never printed on the deed.
+      // gift → reference value, kept for the record and never printed on the deed. Edition: per copy.
       const v = kind === 'sale' ? null : numOrNull(formData.get(`line_value_${oeuvre_id}`)) ?? priceOf.get(oeuvre_id) ?? null
-      return {
-        order_id: order.id, oeuvre_id, position,
-        price: kind === 'consignment' ? v : null,
-        insurance_value: kind === 'sale' ? null : v,
-      }
+      const base = { order_id: order.id, oeuvre_id, price: kind === 'consignment' ? v : null, insurance_value: kind === 'sale' ? null : v }
+      if (!editionIds.has(oeuvre_id)) return [{ ...base, position: position++ }]
+      return copies.filter((c) => c.oeuvre_id === oeuvre_id)
+        .map((c) => ({ ...base, position: position++, copy_set: c.copy_set, copy_n: c.copy_n, copies: c.copies }))
     }))
   if (linesErr) {
     await supabase.from('work_order').update({ status: 'cancelled', notes: `Annulée : œuvres non ajoutées (${linesErr.message})` }).eq('id', order.id)
@@ -468,9 +511,12 @@ export async function updateOrderLineValue(orderId: string, oeuvreId: number, ra
   if (!LINE_VALUE_EDITABLE.includes(o.status)) return { error: 'ord_err_value_locked' }
   const kind = o.kind as WorkOrderKind
 
-  const { data: line } = await supabase.from('work_order_work')
-    .select('id, line_status, price, insurance_value').eq('order_id', o.id).eq('oeuvre_id', oeuvreId).maybeSingle()
-  if (!line || line.line_status !== 'active') return { error: 'ord_err_step' }
+  // An edition can sit on several lines of one order (one per copy): the value is per copy, for each of them.
+  const { data: lineRows } = await supabase.from('work_order_work')
+    .select('id, line_status, price, insurance_value').eq('order_id', o.id).eq('oeuvre_id', oeuvreId)
+  const lines = (lineRows ?? []).filter((l) => l.line_status === 'active')
+  const line = lines[0]
+  if (!line) return { error: 'ord_err_step' }
 
   let value = raw.trim() === '' ? null : numOrNull(raw)
   if (raw.trim() !== '' && (value == null || value < 0)) return { error: 'ord_err_value' }
@@ -481,7 +527,7 @@ export async function updateOrderLineValue(orderId: string, oeuvreId: number, ra
   const patch = kind === 'sale' ? { price: value }
     : kind === 'consignment' ? { price: value, insurance_value: value }
     : { insurance_value: value }
-  const { error: upErr } = await supabase.from('work_order_work').update(patch).eq('id', line.id)
+  const { error: upErr } = await supabase.from('work_order_work').update(patch).in('id', lines.map((l) => l.id))
   if (upErr) return { error: upErr.message }
 
   const before = kind === 'sale' || kind === 'consignment' ? line.price : line.insurance_value
@@ -549,7 +595,8 @@ export async function fetchEntrustedOut(): Promise<EntrustedOutWork[]> {
     inChunks(orders.map((o) => o.id), (c) => supabase.from('work_order_work').select('order_id, oeuvre_id, position').in('order_id', c).eq('line_status', 'active')),
     inChunks([...new Set(orders.map((o) => o.party_id))], (c) => supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom"').in('ContactID', c)),
   ])
-  const lines = linesRes.data ?? []
+  // One row per work and order: an edition's copies entrusted together show once.
+  const lines = [...new Map((linesRes.data ?? []).map((l) => [`${l.order_id}|${l.oeuvre_id}`, l])).values()]
   if (!lines.length) return []
   const { data: works } = await inChunks([...new Set(lines.map((l) => l.oeuvre_id))], (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').in('OeuvreID', c))
   const workById = new Map((works ?? []).map((w) => [w.OeuvreID, w]))
@@ -572,16 +619,25 @@ export async function fetchEntrustedOut(): Promise<EntrustedOutWork[]> {
 
 type OrderRow = {
   id: string; kind: WorkOrderKind; status: string; party_id: number; place_id: number | null
-  end_date: string | null; price_final: number | null; ref: string | null
+  end_date: string | null; price_final: number | null; ref: string | null; parent_order_id: string | null
 }
 
 /**
  * Move the works of an order. Their history lines (« Réservé — X », « Vendu à X », custodian…) and
  * status events are written by the database on this update (oeuvre_history, docs/WORK_RULES.md rule 14).
  */
+/** The unique works among these ids: an edition's row never moves with its copies (editions.sql). */
+async function uniqueWorkIds(supabase: Supa, ids: number[]): Promise<number[]> {
+  const uniq = [...new Set(ids)]
+  if (uniq.length === 0) return []
+  const { data } = await supabase.from('Oeuvres').select('OeuvreID').in('OeuvreID', uniq).is('edition_kind', null)
+  return (data ?? []).map((w) => w.OeuvreID)
+}
+
 async function moveWorks(supabase: Supa, ids: number[], patch: Record<string, unknown>): Promise<string | null> {
-  if (ids.length === 0) return null
-  const { error } = await supabase.from('Oeuvres').update(patch).in('OeuvreID', ids)
+  const move = await uniqueWorkIds(supabase, ids)
+  if (move.length === 0) return null
+  const { error } = await supabase.from('Oeuvres').update(patch).in('OeuvreID', move)
   return error ? error.message : null
 }
 
@@ -591,7 +647,7 @@ export async function advanceWorkOrder(orderId: string, to: string): Promise<Sim
   const { supabase } = g
 
   const { data: o, error: readErr } = await supabase
-    .from('work_order').select('id, kind, status, party_id, place_id, end_date, price_final, ref').eq('id', orderId).single()
+    .from('work_order').select('id, kind, status, party_id, place_id, end_date, price_final, ref, parent_order_id').eq('id', orderId).single()
   if (readErr || !o) return { error: readErr?.message ?? 'Order not found' }
   const order = o as OrderRow
   if (!(NEXT[order.kind][order.status] ?? []).includes(to)) return { error: 'ord_err_step' }
@@ -621,11 +677,19 @@ export async function advanceWorkOrder(orderId: string, to: string): Promise<Sim
 
   // Sale out of a deposit: the gallery's commission, stamped when paid.
   const extra: Record<string, unknown> = {}
-  if (order.kind === 'sale' && to === 'paid' && ids.length) {
+  // An edition's sale names its deposit from the draft (locked by the database): only unique works are looked up.
+  // An order carrying copies keeps the parent it was made with (or none): no guess then.
+  const uniqueIds = order.kind === 'sale' && to === 'paid' ? await uniqueWorkIds(supabase, ids) : []
+  const carriesCopies = uniqueIds.length < new Set(ids).size
+  if (order.kind === 'sale' && to === 'paid' && carriesCopies && order.parent_order_id) {
+    const { data: parent } = await supabase.from('work_order').select('commission_pct').eq('id', order.parent_order_id).maybeSingle()
+    if (parent?.commission_pct && order.price_final) extra.commission_amount = Math.round(order.price_final * parent.commission_pct) / 100
+  }
+  if (order.kind === 'sale' && to === 'paid' && uniqueIds.length && !carriesCopies) {
     const { data: dep } = await supabase
       .from('work_order_work')
       .select('order_id, work_order!work_order_work_order_id_fkey(id, kind, status, commission_pct)')
-      .in('oeuvre_id', ids).eq('line_status', 'active')
+      .in('oeuvre_id', uniqueIds).eq('line_status', 'active')
     const parent = (dep ?? [])
       .map((r) => r.work_order as unknown as { id: string; kind: string; status: string; commission_pct: number | null } | null)
       .find((p) => p && p.kind === 'consignment' && p.status === 'out')
@@ -703,7 +767,7 @@ export async function advanceWorkOrder(orderId: string, to: string): Promise<Sim
     if (win && !win.return_window_skipped && days > 0) {
       const { error: remErr } = await supabase.from('suivi_reminder').insert({
         process_id: win.process_id,
-        message: resolveMessage('fr', 'ord_reminder_cooling_off').replace('{ref}', order.ref ?? '').replace('{works}', ids.map((n) => `#${n}`).join(', ')),
+        message: resolveMessage('fr', 'ord_reminder_cooling_off').replace('{ref}', order.ref ?? '').replace('{works}', [...new Set(ids)].map((n) => `#${n}`).join(', ')),
         remind_at: addCalendarDaysIso(today, days),
       })
       if (remErr) await logError('Cooling-off reminder not written', remErr.message, { source: 'orders.advanceWorkOrder', metadata: { orderId: order.id } })
@@ -862,11 +926,11 @@ export async function getWorksForOrder(ids: number[]): Promise<OrderWorkHit[]> {
   if ('error' in g) return []
   const clean = [...new Set(ids.filter((n) => Number.isInteger(n) && n !== 0))].slice(0, 50)
   if (clean.length === 0) return []
-  const { data } = await g.supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate').in('OeuvreID', clean).is('deleted_at', null)
+  const { data } = await g.supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', clean).is('deleted_at', null)
   const byId = new Map((data ?? []).map((w) => [w.OeuvreID, w]))
   return clean.flatMap((id) => {
     const w = byId.get(id)
-    return w ? [{ id: w.OeuvreID, title: w.Titre, statusId: w.statusId, image: w.txtImageNameLink, price: w.Prix == null ? null : Number(w.Prix), tva_rate: w.tva_rate == null ? null : Number(w.tva_rate) }] : []
+    return w ? [{ id: w.OeuvreID, title: w.Titre, statusId: w.statusId, image: w.txtImageNameLink, price: w.Prix == null ? null : Number(w.Prix), tva_rate: w.tva_rate == null ? null : Number(w.tva_rate), edition: editionOf(w) }] : []
   })
 }
 
@@ -915,7 +979,8 @@ export async function fetchSaleOrdersForReport(): Promise<ReportSaleOrder[]> {
     inChunks(ids, (c) => supabase.from('payments').select('work_order_id, amount').in('work_order_id', c)),
   ])
   return orders.map((o) => {
-    const works = (linesRes.data ?? []).filter((l) => l.order_id === o.id).sort((a, b) => a.position - b.position).map((l) => l.oeuvre_id)
+    // Several copies of one edition on an order: the work once.
+    const works = [...new Set((linesRes.data ?? []).filter((l) => l.order_id === o.id).sort((a, b) => a.position - b.position).map((l) => l.oeuvre_id))]
     const payments = (payRes.data ?? []).filter((p) => p.work_order_id === o.id).map((p) => ({ amount: Number(p.amount) }))
     return {
       id: o.id,
@@ -948,6 +1013,8 @@ export async function findOrderForWork(oeuvreId: number): Promise<(ProcessOrderL
     .from('work_order_work')
     .select('line_status, work_order!work_order_work_order_id_fkey(id, ref, kind, status, created_at, party_id, price_final)')
     .eq('oeuvre_id', oeuvreId)
+    // An edition's copy lines are not the work's own order (its card shows them in « Édition »).
+    .is('copy_set', null)
   const orders = (data ?? [])
     .filter((l) => l.line_status === 'active' || l.line_status === 'sold' || l.line_status === 'given')
     .map((l) => l.work_order as unknown as Row | null)
@@ -1145,7 +1212,7 @@ export async function markSaleRefunded(orderId: string, day: string): Promise<Si
   return { ok: true }
 }
 
-export type OrderWorkHit = { id: number; title: string | null; statusId: number | null; image: string | null; price: number | null; tva_rate: number | null }
+export type OrderWorkHit = { id: number; title: string | null; statusId: number | null; image: string | null; price: number | null; tva_rate: number | null; edition: EditionInfo | null }
 
 /** Work picker for a new order: by number (« 2210 », « #2210 ») or by title. */
 export async function searchWorksForOrder(q: string): Promise<OrderWorkHit[]> {
@@ -1154,10 +1221,10 @@ export async function searchWorksForOrder(q: string): Promise<OrderWorkHit[]> {
   const { supabase } = g
   const term = q.trim().replace(/^#/, '')
   if (!term) return []
-  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate').is('deleted_at', null).limit(12)
+  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, statusId, txtImageNameLink, Prix, tva_rate, edition_kind, edition_size, edition_ea, edition_hc').is('deleted_at', null).limit(12)
   query = /^\d+$/.test(term) ? query.eq('OeuvreID', Number(term)) : query.ilike('Titre', `%${term.replace(/[%_]/g, '')}%`)
   const { data } = await query.order('OeuvreID', { ascending: false })
-  return (data ?? []).map((w) => ({ id: w.OeuvreID, title: w.Titre, statusId: w.statusId, image: w.txtImageNameLink, price: w.Prix == null ? null : Number(w.Prix), tva_rate: w.tva_rate == null ? null : Number(w.tva_rate) }))
+  return (data ?? []).map((w) => ({ id: w.OeuvreID, title: w.Titre, statusId: w.statusId, image: w.txtImageNameLink, price: w.Prix == null ? null : Number(w.Prix), tva_rate: w.tva_rate == null ? null : Number(w.tva_rate), edition: editionOf(w) }))
 }
 
 export type PartyAddress = { id: number; label: string | null; ville: string | null }
@@ -1216,16 +1283,16 @@ export async function makeOrderPaper(orderId: string): Promise<SimpleOrderResult
   if (!o.ref) return { error: 'ord_err_step' }
   const kind = o.kind as WorkOrderKind
 
-  const { data: lines } = await supabase.from('work_order_work').select('oeuvre_id, price, insurance_value, position, line_status').eq('order_id', o.id).order('position')
-  const ids = (lines ?? []).map((l) => l.oeuvre_id)
+  const { data: lines } = await supabase.from('work_order_work').select('oeuvre_id, price, insurance_value, position, line_status, copy_set, copy_n, copies').eq('order_id', o.id).order('position')
+  const ids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const [worksRes, partyRes, addrRes, pemRes, pemAddrRes] = await Promise.all([
-    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
+    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink, edition_kind, edition_size, edition_ea, edition_hc').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
     supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', o.party_id).single(),
     o.place_id ? placeAddressLine(supabase, o.place_id).then((data) => ({ data })) : Promise.resolve({ data: null }),
     supabase.from('Contact').select('NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', PEM).single(),
     supabase.from('contact_place_lines').select('adresse, code_postal, ville, pays, complement, label').eq('contact_id', PEM).ilike('label', 'principal').order('position').limit(1).maybeSingle(),
   ])
-  const works = (worksRes.data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; Technique: number | null; Support: number | null; Hauteur: number | null; Largeur: number | null; Profondeur: string | null; Prix: number | null; txtImageNameLink: string | null }[]
+  const works = (worksRes.data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; Technique: number | null; Support: number | null; Hauteur: number | null; Largeur: number | null; Profondeur: string | null; Prix: number | null; txtImageNameLink: string | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null }[]
   const techIds = [...new Set(works.map((w) => w.Technique).filter((x): x is number => x != null))]
   const suppIds = [...new Set(works.map((w) => w.Support).filter((x): x is number => x != null))]
   const [techs, supps] = await Promise.all([
@@ -1264,7 +1331,12 @@ export async function makeOrderPaper(orderId: string): Promise<SimpleOrderResult
         : kind === 'loan' || kind === 'entrusted' ? (l.insurance_value ?? w?.Prix ?? null)
         : kind === 'consignment' ? (l.price ?? l.insurance_value ?? w?.Prix ?? null)
         : (l.price ?? w?.Prix ?? null)
-      return { id: l.oeuvre_id, title: w?.Titre ?? null, year: w?.Année ? String(w.Année).slice(0, 4) : null, medium: medium || null, dims, value, image: w?.txtImageNameLink ?? null }
+      // Counted copies (« 3 ép. ») print the value of all of them, never one copy's.
+      const lineValue = value != null && l.copy_set && l.copy_n == null && kind !== 'sale' ? value * (l.copies ?? 1) : value
+      // An edition's copy: « Titre — épreuve 7/30 » (« 3 ép. » when counted).
+      const copy = l.copy_set ? copyPhrase(l, editionOf(w), (k) => resolveMessage('fr', k)) : null
+      const title = copy ? `${w?.Titre || 'Sans titre'} — ${copy}` : (w?.Titre ?? null)
+      return { id: l.oeuvre_id, title, year: w?.Année ? String(w.Année).slice(0, 4) : null, medium: medium || null, dims, value: lineValue, image: w?.txtImageNameLink ?? null }
     }),
     currency: o.currency,
     priceCatalogue: o.price_catalogue,
@@ -1330,7 +1402,7 @@ export async function attachSignedCopy(formData: FormData): Promise<SimpleOrderR
   if (error || !o || !o.ref) return { error: error?.message ?? 'Order not found' }
   const kind = o.kind as WorkOrderKind
   const { data: lines } = await supabase.from('work_order_work').select('oeuvre_id').eq('order_id', o.id)
-  const ids = (lines ?? []).map((l) => l.oeuvre_id)
+  const ids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
 
   // A second signed copy does not overwrite the first: _signe, _signe-2, …
   const base = `${ORDER_KEY_PREFIX[kind]}${o.ref}_${PAPER_SLUG[kind]}_signe`

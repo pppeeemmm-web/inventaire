@@ -171,7 +171,7 @@ export function EventView({ event, contacts, contactsById, inventorySelection, g
             <span style={chipStyle(ORDER_CHIP_BG[o.kind] ?? 'var(--tx3)')}>{ORDER_CHIP[o.kind] ?? '?'}</span>
             <span style={{ width: 96, fontWeight: 500 }}>{o.ref ?? '—'}</span>
             <span style={{ flex: 1, minWidth: 0, color: 'var(--tx2)' }}>
-              {[contactName(contactsById.get(o.party_id), o.party_id), countText(t, o.lines.filter((l) => l.line_status !== 'removed').length, 'ev_list_works_fmt', 'ev_list_works_one'), o.end_date ? t('ev_list_back_fmt').replace('{date}', fmtDay(o.end_date, lang)) : null].filter(Boolean).join(' · ')}
+              {[contactName(contactsById.get(o.party_id), o.party_id), countText(t, new Set(o.lines.filter((l) => l.line_status !== 'removed').map((l) => l.oeuvre_id)).size, 'ev_list_works_fmt', 'ev_list_works_one'), o.end_date ? t('ev_list_back_fmt').replace('{date}', fmtDay(o.end_date, lang)) : null].filter(Boolean).join(' · ')}
             </span>
             <span style={{ color: o.status === 'cancelled' ? 'var(--rust)' : 'var(--tx)' }}>{t(orderStepKey(o.kind, o.status))}</span>
             <span aria-hidden style={{ color: 'var(--tx3)' }}>›</span>

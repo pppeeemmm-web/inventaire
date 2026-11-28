@@ -610,7 +610,8 @@ export async function getDocumentTextPreview(
 
 // ── Generate Certificate of Authenticity ─────────────────────────────────
 
-export async function generateCOA(oeuvreId: number): Promise<CoaResult> {
+/** `copy`: an edition's copy (« épreuve 7/30 »), printed beside the title; the certificate hash stays the work's (lib/coa-verify.ts). */
+export async function generateCOA(oeuvreId: number, copy?: string | null): Promise<CoaResult> {
   const { error: authErr, supabase, user } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
 
@@ -666,7 +667,7 @@ export async function generateCOA(oeuvreId: number): Promise<CoaResult> {
   try {
     pdfBuffer = await buildCoaPdf({
       certId, certHash, imageBuffer,
-      titre:     o.Titre ?? 'Sans titre',
+      titre:     copy ? `${o.Titre ?? 'Sans titre'} — ${copy}` : (o.Titre ?? 'Sans titre'),
       année:     o.Année ?? '',
       technique: techLabel,
       support:   suppLabel,
@@ -706,7 +707,7 @@ export async function generateCOA(oeuvreId: number): Promise<CoaResult> {
       mime_type:    'application/pdf',
       cert_id:      certId,
       cert_hash:    certHash,
-      notes:        `Certificat d'authenticité — ${o.Titre ?? 'Sans titre'} (${o.Année ?? ''})`,
+      notes:        `Certificat d'authenticité — ${o.Titre ?? 'Sans titre'}${copy ? ` — ${copy}` : ''} (${o.Année ?? ''})`,
     })
     .select()
     .single()

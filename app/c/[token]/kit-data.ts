@@ -67,6 +67,7 @@ type KitWorkRow = {
   statusId: number | null
   is_public: boolean | null
   deleted_at: string | null
+  edition_kind: string | null
 }
 
 /** The kit's frozen works, in order. A work no longer public (archived, destroyed…) is left out. */
@@ -81,11 +82,20 @@ export async function readKitWorks(token: string): Promise<KitPageWork[]> {
   if (!ids.length) return []
   const [{ data: works }, { data: techs }]: [{ data: KitWorkRow[] | null }, { data: { TechniqueID: number; Technique: string | null }[] | null }] = await Promise.all([
     sb.from('Oeuvres')
-      .select('OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId, is_public, deleted_at')
+      .select('OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId, is_public, deleted_at, edition_kind')
       .in('OeuvreID', ids),
     sb.from('Technique').select('TechniqueID, Technique'),
   ])
   const techName = new Map((techs ?? []).map((t) => [t.TechniqueID, t.Technique]))
+  // An edition stays « Disponible » while copies sell: the kit reads its copies left in the studio.
+  const edIds = (works ?? []).filter((w) => w.edition_kind).map((w) => w.OeuvreID)
+  const { data: stock }: { data: { oeuvre_id: number | null; studio: number | null; printed: number | null }[] | null } = edIds.length
+    ? await sb.from('edition_stock').select('oeuvre_id, studio, printed').in('oeuvre_id', edIds)
+    : { data: [] }
+  const editionGone = new Set(edIds.filter((id) => {
+    const rows = (stock ?? []).filter((r) => r.oeuvre_id === id)
+    return rows.reduce((n, r) => n + (r.printed ?? 0), 0) > 0 && rows.reduce((n, r) => n + (r.studio ?? 0), 0) <= 0
+  }))
   const byId = new Map((works ?? []).map((w) => [w.OeuvreID, w]))
   return (lines ?? []).flatMap((l) => {
     const w = byId.get(l.oeuvre_id)
@@ -99,7 +109,7 @@ export async function readKitWorks(token: string): Promise<KitPageWork[]> {
       image: imageUrl(w.txtImageNameLink),
       thumb: thumbUrl(w.txtImageNameLink),
       price: l.show_price && l.price != null ? Number(l.price) : null,
-      availability: kitAvailability(w.statusId),
+      availability: editionGone.has(w.OeuvreID) ? 'sold' : kitAvailability(w.statusId),
     }]
   })
 }

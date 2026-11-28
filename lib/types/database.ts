@@ -51,6 +51,11 @@ export interface Oeuvre {
   is_paid?: boolean | null;
   /** VAT rate (percent or fraction per saveWork). */
   tva_rate?: number | null;
+  /** Edition (multiple): limited | open; null = a unique work (supabase/sql/editions.sql, lib/editions.ts). */
+  edition_kind?: string | null;
+  edition_size?: number | null;
+  edition_ea?: number | null;
+  edition_hc?: number | null;
   ImageURL: string | null;
   /** Soft-delete marker — null = active (apply migration `oeuvres_deleted_at.sql`). */
   deleted_at?: string | null;

@@ -67,6 +67,7 @@ import { FIS, cap } from './drawer-widgets'
 import { WorkFormPhysicalQr } from '@/components/atelier/WorkFormPhysicalQr'
 import { WorkProductionSpan } from './WorkProductionSpan'
 import { WorkCostBlock } from './WorkCostBlock'
+import { WorkEditionBlock } from './WorkEditionBlock'
 import { WorkReversePriceBlock } from './WorkReversePriceBlock'
 import { LinkedVoiceNotes } from '@/components/atelier/LinkedVoiceNotes'
 import { WorkNoteLines } from './WorkNoteLines'
@@ -1828,6 +1829,7 @@ export function DrawerContent({
             setShowNewContact={setShowNewContact}
             onGift={() => setOrderModalKind('gift')}
             onOrder={(kind) => setOrderModalKind(kind)}
+            isEdition={!!o.edition_kind}
             orderLink={orderLink}
             startedLabel={startedLabel}
             completedLabel={completedLabel}
@@ -2079,10 +2081,17 @@ export function DrawerContent({
             ownStage={ownStage}
             saleMoney={orderLink?.sale ?? null}
           />
+          <WorkEditionBlock
+            oeuvreId={o.OeuvreID}
+            isAdmin={isAdmin}
+            narrow={narrow}
+            contacts={sortedContacts}
+            contactName={(id) => { const c = sortedContacts.find((x) => x.ContactID === id); return c ? cName(c) : `#${id}` }}
+          />
           {isAdmin ? (
             <details style={{ marginTop: 4 }}>
               <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--tx3)', minHeight: narrow ? 44 : undefined, display: 'flex', alignItems: 'center' }}>{t('wc_p_costs')}</summary>
-              <WorkCostBlock oeuvreId={o.OeuvreID} isAdmin={isAdmin} catalogPrice={o.Prix ?? null} />
+              <WorkCostBlock oeuvreId={o.OeuvreID} isAdmin={isAdmin} catalogPrice={o.Prix ?? null} isEdition={!!o.edition_kind} />
             </details>
           ) : null}
           <WorkReversePriceBlock oeuvreId={o.OeuvreID} isAdmin={isAdmin} catalogPrice={o.Prix ?? null} narrow={narrow} />

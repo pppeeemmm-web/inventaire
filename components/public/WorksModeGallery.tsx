@@ -38,7 +38,7 @@ import {
   resolveWorksMobileLayout,
 } from '@/lib/works-mode-light'
 import { applyCircadianToKnobs } from '@/lib/circadian-knobs'
-import { publicWorkMedium } from '@/lib/public-work-medium'
+import { publicWorkEdition, publicWorkMedium } from '@/lib/public-work-medium'
 import {
   parseDimensionCm,
   physicalArtDisplaySize,
@@ -1138,6 +1138,7 @@ export default function WorksModeGallery({ works, mode, siteTheme, a11y, knobs =
                   <div className="w-work-details" style={{ fontSize: 7, letterSpacing: 2, textTransform: 'uppercase', color: '#6a6660', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                     {yearOf(activeWork.Annee) && <span>{yearOf(activeWork.Annee)}</span>}
                     {publicWorkMedium(activeWork, t) && <span>{publicWorkMedium(activeWork, t)}</span>}
+                    {publicWorkEdition(activeWork, t) && <span data-testid="public-work-edition">{publicWorkEdition(activeWork, t)}</span>}
                     {activeWork.Hauteur && activeWork.Largeur && (
                       <span>
                         {Number(activeWork.Hauteur).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR')}
