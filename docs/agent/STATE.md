@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
+Last updated: 2026-11-29 (desk, the lead — after Œuvres + Suivi, editions, QR labels, Compléter).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -76,33 +76,26 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
-- **QR labels (29/11):** landed `a1e9e24`; SQL live (`place_code_shape`, `place_works`) on Pem's « Yes, apply both ». Next: Works in boxes (session build-works-in-boxes waits for the push), then « Ranger » / « Sortir » switched on.
-- **Editions (Pem « Build now » 28/11), landed `20668ee`, committed locally, not pushed:** SQL live (`editions.sql`,
-  `editions_guard_definer.sql`). Proven on the Docker copy in Chrome. **Pem to try after the push:** mark a real edition
-  on a work card, add its first run, sell one copy. Left open in TODO: Exhibitions / Pipeline orders can't carry copies;
-  certificate / paper of a copy and the block at 390 px not yet seen on live.
-- **Œuvres + Suivi on the phone (Pem « Build with additions » 28/11), committed locally, not pushed** — side session:
-  `InventoryPhone.tsx`, `PipelinePhone.tsx` (replaces `PipelineMobilePulse`). Checked in Pem's Chrome at 390 / 360 px;
-  phone guard + pipeline specs pass. **Pem to try on the phone after the push:** long press → selection, Corbeille
-  undo, a step tick and a statut change on a real dossier (not tapped in the check: they write). Open question for
-  Pem: the mockup's « Technique » / « À compléter » chips (not built).
-- **Desk batch 28/11 evening (Pem « GO 1–8 »), committed locally, not pushed:** pem-ai: launch by a real click + top bar no longer
-  hangs (Pem must re-run `scripts/register-ai-agent.ps1` once: full wscript path — not proven that this alone fixes
-  Chrome) · ⚑ paste / drop + Chrome tab picker · phone Journal: ☰ → Journal = stream, pinned header + « ✦ n » badge,
-  links on the day page · session start lists open Kaizen « App ». **Waiting on Pem:** « apply works added »
-  (`moment_work_added.sql`, proven on a throwaway Postgres 28/11, `moment_work_added.test.sql`) · design for unknown `@` names
-  looked up by the PC · Laboratoire « book » to redraw with Pem (« it's just patches ») · push.
-- **Shipped 28/11:** PR #14 merged (`1f1f055`, review tool desk + phone + floating ⚑, phone pattern on 7 tabs, « Dire » →
-  PC, Laboratoire screens + book, Équipement photo, session start + guards in Node). Pem tried the phone side
-  (« All good »); **desk not tried yet:** ⚑ window, Kaizen Approuver / Confirmer, recipe edit. Deploy not proven from the
-  cloud (no access to the live host).
-- **PR #15 merged at Pem's « merge pr »** (`75bccd8`): year pass (used: 25 dated, selection done), phone labels (cleaned live),
-  week-1 report, tidy. Phone checks passed (offline Aujourd'hui, double back-tap → recorder); triple back-tap → ⚑ review sheet (`?review=1`, Pem sets the Shortcut).
-- **Waiting on Pem:** delete the branches `claude/eloquent-johnson-zlbeqx` and `claude/github-repo-fixes-liz9zp` on GitHub (fully in main; the cloud cannot delete other branches) · « Emportée aujourd'hui » by default on a new sale? · R4 / R6 look at the desk (« Chronologie » kept) · `GO measuring pass`.
-- **At the desk (Pem):** `npm run ai:agent` (Ollama « Dire »), `npm run test:e2e:field` (375 px guard: take Coffre,
-  Contacts, Rapports, Fiscal out of PENDING), `npm run gen:types`.
-- **Open, not built:** « c. » for every date (design + SQL) · QR labels (needs shelves / boxes in the tree + SQL) ·
-  Laboratoire PDF, material, « Ce qui n'a pas marché » · year pass desk link.
+Rewritten by the lead 2026-11-29 from `origin/main` (all of 28–29/11 is pushed except the « Compléter » landing below).
+- **Live since 28/11, Pem to try on the phone / desk:** phone Journal (pinned ☰ + « ✦ n », ☰ → Journal = stream, links on
+  the day page) · ⚑ paste / drop / tab picker (Pem: works) · Bureau IA « Lancer » / « Faire maintenant » (proven: job 17) ·
+  « Œuvres ajoutées » card (SQL live) · Œuvres + Suivi phone faces (try: long press → selection, Corbeille undo, a step
+  tick, a statut change) · Editions incl. EA / HC / EI / BAT (try: mark a real edition, a run, sell one copy) · QR labels
+  for places (print a sheet, scan a box).
+- **« Compléter » pass:** landed `d3466ec` + docs, **committed locally, not pushed** — first real save not tried.
+- **Works in boxes:** built in session build-works-in-boxes, uncommitted; waits for Pem's written OK there to apply
+  `works_in_boxes.sql`, then the lead lands it (« Ranger » / « Sortir » switch on).
+- **Designs waiting on Pem:** Laboratoire → private network of nodes (`TechniqueBook.md` in worktree
+  laboratoire-book, 10 questions) · unknown `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own
+  batch) · flow streams (Pem 28/11: creative / business / operations as parallel timelines; double tap → input with
+  forks, long press → sliding cards; link grammar) — to write up as a design note.
+- **Research (outside the app):** Thyssen 53 works → `Art dbesearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
+  Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.
+- **Next batch (Pem 28/11, fresh session):** the 5 data-safety edge cases, stress-test leftovers, small fixes, 375 px
+  guard, « c. » dates + provenance (design first), TODO / MasterPlan / README / CLAUDE.md tidy. People CRM extras
+  (birthday reminders, care rules) set aside by Pem.
+- **Waiting on Pem:** « Emportée aujourd'hui » by default on a new sale? · R4 / R6 desk look · restore drill + R2 key
+  rotation · lawyer / accountant pages.
 - Doerner's own rye-flour recipe: not found online yet (his tempera chapter, 1934 English edition).
 0. **SIRET: not in Pem's plan (28/11) — never remind him.** The 1 Dec routine now only checks new calls; the Pipeline reminder 15 Dec is still live data (deleting it waits for Pem's OK). DRAC AIC 2027 is out without it.
 0b. **Pem (Therapeia, open since 27/11):** title ὄναρ / ὕπαρ or « Paxos, l'île rêvée » · Reel length (22 s planned) ·

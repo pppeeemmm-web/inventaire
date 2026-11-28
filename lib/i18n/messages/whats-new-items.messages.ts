@@ -7,6 +7,11 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_complete_pass_t: { fr: 'Compléter : une œuvre à la fois', en: 'Complete: one work at a time' },
+  wn_complete_pass_d: {
+    fr: 'Sur le téléphone, Vue d’ensemble → Santé des données : touchez Dimensions, Année, Technique, Support ou Titre — chaque œuvre arrive avec son image, vous tapez la valeur, « Je ne sais pas » passe à la suivante. La passe des années en fait partie. Les chiffres de « Santé des données » sont maintenant comptés par la base.',
+    en: 'On the phone, Overview → Data health: tap Dimensions, Year, Technique, Support or Title — each work comes with its image, you type the value, « I don’t know » moves on. The year pass is part of it. The « Data health » numbers are now counted by the database.',
+  },
   wn_qr_labels_places_t: { fr: 'Lieux : codes et étiquettes QR', en: 'Places: codes and QR labels' },
   wn_qr_labels_places_d: {
     fr: 'Chaque lieu a un code (MRS-1-3…) et une étiquette QR à imprimer (feuille Avery J8160). La page d’un lieu montre ses objets, matériaux et œuvres, en liste PDF / CSV. Le Scanner lit les QR sur iPhone.',

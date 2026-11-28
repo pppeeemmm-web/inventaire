@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — « Compléter » pass (Pem « OK », replaces the measuring pass)
+
+- One phone pass for the works missing a field (`d3466ec`): the Overview's « Santé des données » counts are asked of the database (titre 877, année 554, dimensions 356, support 72, technique 64, adresse 2, photo 1, lieu 0 on 29/11); on the phone a line (Titre, Année, Dimensions, Technique, Support) opens `/atelier/complete?field=…`, one work at a time through `saveWork`. The year pass is its « Année » mode (`/atelier/year-pass` redirects; `YearPassClient` and `setWorkYear` deleted on Pem's « Land the Compléter pass »). Not yet saved for real in a check.
+
 ## 2026-11-29 — QR labels for studio places (Pem « Yes, build »)
 
 - Place codes (MRS / TOO / WAT, e.g. MRS-1-3), a place page in Équipement (`/atelier/p/<id>`: equipment, materials, works stored there, PDF / CSV list), the A4 label sheet (Avery J8160 / L7160), the Scanner reads QR codes on the iPhone (`a1e9e24`). SQL live on Pem's « Yes, apply both »: `place_code_shape.sql`, `place_works.sql` (scan door). « Ranger » / « Sortir » with a phone queue built, switched off until Works in boxes.

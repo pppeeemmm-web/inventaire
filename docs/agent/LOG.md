@@ -5,6 +5,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 
 ## 2026-11-29
+- « Compléter » pass landed (`d3466ec`, Pem « Land the Compléter pass »): rebase conflicts in SITE_MAP / ARCHITECTURE (QR + editions rows) resolved by the lead.
 - Editions are original works in series, open or limited, any medium (fine-art print, inkjet, clothing) (Pem); EI / PP and BAT
   added as copy sets on Pem's « yes » — `editions_pp_bat.sql` live, landed `f7df613`.
 - QR labels for places landed (`a1e9e24`): codes, place page, label sheet, iPhone scanner; SQL `place_code_shape` + `place_works` live (Pem « Yes, apply both »); Pem « Yes, push it » relayed by the QR session.

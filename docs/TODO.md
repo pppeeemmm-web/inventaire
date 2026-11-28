@@ -63,7 +63,7 @@ Checks
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
-- [ ] **Catalogue gaps for the dossiers** (week-1 report): a phone « year pass » for drawings (211 / 251 Crayons have no year; the selection's 15 first) and a « measuring pass » for 2025–2026 (287 works with no size) — each its own GO → [report](./agent/reports/2026-11-28_system-overview.md)
+- [ ] Desk « Santé des données » dimensions line opens the Inventory filtered on Hauteur only: it can list fewer works than its count (the pass uses the counted set, `lib/atelier/health-gaps.ts`) — align the desk filter.
 
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
