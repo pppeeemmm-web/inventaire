@@ -48,6 +48,8 @@ import { countTeamActivitySince } from '@/app/atelier/team-activity-actions'
 import { getSidebarCounts, type SidebarCounts } from '@/app/atelier/sidebar-counts-actions'
 import { aiDeskBadgeCount } from '@/app/atelier/(portal)/ai/actions'
 import { kaizenUnseenCounts } from '@/app/atelier/(portal)/kaizen/actions'
+import { StudioPlacesProvider } from '@/lib/places/studio-places-context'
+import type { StudioPlace } from '@/lib/places/work-where'
 import { fetchAtelierShellPostPaint, fetchAtelierJunctionHydrationForOeuvreIds, fetchThemesAndGroups } from '@/app/atelier/atelier-data-actions'
 import type { AtelierJunctionDerived } from '@/lib/atelier/atelier-junction-bootstrap'
 import {
@@ -346,6 +348,7 @@ export function TeamPortalClient({
   const [themes, setThemes] = useState(themesInitial)
   const [statuses, setStatuses] = useState<{ id: number; label: string }[]>([])
   const [presentations, setPresentations] = useState(presentationsInitial)
+  const [studioPlaces, setStudioPlaces] = useState<StudioPlace[]>([])
   const [groups, setGroups] = useState<{ id: string; name: string }[]>(() =>
     [...initialGroups].sort((a, b) => a.name.localeCompare(b.name, 'fr')),
   )
@@ -372,6 +375,7 @@ export function TeamPortalClient({
       setThemes(p.themes)
       setStatuses(p.statuses)
       setPresentations(p.presentations)
+      setStudioPlaces(p.studioPlaces)
       setGroups(
         [...p.groups.map((g) => ({ id: g.id, name: g.name }))].sort((a, b) => a.name.localeCompare(b.name, 'fr')),
       )
@@ -1286,7 +1290,7 @@ export function TeamPortalClient({
   }
 
   return (
-    <>
+    <StudioPlacesProvider places={studioPlaces}>
       {drawerLeaveDialog}
       {/* "www.thepemworkshop.com 3.0" (owner 2026-11-03); Kaizen shows the same list in place. */}
       <WhatsNewDialog isAdmin={isAdmin} suppressed={activeTab === 'kaizen' || activeTab === 'kaizen-ops'} />
@@ -1652,7 +1656,7 @@ export function TeamPortalClient({
 
     </div>
   </div>
-    </>
+    </StudioPlacesProvider>
   )
 }
 

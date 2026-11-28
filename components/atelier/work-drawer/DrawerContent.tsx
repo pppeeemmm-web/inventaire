@@ -1,5 +1,7 @@
 'use client'
 
+import { useWhereIndex } from '@/lib/places/studio-places-context'
+import { whereOf, wherePlaceName, whereText } from '@/lib/places/work-where'
 import { imageUrl, thumbUrl, yearOf, PEM_CONTACT_ID } from '@/lib/data'
 import { deleteWork, purgeWorkPermanently, restoreSoftDeletedWorks, revertWorkSnapshot, loadOeuvreLongText, type WorkRevertSnapshot } from '@/app/atelier/works/actions'
 import { createClient } from '@/lib/supabase/client'
@@ -817,6 +819,19 @@ export function DrawerContent({
   // Places phase B): custody and place move only through orders. The flag is the database's own read
   // (`oeuvre_place_unlinked`, same as audit rule 9 and the Overview count), for the place as saved.
   const savedPlaceId = String((o as { place_id?: number | null }).place_id ?? '')
+  // A work in a studio box (WorksInBoxes.md §2): its path below the holder's line, and « sorti de … » when out.
+  const whereIdx = useWhereIndex(initialAddresses)
+  const savedWhere = useMemo(() => whereOf({
+    LocalisationID: o.LocalisationID ?? null,
+    place_id: (o as { place_id?: number | null }).place_id ?? null,
+    home_place_id: (o as { home_place_id?: number | null }).home_place_id ?? null,
+  }, whereIdx), [o, whereIdx])
+  const boxWhere = useMemo(() => (
+    savedPlaceId && (savedWhere.path.length > 0 || savedWhere.studio) && String(o.LocalisationID ?? '') === contactId
+      ? { value: savedPlaceId, text: whereText(savedWhere, (l) => [l.label, l.complement, l.ville].filter(Boolean).join(' — ')) }
+      : null
+  ), [savedPlaceId, savedWhere, o.LocalisationID, contactId])
+  const outOfText = savedWhere.outOf && String(o.LocalisationID ?? '') === contactId ? wherePlaceName(savedWhere.outOf) : null
   const [placeFlagged, setPlaceFlagged] = useState(false)
   useEffect(() => {
     let off = false
@@ -1821,6 +1836,8 @@ export function DrawerContent({
             loadedOwnStage={ownStageFromStatusId(o.statusId)}
             locationAddresses={locationAddresses}
             placeUnlinked={placeFlagged && placeId === savedPlaceId}
+            boxWhere={boxWhere}
+            outOfText={outOfText}
             placeId={placeId}
             setPlaceId={setPlaceId}
             sortedContacts={sortedContacts}

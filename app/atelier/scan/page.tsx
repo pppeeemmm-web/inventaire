@@ -19,12 +19,11 @@ type Line = QueuedScan & { state: 'waiting' | 'sending' | 'saved' | 'already' | 
 
 const SAME_SCAN_MS = 2500
 /**
- * « Ranger » / « Sortir » (works into and out of boxes) stay off until the screens that show a work's place can read a
- * box: the work card « Où », the Œuvres list column, reports and the Carte look the place up among places linked to a
- * person, and the studio stage rule (oeuvre_location_by_stage) may move a work back out of a box of another studio.
- * Flow review 2026-11-28, QrLabels.md §20. Built and tested (a refused line, held offline); switch on with that fix.
+ * « Ranger » / « Sortir » (works into and out of boxes): on since the screens read a box through `whereOf`
+ * (lib/places/work-where.ts) and the database keeps it (works_in_boxes.sql: the stage rule keeps a box, « sorti de »
+ * cleared by the other writers) — WorksInBoxes.md. Land only once works_in_boxes.sql is live.
  */
-const SCAN_STORE_LIVE = false
+const SCAN_STORE_LIVE = true
 const MODES: Mode[] = SCAN_STORE_LIVE ? ['open', 'store', 'out'] : ['open']
 
 /**

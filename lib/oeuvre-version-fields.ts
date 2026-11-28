@@ -23,6 +23,9 @@ export const OEUVRE_VERSION_FIELDS = [
   'Historique',
   'LocalisationID',
   'LocalisationDetail',
+  // Where the work is (Places phase B) and the box it was taken out of — a scan's « Ranger » / « Sortir » is a version.
+  'place_id',
+  'home_place_id',
   'tva_rate',
   'Catalogué',
   'NeedsPhotograph',
@@ -51,6 +54,8 @@ const LABEL_KEYS = {
   Historique: 'vf_history',
   LocalisationID: 'vf_location',
   LocalisationDetail: 'vf_location_detail',
+  place_id: 'vf_place',
+  home_place_id: 'vf_home_place',
   tva_rate: 'vf_vat_rate',
   Catalogué: 'vf_catalogued',
   NeedsPhotograph: 'vf_needs_photo',

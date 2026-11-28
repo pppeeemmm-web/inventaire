@@ -46,6 +46,10 @@ export type WorkDrawerPipelineSectionProps = {
   /** The saved place is one its holder is not linked to (`oeuvre_place_unlinked`): shown as a warning, never cleared. */
   placeUnlinked: boolean
   placeId: string
+  /** The saved place when it is inside a studio box (whereOf): its path, and the value the picker shows as current. */
+  boxWhere?: { value: string; text: string } | null
+  /** « sorti de MRS-1-3 » — the box the work was taken out of (home_place_id), work card only. */
+  outOfText?: string | null
   setPlaceId: Dispatch<SetStateAction<string>>
   sortedContacts: DrawerContactRow[]
   cName: (c: DrawerContactRow) => string
@@ -91,6 +95,8 @@ export function WorkDrawerPipelineSection({
   locationAddresses,
   placeUnlinked,
   placeId,
+  boxWhere = null,
+  outOfText = null,
   setPlaceId,
   sortedContacts,
   cName,
@@ -242,10 +248,16 @@ export function WorkDrawerPipelineSection({
   const chosenAddress = placeId
     ? locationAddresses.find((a) => String(a.place_id) === placeId) ?? locationAddresses.find((a) => String(a.building_id) === placeId)
     : (locationAddresses.length === 1 ? locationAddresses[0] : undefined)
-  const addressText = chosenAddress
-    ? [chosenAddress.label, chosenAddress.complement, chosenAddress.ville].filter(Boolean).join(' — ')
-    : ''
-  const addressLine = placeUnlinked ? `⚠ ${t('wc_place_unlinked')}${addressText ? ` — ${addressText}` : ''}` : addressText
+  // A work in a studio box: the path down to the box (« Atelier › Coin broyage › MRS-1-3 », WorksInBoxes.md §2).
+  const inBox = !!boxWhere && placeId === boxWhere.value
+  const addressText = inBox && boxWhere
+    ? boxWhere.text
+    : chosenAddress
+      ? [chosenAddress.label, chosenAddress.complement, chosenAddress.ville].filter(Boolean).join(' — ')
+      : ''
+  const addressBase = placeUnlinked ? `⚠ ${t('wc_place_unlinked')}${addressText ? ` — ${addressText}` : ''}` : addressText
+  const outOf = outOfText ? t('wc_out_of').replace('{place}', outOfText) : ''
+  const addressLine = [addressBase, outOf].filter(Boolean).join(' · ')
   const kvGrid = { display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', gap: '4px 12px', alignItems: 'center' } as const
 
   return (
@@ -499,8 +511,8 @@ export function WorkDrawerPipelineSection({
             canChange={isGift || (isArchived && isAdmin)}
             address={addressLine}
             addressPicker={
-              locationAddresses.length > 1 ? (
-                <LocationAddressPicker addresses={locationAddresses} value={placeId} onChange={setPlaceId} />
+              locationAddresses.length > 1 || boxWhere ? (
+                <LocationAddressPicker addresses={locationAddresses} value={placeId} onChange={setPlaceId} current={boxWhere} />
               ) : null
             }
             note={isArchived ? (isAdmin ? t('wr_custodian_archive_admin') : t('wr_custodian_archive')) : ''}

@@ -47,6 +47,8 @@ type OriginSaved = {
   statusId: number | null
   LocalisationID: number | null
   place_id: number | null
+  /** « sorti de … »: cleared by the database when the stage rule moves the work (works_in_boxes.sql rule B). */
+  home_place_id: number | null
   Catalogué: boolean
   NeedsPhotograph: boolean
   production_completed_on: string | null
@@ -81,7 +83,7 @@ export async function setProductionOrigin(
   if (!isAdmin) return { error: 'admin_only' }
 
   // The stage moves the status and Pem's place (database triggers): returned so the card and the list follow.
-  const cols = 'production_origin, production_started_on, production_started_precision, "Année", "Catalogué", "NeedsPhotograph", production_completed_on, production_completed_precision, edited_at, "statusId", "LocalisationID", place_id'
+  const cols = 'production_origin, production_started_on, production_started_precision, "Année", "Catalogué", "NeedsPhotograph", production_completed_on, production_completed_precision, edited_at, "statusId", "LocalisationID", place_id, home_place_id'
   const { data: cur, error: readErr } = await supabase.from('Oeuvres').select(cols).eq('OeuvreID', oeuvreId).is('deleted_at', null).maybeSingle()
   if (readErr) return { error: readErr.message }
   if (!cur) return { error: 'not_found' }

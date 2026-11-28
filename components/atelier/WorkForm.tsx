@@ -6,6 +6,8 @@
  * No commercial_status. No StageProduction. No FORCE FIELD ENFORCEMENT.
  */
 
+import { useWhereIndex } from '@/lib/places/studio-places-context'
+import { whereOf, whereText } from '@/lib/places/work-where'
 import { useState, useEffect, useTransition, useRef, useMemo, useLayoutEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { thumbUrl, imageUrl, isCircularSupport, DIAMETER_SIGN, PEM_CONTACT_ID } from '@/lib/data'
@@ -194,6 +196,15 @@ export function WorkForm({
   const [placeId, setPlaceId] = useState(
     String((oeuvre as { place_id?: number | null } | undefined)?.place_id ?? ''),
   )
+  // A work in a studio box (WorksInBoxes.md §7 Q2): the box stays the current choice; an address moves it out.
+  const whereIdx = useWhereIndex(locationAddresses)
+  const boxWhere = useMemo(() => {
+    const saved = (oeuvre as { place_id?: number | null } | undefined)?.place_id
+    if (saved == null || oeuvre?.LocalisationID !== PEM_CONTACT_ID) return null
+    const w = whereOf({ LocalisationID: PEM_CONTACT_ID, place_id: saved }, whereIdx)
+    if (w.path.length === 0 && !w.studio) return null
+    return { value: String(saved), text: whereText(w, (l) => [l.label, l.ville].filter(Boolean).join(' — ')) }
+  }, [oeuvre, whereIdx])
   const [anonymityLevel, setAnonymityLevel] = useState<number>(() =>
     normalizeAnonymityLevel((oeuvre as { anonymity_level?: unknown })?.anonymity_level),
   )
@@ -1000,6 +1011,7 @@ export function WorkForm({
                     addresses={locationAddresses}
                     value={placeId}
                     onChange={setPlaceId}
+                    current={boxWhere}
                   />
                 </div>
               </div>

@@ -27,4 +27,6 @@ export const versionFieldsMessages = defineMessages({
   vf_paid: { fr: 'Payé', en: 'Paid' },
   vf_gift: { fr: 'Cadeau', en: 'Gift' },
   vf_anonymity: { fr: 'Anonymat', en: 'Anonymity' },
+  vf_place: { fr: 'Lieu', en: 'Place' },
+  vf_home_place: { fr: 'Sorti de', en: 'Out of' },
 })

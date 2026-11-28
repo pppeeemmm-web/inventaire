@@ -3,6 +3,8 @@
 // Inventory — filter bar + three views: list (table+preview), grid, graph placeholder.
 // Mirrors source/team/inventory.jsx.
 
+import { useWhereIndex } from '@/lib/places/studio-places-context'
+import { whereOf, whereText, type WhereIndex } from '@/lib/places/work-where'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -235,13 +237,17 @@ function custodyLabel(
   o: Oeuvre,
   cM: Record<number, string>,
   locMap: Record<number, string>,
-  addrMap: Record<string, string>,
+  addrMap: WhereIndex,
 ): string {
   const holder = o.LocalisationID
   if (holder == null) return '—'
   const name = cM[holder] || '—'
   const addrId = (o as { place_id?: number | null }).place_id
-  const where = addrId != null ? addrMap[`${holder}:${addrId}`] : locMap[holder]
+  // whereOf: the holder's line, or the path down to a studio box (« Atelier › Coin broyage › MRS-1-3 »). No « sorti de »
+  // here — work card only (Pem 2026-11-28, WorksInBoxes.md §7).
+  const where = addrId != null
+    ? whereText(whereOf({ LocalisationID: holder, place_id: addrId }, addrMap), (l) => l.label || l.ville || '')
+    : locMap[holder]
   return where ? `${name} · ${where}` : name
 }
 
@@ -365,12 +371,8 @@ export function Inventory({
   /** true = shown in the panel; false = the portal opens the overlay card instead. */
   onFocusRequestDone?: (handled: boolean) => void
 }) {
-  /** `holder:place` → that holder's label for the place, for the custodian · address column (Places phase B). */
-  const addrMap = useMemo(() => {
-    const m: Record<string, string> = {}
-    for (const a of addresses) if (a.place_id != null) m[`${a.contact_id}:${a.place_id}`] ??= a.label || a.ville || ''
-    return m
-  }, [addresses])
+  /** Holder lines + the studio tree, for the custodian · address column (Places phase B, WorksInBoxes.md §2). */
+  const addrMap = useWhereIndex(addresses)
   const { t } = useI18n()
   const embeddingStatusMap = useNonOkEmbeddingStatuses()
 
@@ -1881,7 +1883,7 @@ function InvList({
   sM:             Record<number, string>
   cM:             Record<number, string>
   locMap:         Record<number, string>
-  addrMap:        Record<string, string>
+  addrMap:        WhereIndex
   statusLabelMap: Record<number, string>
   embeddingStatusMap: OeuvreEmbeddingStatusMap
   focused:        Oeuvre | null

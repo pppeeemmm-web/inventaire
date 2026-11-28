@@ -1,6 +1,6 @@
 # Works in boxes — every screen says where a stored work is (plan for Pem)
 
-Status: **plan + mockup ([`WorksInBoxes.mockup.html`](./WorksInBoxes.mockup.html)), answered by Pem 2026-11-29, nothing built.** Pem 2026-11-28
+Status: **built 2026-11-29 (local draft, uncommitted in worktree `compassionate-mcclintock-1f638b`); SQL `works_in_boxes.sql` proven on a scratch DB and the stress copy (rolled back), live 2026-11-29 (Pem « apply works_in_boxes.sql »); see §10.** Plan + mockup ([`WorksInBoxes.mockup.html`](./WorksInBoxes.mockup.html)), answered by Pem 2026-11-29. Pem 2026-11-28
 « Yes, plan it ». Follows [`QrLabels.md`](./QrLabels.md) §20: « Ranger » / « Sortir » are built and switched off
 (`SCAN_STORE_LIVE = false`) until this lands. Readers read on `origin/main` and the live database, 2026-11-28.
 
@@ -130,3 +130,34 @@ batch starts from `origin/main`, in a fresh worktree.
 4. Tooreeney and Waterford are not linked to you as places (Marseille is). Link them to your card (role « travaille
    ici »), so works stored there are not flagged « lieu non relié » and read « Pem · Tooreeney › … »? (Two rows on your
    card, through the existing people-places door — a data change, asked before it is made.)
+
+## 10. Built (2026-11-29) — local draft
+
+- **SQL** [`works_in_boxes.sql`](../../../supabase/sql/works_in_boxes.sql) + `.test.sql`: rule A (one early return in the
+  live `oeuvre_location_by_stage`, md5 guard on the live body) and rule B (`trg_oeuvre_m_home_place_clear`, no column
+  list — the stage rule moves a place inside an update that does not name it). Scratch DB: all checks pass (box at
+  Tooreeney / Marseille and a zone kept, top of a studio follows the artist, archived box → stage place; « sorti de »
+  kept by the door's Sortir and a title edit, cleared by a form move, a holder change, the stage rule; Ranger). Stress
+  copy, real triggers, rolled back: same results, 9 versions written then rolled back, nothing left. **Live 2026-11-29** (migration
+  `works_in_boxes`): both function bodies match the tested ones (md5), trigger present, not callable by `anon` /
+  `authenticated`; 0 works out, 1,179 works with a place — nothing moved by the apply.
+- **Read:** [`lib/places/work-where.ts`](../../../lib/places/work-where.ts) `whereOf` / `whereText`; the studio tree
+  (`studio`, `zone`, `furniture`, `container`, archived included) in `fetchAtelierShellPostPaint`, shared by
+  `StudioPlacesProvider` (`lib/places/studio-places-context.tsx`, `useWhereIndex`); `home_place_id` in the shell's work rows.
+- **Readers:** work card « Où » shows the path and « sorti de … »; the « Lieu » picker (card and form) shows the box as
+  « … — actuel », an address moves it out; Œuvres list column / sort / export; reports (`maps.where`); Carte (box →
+  its line's town or the studio's town); version restore brings `home_place_id` back; Équipement « Sorties · n » with
+  where each work is now; phone ☰ menu « ⏳ n en attente sur ce téléphone » → Scanner.
+- `SCAN_STORE_LIVE = true` (the SQL is live: the code can land).
+- **Flow review (2026-11-29):** no reader left blank. Fixed from it: version history / Journal now list `place_id` and
+  `home_place_id` (« Lieu », « Sorti de »; a scan was « 0 modification »); `setProductionOrigin` returns
+  `home_place_id`; the place list PDF / CSV carries taken-out works (« sortie », under the box they left); a deep view
+  of a studio lists an out work once (under « Sorties », not again in « Œuvres ici »); « vide » not shown beside
+  « Sorties ». Left as is: WorkForm only renders for a new work (no box possible); a proposal awaiting approval shows a
+  box by its name, no path.
+- **Checked in Pem's Chrome (dev server on the live DB, reads only), desk and 390 px:** Œuvres list « Où », work card
+  « Où » unchanged for ordinary works, Équipement › Marseille « Œuvres ici · 144 » and no « Sorties », phone ☰ menu
+  « ⏳ 1 en attente » with one line put in this browser's local list then removed (never sent). No console / server
+  errors. A box work on screen not seen: none exists until a real « Ranger » (rule checked by script on the live tree's
+  shape: « Atelier › Coin broyage › Étagère 3 › MRS-1-3 », Tooreeney box → « Tooreeney Atelier › TOO-1 », Whitegate).
+

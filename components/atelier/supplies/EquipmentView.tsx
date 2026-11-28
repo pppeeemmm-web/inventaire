@@ -13,7 +13,7 @@ import {
   type EquipmentCondition, type EquipmentItem, type PcProposal, type StudioKind, type StudioPlace,
 } from '@/app/atelier/(portal)/stock/equipment-actions'
 import {
-  buildPlaceLabels, exportPlaceList, listPlaceWorks, setPlaceCode, type ExportKind, type PlaceWork,
+  buildPlaceLabels, exportPlaceList, listPlaceWorks, listPlaceWorksOut, setPlaceCode, type ExportKind, type PlaceWork, type PlaceWorkOut,
 } from '@/app/atelier/(portal)/stock/place-actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
@@ -110,6 +110,8 @@ export function EquipmentView() {
   const [show, setShow] = useState<Show>('all')
   const [deep, setDeep] = useState(false)
   const [works, setWorks] = useState<{ placeId: number; deep: boolean; rows: PlaceWork[]; total: number } | null>(null)
+  // « Sorties »: works taken out of this place with the Scanner (home_place_id), and where they are now.
+  const [worksOut, setWorksOut] = useState<{ placeId: number; deep: boolean; rows: PlaceWorkOut[]; total: number } | null>(null)
   const [worksBusy, setWorksBusy] = useState(false)
   const [codeEdit, setCodeEdit] = useState<{ id: number; value: string } | null>(null)
   const [labels, setLabels] = useState<{ withContents: boolean; start: number } | null>(null)
@@ -266,6 +268,16 @@ export function EquipmentView() {
     if (!placeInTree || here == null || show === 'equipment' || show === 'material') return
     void loadWorks(here, deep, 0)
   }, [placeInTree, here, deep, show, loadWorks])
+  useEffect(() => {
+    if (!placeInTree || here == null || show === 'equipment' || show === 'material') return
+    let off = false
+    void listPlaceWorksOut(here, deep).then((r) => {
+      if (off) return
+      if ('error' in r) { toast.error(t('eq_load_error').replace('{e}', errText(r.error))); return }
+      setWorksOut({ placeId: here, deep, rows: r.rows, total: r.total })
+    })
+    return () => { off = true }
+  }, [placeInTree, here, deep, show, t, errText])
 
   /** The places one print covers: the current one, and with its contents every place below it. */
   const labelPlaces = (withContents: boolean): StudioPlace[] => {
@@ -298,7 +310,7 @@ export function EquipmentView() {
       labels: {
         place: t('eq_x_place'), kind: t('eq_x_kind'), name: t('eq_name'), qty: t('eq_x_qty'), state: t('eq_condition'),
         year: t('eq_x_year'), work: t('eq_show_works'), equipment: t('eq_show_equipment'), material: t('eq_show_material'),
-        untitled: t('eq_x_untitled'), conditions: Object.fromEntries(CONDITIONS.map((c) => [c, condLabel(c)])),
+        untitled: t('eq_x_untitled'), out: t('eq_x_out'), conditions: Object.fromEntries(CONDITIONS.map((c) => [c, condLabel(c)])),
       },
     })
     setExporting(null)
@@ -517,7 +529,26 @@ export function EquipmentView() {
           ) : null}
         </section>
       ) : null}
-      {!loading && here != null && children.length === 0 && hereItems.length === 0 && !(works && works.placeId === here && works.total > 0) ? <p className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('eq_empty')}</p> : null}
+      {inPlace && (show === 'all' || show === 'works') && worksOut && worksOut.placeId === here && worksOut.deep === deep && worksOut.total > 0 ? (
+        <section data-testid="equipment-works-out" style={{ marginTop: 12 }}>
+          <div className="t-eyebrow" style={{ color: 'var(--tx3)', margin: '0 0 6px' }}>{t('eq_works_out').replace('{n}', String(worksOut.total))}</div>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {worksOut.rows.map((w) => (
+              <li key={w.id} style={{ borderTop: '1px solid var(--bd)' }}>
+                <a href={`/atelier/inventory?work=${w.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '4px 0', color: 'var(--tx)', textDecoration: 'none', minWidth: 0 }}>
+                  <span className="t-mono-sm" style={{ flexShrink: 0 }}>#{w.id}{deep && w.homeId !== here ? ` · ${byId.get(w.homeId)?.code ?? ''}` : ''}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.title ?? ''}</span>
+                  {w.now ? <span className="t-mono-sm" style={{ color: 'var(--tx3)', flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('eq_works_out_now').replace('{place}', w.now)}</span> : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {worksOut.rows.length < worksOut.total ? (
+            <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '6px 0 0' }}>{t('eq_works_out_more').replace('{n}', String(worksOut.total - worksOut.rows.length))}</p>
+          ) : null}
+        </section>
+      ) : null}
+      {!loading && here != null && children.length === 0 && hereItems.length === 0 && !(works && works.placeId === here && works.total > 0) && !(worksOut && worksOut.placeId === here && worksOut.total > 0) ? <p className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('eq_empty')}</p> : null}
 
       {draft ? (
         <PhoneSheet

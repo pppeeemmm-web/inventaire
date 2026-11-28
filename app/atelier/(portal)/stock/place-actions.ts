@@ -147,11 +147,42 @@ export async function listPlaceWorks(placeId: number, deep: boolean, offset = 0,
   const { data, error, count } = await g.sb.from('Oeuvres')
     .select('OeuvreID, Titre, "Année", txtImageNameLink, place_id', { count: 'exact' })
     .in('place_id', ids).is('deleted_at', null)
+    // A work taken out of a box in scope sits at the studio: it shows once, under « Sorties » (listPlaceWorksOut).
+    .or(`home_place_id.is.null,home_place_id.not.in.(${ids.join(',')})`)
     .order('OeuvreID').range(from, from + size - 1)
   if (error) return dbError('works', error)
   const rows = (data ?? []).map((o: { OeuvreID: number; Titre: string | null; Année: string | null; txtImageNameLink: string | null; place_id: number }) => ({
     id: o.OeuvreID, title: o.Titre, year: o.Année ? o.Année.slice(0, 4) : null, image: o.txtImageNameLink, placeId: o.place_id,
   }))
+  return { rows, total: count ?? rows.length }
+}
+
+export type PlaceWorkOut = { id: number; title: string | null; homeId: number; now: string | null }
+
+/** Works taken out of this place (or of a place below it) with « Sortir »: `home_place_id` in scope (WorksInBoxes.md
+ *  §3, « sorties »), one page with the exact count, each with where it is now (its place's name). */
+export async function listPlaceWorksOut(placeId: number, deep: boolean, limit = 50): Promise<{ rows: PlaceWorkOut[]; total: number } | Err> {
+  const g = await guardTeam()
+  if ('error' in g) return g
+  const tree = await studioTree(g.sb)
+  if ('error' in tree) return tree
+  if (!tree.some((p) => p.id === placeId)) return { error: 'not_found' }
+  const ids = deep ? withDescendants(tree, placeId).map((p) => p.id) : [placeId]
+  const size = Math.min(Math.max(1, Math.floor(limit)), 200)
+  const { data, error, count } = await g.sb.from('Oeuvres')
+    .select('OeuvreID, Titre, home_place_id, place_id', { count: 'exact' })
+    .in('home_place_id', ids).is('deleted_at', null)
+    .order('OeuvreID').range(0, size - 1)
+  if (error) return dbError('works', error)
+  const list = (data ?? []) as { OeuvreID: number; Titre: string | null; home_place_id: number; place_id: number | null }[]
+  const nowIds = [...new Set(list.map((o) => o.place_id).filter((v): v is number => v != null))]
+  const names = new Map<number, string>()
+  if (nowIds.length) {
+    const { data: ps, error: pErr } = await g.sb.from('place').select('id, name').in('id', nowIds)
+    if (pErr) return dbError('places', pErr)
+    for (const p of (ps ?? []) as { id: number; name: string }[]) names.set(p.id, p.name)
+  }
+  const rows = list.map((o) => ({ id: o.OeuvreID, title: o.Titre, homeId: o.home_place_id, now: o.place_id != null ? names.get(o.place_id) ?? null : null }))
   return { rows, total: count ?? rows.length }
 }
 
@@ -256,7 +287,7 @@ const csvCell = (v: unknown) => {
  */
 export async function exportPlaceList(input: {
   placeId: number; deep: boolean; kind: ExportKind; format: 'csv' | 'pdf'
-  labels: { place: string; kind: string; name: string; qty: string; state: string; year: string; work: string; equipment: string; material: string; untitled: string; conditions: Record<string, string> }
+  labels: { place: string; kind: string; name: string; qty: string; state: string; year: string; work: string; equipment: string; material: string; untitled: string; out?: string; conditions: Record<string, string> }
 }): Promise<{ ok: true; content: string; mime: string; filename: string; base64: boolean } | Err> {
   const g = await guardTeam()
   if ('error' in g) return g
@@ -283,11 +314,17 @@ export async function exportPlaceList(input: {
     }
   }
   if (input.kind === 'all' || input.kind === 'works') {
-    const { data, error } = await g.sb.from('Oeuvres').select('OeuvreID, Titre, "Année", place_id')
-      .in('place_id', ids).is('deleted_at', null).order('OeuvreID').limit(5000)
+    // Works stored here, and works taken out of a place here (« Sorties », listed under the box they left with
+    // « sorti de … » in the state column) — the same split as the screen (listPlaceWorks / listPlaceWorksOut).
+    const inList = `(${ids.join(',')})`
+    const { data, error } = await g.sb.from('Oeuvres').select('OeuvreID, Titre, "Année", place_id, home_place_id')
+      .or(`place_id.in.${inList},home_place_id.in.${inList}`).is('deleted_at', null).order('OeuvreID').limit(5000)
     if (error) return dbError('export works', error)
-    for (const o of (data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; place_id: number }[]) {
-      rows.push({ ...where(o.place_id), kind: L.work, name: `#${o.OeuvreID} ${o.Titre || L.untitled}`, qty: '1', state: '', year: o.Année?.slice(0, 4) ?? '' })
+    for (const o of (data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; place_id: number | null; home_place_id: number | null }[]) {
+      const out = o.home_place_id != null && ids.includes(o.home_place_id)
+      const at = out ? o.home_place_id! : o.place_id!
+      rows.push({ ...where(at), kind: L.work, name: `#${o.OeuvreID} ${o.Titre || L.untitled}`, qty: out ? '' : '1',
+        state: out ? (L.out ?? '') : '', year: o.Année?.slice(0, 4) ?? '' })
     }
   }
   rows.sort((a, b) => a.place.localeCompare(b.place, 'fr') || a.kind.localeCompare(b.kind, 'fr') || a.name.localeCompare(b.name, 'fr', { numeric: true }))

@@ -20,6 +20,7 @@ import type { PhoneNavigate } from '@/components/shared/PhoneMenu'
 import { getPhoneMenuData, getPhoneMenuFilCount, searchMenuWorks, type MenuWork, type PhoneMenuData } from '@/app/hub/menu-actions'
 import { searchInspirationText, type InspirationTextHit } from '@/app/atelier/search/actions'
 import { useWhatsNewDots } from '@/lib/whats-new-dots'
+import { queueAll } from '@/lib/mobile/scan-queue'
 
 /** Atelier tab key of a menu link (`/atelier/inventory` → `inventory`) — the key What's new dots use. */
 const tabKeyOf = (href: string) => (href.startsWith('/atelier/') ? href.slice('/atelier/'.length).split(/[?/]/)[0] : null)
@@ -95,6 +96,15 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
   const [photoHits, setPhotoHits] = useState<InspirationTextHit[]>([])
   const dragY = useRef<number | null>(null)
   const [drag, setDrag] = useState(0)
+  // Scans of a tidy-up session still held on this phone (lib/mobile/scan-queue.ts) — the Scanner sends them.
+  const [pendingScans, setPendingScans] = useState(0)
+  useEffect(() => {
+    let off = false
+    // No IndexedDB (private window): no badge — the Scanner says so itself when opened.
+    // eslint-disable-next-line pem-i18n/no-silent-catch
+    void queueAll().then((rows) => { if (!off) setPendingScans(rows.length) }).catch(() => {})
+    return () => { off = true }
+  }, [])
 
   useEffect(() => {
     if (fresh) return
@@ -309,6 +319,12 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
             </div>
           ) : null}
         </form>
+
+        {pendingScans > 0
+          ? link('/atelier/scan', <span>{t('scanq_pending_menu').replace('{n}', String(pendingScans))}</span>,
+            { ...row, margin: '0 16px 10px', padding: '0 12px', borderRadius: 8, background: 'var(--bg1)', border: '1px solid var(--bd2)' },
+            'phone-menu-scans-pending')
+          : null}
 
         <nav data-testid="phone-menu-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 4, padding: '0 8px 10px' }}>
           {TILES.map((tile) => {

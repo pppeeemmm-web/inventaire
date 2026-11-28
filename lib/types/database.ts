@@ -19,6 +19,8 @@ export interface Oeuvre {
   LocalisationDetail?: string | null;
   /** Where the work is: a place linked to the LocalisationID contact (Places phase B; null = unspecified). */
   place_id?: number | null;
+  /** The studio box a work was taken out of (« sorti de … », scan door `place_works`); cleared by the DB when another writer places it. */
+  home_place_id?: number | null;
   /** Production span — see supabase/sql/oeuvres_production_span.sql. */
   production_started_on?: string | null;
   production_completed_on?: string | null;

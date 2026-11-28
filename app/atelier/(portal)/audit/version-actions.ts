@@ -110,7 +110,8 @@ export async function restoreOeuvreVersion(versionId: number): Promise<VersionRe
     // Retired by Places phase B (read-only until dropped): the place is restored through `place_id` below.
     'localisation_address_id',
     'LocalisationDetail',
-    'home_place_id',
+    // home_place_id (« sorti de … ») IS restored with place_id: the trigger oeuvre_home_place_clear drops it when the
+    // restored holder is not Pem (works_in_boxes.sql, WorksInBoxes.md §3).
   ])
   // A contact (or its address) deleted since the snapshot cannot be written back: that field keeps the
   // work's current value, the rest is restored, and the reply names what was kept.

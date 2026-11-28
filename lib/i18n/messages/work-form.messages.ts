@@ -29,6 +29,10 @@ export const workFormMessages = defineMessages({
     fr: 'Adresse du détenteur',
     en: 'Holder address',
   },
+  wf_location_current: {
+    fr: '{place} — actuel',
+    en: '{place} — current',
+  },
   wf_location_address_any: {
     fr: 'Adresse non précisée',
     en: 'Address not specified',

@@ -3,6 +3,7 @@ import { defineMessages } from '../message-core'
 /** The hub Scanner: in-app QR reader, « Ranger » / « Sortir » sessions held on the phone (docs/design/2026-11-28/QrLabels.md §14). */
 export const qrScanMessages = defineMessages({
   scanq_modes: { fr: 'Ce que fait un scan', en: 'What a scan does' },
+  scanq_pending_menu: { fr: '⏳ {n} en attente sur ce téléphone', en: '⏳ {n} waiting on this phone' },
   scanq_mode_open: { fr: 'Ouvrir', en: 'Open' },
   scanq_mode_store: { fr: 'Ranger', en: 'Store' },
   scanq_mode_out: { fr: 'Sortir', en: 'Take out' },

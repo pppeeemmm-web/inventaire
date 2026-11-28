@@ -13,6 +13,7 @@ import {
 } from '@/lib/pipeline-deadlines'
 import { buildPipelineCalendarEvents } from '@/lib/pipeline-calendar'
 import { fetchSalesIncome } from '@/lib/sales/income'
+import { STUDIO_PLACE_COLS, STUDIO_PLACE_KINDS, type StudioPlace } from '@/lib/places/work-where'
 import type {
   ConceptBurningRow,
   SuiviEtapePulseRow,
@@ -198,6 +199,7 @@ export type AtelierShellPostPaintPayload = {
   statuses: { id: number; label: string }[]
   groups: { id: string; name: string; created_at: string }[]
   presentations: TeamPortalClientProps['presentations']
+  studioPlaces: StudioPlace[]
 }
 
 /**
@@ -218,6 +220,7 @@ export async function fetchAtelierShellPostPaint(
     'OeuvreStatus',
     'working_group',
     'tblPresentation',
+    'place (studio tree)',
   ] as const
   const [
     contactRes,
@@ -229,6 +232,7 @@ export async function fetchAtelierShellPostPaint(
     statusRes,
     grpRes,
     presRes,
+    studioRes,
   ] = await Promise.all([
     // is_private: pickers hide « Privé » contacts from the team (pickableContacts); names still resolve from the full list.
     supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, is_team_member, archived_at').order('ContactID'),
@@ -243,8 +247,10 @@ export async function fetchAtelierShellPostPaint(
     supabase.from('OeuvreStatus').select('id, label').order('id'),
     supabase.from('working_group').select('id, name, created_at').order('created_at', { ascending: false }).limit(100),
     supabase.from('tblPresentation').select('PresentationID, Nom').order('PresentationID'),
+    // The studio tree (studio › zone › furniture › box): « where is it » for a work stored in a box (lib/places/work-where.ts).
+    supabase.from('place').select(STUDIO_PLACE_COLS).in('kind', [...STUDIO_PLACE_KINDS]).order('id'),
   ])
-  ;[contactRes, addrRes, techRes, supRes, fmtRes, themeRes, statusRes, grpRes, presRes].forEach((r, i) => {
+  ;[contactRes, addrRes, techRes, supRes, fmtRes, themeRes, statusRes, grpRes, presRes, studioRes].forEach((r, i) => {
     if (r?.error) console.error(`[atelier shell post-paint] ${queryLabels[i]}:`, r.error.message)
   })
   return {
@@ -257,6 +263,7 @@ export async function fetchAtelierShellPostPaint(
     statuses: (statusRes.data ?? []) as { id: number; label: string }[],
     groups: (grpRes.data ?? []) as { id: string; name: string; created_at: string }[],
     presentations: (presRes.data ?? []) as TeamPortalClientProps['presentations'],
+    studioPlaces: (studioRes.data ?? []) as StudioPlace[],
   }
 }
 

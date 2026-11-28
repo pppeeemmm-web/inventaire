@@ -7,6 +7,8 @@
 // (no geocoding); « Œuvres » places a work at its own address (custody model), not its custodian's card
 // city; pin offsets are stable (no random jitter).
 
+import { useWhereIndex } from '@/lib/places/studio-places-context'
+import { whereOf } from '@/lib/places/work-where'
 import { useState, useEffect, useRef, useMemo, type Dispatch, type MouseEvent, type SetStateAction } from 'react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
@@ -251,6 +253,8 @@ export function WorldMapTab({
   const [loading,   setLoading]   = useState(false)
   const [dataReady, setDataReady] = useState(false)
   const [addresses, setAddresses] = useState<ContactAddress[]>([])
+  // Holder lines + studio tree: a work in a box of another studio is drawn at that studio's town (WorksInBoxes.md §2).
+  const whereIdx = useWhereIndex(addresses)
   const abortRef = useRef(false)
   /** « Création »: the whole catalogue's places of making, loaded on first use. */
   const [tp, setTp] = useState<TimePlaceData | null>(null)
@@ -394,7 +398,7 @@ export function WorldMapTab({
   useEffect(() => {
     const sb = createClient()
     void (sb.from('contact_place_lines')
-      .select('id, place_id, contact_id, label, ville, pays')
+      .select('id, place_id, building_id, contact_id, label, ville, pays')
       .order('position')
       .then(
         ({ data }: { data: ContactAddress[] | null }) => {
@@ -558,9 +562,13 @@ export function WorldMapTab({
       const own   = o.place_id != null ? addrById.get(o.place_id) : undefined
       const locId = o.LocalisationID
       const cid   = locId ?? o.ContactID ?? 13
+      // Not an address: a studio box → its line's town, or the studio's own town (whereOf).
+      const boxed = !own && o.place_id != null ? whereOf({ LocalisationID: locId, place_id: o.place_id }, whereIdx) : null
       const addr  = own && (own.ville || own.pays)
         ? { city: own.ville ?? '', country: own.pays ?? '' }
-        : (contactLocMap.get(cid) ?? contactLocMap.get(13))
+        : boxed && (boxed.town || boxed.country)
+          ? { city: boxed.town ?? '', country: boxed.country ?? '' }
+          : (contactLocMap.get(cid) ?? contactLocMap.get(13))
       if (!addr) return
       const { city, country } = addr
       if (!city && !country) return

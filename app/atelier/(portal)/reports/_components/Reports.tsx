@@ -17,6 +17,7 @@ import { toast } from '@/lib/ui/toast'
 import { createClient } from '@/lib/supabase/client'
 import { isInProduction } from '@/lib/production-scope'
 import { loadPendingActionsMap } from '@/lib/reports/pending-actions'
+import { useWhereIndex } from '@/lib/places/studio-places-context'
 import { REPORT_PDF_MAX_ROWS, type ReportMaps } from '@/lib/reports/works-table'
 import type { ContactAddress } from '@/components/atelier/contact-editor-types'
 import { cellText, cleanConfig, isActiveFilter, runReport, type ReportConfig } from '@/lib/reports/engine'
@@ -122,6 +123,7 @@ export function Reports({
   const [savingReport, setSavingReport] = useState(false)
 
   // ── Lookups shared by the works-based sources ──
+  const whereIdx = useWhereIndex(addresses)
   const maps: ReportMaps = useMemo(() => {
     const oeuvreThemeMap = new Map<number, number[]>()
     for (const [k, arr] of Object.entries(oeuvreThemeIdsByOeuvre)) oeuvreThemeMap.set(Number(k), arr)
@@ -137,13 +139,14 @@ export function Reports({
       addrMap: Object.fromEntries(
         addresses.filter((a) => a.place_id != null).map((a) => [`${a.contact_id}:${a.place_id}`, [a.label, a.complement, a.ville].filter(Boolean).join(' · ')]),
       ),
+      where: whereIdx,
       statusLabelMap,
       thM: Object.fromEntries(themes.map((x) => [x.id, x.name])),
       groupNameMap: Object.fromEntries(groups.map((g) => [g.id, g.name])),
       oeuvreThemeMap,
       oeuvreGroupMap,
     }
-  }, [tM, sM, cM, pM, locMap, addresses, statusLabelMap, formats, themes, groups, oeuvreThemeIdsByOeuvre, oeuvreGroupIdsByOeuvre])
+  }, [tM, sM, cM, pM, locMap, addresses, whereIdx, statusLabelMap, formats, themes, groups, oeuvreThemeIdsByOeuvre, oeuvreGroupIdsByOeuvre])
 
   const worksByBuyer = useMemo(() => {
     const m = new Map<number, number>()

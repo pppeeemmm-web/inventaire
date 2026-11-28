@@ -1,6 +1,7 @@
 /**
  * Shared column definitions + filtering for Atelier Reports tab and PDF export.
  */
+import { whereOf, whereText, type WhereIndex } from '@/lib/places/work-where'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Oeuvre } from '@/lib/types/database'
 import { formatInventoryDims, statusOf, type StatusKey, yearOf } from '@/lib/data'
@@ -110,6 +111,8 @@ export type ReportMaps = {
   locMap: Record<number, string>
   /** `holder:place` → the holder's label for the work's place (Places phase B, `contact_place_lines`). */
   addrMap?: Record<string, string>
+  /** Holder lines + studio tree: a work in a studio box reads « Atelier › Coin broyage › MRS-1-3 » (WorksInBoxes.md §2). */
+  where?: WhereIndex
   statusLabelMap: Record<number, string>
   thM: Record<number, string>
   groupNameMap: Record<string, string>
@@ -221,12 +224,17 @@ function locationLine(
   cM: Record<number, string>,
   locMap: Record<number, string>,
   addrMap: Record<string, string> = {},
+  where?: WhereIndex,
 ): string {
   const locId = o.LocalisationID
   const contact = locId != null ? cM[locId] ?? '' : ''
   // The work's place (Places phase B) as its holder names it; else the holder's town. The old free text is no
   // longer printed (it stays readable in Inventory as « ancien repère »).
-  const place = locId != null && o.place_id != null ? addrMap[`${locId}:${o.place_id}`] ?? '' : ''
+  const own = locId != null && o.place_id != null ? addrMap[`${locId}:${o.place_id}`] ?? '' : ''
+  // Not one of the holder's addresses: a studio box → the path down to it (no « sorti de », work card only).
+  const place = own || (where && locId != null && o.place_id != null
+    ? whereText(whereOf({ LocalisationID: locId, place_id: o.place_id }, where), (l) => [l.label, l.complement, l.ville].filter(Boolean).join(' · '))
+    : '')
   const geo = locId != null ? locMap[locId] ?? '' : ''
   const parts = [contact, place || geo].filter(Boolean)
   return parts.length ? parts.join(' · ') : '—'
@@ -263,7 +271,7 @@ export function formatReportCell(o: Oeuvre, col: ReportColumnId, maps: ReportMap
     case 'buyer':
       return o.AcheteurID != null ? maps.cM[o.AcheteurID] ?? '—' : '—'
     case 'location':
-      return locationLine(o, maps.cM, maps.locMap, maps.addrMap)
+      return locationLine(o, maps.cM, maps.locMap, maps.addrMap, maps.where)
     case 'themes': {
       const names = (maps.oeuvreThemeMap.get(o.OeuvreID) ?? []).map((tid) => maps.thM[tid] ?? '').filter(Boolean)
       return names.length ? names.join(', ') : '—'

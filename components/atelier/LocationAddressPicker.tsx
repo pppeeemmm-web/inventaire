@@ -18,13 +18,18 @@ export function LocationAddressPicker({
   addresses,
   value,
   onChange,
+  current,
 }: {
   addresses: ContactAddress[]
   value: string
   onChange: Dispatch<SetStateAction<string>>
+  /** The work's place when it is not one of the addresses — a studio box (WorksInBoxes.md §7 Q2): shown as the
+   *  current choice; picking an address moves the work out of the box. */
+  current?: { value: string; text: string } | null
 }) {
   const { t } = useI18n()
-  if (addresses.length < 2) {
+  const showCurrent = !!current && !addresses.some((a) => String(a.place_id) === current.value)
+  if (addresses.length < 2 && !showCurrent) {
     const a = addresses[0]
     return (
       <span style={{ fontSize: 10, color: a ? 'var(--tx)' : 'var(--tx3)', flex: 1, minWidth: 0 }}>
@@ -49,6 +54,9 @@ export function LocationAddressPicker({
         color: 'var(--tx)',
       }}
     >
+      {showCurrent && current ? (
+        <option value={current.value}>{t('wf_location_current').replace('{place}', current.text)}</option>
+      ) : null}
       <option value="">{t('wf_location_address_any')}</option>
       {addresses.map((a) => (
         <option key={a.id} value={String(a.place_id)}>
