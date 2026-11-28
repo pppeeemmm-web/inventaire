@@ -4,6 +4,10 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 ## 2026-11-28 (night) — Œuvres + Suivi phone faces
+- Editions built (Pem « Build now »): one entry per edition, copies numbered when known, counted per reseller
+  (Pem: « if we can know, we track. If we don't, we go by the reseller ») → `docs/design/2026-11-28/Editions.md`;
+  `editions.sql` applied (« Apply editions.sql »), then `editions_guard_definer.sql` (« Apply the fix ») after the
+  Docker copy showed saving an edition failed; landed `20668ee` (« land it »).
 - Built on Pem's « Build with additions »: Œuvres and Suivi on the shared phone pattern, same doors only (no table, door or SQL) → `docs/design/2026-11-28/PhonePattern.md` last section, DONE (6).
 - Filter sheet sections fold (the Thème list is hundreds long); reminders fold to two — Pem's « collapsible » rule.
 - Selection on the phone: the shell's dock (count, ✕, Actions) stays; the Œuvres row adds only Tout / Source / Corbeille.

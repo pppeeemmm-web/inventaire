@@ -76,6 +76,10 @@ Last updated: 2026-11-28 evening (cloud session, Pem in Madrid).
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Editions (Pem « Build now » 28/11), landed `20668ee`, committed locally, not pushed:** SQL live (`editions.sql`,
+  `editions_guard_definer.sql`). Proven on the Docker copy in Chrome. **Pem to try after the push:** mark a real edition
+  on a work card, add its first run, sell one copy. Left open in TODO: Exhibitions / Pipeline orders can't carry copies;
+  certificate / paper of a copy and the block at 390 px not yet seen on live.
 - **Œuvres + Suivi on the phone (Pem « Build with additions » 28/11), committed locally, not pushed** — side session:
   `InventoryPhone.tsx`, `PipelinePhone.tsx` (replaces `PipelineMobilePulse`). Checked in Pem's Chrome at 390 / 360 px;
   phone guard + pipeline specs pass. **Pem to try on the phone after the push:** long press → selection, Corbeille

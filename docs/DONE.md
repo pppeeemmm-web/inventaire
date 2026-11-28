@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-28 (7) — Editions (Pem « Build now »)
+
+- One catalogue entry per edition (`20668ee`): limited / open, size, EA, HC on the work row; runs (`edition_run`); copies leave through orders, numbered when known, counted per reseller (Pem: « if we can know, we track. If we don't, we go by the reseller »); the edition stays in the studio. Work card « Édition » block (counts from `edition_stock`, runs, every copy with its order), copy picker on the order form (« Épreuves venant de » the studio or a deposit) and the phone sale, copy on order lines, papers, COA, invoice, « Éd. 30 » in lists, « Édition de 30 » / « Épuisée » on the public site and the collector kit. `editions.sql` live (« Apply editions.sql ») and `editions_guard_definer.sql` live (« Apply the fix »: saving an edition failed with « permission denied »); proven on the Docker copy (`editions.test.sql`, also as a signed-in admin) and in Chrome on the copy. Was TODO « Editions: an edition holds runs … copies numbered per run … » — numbering per run not built (numbers run across the edition), left in TODO with the rest.
+
 ## 2026-11-28 (6) — Œuvres + Suivi on the phone (Pem « Build with additions »)
 
 - Œuvres phone face (`InventoryPhone.tsx`): shared search / chips toolbar, « Filtres » sheet (État, Thème, Groupe, Période, Lieu, Source, Couleur, Trier; sections fold), « n sur N » (+ « m chargées » while partial), rows or 3-column grid in pages of 40, long press → selection row (Tout / Source / Corbeille with undo) above the shell's dock, « prêt à diffuser » box, loupe, `?work=` → the card. Old phone filter bar removed. Not added: « Technique » / « À compléter » chips (Pem not asked).
