@@ -140,3 +140,22 @@ was read).
 1. Sections inside a tab as pills (as in the mockup), or a segmented bar of fixed width?
 2. The three one-tap chips: the most used filters (learned from use), or fixed per tab?
 3. Order after Stock: Comptage, Coffre, Fiscal, Rapports, Contacts, Audit (group A) — or another order from how often you use them on the phone?
+
+## Œuvres + Suivi on the phone — does the mockup cover the functions? (2026-11-28)
+
+Mockup: [`PhoneWorksSuivi.mockup.html`](./PhoneWorksSuivi.mockup.html). Checked against every desk function (inventory of
+`Inventory.tsx` and `Pipeline.tsx` + its components, 2026-11-28). Pem's question: « does that cover the functions that we need ».
+
+**Œuvres — in the mockup:** search (#n, ranges, text), État, thème / série, sort, list ↔ grid, count « n sur 1 180 »,
+pages of 40, a row opens the work. **Missing, to add:** filters Groupe, Période, Lieu, Source and Couleur (in the
+sheet); « Tout sélectionner » + a selection mode (long press) with its bar: give a source, put in the corbeille
+(with undo); « prêt à diffuser » toggle; the image loupe; `?work=` opens the work. **Invented by the mockup, not on the
+desk:** « Technique » and « À compléter » (sans année / format / photo) chips — keep only if Pem wants them (the
+desk reaches them through « Filtres + »). **Stays desk-only:** « Filtres + » criteria rows, pivot + XLSX, images ZIP,
+periods / sources manager, legend, side preview.
+
+**Suivi — in the mockup:** reminders with ✓, dossiers by next step, type chips, « terminés » (as Statut), « + », a
+dossier opens a sheet with its étapes ticked, edit. **New vs today's phone list:** search, échéance filters.
+**Missing, to add:** statut change (en cours → gagné / terminé / perdu / annulé), « ignorer le retard », the links
+of the dossier (exhibition project, orders, URL, Vault folder) as in the desk drawer. **Stays desk-only:** Gantt
+(zoom, drag), the month calendar (phone: « … » → the month as a list).
