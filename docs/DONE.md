@@ -6,6 +6,10 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 
 - Place codes (MRS / TOO / WAT, e.g. MRS-1-3), a place page in Équipement (`/atelier/p/<id>`: equipment, materials, works stored there, PDF / CSV list), the A4 label sheet (Avery J8160 / L7160), the Scanner reads QR codes on the iPhone (`a1e9e24`). SQL live on Pem's « Yes, apply both »: `place_code_shape.sql`, `place_works.sql` (scan door). « Ranger » / « Sortir » with a phone queue built, switched off until Works in boxes.
 
+## 2026-11-29 — Editions: EI / PP and BAT (Pem « yes »)
+
+- Two more copy sets beside the numbered run, EA and HC (`f7df613`): EI / PP (printer's proofs) and BAT (bon à tirer, one at most) — announced on the edition, made in a run, sold or given as copies. `editions_pp_bat.sql` live; proven on the Docker copy and in Chrome on the copy.
+
 ## 2026-11-28 (7) — Editions (Pem « Build now »)
 
 - One catalogue entry per edition (`20668ee`): limited / open, size, EA, HC on the work row; runs (`edition_run`); copies leave through orders, numbered when known, counted per reseller (Pem: « if we can know, we track. If we don't, we go by the reseller »); the edition stays in the studio. Work card « Édition » block (counts from `edition_stock`, runs, every copy with its order), copy picker on the order form (« Épreuves venant de » the studio or a deposit) and the phone sale, copy on order lines, papers, COA, invoice, « Éd. 30 » in lists, « Édition de 30 » / « Épuisée » on the public site and the collector kit. `editions.sql` live (« Apply editions.sql ») and `editions_guard_definer.sql` live (« Apply the fix »: saving an edition failed with « permission denied »); proven on the Docker copy (`editions.test.sql`, also as a signed-in admin) and in Chrome on the copy. Was TODO « Editions: an edition holds runs … copies numbered per run … » — numbering per run not built (numbers run across the edition), left in TODO with the rest.

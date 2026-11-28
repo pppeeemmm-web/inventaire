@@ -14,8 +14,8 @@ export const whatsNewItemMessages = defineMessages({
   },
   wn_editions_t: { fr: 'Éditions : une fiche, ses tirages, ses épreuves', en: 'Editions: one entry, its runs, its copies' },
   wn_editions_d: {
-    fr: 'Une édition (gravure, tirage photo…) est une seule fiche : ses tirages, et les épreuves vendues, offertes ou en dépôt — au numéro quand on le connaît (7/30), sinon au nombre (10 chez la galerie). La fiche reste au studio ; la carte montre « 5 vendues · 7 sorties · 8 au studio ». Dans une commande, choisissez le numéro ou le nombre, et d’où viennent les épreuves.',
-    en: 'An edition (print, photo run…) is one entry: its runs, and the copies sold, given or on deposit — by number when known (7/30), otherwise by count (10 at the gallery). The entry stays in the studio; the card shows « 5 sold · 7 out · 8 in the studio ». In an order, pick the number or the count, and where the copies come from.',
+    fr: 'Une édition (gravure, tirage photo…) est une seule fiche : ses tirages, et les épreuves vendues, offertes ou en dépôt — au numéro quand on le connaît (7/30), sinon au nombre (10 chez la galerie). Épreuves d’artiste (EA), hors commerce (HC), épreuves d’imprimeur (EI) et bon à tirer (BAT) se comptent à part. La fiche reste au studio ; la carte montre « 5 vendues · 7 sorties · 8 au studio ». Dans une commande, choisissez le numéro ou le nombre, et d’où viennent les épreuves.',
+    en: 'An edition (print, photo run…) is one entry: its runs, and the copies sold, given or on deposit — by number when known (7/30), otherwise by count (10 at the gallery). Artist’s proofs (AP), hors commerce (HC), printer’s proofs (PP) and the bon à tirer (BAT) are counted apart. The entry stays in the studio; the card shows « 5 sold · 7 out · 8 in the studio ». In an order, pick the number or the count, and where the copies come from.',
   },
   wn_phone_works_t: { fr: 'Œuvres au téléphone : recherche, filtres, sélection', en: 'Works on the phone: search, filters, selection' },
   wn_phone_works_d: {
