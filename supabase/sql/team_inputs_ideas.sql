@@ -1,5 +1,6 @@
--- Team inputs, part 2 (design docs/design/2026-11-29/TeamInputs.md §10). NOT LIVE — waits for Pem's OK on these exact
--- statements (A and B together), proven first on the throwaway Docker copy.
+-- Team inputs, part 2 (design docs/design/2026-11-29/TeamInputs.md §10). LIVE 2026-11-29 on Pem's OK of these exact
+-- statements (« Yes, apply both », A and B together), proven first on the throwaway Docker copy; applied without the
+-- begin / commit lines. Checked after: 31 / 31 ideas still shown to the team; journal_scale md5 now 207c9643….
 -- A. An idea a team member plants waits with its first moment.
 -- B. Day counts (journal_scale) agree with the day read: the author's own waiting / refused input counts on its day for
 --    them (it shows to them), and a team scan's stand-in entry (`document_id`) is not counted as a note (its card is the

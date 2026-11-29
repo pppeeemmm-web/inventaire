@@ -149,7 +149,7 @@ Open (for Pem): the PC still proposes ✦ links on held entries (harmless; they 
   to an idea the author planted from that moment (`decideTeamInput`). Links to works, other ideas and people stay ✓ / ✗,
   after « Accepter ».
 - **An idea a team member plants waits with its first moment** — SQL [`team_inputs_ideas.sql`](../../../supabase/sql/team_inputs_ideas.sql),
-  proven on the copy, **waiting for Pem's OK** before live. Pem and the planter see it at once; the rest of the team once
+  proven on the copy, **live 29/11** on Pem's « Yes, apply both » (with part B, the day counts). Pem and the planter see it at once; the rest of the team once
   its moment is accepted (one « Accepter »). Live today: 31 ideas, 1 planted by a team member, already with a confirmed
   moment — nothing hidden. Readers: every idea read goes through the reader's rights (RLS) except the semantic search,
   which now asks them too.
@@ -168,5 +168,5 @@ Open (for Pem): the PC still proposes ✦ links on held entries (harmless; they 
   that did not follow stays to confirm and is said.
 - **Said plainly (What's new):** a team member's shared *files* go to the Vault as any team paper does — the Vault is not
   held; only the Journal waits for Pem.
-- SQL part B (in `team_inputs_ideas.sql`, with the idea hold, both NOT live, Pem's OK asked once): `journal_scale` counts
+- SQL part B (in `team_inputs_ideas.sql`, with the idea hold; **live 29/11**, Pem's « Yes, apply both »): `journal_scale` counts
   the author's own waiting input on its day for them, and never counts a scan's stand-in entry.
