@@ -34,7 +34,7 @@ import { JOURNAL_DAYS_CHANGED_EVENT, JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/jou
 import { addJournalLabel, addJournalSuite, moveJournalEntry, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
 import { JOURNAL_CHIP_LABELS, TEST_LABEL, testLabelOf } from '@/lib/journal/labels'
 import { ConfirmRow } from '@/components/journal/ConfirmRow'
-import { TestBadge } from '@/components/journal/TestSwitch'
+import { TEST_CARD_STYLE, TestBadge, toggleTestStamp } from '@/components/journal/TestSwitch'
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
@@ -178,17 +178,6 @@ function MoreMenu({ items, testId }: { items: MenuItem[]; testId: string }) {
     </div>
   )
 }
-
-/** A stamp set or removed: the « Supprimer les tests (n) » count reads again (it listens to this event). */
-async function stampToggled<R extends { ok: true } | { error: string }>(p: Promise<R>): Promise<R> {
-  const res = await p
-  if ('ok' in res) window.dispatchEvent(new CustomEvent(JOURNAL_DAYS_CHANGED_EVENT))
-  return res
-}
-
-/** A stamped card (TestStamp.md step 3): greyed, for everyone. */
-// No CSS filter: it would turn the card into the frame of the sheets it opens (position: fixed).
-const TEST_CARD_STYLE: CSSProperties = { opacity: 0.6, borderStyle: 'dashed', background: 'var(--bg1)' }
 
 function Audio({ file }: { file: string | null }) {
   const src = imageUrl(file)
@@ -340,7 +329,7 @@ export function EntryCard({
     menu.push({
       key: 'test',
       label: t(stamp ? 'ts_unmark' : 'ts_mark'),
-      on: () => void step(() => stampToggled(stamp ? removeJournalLabel(stamp.id) : addJournalLabel(e.id, TEST_LABEL)), t(stamp ? 'ts_unmarked' : 'ts_marked'), refresh),
+      on: () => void step(() => toggleTestStamp(e.id, e.labels), t(stamp ? 'ts_unmarked' : 'ts_marked'), refresh),
     })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   if (!e.hidden && !nothing && !waiting) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
@@ -596,7 +585,7 @@ function PhotoCard({
   const stamp = p.testLabelId != null ? { id: p.testLabelId } : null
   if (p.entryId != null && !p.hidden) {
     const entryId = p.entryId
-    menu.push({ key: 'test', label: t(stamp ? 'ts_unmark' : 'ts_mark'), on: () => run(() => stampToggled(stamp ? removeJournalLabel(stamp.id) : addJournalLabel(entryId, TEST_LABEL)), t(stamp ? 'ts_unmarked' : 'ts_marked')) })
+    menu.push({ key: 'test', label: t(stamp ? 'ts_unmark' : 'ts_mark'), on: () => run(() => toggleTestStamp(entryId, stamp ? [{ id: stamp.id, label: TEST_LABEL }] : []), t(stamp ? 'ts_unmarked' : 'ts_marked')) })
   }
   if (isAdmin && !p.hidden) menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
   // Camera facts from the file: the day it was taken when that is not this day, the time, the phone model.

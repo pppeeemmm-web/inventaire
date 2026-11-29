@@ -8,6 +8,8 @@
 // (supabase/sql/journal_entry.sql): append only, never deleted, hide = admin.
 
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
+import { TEST_CARD_STYLE, TestBadge, TestStampButton } from '@/components/journal/TestSwitch'
+import { testLabelOf } from '@/lib/journal/labels'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
@@ -551,6 +553,7 @@ export function JournalDayExtras({
             <article
               key={e.id}
               data-testid={`journal-entry-${e.id}`}
+              data-test-stamp={testLabelOf(e.labels) ? '1' : undefined}
               style={{
                 borderLeft: '3px solid var(--ac)',
                 background: 'var(--bg1)',
@@ -558,9 +561,12 @@ export function JournalDayExtras({
                 padding: '12px 14px',
                 opacity: e.hidden ? 0.5 : 1,
                 ...reviewCardStyle(e.review),
+                // The Test stamp (TestStamp.md step 3), as on the stream card.
+                ...(testLabelOf(e.labels) ? TEST_CARD_STYLE : {}),
               }}
             >
               <div className="t-mono-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 11, color: 'var(--tx3)', marginBottom: 6 }}>
+                {testLabelOf(e.labels) ? <TestBadge testId={`journal-entry-test-${e.id}`} /> : null}
                 <ReviewMark review={e.review} />
                 <span style={{ color: 'var(--ac)' }}>{kindLabel(e.kind, t)}</span>
                 <span>
@@ -638,9 +644,16 @@ export function JournalDayExtras({
                   </div>
                 </div>
               ) : null}
+              {/* The Test stamp: the team stamps and un-stamps too (TestStamp.md step 2). */}
+              {!e.hidden && !data?.isAdmin ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                  <TestStampButton entryId={e.id} labels={e.labels} onDone={load} />
+                </div>
+              ) : null}
               {data?.isAdmin ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                   {canCorrectEntry(e) ? <EntryCorrectAction key={`${e.id}:${e.body.length}`} entry={e} onDone={load} startEmpty={isNothingHeard(e)} label={isNothingHeard(e) ? t('js_write_said') : undefined} /> : null}
+                  {!e.hidden ? <TestStampButton entryId={e.id} labels={e.labels} onDone={load} /> : null}
                   <button
                     type="button"
                     className="btn ghost sm"

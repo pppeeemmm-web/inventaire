@@ -4,7 +4,12 @@
 // default). One component for the note sheet, the desk composer, the voice sheet, the photo's text and the capture box.
 // Saved on → the door puts the « test » label on the entry in the same call.
 
+import { useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { toast } from '@/lib/ui/toast'
+import { addJournalLabel, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
+import { TEST_LABEL, testLabelOf } from '@/lib/journal/labels'
+import { JOURNAL_DAYS_CHANGED_EVENT } from '@/lib/journal/entry-saved-event'
 
 /** The capture box arms the stamp for the sheet it opens (that sheet takes it once, on mount). */
 let armed = false
@@ -56,5 +61,47 @@ export function TestBadge({ testId }: { testId?: string }) {
     >
       {t('ts_badge')}
     </span>
+  )
+}
+
+/** A stamped card (TestStamp.md step 3), the same on every face (stream, desk day page, phone day page): greyed.
+ *  No CSS filter: it would turn the card into the frame of the sheets it opens (position: fixed). */
+export const TEST_CARD_STYLE: CSSProperties = { opacity: 0.6, borderStyle: 'dashed', background: 'var(--bg1)' }
+
+/** Stamp or un-stamp an entry through the label door (TestStamp.md step 2: the team stamps and un-stamps). */
+/** Done → JOURNAL_DAYS_CHANGED_EVENT, so the purge count and the days shown are read again. */
+export async function toggleTestStamp(entryId: number, labels: ReadonlyArray<{ id: number; label: string }> | null | undefined): Promise<{ ok: true } | { error: string }> {
+  const stamp = testLabelOf(labels)
+  const res = stamp ? await removeJournalLabel(stamp.id) : await addJournalLabel(entryId, TEST_LABEL)
+  if ('ok' in res) window.dispatchEvent(new CustomEvent(JOURNAL_DAYS_CHANGED_EVENT))
+  return res
+}
+
+/** « Marquer comme test » / « Ce n'est pas un test » as a button (the day pages; the stream puts the same in its ⋯). */
+export function TestStampButton({ entryId, labels, onDone, style }: { entryId: number; labels: ReadonlyArray<{ id: number; label: string }> | null | undefined; onDone: () => void | Promise<void>; style?: CSSProperties }) {
+  const { t } = useI18n()
+  const [pending, startTransition] = useTransition()
+  const on = !!testLabelOf(labels)
+  return (
+    <button
+      type="button"
+      className="btn ghost sm"
+      disabled={pending}
+      data-testid={`test-stamp-toggle-${entryId}`}
+      onClick={() =>
+        startTransition(async () => {
+          const res = await toggleTestStamp(entryId, labels)
+          if ('error' in res) {
+            toast.error(t('ts_stamp_failed').replace('{msg}', res.error))
+            return
+          }
+          toast.success(t(on ? 'ts_unmarked' : 'ts_marked'))
+          await onDone()
+        })
+      }
+      style={{ minHeight: 44, ...style }}
+    >
+      {t(on ? 'ts_unmark' : 'ts_mark')}
+    </button>
   )
 }

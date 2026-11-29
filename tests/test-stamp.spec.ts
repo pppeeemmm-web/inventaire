@@ -132,6 +132,12 @@ test.describe('Test stamp @writes', () => {
     await expect(pem.getByTestId(`js-test-${testId}`)).toBeVisible({ timeout: 60_000 })
     await expect(pem.getByTestId(`js-entry-${testId}`)).toHaveAttribute('data-test-stamp', '1')
     await expect(pem.getByTestId(`js-test-${realId}`)).toHaveCount(0)
+    // The old day page (`/hub?day=`): the same badge on the stamped line, none on the real one.
+    const day = copySql(`select event_on from journal_entry where id = ${testId};`)
+    await pem.goto(`/hub?day=${day}`, { waitUntil: 'networkidle' })
+    await expect(pem.getByTestId(`hub-today-entry-test-${testId}`)).toBeVisible({ timeout: 60_000 })
+    await expect(pem.getByTestId(`hub-today-entry-${testId}`)).toHaveAttribute('data-test-stamp', '1')
+    await expect(pem.getByTestId(`hub-today-entry-test-${realId}`)).toHaveCount(0)
 
     // 2 + 6. The team member stamps the real note by ⋯, takes it off again, and has no purge in ☰.
     await page.goto('/hub', { waitUntil: 'networkidle' })
@@ -185,5 +191,41 @@ test.describe('Test stamp @writes', () => {
     await expect(pem.getByTestId(`js-entry-${realId}`)).toBeVisible({ timeout: 60_000 })
     await expect(pem.getByTestId(`js-entry-${testId}`)).toHaveCount(0)
     await pem.context().close()
+  })
+
+  // The outbox (PhoneOutbox.md): a stamped line held on the phone keeps its stamp when « Envoyer » sends it.
+  test('outboxed stamped note keeps its stamp', async ({ page }) => {
+    const HELD_TEXT = `Note de test gardée ${stamp}`
+    await page.goto('/hub', { waitUntil: 'networkidle' })
+    // Turned on in ☰ (the stream's outbox bar only shows once the phone holds).
+    await openMenu(page)
+    const menuHold = page.getByTestId('phone-menu-sheet').getByTestId('outbox-hold-input')
+    if (!(await menuHold.isChecked())) await menuHold.click()
+    await expect(menuHold).toBeChecked()
+    await page.goto('/hub', { waitUntil: 'networkidle' })
+    const hold = page.getByTestId('outbox-bar').getByTestId('outbox-hold-input')
+    await expect(hold).toBeChecked({ timeout: 30_000 })
+    await expect(async () => {
+      await page.getByTestId('phone-bar-write').click()
+      await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 3_000 })
+    }).toPass({ timeout: 45_000 })
+    await page.getByTestId('day-write-test').click()
+    await expect(page.getByTestId('day-write-test')).toHaveAttribute('aria-checked', 'true')
+    await page.getByTestId('day-write-body').fill(HELD_TEXT)
+    await page.getByTestId('day-write-save').click()
+    await expect(page.getByTestId('day-write-sheet')).toHaveCount(0, { timeout: 30_000 })
+    // Held on the phone: nothing in the database yet.
+    expect(copySql(`select count(*) from journal_entry where body = '${HELD_TEXT}';`)).toBe('0')
+    await page.goto('/hub', { waitUntil: 'networkidle' })
+    await page.getByTestId('outbox-send').click()
+    await expect.poll(() => copySql(`select count(*) from journal_entry where body = '${HELD_TEXT}';`), { timeout: 60_000 }).toBe('1')
+    const id = entryIdOf(HELD_TEXT)
+    expect(copySql(`select count(*) from journal_entry_label where entry_id = ${id} and label = 'test' and removed_at is null;`)).toBe('1')
+    // Leave the phone as it was, and the copy clean of this test.
+    // Nothing waits and the phone no longer holds: the bar goes away.
+    if (await hold.isChecked()) await hold.click()
+    await expect(page.getByTestId('outbox-bar')).toHaveCount(0, { timeout: 30_000 })
+    copySql(`select journal_purge_tests(false);`, PEM_UID)
+    expect(copySql(`select count(*) from journal_entry where id = ${id};`)).toBe('0')
   })
 })

@@ -42,6 +42,8 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { LinkedText } from '@/components/journal/LinkedText'
+import { TEST_CARD_STYLE, TestBadge } from '@/components/journal/TestSwitch'
+import { testLabelOf } from '@/lib/journal/labels'
 
 const VoiceNoteSheet = dynamic(
   () => import('@/components/shared/VoiceNoteSheet').then((m) => m.VoiceNoteSheet),
@@ -396,10 +398,13 @@ export function TodayEntries({
             }
             const e = it.entry
             const key = `e-${e.id}`
-            const hasTools = isAdmin || !!(e.voiceNoteId && e.voiceLinks)
+            // Everyone can stamp or un-stamp (TestStamp.md step 2): an entry shown has its tools.
+            const hasTools = isAdmin || !e.hidden || !!(e.voiceNoteId && e.voiceLinks)
+            const stamped = !!testLabelOf(e.labels)
             return (
-              <li key={key} data-testid={`hub-today-entry-${e.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', opacity: e.hidden ? 0.5 : 1, ...reviewCardStyle(e.review) }}>
+              <li key={key} data-testid={`hub-today-entry-${e.id}`} data-test-stamp={stamped ? '1' : undefined} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', opacity: e.hidden ? 0.5 : 1, ...reviewCardStyle(e.review), ...(stamped ? { ...TEST_CARD_STYLE, border: '1px dashed var(--bd2)', borderRadius: 8, padding: '4px 8px' } : {}) }}>
                 <span style={meta}>
+                  {stamped ? <><TestBadge testId={`hub-today-entry-test-${e.id}`} />{' '}</> : null}
                   <ReviewMark review={e.review} /> {time(e.created_at)}
                   {' · '}
                   {e.author}

@@ -11,6 +11,7 @@ import { toast } from '@/lib/ui/toast'
 import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPanel'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
 import { isNothingHeard } from '@/lib/journal/nothing-heard'
+import { TestStampButton } from '@/components/journal/TestSwitch'
 import { deleteVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import {
   setJournalEntryHidden,
@@ -61,6 +62,8 @@ export function DayEntryTools({ entry, voice, isAdmin }: { entry?: JournalDayEnt
           </button>
         ) : null}
         {entry && isAdmin && canCorrectEntry(entry) ? <EntryCorrectAction entry={entry} onDone={() => router.refresh()} startEmpty={isNothingHeard(entry)} label={isNothingHeard(entry) ? t('js_write_said') : undefined} /> : null}
+        {/* The Test stamp (TestStamp.md step 2): everyone stamps and un-stamps. */}
+        {entry && !entry.hidden ? <TestStampButton entryId={entry.id} labels={entry.labels} onDone={() => router.refresh()} style={btn} /> : null}
         {entry && isAdmin ? (
           <button type="button" className="btn ghost sm" disabled={pending} onClick={() => run(() => setJournalEntryHidden(entry.id, !entry.hidden))} style={btn}>
             {t(entry.hidden ? 'je_unhide' : 'je_hide')}
