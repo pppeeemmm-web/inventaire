@@ -13,6 +13,7 @@ import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { imageUrl, thumbUrl } from '@/lib/data'
+import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoments'
 import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamShown, streamsOfEntryKind, type Stream } from '@/lib/journal/streams'
 import { JournalDayScans } from '@/components/journal/JournalDayScans'
@@ -344,9 +345,10 @@ export function EntryCard({
     menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
 
   return (
-    <article data-testid={`js-entry-${e.id}`} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1 }}>
+    <article data-testid={`js-entry-${e.id}`} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...reviewCardStyle(e.review) }}>
       <div style={metaStyle}>
         <span>{time(e.created_at)}</span>
+        <ReviewMark review={e.review} testId={`js-review-${e.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t(noteId ? 'js_kind_voice' : 'js_kind_note')}</span>
         <span>{originLabel(e, t as never)}</span>
         {unchecked && e.provenance !== 'typed' ? <span style={{ color: 'var(--rust)' }}>· {t('js_unverified')}</span> : null}
@@ -577,9 +579,10 @@ function PhotoCard({
     : null
   const metaText = [takenPart, model].filter(Boolean).join(' · ')
   return (
-    <article data-testid={`js-photo-${p.id}`} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1 }}>
+    <article data-testid={`js-photo-${p.id}`} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1, ...reviewCardStyle(p.review) }}>
       <div style={metaStyle}>
         <span>{time(p.created_at)}</span>
+        <ReviewMark review={p.review} testId={`js-photo-review-${p.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t('js_kind_photo')}</span>
         {addedOn && addedOn !== day ? <span data-testid={`js-photo-added-${p.id}`}>· {t('jd_added_on').replace('{day}', shortDay(addedOn))}</span> : null}
         {p.conceptTitle && !p.concepts?.length ? <span>· ✦ {p.conceptTitle}</span> : null}

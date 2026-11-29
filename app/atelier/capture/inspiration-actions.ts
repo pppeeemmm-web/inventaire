@@ -1,14 +1,14 @@
 'use server'
 
-// Inspiration photo (R1 / R2): Photo · doc → Inspiration on the phone. Admin writes (the Journal is Pem's
-// notebook), team reads — RLS in supabase/sql/inspiration_photo.sql. Behind INSPIRATION_SQL_LIVE until the
+// Inspiration photo (R1 / R2): Photo · doc → Inspiration on the phone. Pem writes; a team member's photo is submitted
+// to Pem and held with its entry until he decides (team_inputs.sql); team reads — RLS in supabase/sql/inspiration_photo.sql. Behind INSPIRATION_SQL_LIVE until the
 // lead applies that SQL: every action returns `sql_waiting` and reads nothing.
 // Image: validated (Sharp), normalised to AVIF 2100 px + 400 px thumb (CLAUDE.md « Image upload »), R2 EU
 // endpoint through r2PutObject, key `inspiration/I_{yyyymmdd}_{rand8}_{hash8}.avif`. Removal recycles.
 
 import crypto from 'crypto'
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { normalizeImageToAvifPair, validateWorkImageBuffer } from '@/lib/image-upload'
 import { r2PutObject, r2SoftDeleteObject } from '@/lib/r2-s3-object'
@@ -93,6 +93,20 @@ async function adminUser(supabase: Awaited<ReturnType<typeof createClient>>) {
   return { user }
 }
 
+/** Pem, or a team member whose photo is submitted to Pem (team_inputs.sql). */
+async function teamUser(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const [
+    {
+      data: { user },
+    },
+    { data: isAdmin },
+    { data: isTeam },
+  ] = await Promise.all([supabase.auth.getUser(), supabase.rpc('is_admin'), supabase.rpc('is_team')])
+  if (!user) return { error: 'auth' as const }
+  if (isTeam !== true) return { error: 'forbidden' as const }
+  return { user, isAdmin: isAdmin === true }
+}
+
 async function recycle(keys: string[]): Promise<void> {
   for (const k of keys) {
     try {
@@ -109,10 +123,10 @@ async function recycle(keys: string[]): Promise<void> {
  * day a queued capture was taken (`taken_at`), else today. A resend of the same one-time id answers
  * `already: true` with the day the photo is on (design 2026-11-23 JournalDesk §3: never a silent « ok »).
  */
-export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; textError?: string } | Err> {
+export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; captioned?: boolean; textError?: string; /** A team member's photo: waits for Pem. */ held?: true } | Err> {
   if (!INSPIRATION_SQL_LIVE) return { error: 'sql_waiting' }
   const supabase = await createClient()
-  const who = await adminUser(supabase)
+  const who = await teamUser(supabase)
   if (!who.user) return { error: who.error ?? 'auth' }
 
   // One-time id from the phone (lib/mobile/capture-queue.ts): it becomes the photo's id, so a resend
@@ -120,8 +134,12 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
   const clientIdRaw = String(formData.get('client_id') ?? '').trim()
   const clientId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientIdRaw) ? clientIdRaw.toLowerCase() : null
   if (clientId) {
-    const { data: already } = await inspirationTable(supabase).select('id, day').eq('id', clientId).maybeSingle()
-    if (already) return { ok: true, id: clientId, day: String((already as { day: string }).day), already: true }
+    const { data: already } = await inspirationTable(supabase).select('id, day, caption').eq('id', clientId).maybeSingle()
+    // `captioned`: the first try already holds a text (a retry must not write it a second time elsewhere).
+    if (already) {
+      const a = already as { day: string; caption: string | null }
+      return { ok: true, id: clientId, day: String(a.day), already: true, captioned: !!a.caption?.trim() }
+    }
   }
 
   const metaRaw = String(formData.get('meta') ?? '').trim()
@@ -198,8 +216,9 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
     return { error: 'r2_failed' }
   }
 
+  // A team member's photo keeps its text on the photo row at once (the admin-only text door cannot set it later).
   const { data, error } = await inspirationTable(supabase)
-    .insert({ ...(clientId ? { id: clientId } : {}), day, author_id: who.user.id, image_key: mainKey, caption: null, oeuvre_id, concept_id, meta } as never)
+    .insert({ ...(clientId ? { id: clientId } : {}), day, author_id: who.user.id, image_key: mainKey, caption: who.isAdmin ? null : caption, oeuvre_id, concept_id, meta } as never)
     .select('id')
     .single()
   // Two sends of the same one-time id at once: the other one saved it (same image keys) — not an error.
@@ -214,8 +233,32 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
   const links: PhotoLink[] = [...extraLinks]
   if (oeuvre_id != null) links.push({ kind: 'oeuvre', id: oeuvre_id })
   if (concept_id != null) links.push({ kind: 'concept', id: concept_id })
+  // A team member's photo is submitted to Pem (team_inputs.sql): it always gets its entry — the database holds that entry
+  // (`review = 'pending'`) and the photo with it until Pem decides. Its links become suggestions Pem confirms.
+  if (!who.isAdmin) {
+    const loose = supabase as unknown as { from: (t: string) => any }
+    const { data: entry, error: entryErr } = await loose
+      .from('journal_entry')
+      .insert({ event_on: day, event_precision: 'day', kind: 'note', body: caption ?? '📷', provenance: 'photo', verification: 'verified', visibility: 'team', author_id: who.user.id, photo_id: newId, ai_links_at: new Date().toISOString() })
+      .select('id')
+      .single()
+    if (entryErr || !entry) {
+      await logError('Inspiration photo team entry failed', entryErr, { source: 'inspiration.add', metadata: { photo: newId } })
+      // Without its entry the photo would reach Pem unmarked and never wait in « À décider »: take it back (the team cannot
+      // delete a photo row — the service client, after the team check above), file to the recycle bin, say it failed.
+      const { error: delErr } = await createServiceClient().from('inspiration_photo').delete().eq('id', newId).eq('author_id', who.user.id)
+      if (delErr) await logError('Inspiration photo team rollback failed', delErr, { source: 'inspiration.add', metadata: { photo: newId } })
+      else await recycle([mainKey, thumbKey])
+      return { error: 'entry' }
+    }
+    for (const l of links) {
+      const target = l.kind === 'oeuvre' ? { oeuvre_id: Number(l.id) } : l.kind === 'contact' ? { contact_id: Number(l.id) } : { concept_id: String(l.id) }
+      const { error: linkErr } = await loose.from('journal_entry_link').insert({ entry_id: (entry as { id: number }).id, relation: 'about', created_by: who.user.id, proposed_by: 'team', ...target })
+      if (linkErr && linkErr.code !== '23505') textError = 'links'
+    }
+  }
   // No text → no entry (the set_text door refuses an empty one): a picked work / idea stays in the photo's columns.
-  if (caption) {
+  else if (caption) {
     const { error: textErr } = await (supabase as unknown as Loose).rpc('inspiration_photo_set_text', {
       p_photo: newId,
       p_text: caption ?? '',
@@ -227,7 +270,7 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
 
   revalidatePath('/atelier/journal')
   revalidatePath('/hub')
-  return { ok: true, id: newId, day, ...(textError ? { textError } : {}) }
+  return { ok: true, id: newId, day, ...(textError ? { textError } : {}), ...(who.isAdmin ? {} : { held: true as const }) }
 }
 
 /**

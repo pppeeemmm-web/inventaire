@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team inputs — mockup</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#222;--mute:#777;--line:#ddd6c8;--accent:#8a5a2b;--wait:#b8860b;--ok:#2e7d32;--no:#b23b3b}
+body{margin:0;background:#e9e5dc;font:14px/1.4 system-ui,sans-serif;color:var(--ink);display:flex;flex-wrap:wrap;gap:24px;padding:24px}
+.phone{width:375px;min-height:700px;background:var(--bg);border:1px solid #bbb;border-radius:18px;overflow:hidden;position:relative}
+.cap{font-size:12px;color:var(--mute);width:375px;margin:-16px 0 0}
+h1{font-size:15px;margin:0}
+.hdr{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0}
+.hdr .sp{flex:1}
+.badge{border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:12px;min-height:28px;display:inline-flex;align-items:center}
+.badge.wait{border-color:var(--wait);color:var(--wait);font-weight:600}
+.day{padding:8px 14px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);margin:6px 12px;border:1px solid var(--line);border-left:4px solid #c9b48f;border-radius:8px;padding:10px 12px}
+.card.pending{border:1px dashed var(--wait);border-left:4px solid var(--wait)}
+.card.parked{opacity:.5;filter:grayscale(1)}
+.meta{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border-radius:10px;padding:1px 7px;background:#fbf3e0;color:var(--wait);border:1px solid #ecd9a8}
+.link{color:var(--accent);text-decoration:underline dotted}
+.sugg{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.sugg button{min-width:44px;min-height:36px;border:1px solid var(--line);background:#fff;border-radius:8px}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600}
+.acts .a{background:var(--ok);color:#fff;border-color:var(--ok)}
+.acts .r{color:var(--no)}
+.photo{height:120px;border-radius:6px;background:linear-gradient(135deg,#c9b48f,#7a6a52);margin:6px 0}
+.voice{display:flex;align-items:center;gap:8px;margin:6px 0}
+.voice .play{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.voice .wave{flex:1;height:18px;background:repeating-linear-gradient(90deg,#c9b48f 0 2px,transparent 2px 5px)}
+.fold{margin:10px 12px;color:var(--mute);font-size:13px}
+.desk{width:520px;background:#fff;border:1px solid #bbb;border-radius:8px;padding:16px}
+.ov{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ovc{border:1px solid var(--line);border-radius:8px;padding:12px}
+.ovc.wait{border-color:var(--wait)}
+.num{font-size:26px;font-weight:700}
+</style></head><body>
+
+<div>
+<div class="phone">
+  <div class="hdr"><span>☰</span><h1>Aujourd'hui · 29 nov.</h1><span class="sp"></span><span class="badge">✦ 2</span></div>
+  <div class="day">Aujourd'hui — vue de Léa (équipe)</div>
+  <div class="card"><div class="meta">Pem · 10:12 · note</div>Vue sainte victoire depuis Berre — la lumière rasante.</div>
+  <div class="card pending"><div class="meta">Léa · 15:40 · note <span class="tag">En attente de Pem</span></div>
+    Livraison du cadre reçue <span class="link">#2407</span> <span class="link">@MOULIN</span>
+    <div class="meta" style="margin-top:4px">2 liens proposés</div></div>
+  <div class="card pending"><div class="meta">Léa · 15:52 · photo <span class="tag">En attente de Pem</span></div>
+    <div class="photo"></div>Vitrine rue Paradis</div>
+  <div class="fold">Les autres membres de l'équipe ne voient pas ces deux cartes.</div>
+</div>
+<p class="cap">1 · Léa a ajouté une note et une photo : elle les voit, marquées (Q2) ; personne d'autre.</p>
+</div>
+
+<div>
+<div class="phone">
+  <div class="hdr"><span>☰</span><h1>Aujourd'hui</h1><span class="sp"></span><span class="badge">✦ 2</span><span class="badge wait">5 à décider</span></div>
+  <div class="day">À décider · le plus ancien d'abord</div>
+  <div class="card pending"><div class="meta">Léa · 29 nov. · note</div>Livraison du cadre reçue #2407 @MOULIN
+    <div class="sugg">🖼 #2407 Emaciated head <span class="sp" style="flex:1"></span><button>✓</button><button>✗</button></div>
+    <div class="sugg">👤 MOULIN Jean Michel <span style="flex:1"></span><button>✓</button><button>✗</button></div>
+    <div class="acts"><button class="a">Accepter</button><button>Plus tard</button><button class="r">Refuser</button></div></div>
+  <div class="card pending"><div class="meta">Léa · 29 nov. · photo</div><div class="photo"></div>Vitrine rue Paradis
+    <div class="acts"><button class="a">Accepter</button><button>Plus tard</button><button class="r">Refuser</button></div></div>
+  <div class="card pending"><div class="meta">Léa · 29 nov. · voix · 0:42</div>
+    <div class="voice"><button class="play">▶</button><div class="wave"></div></div>
+    <div class="meta">Texte du PC : en attente</div>
+    <div class="acts"><button class="a">Accepter</button><button>Plus tard</button><button class="r">Refuser</button></div></div>
+  <div class="card pending"><div class="meta">Léa · 29 nov. · scan · 2 pages</div>📄 Bon de livraison Lefranc — <span class="link">Ouvrir</span>
+    <div class="acts"><button class="a">Accepter</button><button>Plus tard</button><button class="r">Refuser</button></div></div>
+  <div class="fold">▸ Plus tard (1) · ▸ Refusés (0)</div>
+</div>
+<p class="cap">2 · Pem : le compte dans l'en-tête, puis la liste. Accepter = l'entrée rejoint son jour pour toute l'équipe.</p>
+</div>
+
+<div>
+<div class="phone">
+  <div class="hdr"><span>☰</span><h1>Aujourd'hui · 28 nov.</h1><span class="sp"></span><span class="badge wait">4 à décider</span></div>
+  <div class="day">Hier</div>
+  <div class="card"><div class="meta">Pem · 18:02 · voix</div>Retour du Thyssen, temperone…</div>
+  <div class="card parked"><div class="meta">Léa · 11:20 · note <span class="tag">Plus tard</span></div>Idée de cadre en chêne brut pour la série strephó.</div>
+</div>
+<p class="cap">3 · Un élément « Plus tard » reste sur son jour, grisé — vu par Pem et Léa (Q1).</p>
+</div>
+
+<div>
+<div class="desk">
+  <h1>Vue d'ensemble (bureau)</h1>
+  <div class="ov" style="margin-top:10px">
+    <div class="ovc wait"><div class="meta">Apports de l'équipe</div><div class="num">5</div><div>à décider · <span class="link">Ouvrir la liste</span></div></div>
+    <div class="ovc"><div class="meta">Suggestions ✦</div><div class="num">2</div><div>du PC</div></div>
+  </div>
+  <p class="meta" style="margin-top:10px">0 → la carte disparaît. Pas de mail, pas de notification.</p>
+</div>
+<p class="cap" style="width:520px">4 · Bureau : la même liste, la même porte, à <code>/atelier/journal?decide=1</code>.</p>
+</div>
+
+</body></html>

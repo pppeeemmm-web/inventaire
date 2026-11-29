@@ -113,9 +113,9 @@ export function CaptureInspirationClient() {
       const textFailed = res.textError ? t('insp_text_failed').replace('{why}', doorErrorText(res.textError, t)) : null
       if (res.already) toast.info(already)
       else if (textFailed) toast.error(textFailed)
-      else toast.success(t('insp_saved'))
+      else toast.success(res.held ? t('ti_sent_to_pem') : t('insp_saved'))
       // A text that failed stays readable on the button a little longer.
-      leave(res.already ? already : textFailed ?? t('insp_saved'), `/atelier/journal?day=${res.day}`, textFailed ? 4000 : 1200)
+      leave(res.already ? already : textFailed ?? (res.held ? t('ti_sent_to_pem') : t('insp_saved')), `/atelier/journal?day=${res.day}`, textFailed ? 4000 : 1200)
     })
   }
 

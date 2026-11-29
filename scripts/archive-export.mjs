@@ -177,16 +177,21 @@ async function main() {
   await writeText('works.csv', toCsv(works, Object.keys(works[0] ?? { number: 0 })))
 
   // ── Journal as text ─────────────────────────────────────────────────────────────────────────
-  const linksBy = group(db.journal_entry_link.filter((l) => !l.rejected_at && (l.proposed_by !== 'ai' || l.validated_at)), 'entry_id')
+  // A suggestion (the PC's ✦ or a team member's link, team_inputs.sql) counts once Pem confirmed it.
+  const linksBy = group(db.journal_entry_link.filter((l) => !l.rejected_at && (l.proposed_by === 'pem' || l.validated_at)), 'entry_id')
   const conceptName = label(db.concept, 'id', 'titre')
   // Labels (live ones) and day moves beside each entry (journal_step_b.sql); the tables are also in data/json.
   const labelsBy = group(db.journal_entry_label.filter((l) => !l.removed_at), 'entry_id')
   const movesBy = group(db.journal_entry_day_change, 'entry_id')
-  const entries = db.journal_entry.filter((e) => !e.hidden_at).sort((a, b) => String(a.event_on).localeCompare(String(b.event_on)) || a.id - b.id)
+  // A team input waiting or refused (team_inputs.sql) is not in the Journal yet; its photo neither. The raw rows stay in data/json.
+  const heldEntry = (e) => e.review === 'pending' || e.review === 'refused'
+  const heldPhotoIds = new Set(db.journal_entry.filter((e) => e.photo_id && heldEntry(e)).map((e) => String(e.photo_id)))
+  // A team scan's stand-in entry (« 📄 Scan : … », `document_id`) is the scan, exported with the Vault, not as text.
+  const entries = db.journal_entry.filter((e) => !e.hidden_at && !heldEntry(e) && !e.document_id).sort((a, b) => String(a.event_on).localeCompare(String(b.event_on)) || a.id - b.id)
   const byYear = group(entries.map((e) => ({ ...e, y: year(e.event_on) })), 'y')
   // Inspiration photos (not hidden): linked to the copy mirrored under images/<image_key> (mirrorBucket below).
   // inspiration_photo_place (GPS) is never read.
-  const photoRows = (await all('inspiration_photo', 'day')).filter((p) => !p.hidden_at)
+  const photoRows = (await all('inspiration_photo', 'day')).filter((p) => !p.hidden_at && !heldPhotoIds.has(String(p.id)))
   const photosByYear = new Map()
   for (const p of photoRows) {
     const day = String(p.day).slice(0, 10)

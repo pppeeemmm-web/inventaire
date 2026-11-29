@@ -13,6 +13,7 @@ import { orderBody } from '@/lib/orders/fil-order-text'
 import { thumbUrl } from '@/lib/data'
 import { PENDING_CHECKBOX_KEYS } from '@/lib/work-pending-keys'
 import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
+import { FilDecideSection } from '@/components/atelier/overview/FilDecideSection'
 import { PhoneHomeChip, PhoneMenuButton } from '@/components/shared/PhoneMenu'
 import { SwipeDeck, type SwipeDecision, type SwipeResult } from '@/components/shared/SwipeDeck'
 import { toast } from '@/lib/ui/toast'
@@ -111,6 +112,8 @@ export function FilClient() {
         ) : (
           <>
             <p style={{ ...muted, padding: '0 16px 10px', fontSize: 12 }}>{t('fil_intro')}</p>
+            {/* Team inputs waiting for Pem come first (one place with the Fil, Pem 2026-11-29). */}
+            <FilDecideSection />
 
             <div role="tablist" aria-label={t('fil_tabs_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', borderBottom: '1px solid var(--bd)' }}>
               {SECTIONS.map((s) => {

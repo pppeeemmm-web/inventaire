@@ -467,6 +467,9 @@ export async function readOpenSuggestions(): Promise<{ total: number; oldest: st
     .is('journal_entry.hidden_at' as never, null)
     .is('journal_entry.corrects_id' as never, null)
     .is('journal_entry.photo_id' as never, null)
+    // A team input waiting or refused (team_inputs.sql) is not on Pem's day: its ✦ waits with it. Parked shows greyed on
+    // its day, so its ✦ counts (as in journal_scale).
+    .or('review.is.null,review.eq.parked', { referencedTable: 'journal_entry' })
     .limit(500)
   if (error) {
     await logError('journal: open suggestions read failed', error, { source: 'journal.readOpenSuggestions' })

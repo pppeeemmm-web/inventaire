@@ -8,6 +8,9 @@
 export const INSPIRATION_SQL_LIVE = true
 
 /** One inspiration photo as the Journal day shows it. */
+/** A team member's input waiting for Pem (team_inputs.sql): `pending` / `refused` reach only its author; `parked` shows greyed. */
+export type JournalReview = 'pending' | 'parked' | 'refused'
+
 export type InspirationPhoto = {
   id: string
   created_at: string
@@ -21,6 +24,8 @@ export type InspirationPhoto = {
   /** Journal Step B part 2 (journal_step_b2.sql): the photo's text is a Journal entry — its id and links. */
   entryId?: number | null
   hidden?: boolean
+  /** Its entry waits for Pem (team input): shown marked to its author, greyed when parked. */
+  review?: JournalReview | null
   /** The photo's own data (taken_at, model, lens…); the place is never here (admin-only table). */
   meta?: Record<string, unknown> | null
   works?: Array<{ id: number; title: string | null; thumb?: string | null }>

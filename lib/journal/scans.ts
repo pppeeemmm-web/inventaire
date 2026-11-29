@@ -21,12 +21,19 @@ export type JournalDayScan = {
   notRead: number[]
   /** Its text was put in the Journal as an entry. */
   inJournal: boolean
+  /** A team member's scan waiting for Pem (team_inputs.sql): shown marked to its author, greyed when parked. */
+  review?: 'pending' | 'parked' | 'refused' | null
 }
 
 type PageInfo = { n?: number; words?: number; failed?: string | null }
 
 /** Scans made in the UTC window [from, to), by Paris day. Never throws: a failed read is an empty map (the stream goes on). */
-export async function readScansByDay(supabase: Supabase, winFrom: string, winTo: string): Promise<Map<string, JournalDayScan[]>> {
+export async function readScansByDay(
+  supabase: Supabase,
+  winFrom: string,
+  winTo: string,
+  reader: { userId: string; isAdmin: boolean },
+): Promise<Map<string, JournalDayScan[]>> {
   const out = new Map<string, JournalDayScan[]>()
   const { data: docs, error } = await supabase
     .from('document')
@@ -49,12 +56,27 @@ export async function readScansByDay(supabase: Supabase, winFrom: string, winTo:
     .in('target_id', ids)
     .order('created_at', { ascending: true })
     .limit(400)
+  // A team member's scan has a held entry (team_inputs.sql, `document_id`); RLS hides it from the other readers, so its
+  // mark is read with the same client as the jobs. Waiting or refused: only its author sees the scan (Pem decides it in
+  // « À décider »); parked: Pem and its author, greyed.
+  const { data: held } = await loose
+    .from('journal_entry')
+    .select('document_id, review, author_id')
+    .in('document_id', ids)
+    .is('corrects_id', null)
+    .not('review', 'is', null)
+  const markOf = new Map<string, { review: 'pending' | 'parked' | 'refused'; mine: boolean }>()
+  for (const h of (held ?? []) as Array<{ document_id: string; review: 'pending' | 'parked' | 'refused'; author_id: string | null }>) {
+    markOf.set(String(h.document_id), { review: h.review, mine: h.author_id === reader.userId })
+  }
   // The latest job of each scan decides its state.
   const jobOf = new Map<string, { status: string; decision: string | null; pages: PageInfo[] | null }>()
   for (const j of (jobs ?? []) as Array<{ target_id: string; status: string; decision: string | null; pages: unknown }>) {
     jobOf.set(String(j.target_id), { status: j.status, decision: j.decision, pages: Array.isArray(j.pages) ? (j.pages as PageInfo[]) : null })
   }
   for (const d of docs) {
+    const mark = markOf.get(String(d.id))
+    if (mark && !mark.mine && (mark.review !== 'parked' || !reader.isAdmin)) continue
     const j = jobOf.get(String(d.id))
     const pageCount = /(\d+)\s*page/.exec(String(d.notes ?? ''))
     const state: JournalDayScan['state'] = !j ? 'none' : j.status === 'done' ? 'read' : j.status === 'failed' ? 'failed' : j.status === 'running' ? 'reading' : 'waiting'
@@ -68,6 +90,7 @@ export async function readScansByDay(supabase: Supabase, winFrom: string, winTo:
       words: j?.pages ? j.pages.reduce((n, p) => n + (Number(p.words) || 0), 0) : null,
       notRead: (j?.pages ?? []).filter((p) => p.failed).map((p) => Number(p.n)),
       inJournal: j?.decision === 'accepted',
+      review: mark?.review ?? null,
     }
     const day = calendarDayInParisFromIso(scan.createdAt)
     const list = out.get(day) ?? []

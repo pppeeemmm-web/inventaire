@@ -7,6 +7,7 @@
 // Build step 1 (owner GO 2026-11-12, docs/archive/JOURNAL_PROPOSAL.md). Rules are in the DB
 // (supabase/sql/journal_entry.sql): append only, never deleted, hide = admin.
 
+import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { EntryText } from '@/components/atelier/journal/EntryText'
@@ -449,9 +450,10 @@ export function JournalDayExtras({
             <article
               key={`photo-${p.id}`}
               data-testid={`journal-inspiration-${p.id}`}
-              style={{ borderLeft: '3px solid var(--bd)', background: 'var(--bg1)', borderRadius: '0 8px 8px 0', padding: '12px 14px' }}
+              style={{ borderLeft: '3px solid var(--bd)', background: 'var(--bg1)', borderRadius: '0 8px 8px 0', padding: '12px 14px', ...reviewCardStyle(p.review) }}
             >
               <div className="t-mono-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 11, color: 'var(--tx3)', marginBottom: 6 }}>
+                <ReviewMark review={p.review} />
                 <span style={{ color: 'var(--ac)' }}>✦ {t('insp_label')}</span>
                 <span>
                   {p.author} · {time(p.created_at)}
@@ -554,9 +556,11 @@ export function JournalDayExtras({
                 borderRadius: '0 8px 8px 0',
                 padding: '12px 14px',
                 opacity: e.hidden ? 0.5 : 1,
+                ...reviewCardStyle(e.review),
               }}
             >
               <div className="t-mono-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 11, color: 'var(--tx3)', marginBottom: 6 }}>
+                <ReviewMark review={e.review} />
                 <span style={{ color: 'var(--ac)' }}>{kindLabel(e.kind, t)}</span>
                 <span>
                   {e.author} · {time(e.created_at)}

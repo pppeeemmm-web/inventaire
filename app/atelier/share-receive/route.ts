@@ -205,8 +205,8 @@ export async function POST(request: NextRequest) {
     return insertRes
   }
 
-  // The admin's share lands on today's page at once (Pem 2026-11-29, principle 9: no inbox); a team member's share,
-  // or one that could not land, stays on the choices screen — nothing is lost, the failure is said.
+  // A share lands on today's page at once (Pem 2026-11-29, principle 9: no inbox); a team member's lands held, waiting
+  // for Pem (team_inputs.sql). One that could not land stays on the choices screen — nothing is lost, the failure is said.
   // A share sent from the new-work screen (`mode=newWork`) goes back there, as before.
   // The import form on the choices screen (`stay=1`) keeps the choices: there Pem picks the place himself.
   const stay = String(formData.get('stay') ?? '') === '1'

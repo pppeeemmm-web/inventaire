@@ -231,6 +231,12 @@ def main() -> None:
                 row.update({"corrects_id": root["id"], "event_precision": root.get("event_precision") or "day", "ai_links_at": now_iso})
             elif text == NOTHING_HEARD:
                 row["ai_links_at"] = now_iso
+            if not root and n.get("user_id"):
+                # A team member's voice note waits for Pem (supabase/sql/team_inputs.sql). The database holds what a
+                # signed-in team member writes; this script writes with the service key, so it says the rule again.
+                admin = sb.select("Contact", f"select=is_admin&auth_user_id=eq.{n['user_id']}&is_admin=eq.true")
+                if not admin:
+                    row["review"] = "pending"
             entry = sb.insert("journal_entry", row)
             print(f"    journal entry {entry['id']} added" + (f" (correction of {root['id']})" if root else ""))
 

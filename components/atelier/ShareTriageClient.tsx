@@ -198,7 +198,8 @@ export function ShareTriageClient(props: {
         </div>
       ) : null}
 
-      {props.isAdmin && props.detail?.id && parsed ? (
+      {/* Open to the team too (team_inputs.sql): a team member's share lands held until Pem decides. */}
+      {props.detail?.id && parsed ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <button
             type="button"

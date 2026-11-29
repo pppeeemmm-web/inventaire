@@ -57,7 +57,7 @@ const DOC_CHOICES = [
   { href: '/atelier/scan', icon: '🔍', label: 'today_doc_qr', sub: 'today_doc_qr_sub' },
 ] as const
 
-/** Photo → Inspiration (R1 / R2; the tap for admins): admin only (the Journal is Pem's), once its SQL is live. */
+/** Photo → Inspiration (R1 / R2): Pem's goes straight on the day; a team member's waits for Pem (team_inputs.sql). */
 const INSPIRATION_CHOICE = {
   href: '/atelier/capture?mode=inspiration',
   icon: '✦',
@@ -268,7 +268,7 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
   const workSheet = workHref === SESSION_CAPTURE_HREF
 
   const pick = (c: Choice) => (c.run ? c.run() : c.href ? router.push(c.href) : undefined)
-  const photoChoices: readonly Choice[] = workSheet && INSPIRATION_SQL_LIVE ? [INSPIRATION_CHOICE, ...DOC_CHOICES] : DOC_CHOICES
+  const photoChoices: readonly Choice[] = INSPIRATION_SQL_LIVE ? [INSPIRATION_CHOICE, ...DOC_CHOICES] : DOC_CHOICES
   const voiceChoices: readonly Choice[] = [
     { run: onVoice, icon: '🎙️', label: 'today_bar_voice', testId: 'phone-voice-record' },
     ...(onImportAudio ? [{ run: () => importRef.current?.click(), icon: '🎧', label: 'vc_import', sub: 'vc_import_sub', testId: 'phone-voice-import' } as const] : []),
@@ -355,7 +355,7 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
           onClose={() => setFork(false)}
           onWrite={() => { setFork(false); setWriting('') }}
           onVoice={() => { setFork(false); onVoice() }}
-          onPhoto={workSheet && INSPIRATION_SQL_LIVE ? () => { setFork(false); router.push(INSPIRATION_CHOICE.href) } : undefined}
+          onPhoto={INSPIRATION_SQL_LIVE ? () => { setFork(false); router.push(INSPIRATION_CHOICE.href) } : undefined}
           onDocument={() => { docRef.current?.click(); setFork(false) }}
         />
       ) : null}

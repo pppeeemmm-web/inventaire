@@ -16,7 +16,16 @@ import type { JournalStreamPage } from '@/lib/journal/stream'
 export { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 
-export function JournalPhone({ initial, suggestions = null }: { initial: JournalStreamPage; suggestions?: { total: number; oldest: string | null } | null }) {
+export function JournalPhone({
+  initial,
+  suggestions = null,
+  waiting = null,
+}: {
+  initial: JournalStreamPage
+  suggestions?: { total: number; oldest: string | null } | null
+  /** What the team put in and waits for Pem (team_inputs.sql); null for a team member. */
+  waiting?: { inputs: number; links: number } | null
+}) {
   const { t } = useI18n()
   const [scale, setScale] = useState<0 | 1 | 2>(0)
   const labels = [t('js_scale_days'), t('js_scale_months'), t('js_scale_years')]
@@ -35,6 +44,16 @@ export function JournalPhone({ initial, suggestions = null }: { initial: Journal
             style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 12px', border: '1px solid var(--ac)', borderRadius: 999, color: 'var(--ac)', fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}
           >
             ✦ {suggestions.total}
+          </Link>
+        ) : null}
+        {waiting && waiting.inputs + waiting.links > 0 ? (
+          <Link
+            href="/hub/fil"
+            aria-label={t('ti_badge_aria').replace('{n}', String(waiting.inputs + waiting.links))}
+            data-testid="journal-phone-decide"
+            style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 10px', border: '1px solid var(--rust)', borderRadius: 999, color: 'var(--rust)', fontSize: 13, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}
+          >
+            {t('ti_badge').replace('{n}', String(waiting.inputs + waiting.links))}
           </Link>
         ) : null}
         <button

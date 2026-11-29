@@ -88,7 +88,8 @@ export async function loadTimePlaceData(): Promise<TimePlaceData | Err> {
     loadPeriodSourceData(),
     supabase.from('work_session').select('id, created_at, payload').order('created_at').limit(5000),
     // A correction (`corrects_id`) is the same moment as its original: not counted twice.
-    supabase.from('journal_entry').select('event_on, voice_note_id').is('hidden_at', null).is('corrects_id', null).limit(20000),
+    // `review`: read for all entries (a held voice note must still find its entry), filtered below.
+    supabase.from('journal_entry').select('event_on, voice_note_id, review, document_id' as 'event_on, voice_note_id').is('hidden_at', null).is('corrects_id', null).limit(20000),
     supabase.from('voice_note').select('id, created_at, oeuvre_id').limit(20000),
     supabase.from('note_line').select('created_at, oeuvre_id').is('discarded_at', null).limit(20000),
     supabase.from('work_order').select('id, ref, kind, status, signed_at, start_date, delivered_at, returned_at, cancelled_at').limit(5000),
@@ -143,8 +144,11 @@ export async function loadTimePlaceData(): Promise<TimePlaceData | Err> {
 
   const marks: TPMark[] = []
   const voiceInJournal = new Set<string>()
-  for (const j of (jRes.data ?? []) as { event_on: string; voice_note_id: string | null }[]) {
+  for (const j of (jRes.data ?? []) as { event_on: string; voice_note_id: string | null; review?: string | null; document_id?: string | null }[]) {
+    // Every entry carries its voice note (so a held one is not counted again as a lone voice); a team input waiting or
+    // refused (team_inputs.sql) and a team scan's stand-in entry are no moment of the studio yet.
     if (j.voice_note_id) voiceInJournal.add(j.voice_note_id)
+    if (j.review === 'pending' || j.review === 'refused' || j.document_id) continue
     const d = day10(j.event_on)
     if (d) marks.push({ day: d, kind: 'journal', oeuvreId: null })
   }

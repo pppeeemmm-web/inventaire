@@ -10,7 +10,7 @@ import { logError } from '@/lib/error-reporter/server'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { changedVersionFields } from '@/lib/oeuvre-version-fields'
 import type { Tables } from '@/lib/types/supabase.generated'
-import { INSPIRATION_SQL_LIVE, type InspirationPhoto } from '@/lib/inspiration-photo'
+import { INSPIRATION_SQL_LIVE, type InspirationPhoto, type JournalReview } from '@/lib/inspiration-photo'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { latestCorrectionRows, latestCorrections } from '@/lib/journal-corrections'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
@@ -451,14 +451,32 @@ export async function readJournalDays(
       .filter((l) => l.entry_id === id && l.contact_id != null && l.validated_at && people.has(Number(l.contact_id)))
       .map((l) => ({ id: Number(l.contact_id), name: people.get(Number(l.contact_id)) as string }))
 
+  // Team inputs (team_inputs.sql): a team member's input waits for Pem (`review`). Waiting or refused, it shows only to
+  // its author, marked; Pem decides it in the « À décider » list, not in the stream. Parked shows greyed (RLS: Pem +
+  // author). Its photo and its scan follow it.
+  const reviewOf = (r: { review?: string | null }) => (r.review === 'pending' || r.review === 'parked' || r.review === 'refused' ? r.review : null)
+  const heldFromMe = (r: { review?: string | null; author_id: string | null }) => {
+    const v = reviewOf(r)
+    return (v === 'pending' || v === 'refused') && r.author_id !== userId
+  }
+  const photoReview = new Map<string, JournalReview>()
+  const heldPhotos = new Set<string>()
   for (const r of rows) {
     if (r.corrects_id != null || (r.hidden_at && !isAdmin)) continue
     // A photo's text is its entry (journal_step_b2.sql): drawn on the photo's card, never as a card of its own.
     const photoId = (r as { photo_id?: string | null }).photo_id
     if (photoId) {
-      photoEntries.set(photoId, r.id)
+      if (heldFromMe(r)) heldPhotos.add(photoId)
+      else {
+        photoEntries.set(photoId, r.id)
+        const v = reviewOf(r)
+        if (v) photoReview.set(photoId, v)
+      }
       continue
     }
+    // A scan's entry stands for the scan card (lib/journal/scans.ts reads its mark), never a card of its own.
+    if ((r as { document_id?: string | null }).document_id) continue
+    if (heldFromMe(r)) continue
     const entry: JournalDayEntry = {
       id: r.id,
       created_at: r.created_at,
@@ -479,6 +497,7 @@ export async function readJournalDays(
       })(),
       pcTouched: rows.some((x) => x.corrects_id === r.id && (x.engine ?? '').startsWith('faster-whisper')),
       visibility: r.visibility,
+      review: reviewOf(r),
       // The first text, under « voir le texte d'origine » — never a placeholder, never the same words again.
       original: latestFix.has(r.id) && !isPlaceholderText(r.body) && (latestFix.get(r.id) ?? '').trim() !== r.body.trim() ? r.body : null,
       author: (r.author_id && names[r.author_id]) || '—',
@@ -507,6 +526,7 @@ export async function readJournalDays(
         .map((l) => others.get(Number(l.entry_id)))
         .filter((o): o is { id: number; day: string; created_at: string; body: string } => !!o)
         .sort((a, b) => a.created_at.localeCompare(b.created_at)),
+      // The PC's suggestions (✦). A team member's suggested links (team_inputs.sql) are decided in « À décider ».
       proposals: linkRows
         .filter((l) => l.entry_id === r.id && l.proposed_by === 'ai' && !l.validated_at && !l.rejected_at)
         .map((l) => ({
@@ -550,6 +570,7 @@ export async function readJournalDays(
   for (const { author_id, hidden_at, ...p } of inspirationRows) {
     // Removed with its text (journal_step_b2.sql): hidden, never gone — only an admin sees it, to bring it back.
     if (hidden_at && !isAdmin) continue
+    if (heldPhotos.has(p.id)) continue
     const entryId = photoEntries.get(p.id) ?? null
     dayOf(String(p.day)).inspirations.push({
       ...p,
@@ -557,6 +578,7 @@ export async function readJournalDays(
       author: names[author_id] || '—',
       entryId,
       hidden: !!hidden_at,
+      review: photoReview.get(p.id) ?? null,
       meta: (p as { meta?: Record<string, unknown> | null }).meta ?? null,
       works: entryId != null ? worksOf(entryId) : [],
       concepts: entryId != null ? conceptsOf(entryId) : [],
@@ -664,7 +686,7 @@ export async function readJournalDays(
 
   // Document scans made in the run (lib/journal/scans.ts): the Vault scan and the PC's reading of it, read only.
   if (withEntries) {
-    for (const [day, scans] of await readScansByDay(supabase, win.from, win.to)) {
+    for (const [day, scans] of await readScansByDay(supabase, win.from, win.to, { userId, isAdmin })) {
       if (!inRange(day)) continue
       dayOf(day).scans = scans
     }

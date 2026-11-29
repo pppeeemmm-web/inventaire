@@ -113,6 +113,7 @@ async function hydrateSemanticHits(
   svc: ReturnType<typeof createServiceClient>,
   results: VectorMatch[],
   isAdmin: boolean,
+  viewer: Awaited<ReturnType<typeof createClient>>,
 ): Promise<SemanticSearchHit[]> {
   const nodeIds = results.map((r) => r.node_id).filter(Boolean)
 
@@ -143,8 +144,18 @@ async function hydrateSemanticHits(
       }
     }
   }
+  // Ideas the reader may see, asked with their own rights (team_inputs_ideas.sql: an idea a team member planted shows to
+  // the rest of the team once Pem accepts its moment) — the service key above would skip that rule.
+  const hiddenIdeas = new Set<string>()
+  const ideaIds = [...byId.values()].filter((e) => e.node_type === 'concept' && e.legacy_uuid).map((e) => String(e.legacy_uuid))
+  if (!isAdmin && ideaIds.length) {
+    const { data: seen } = await viewer.from('concept').select('id').in('id', ideaIds)
+    const ok = new Set((seen ?? []).map((c) => String(c.id)))
+    for (const id of ideaIds) if (!ok.has(id)) hiddenIdeas.add(id)
+  }
   const hidden = (nodeId: string) => {
     const e = byId.get(nodeId)
+    if (e?.node_type === 'concept' && e.legacy_uuid && hiddenIdeas.has(String(e.legacy_uuid))) return true
     return e?.node_type === 'contact' && e.legacy_int_id != null && hiddenContacts.has(String(e.legacy_int_id))
   }
 
@@ -167,10 +178,16 @@ async function hydrateSemanticHits(
     }
     const roots = [...new Set(rootOf.values())]
     const [{ data: rootRows }, { data: fixes }] = await Promise.all([
-      svc.from('journal_entry').select('id, hidden_at').in('id', roots),
+      // `review` (team_inputs.sql): a team member's input not yet accepted by Pem is found by no one (the service key
+      // skips RLS here, so the rule is said again).
+      svc.from('journal_entry').select('id, hidden_at, review, document_id' as 'id, hidden_at').in('id', roots),
       svc.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
     ])
-    for (const row of rootRows ?? []) if (row.hidden_at) hiddenEntry.add(Number(row.id))
+    for (const row of rootRows ?? []) {
+      const r = row as { hidden_at: string | null; review?: string | null; document_id?: string | null }
+      // A team scan's stand-in entry is found as the scan, not as a note.
+      if (r.hidden_at || r.review || r.document_id) hiddenEntry.add(Number(row.id))
+    }
     for (const [root, body] of latestCorrections(fixes ?? [])) fixedLabel.set(root, body.replace(/\s+/g, ' ').trim().slice(0, 80))
   }
   const seenRoots = new Set<number>()
@@ -205,8 +222,8 @@ async function hydrateSemanticHits(
 }
 
 export async function searchSemanticAtelier(query: string): Promise<SemanticSearchResult> {
-  const { error: authErr, isAdmin } = await guardTeam()
-  if (authErr) return { error: authErr }
+  const { error: authErr, isAdmin, supabase: viewer } = await guardTeam()
+  if (authErr || !viewer) return { error: authErr ?? 'auth' }
 
   const q = normalizeSearchQuery(query)
   if (q.length < 2) return { ok: true, hits: [] }
@@ -220,7 +237,7 @@ export async function searchSemanticAtelier(query: string): Promise<SemanticSear
     const results = await vectorSearch(svc, resolved.vector, 12)
     if (!results.length) return { ok: true, hits: [] }
 
-    const hits = await hydrateSemanticHits(svc, results, isAdmin)
+    const hits = await hydrateSemanticHits(svc, results, isAdmin, viewer)
     return { ok: true, hits }
   } catch (err) {
     await logError('Semantic search failed', err, { source: 'search.searchSemanticAtelier' })
@@ -249,12 +266,22 @@ export async function searchInspirationText(query: string): Promise<InspirationT
     // A photo removed with its text is hidden (journal_step_b2.sql), never found again by search.
     .is('hidden_at' as never, null)
     .order('day', { ascending: false })
-    .limit(6)
+    .limit(12)
   if (error) {
     await logError('Inspiration text search failed', error, { source: 'search.searchInspirationText' })
     return []
   }
-  return (data ?? []).flatMap((r) => (r.caption ? [{ id: String(r.id), day: String(r.day), caption: r.caption }] : []))
+  // A team member's photo not yet accepted by Pem (team_inputs.sql) is found by no one: RLS hides it from the other team
+  // members, and Pem would open a day where it is not shown.
+  const ids = (data ?? []).map((r) => String(r.id))
+  const { data: held } = ids.length
+    ? await (supabase as unknown as { from: (t: string) => any }).from('journal_entry').select('photo_id').in('photo_id', ids).is('corrects_id', null).not('review', 'is', null)
+    : { data: [] }
+  const out = new Set(((held ?? []) as Array<{ photo_id: string }>).map((h) => String(h.photo_id)))
+  return (data ?? [])
+    .filter((r) => !out.has(String(r.id)))
+    .slice(0, 6)
+    .flatMap((r) => (r.caption ? [{ id: String(r.id), day: String(r.day), caption: r.caption }] : []))
 }
 
 export type JournalTextHit = { id: number; day: string; kind: string; text: string }
@@ -286,7 +313,10 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
   const roots = [...new Set((matched ?? []).map((r) => Number(r.corrects_id ?? r.id)))]
   if (!roots.length) return []
   const [{ data: rootRows, error: rootErr }, { data: fixes, error: fixErr }] = await Promise.all([
-    supabase.from('journal_entry').select('id, event_on, kind, body, hidden_at').in('id', roots),
+    // `review` (team_inputs.sql): a team input not yet accepted by Pem is found by no one, as in the other searches
+    // (RLS already hides it from the other team members; Pem sees it in the Fil's « À décider »).
+    // A team scan's stand-in entry (`document_id`) is found as the scan (searchScanText), never as a note.
+    supabase.from('journal_entry').select('id, event_on, kind, body, hidden_at, review, document_id' as 'id, event_on, kind, body, hidden_at').in('id', roots),
     supabase.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
   ])
   if (rootErr || fixErr) {
@@ -295,7 +325,7 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
   }
   const latest = latestCorrections(fixes ?? [])
   return (rootRows ?? [])
-    .filter((r) => !r.hidden_at)
+    .filter((r) => !r.hidden_at && !(r as { review?: string | null }).review && !(r as { document_id?: string | null }).document_id)
     .map((r) => ({ id: Number(r.id), day: String(r.event_on), kind: String(r.kind), text: (latest.get(Number(r.id)) ?? r.body ?? '').replace(/\s+/g, ' ').trim() }))
     .filter((h) => h.text && !isPlaceholderText(h.text))
     .sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
@@ -339,6 +369,16 @@ export async function searchScanText(query: string): Promise<ScanTextHit[]> {
     const { data: docs, error: docErr } = await supabase.from('document').select('id, name, created_at').eq('kind', 'scan').in('id', ids)
     if (docErr) throw docErr
     if (!docs?.length) return []
+    // A team member's scan waiting for Pem (team_inputs.sql: its entry carries `document_id` and the mark) is found by
+    // no one until accepted — the Vault shows the paper to the team, the search does not bring it to the Journal.
+    const { data: held, error: heldErr } = await svc
+      .from('journal_entry')
+      .select('document_id')
+      .in('document_id', docs.map((d) => String(d.id)))
+      .is('corrects_id', null)
+      .not('review', 'is', null)
+    if (heldErr) throw heldErr
+    const heldDocs = new Set(((held ?? []) as Array<{ document_id: string }>).map((h) => String(h.document_id)))
     const { data: jobs, error: jobErr } = await svc
       .from('ai_job')
       .select('target_id, decision, done_at, markdown:result->>markdown, text:result->>text')
@@ -355,6 +395,7 @@ export async function searchScanText(query: string): Promise<ScanTextHit[]> {
     const needle = q.toLowerCase()
     const hits: Array<ScanTextHit & { at: string }> = []
     for (const d of docs) {
+      if (heldDocs.has(String(d.id))) continue
       const reading = latest.get(String(d.id))
       if (reading?.decision === 'accepted') continue
       const name = String(d.name ?? '').trim()

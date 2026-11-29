@@ -57,7 +57,9 @@ export async function getSeeAgain(): Promise<SeeAgainSlots | Err> {
   const year = Number(today.slice(0, 4))
 
   const [entriesRes, worksRes, linksRes, relsRes, dismissedRes] = await Promise.all([
-    supabase.from('journal_entry').select('id, event_on, kind, body, corrects_id, created_at, hidden_at').is('hidden_at', null).lt('event_on', today).limit(5000),
+    // `review` (team_inputs.sql): a team input not accepted by Pem never comes back as a memory; nor a team scan's
+    // stand-in entry (`document_id`: « 📄 Scan : … » is no moment to see again).
+    supabase.from('journal_entry').select('id, event_on, kind, body, corrects_id, created_at, hidden_at').is('hidden_at', null).is('review' as never, null).is('document_id' as never, null).lt('event_on', today).limit(5000),
     supabase
       .from('Oeuvres')
       .select('OeuvreID, Titre, txtImageNameLink')

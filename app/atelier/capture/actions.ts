@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { validateWorkImageBuffer } from '@/lib/image-upload'
 import { logSystemEvent } from '@/lib/utils/logging'
+import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { recordStorageObject } from '@/lib/storage-object-ledger'
 import {
   S3Client,
@@ -121,6 +122,32 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
     notes: `Field capture · ${files.length} page(s)`,
   }).select('id').single()
   if (docErr || !docRow) return { error: docErr?.message ?? 'document' }
+
+  // A team member's scan is an input submitted to Pem (team_inputs.sql): one entry stands for it on its day, held by the
+  // database (`review = 'pending'`) until Pem decides; the scan card follows that entry (lib/journal/scans.ts). Pem's own
+  // scan stays as before (its card alone; « Mettre dans le Journal » adds its text).
+  const { data: isAdmin } = await g.supabase.rpc('is_admin')
+  if (isAdmin !== true && g.user) {
+    const loose = g.supabase as unknown as { from: (t: string) => any }
+    const { error: entryErr } = await loose.from('journal_entry').insert({
+      kind: 'note',
+      body: `📄 Scan : « ${title} »`,
+      event_on: calendarDayInParisFromIso(new Date().toISOString()),
+      event_precision: 'day',
+      author_id: g.user.id,
+      provenance: 'typed',
+      verification: 'verified',
+      document_id: docRow.id,
+      ai_links_at: new Date().toISOString(),
+    })
+    // Without its entry the scan would reach the whole team unheld: the paper is taken back and the failure said.
+    if (entryErr) {
+      console.error('[capture doc] team scan entry not written', entryErr.message)
+      const { error: delErr } = await g.supabase.from('document').delete().eq('id', docRow.id)
+      if (delErr) console.error('[capture doc] team scan rollback failed', delErr.message)
+      return { error: `journal_${entryErr.message}` }
+    }
+  }
 
   // The scan is an input (Pem 2026-11-29): its text is read on the studio PC. Queue it for the PC agent
   // (scripts/ai-agent/scan.mjs; ai_job kind 'scan', supabase/sql/ai_job_scan.sql). The scan is saved either way:

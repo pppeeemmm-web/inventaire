@@ -16,6 +16,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { readWaitingCount } from '@/lib/journal/team-inputs'
 import { diffPendingPayload } from '@/lib/work-pending-keys'
 import { resolveMessage } from '@/lib/i18n/resolve-message'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -657,9 +658,10 @@ export async function recallFil(kind: FilKind, id: string): Promise<Ok | Err> {
   return { ok: true }
 }
 
-/** Count for Aujourd'hui / Overview: open items, cooled ones left out. Null when the Fil is not
- *  readable (not admin, or the read failed): the pulse line then leaves it out. */
+/** Count for Aujourd'hui / the phone menu: open items, cooled ones left out, plus the team inputs waiting for Pem in
+ *  « À décider » (team_inputs.sql), counted by the database. Null when the Fil is not readable (not admin, or the
+ *  read failed): the pulse line then leaves it out. */
 export async function countFil(): Promise<number | null> {
-  const res = await listFil()
-  return 'error' in res ? null : res.items.filter((i) => !i.cooled).length
+  const [res, waiting] = await Promise.all([listFil(), readWaitingCount()])
+  return 'error' in res ? null : res.items.filter((i) => !i.cooled).length + (waiting ? waiting.inputs + waiting.links : 0)
 }

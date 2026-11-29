@@ -8,7 +8,8 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
-import { INSPIRATION_SQL_LIVE, type InspirationPhoto } from '@/lib/inspiration-photo'
+import { INSPIRATION_SQL_LIVE, type InspirationPhoto, type JournalReview } from '@/lib/inspiration-photo'
+import { plantedFromLink } from '@/lib/ideas/planted'
 import { latestCorrections } from '@/lib/journal-corrections'
 import { readJournalDays } from '@/lib/journal/day-read'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
@@ -31,6 +32,8 @@ export type JournalDayEntry = {
   provenance: string
   verification: string
   visibility: string
+  /** A team member's input waiting for Pem (team_inputs.sql): seen marked by its author; `parked` greyed. */
+  review?: JournalReview | null
   /** Corrected (« Corriger »): `body` is the latest correction, this is the text as first written. */
   original: string | null
   /** The row whose text is shown (the latest correction, else the entry): « Le texte est juste » checks it. */
@@ -250,9 +253,9 @@ export async function listJournalSourceDays(): Promise<JournalSourceDay[]> {
   } = await supabase.auth.getUser()
   if (!user) return []
   const [entriesRes, creationRes, voicesRes, proposalsRes, photosRes] = await Promise.all([
-    supabase.from('journal_entry').select('id, event_on, hidden_at, corrects_id, photo_id' as never).limit(5000),
+    supabase.from('journal_entry').select('id, event_on, hidden_at, corrects_id, photo_id, voice_note_id, review, author_id, document_id' as never).limit(5000),
     supabase.from('kaizen_item').select('created_at').eq('section', 'creation').limit(5000),
-    supabase.from('voice_note').select('created_at').limit(5000),
+    supabase.from('voice_note').select('id, created_at').limit(5000),
     supabase
       .from('journal_entry_link')
       .select('entry_id')
@@ -261,8 +264,8 @@ export async function listJournalSourceDays(): Promise<JournalSourceDay[]> {
       .is('rejected_at', null)
       .limit(5000),
     INSPIRATION_SQL_LIVE
-      ? supabase.from('inspiration_photo').select('day').is('hidden_at' as never, null).limit(5000)
-      : Promise.resolve({ data: [] as Array<{ day: string }> }),
+      ? supabase.from('inspiration_photo').select('id, day').is('hidden_at' as never, null).limit(5000)
+      : Promise.resolve({ data: [] as Array<{ id: string; day: string }> }),
   ])
   const byDay = new Map<string, JournalSourceDay>()
   const bump = (day: string, key: 'entries' | 'creation' | 'voices' | 'proposals' | 'photos') => {
@@ -272,9 +275,17 @@ export async function listJournalSourceDays(): Promise<JournalSourceDay[]> {
     byDay.set(day, row)
   }
   const dayByEntry = new Map<number, string>()
-  for (const e of (entriesRes.data ?? []) as unknown as Array<{ id: number; event_on: string; hidden_at: string | null; corrects_id: number | null; photo_id?: string | null }>) {
-    // A photo's text is counted as the photo, not as an entry.
-    if (e.hidden_at || e.corrects_id != null || e.photo_id != null) continue
+  type SourceEntry = { id: number; event_on: string; hidden_at: string | null; corrects_id: number | null; photo_id?: string | null; voice_note_id?: string | null; review?: string | null; author_id?: string | null; document_id?: string | null }
+  const sourceEntries = (entriesRes.data ?? []) as unknown as SourceEntry[]
+  // A team input waiting or refused (team_inputs.sql) is on its day only for its author (RLS already hides it from the
+  // others; Pem sees it in « À décider »): its photo and voice note are not counted either — the day read's rule.
+  const heldFromMe = (e: SourceEntry) => (e.review === 'pending' || e.review === 'refused') && e.author_id !== user.id
+  const heldPhotos = new Set(sourceEntries.filter((e) => e.photo_id && heldFromMe(e)).map((e) => String(e.photo_id)))
+  const heldVoices = new Set(sourceEntries.filter((e) => e.voice_note_id && heldFromMe(e)).map((e) => String(e.voice_note_id)))
+  for (const e of sourceEntries) {
+    // A photo's text is counted as the photo, not as an entry; a team scan's stand-in entry is the scan's card (the day
+    // read draws no card for it).
+    if (e.hidden_at || e.corrects_id != null || e.photo_id != null || e.document_id != null || heldFromMe(e)) continue
     dayByEntry.set(Number(e.id), e.event_on)
     bump(e.event_on, 'entries')
   }
@@ -283,8 +294,8 @@ export async function listJournalSourceDays(): Promise<JournalSourceDay[]> {
     if (day) bump(day, 'proposals')
   }
   for (const k of creationRes.data ?? []) bump(calendarDayInParisFromIso(k.created_at), 'creation')
-  for (const v of voicesRes.data ?? []) bump(calendarDayInParisFromIso(v.created_at), 'voices')
-  for (const p of photosRes.data ?? []) bump(String(p.day), 'photos')
+  for (const v of (voicesRes.data ?? []) as Array<{ id: string; created_at: string }>) if (!heldVoices.has(v.id)) bump(calendarDayInParisFromIso(v.created_at), 'voices')
+  for (const p of (photosRes.data ?? []) as Array<{ id: string; day: string }>) if (!heldPhotos.has(p.id)) bump(String(p.day), 'photos')
   return [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day))
 }
 
@@ -397,19 +408,113 @@ export async function decideJournalLink(linkId: number, accept: boolean): Promis
   } = await supabase.auth.getUser()
   if (!user) return { error: 'auth' }
   const now = new Date().toISOString()
+  // A link on a team input still waiting for Pem (team_inputs.sql) is confirmed only once the input is accepted: a link
+  // confirmed on an input Pem then refuses would show on the work's, idea's and person's pages.
+  if (accept) {
+    const loose = supabase as unknown as { from: (t: string) => any }
+    const { data: owner } = await loose
+      .from('journal_entry_link')
+      .select('journal_entry!journal_entry_link_entry_id_fkey(review)')
+      .eq('id', linkId)
+      .maybeSingle()
+    if ((owner as { journal_entry?: { review?: string | null } | null } | null)?.journal_entry?.review) return { error: 'entry_waiting' }
+  }
   // `rejected_at` / `rejected_by` come from journal_entry_nodes.sql (cast: generated types may predate it).
   const patch = (accept ? { validated_at: now } : { rejected_at: now, rejected_by: user.id }) as { validated_at?: string }
   const { data, error } = await supabase
     .from('journal_entry_link')
     .update(patch)
     .eq('id', linkId)
-    .eq('proposed_by', 'ai')
+    // The PC's suggestions (✦) and a team member's suggested links (team_inputs.sql).
+    .in('proposed_by', ['ai', 'team'])
     .is('validated_at', null)
     .select('id')
   if (error) return { error: error.message }
   if (!data?.length) return { error: 'admin_only' }
   revalidatePath('/atelier/journal')
   return { ok: true }
+}
+
+/**
+ * Pem decides on a team member's input (team_inputs.sql, design 2026-11-29 TeamInputs.md): accept = it joins the
+ * stream for the whole team; park = « I don't know yet », greyed for Pem and its author; refuse = out of the stream,
+ * kept (the Journal never deletes), can still be accepted later. Admin only (DB guard `journal_admin_only`).
+ * Answers the mark now on the entry, or a refusal — never « ok » when nothing changed (principle 3).
+ */
+export async function decideTeamInput(
+  entryId: number,
+  decision: 'accept' | 'park' | 'refuse',
+): Promise<{ ok: true; review: 'parked' | 'refused' | null; linkError?: string } | Err> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'auth' }
+  if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'not_found' }
+  const review = decision === 'accept' ? null : decision === 'park' ? 'parked' : decision === 'refuse' ? 'refused' : undefined
+  if (review === undefined) return { error: 'decision' }
+  const { data: isAdmin } = await supabase.rpc('is_admin')
+  if (isAdmin !== true) return { error: 'admin_only' }
+  const loose = supabase as unknown as { from: (t: string) => any }
+  // The same decision twice changes nothing: say « unchanged », never « ok » (principle 3).
+  const { data: before } = await loose.from('journal_entry').select('review, corrects_id').eq('id', entryId).maybeSingle()
+  const was = before as { review: string | null; corrects_id: number | null } | null
+  if (!was || was.corrects_id != null) return { error: 'not_found' }
+  if (was.review === review) return { error: 'unchanged' }
+  const { data, error } = await loose
+    .from('journal_entry')
+    .update({ review, reviewed_at: new Date().toISOString(), reviewed_by: user.id })
+    .eq('id', entryId)
+    .is('corrects_id', null)
+    .not('review', 'is', null)
+    .select('id, review, author_id')
+  if (error) {
+    await logError('team input decision failed', error, { source: 'journal.decideTeamInput', metadata: { entryId, decision } })
+    return { error: error.message.includes('journal_admin_only') ? 'admin_only' : error.message }
+  }
+  // Decided by someone else meanwhile (accepted already): nothing changed here.
+  if (!data?.length) return { error: 'unchanged' }
+  // Accepted: the author's own links come with it (Pem 2026-11-29, « cascading »): « this note continues that one »
+  // (suite / cite) when that note is itself in the stream, and the link to the idea planted from this very moment
+  // (team_inputs_ideas.sql: the idea then shows to the team). Links to a work, another idea or a person stay suggestions
+  // Pem confirms one by one. Not one transaction with the decision (that needs SQL): a link that did not follow is said.
+  let cascadeError: string | undefined
+  if (review === null) {
+    const now = new Date().toISOString()
+    const author = (data[0] as { author_id: string | null }).author_id
+    const { data: open, error: openErr } = await loose
+      .from('journal_entry_link')
+      .select('id, target_entry_id, concept_id, created_at')
+      .eq('entry_id', entryId)
+      .eq('proposed_by', 'team')
+      .is('validated_at', null)
+      .is('rejected_at', null)
+    if (openErr) cascadeError = openErr.message
+    type OpenLink = { id: number; target_entry_id: number | null; concept_id: string | null; created_at: string }
+    const links = (open ?? []) as OpenLink[]
+    const targetIds = [...new Set(links.map((l) => l.target_entry_id).filter((x): x is number => x != null))]
+    const ideaIds = [...new Set(links.map((l) => l.concept_id).filter((x): x is string => !!x))]
+    const [targets, ideas] = await Promise.all([
+      targetIds.length ? loose.from('journal_entry').select('id, review').in('id', targetIds) : Promise.resolve({ data: [] }),
+      ideaIds.length ? loose.from('concept').select('id, created_by, created_at').in('id', ideaIds) : Promise.resolve({ data: [] }),
+    ])
+    // A suite / cite follows only to a note in the stream (accepted, or Pem's): never to one waiting, parked or refused.
+    const inStream = new Set(((targets.data ?? []) as Array<{ id: number; review: string | null }>).filter((t) => t.review == null).map((t) => t.id))
+    const ideaOf = new Map(((ideas.data ?? []) as Array<{ id: string; created_by: string | null; created_at: string }>).map((c) => [c.id, c]))
+    const follow = links
+      .filter((l) => (l.target_entry_id != null && inStream.has(l.target_entry_id)) || (l.concept_id != null && plantedFromLink(l, ideaOf.get(l.concept_id), author)))
+      .map((l) => l.id)
+    if (follow.length) {
+      const { data: done, error: linkErr } = await loose.from('journal_entry_link').update({ validated_at: now }).in('id', follow).is('validated_at', null).select('id')
+      if (linkErr) cascadeError = linkErr.message
+      else if ((done ?? []).length !== follow.length) cascadeError = 'links_partly'
+    }
+    if (cascadeError) await logError('team input: own links not confirmed', new Error(cascadeError), { source: 'journal.decideTeamInput', metadata: { entryId } })
+  }
+  revalidatePath('/atelier/journal')
+  revalidatePath('/hub')
+  // The input is accepted either way; a link that did not follow is said, not hidden (it stays to confirm in the Fil).
+  return { ok: true, review: (data[0] as { review: 'parked' | 'refused' | null }).review, ...(cascadeError ? { linkError: cascadeError } : {}) }
 }
 
 /** Admin only (DB guard `journal_admin_only`). Never deletes: the entry is hidden from the team. */

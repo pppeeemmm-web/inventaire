@@ -484,8 +484,8 @@ function shareFileClientId(inboxId: string, index: number): string {
 export async function landShareInboxOnJournal(inboxId: string): Promise<ShareActionOk | ShareActionErr> {
   const g = await guardTeam()
   if (g.error || !g.supabase || !g.user) return { error: g.error ?? 'auth' }
-  const { data: isAdmin } = await g.supabase.rpc('is_admin')
-  if (!isAdmin) return { error: 'forbidden' }
+  // Open to the team (team_inputs.sql): a team member's share lands held — its entry and photos wait for Pem; its files
+  // go to the Vault as any team paper does.
 
   const loaded = await loadInbox(g.supabase, g.user.id, inboxId)
   if ('error' in loaded) return loaded
@@ -518,9 +518,9 @@ export async function landShareInboxOnJournal(inboxId: string): Promise<ShareAct
     const res = await addInspirationPhoto(fd)
     if ('error' in res) return { error: `photo_${res.error}` }
     if (res.textError) return { error: `photo_text_${res.textError}` }
-    // A photo found already saved (a retry) did not take the text this time: the text then goes in the written entry,
-    // never lost.
-    captioned = captioned || Boolean(block && captionFits && !res.already)
+    // A photo found already saved (a retry) counts as captioned when its first try kept the text (`captioned`, e.g. a
+    // team photo whose links failed): the text is then never written a second time in a written entry.
+    captioned = captioned || (res.already ? Boolean(res.captioned) : Boolean(block && captionFits))
   }
 
   const filed: string[] = []

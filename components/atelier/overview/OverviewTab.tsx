@@ -24,6 +24,7 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useLocalJobs, LocalJobsControls, ARCHIVE_STALE_DAYS } from '@/components/atelier/overview/EmbeddingIndexCard'
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { OverviewFil } from '@/components/atelier/overview/OverviewFil'
+import { FilDecideSection } from '@/components/atelier/overview/FilDecideSection'
 import { OverviewMine } from '@/components/atelier/overview/OverviewMine'
 import { TabUseCard } from '@/components/atelier/overview/TabUseCard'
 import { FitList } from '@/components/atelier/overview/FitList'
@@ -251,6 +252,7 @@ export function OverviewTab({
   const [openCard, setOpenCard] = useState<string | null>(null)
   const [calBig, setCalBig] = useState(false)
   const [filCount, setFilCount] = useState<number | null>(null)
+  const [decideCount, setDecideCount] = useState(0)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -367,7 +369,8 @@ export function OverviewTab({
   // The tally counts every signal (the calendar's deadlines included) and, for the admin, the Fil.
   const tally = { wrong: 0, attention: 0, ok: 0 }
   for (const s of signals) if (s.kind !== 'info') tally[s.kind]++
-  if (isAdmin && filCount != null) tally[filCount > 0 ? 'attention' : 'ok']++
+  // « À décider » (team inputs waiting for Pem) is part of the Fil: counted with it.
+  if (isAdmin && filCount != null) tally[filCount + decideCount > 0 ? 'attention' : 'ok']++
 
   // ── Cards: one per signal that is not the calendar's or the Fil's (fixed order, Pem 2026-11-23) ──
   const relDay = (days: number) => (days < 0 ? fmt('od_days_late', { n: -days }) : days === 0 ? t('od_today') : days === 1 ? t('od_tomorrow') : fmt('od_in_days', { n: days }))
@@ -696,6 +699,7 @@ export function OverviewTab({
       <main style={{ flex: oneScreen ? '1 1 0' : undefined, minHeight: 0, display: 'flex', flexDirection: stacked ? 'column' : 'row', alignItems: stacked ? 'stretch' : oneScreen ? 'stretch' : 'flex-start' }}>
         {/* Left column: Le Fil (or the team member's lines), then the calendar — never empty, never dead space */}
         <aside aria-label={t('cal_title')} style={{ flex: 'none', width: stacked ? undefined : leftW, display: 'flex', flexDirection: 'column', minHeight: 0, borderRight: stacked ? undefined : '1px solid var(--bd)', height: oneScreen ? '100%' : stacked ? undefined : 'auto', transition: reduceMotion ? undefined : 'width 150ms' }}>
+          {isAdmin ? <FilDecideSection folded onCount={setDecideCount} /> : null}
           {isAdmin
             ? <OverviewFil compact fit={oneScreen} onCount={setFilCount} />
             : <OverviewMine compact fit={oneScreen} onGoIdeas={() => onGoTab('concepts')} />}

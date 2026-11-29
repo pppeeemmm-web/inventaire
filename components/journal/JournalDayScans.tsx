@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import type { JournalDayScan } from '@/lib/journal/scans'
+import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { putScanInJournal, readScanText, type ScanText } from '@/app/atelier/(portal)/journal/scan-actions'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
 
@@ -94,7 +95,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
   const blocks = text ? text.markdown.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean) : []
 
   return (
-    <article data-testid="journal-scan" data-state={scan.state} style={{ border: '1px solid var(--bd)', borderRadius: 10, background: 'var(--bg1)', overflow: 'hidden' }}>
+    <article data-testid="journal-scan" data-state={scan.state} style={{ border: '1px solid var(--bd)', borderRadius: 10, background: 'var(--bg1)', overflow: 'hidden', ...reviewCardStyle(scan.review) }}>
       <button
         type="button"
         onClick={() => void toggle()}
@@ -105,6 +106,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
         <span aria-hidden="true" style={{ fontSize: 18, flexShrink: 0 }}>📄</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 15, overflowWrap: 'anywhere' }}>{scan.name || t('scan_untitled')}</span>
+          {scan.review ? <span style={{ display: 'block', marginTop: 2 }}><ReviewMark review={scan.review} testId="journal-scan-review" /></span> : null}
           {line ? <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{line}{inJournal ? ` · ${t('scan_in_journal')}` : ''}</span> : null}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--tx3)', flexShrink: 0 }}>{open ? '▴' : '▾'}</span>

@@ -93,6 +93,7 @@ import { momentMessages } from './moment.messages'
 import { contactLinksMessages } from './contact-links.messages'
 import { contactDisplayMessages } from './contact-display.messages'
 import { postsMessages } from './posts.messages'
+import { teamInputsMessages } from './team-inputs.messages'
 
 export const featureMessages = {
   ...atelierMessages,
@@ -191,6 +192,7 @@ export const featureMessages = {
   ...contactLinksMessages,
   ...contactDisplayMessages,
   ...postsMessages,
+  ...teamInputsMessages,
 } as const
 
 export type MessageKey = keyof typeof featureMessages

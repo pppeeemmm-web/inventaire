@@ -6,6 +6,7 @@
 // the page (the Bureau rows and the account moved there), Écrire writes on the day shown.
 // Streaming (Speed first, rule 2): `TodayFrame` (header, bar) is in the first HTML; each section below
 // is its own component, filled by app/hub/today/page.tsx as its query finishes (Suspense).
+import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useEffect, useState, useTransition, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
@@ -325,9 +326,9 @@ export function TodayEntries({
             if (it.photo) {
               const p = it.photo
               return (
-                <li key={`p-${p.id}`} data-testid={`hub-today-photo-${p.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+                <li key={`p-${p.id}`} data-testid={`hub-today-photo-${p.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', ...reviewCardStyle(p.review) }}>
                   <span style={meta}>
-                    {time(p.created_at)} · {p.author} · ✦ {t('pn_inspiration')}
+                    <ReviewMark review={p.review} /> {time(p.created_at)} · {p.author} · ✦ {t('pn_inspiration')}
                     {/* Added later to a past day: say when (as the desk Journal does), the clock time alone would mislead. */}
                     {calendarDayInParisFromIso(p.created_at) !== p.day ? (
                       <span data-testid={`hub-today-photo-added-${p.id}`}> · {t('jd_added_on').replace('{day}', addedDay(p.created_at))}</span>
@@ -396,9 +397,9 @@ export function TodayEntries({
             const key = `e-${e.id}`
             const hasTools = isAdmin || !!(e.voiceNoteId && e.voiceLinks)
             return (
-              <li key={key} data-testid={`hub-today-entry-${e.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', opacity: e.hidden ? 0.5 : 1 }}>
+              <li key={key} data-testid={`hub-today-entry-${e.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', opacity: e.hidden ? 0.5 : 1, ...reviewCardStyle(e.review) }}>
                 <span style={meta}>
-                  {time(e.created_at)}
+                  <ReviewMark review={e.review} /> {time(e.created_at)}
                   {' · '}
                   {e.author}
                   {e.voiceNoteId ? <>{' · '}{t('today_voice_note')}</> : null}
