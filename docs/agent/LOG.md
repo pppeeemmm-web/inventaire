@@ -10,6 +10,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   Tesseract 5.4.0 + French installed on the PC (winget, tesseract-ocr/tessdata). Job 18 re-queued twice on the live
   queue with Pem watching; read 15:01.
 - Two side sessions follow Pem's input tests (note + double tap; voice + inspiration photo) — Pem « you are the lead ».
+- Share → today's page, no waiting list (Pem « GO »; « anytime I have an input, it goes into the journal »); the
+  single-photo jump to « new work » removed (Pem « OK »). Pushed and deployed `eedc5bd` (Pem « Push »).
+- Park = « I don't know yet », greyed (Pem). Tests 6 / 7 / 9 started; team inputs « build now go » → side session,
+  design and all SQL shown to Pem once before building.
 - Stream colours: names « Création · Affaires · Opérations », step 1 first (Pem « Yes, step 1 »); search inside notes « Not yet »;
   the nine older research notes « Not now ».
 - Interview on inputs (Pem) → `docs/design/2026-11-29/InputsInterview.md`: an input never closes; the ⚑ is for the

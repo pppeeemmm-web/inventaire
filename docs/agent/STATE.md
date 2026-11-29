@@ -106,6 +106,13 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
   → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
   Pem's word (29/11, `research:file --all`); from now on, the push that carries a note files it.
+- **Inputs review with Pem (29/11, live in `eedc5bd`):** share sheet → today's Journal page at once (admin;
+  `landShareInboxOnJournal`; the Réception partage form keeps the choices; unlanded shares kept 30 days); links for
+  web addresses / e-mails / phone numbers on Journal cards + scroll to the new note; voice under 1 KB refused,
+  `#equipe` without accent. Open: links on the desk « Création » card and voice subjects; French scan page; the
+  photo delete « Oui, supprimer » sits 8 px from « Annuler » (likely mis-tap, entry 89). Side sessions: tests 6 / 7 / 9
+  (with Pem), team inputs = scenario 8 (design + SQL OK first, `TeamInputs.md`), search by words (voice session
+  worktree, uncommitted). Park = « I don't know yet », shown greyed (InputsInterview §9).
 - **Scan reader = Tesseract (29/11):** turns the page itself, reads every column, never invents; the vision model only
   when Tesseract is missing → [`ScanReader.md`](../design/2026-11-29/ScanReader.md). Ganesh scan (job 18) read for
   real. Open: a French page, garbled ends of pages that curve away, misread letters not marked on the card.
