@@ -164,6 +164,8 @@ async function heartbeat() {
     // missed a reader installed two weeks before).
     ...(names ?? []).filter((n) => n && !MODELS.some((m) => n === m || n === `${m}:latest`)).sort().map((n) => ({ name: n, present: true })),
     { name: 'whisper', present: existsSync(PYTHON) },
+    // The scan reader since 2026-11-29 (scan.mjs): without it, scans fall back to the vision model.
+    { name: 'tesseract', present: tesseractInstalled() },
   ]
   const { error } = await sb
     .from('ai_agent')

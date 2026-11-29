@@ -35,6 +35,8 @@ export type AiDeskData = {
     cardPhotos: { count: number; latest: string | null } | null
     /** Phase 3: card jobs waiting for the PC agent, and its readings waiting for a decision. */
     cards: { waiting: number; review: CardReview[] } | null
+    /** Document scans waiting for the PC to read them (Tesseract, 2026-11-29); read by any pass of the agent. */
+    scans: number | null
   }
   /** The PC agent (`npm run ai:agent`): last check-in and the models it found; null = never seen. */
   agent: { id: string; seenAt: string; models: { name: string; present: boolean }[] } | null
@@ -267,7 +269,7 @@ export async function loadAiDesk(): Promise<AiDeskData | { error: 'auth' }> {
   const supabase = await adminClient()
   if (!supabase) return { error: 'auth' }
 
-  const [voice, index, describe, cardPhotoCount, cards, ollama, aj] = await Promise.all([
+  const [voice, index, describe, cardPhotoCount, cards, ollama, aj, scans] = await Promise.all([
     countVoiceTranscriptBacklog(),
     countEmbeddingBacklog(),
     describeBacklog(supabase),
@@ -275,6 +277,12 @@ export async function loadAiDesk(): Promise<AiDeskData | { error: 'auth' }> {
     cardQueue(supabase),
     ollamaModels(),
     agentAndJobs(supabase),
+    supabase
+      .from('ai_job')
+      .select('id', { count: 'exact', head: true })
+      .eq('kind', 'scan')
+      .in('status', ['waiting', 'running'])
+      .then((r) => (r.error ? null : (r.count ?? 0))),
   ])
   return {
     server: process.env.VERCEL ? 'live' : 'pc',
@@ -282,7 +290,7 @@ export async function loadAiDesk(): Promise<AiDeskData | { error: 'auth' }> {
     cardPhoto: resolveCardVisionMode(),
     cardText: resolveLlmMode(),
     ollama,
-    queues: { voice, index, describe, cardPhotos: cardPhotoCount, cards },
+    queues: { voice, index, describe, cardPhotos: cardPhotoCount, cards, scans },
     ...aj,
   }
 }
