@@ -76,8 +76,8 @@ Last updated: 2026-11-29 (desk — three browser writers moved behind server doo
 
 ## Next actions (in order)
 - **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
-  through server actions; a column that still holds tasks is refused. Checks pass; no real save tried yet — one save
-  of each on the Docker copy before a push. Left in the tree, not part of this batch: the « API credits » lines in
+  through server actions; a column that still holds tasks is refused. Checks pass; real saves proved on the Docker
+  copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3). Left in the tree, not part of this batch: the « API credits » lines in
   `TODO.md` and `MasterPlan.md` (edited before this session). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
   `Themes` 12, and 69 whole-Atelier refreshes. Pem to decide (SQL): revoke TRUNCATE (71 tables `authenticated`,
   5 `anon`), close the direct `inquiry` insert, the column rule in the database → `WHERE_WE_STOPPED.md`.

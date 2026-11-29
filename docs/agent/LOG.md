@@ -9,7 +9,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - Pem « Trace the 3 smallest », then « GO, build all three » (no SQL, local commits only): `sendEnquiry` (public enquiry), `addActionType` / `deleteActionType` (Production columns), `saveExpense` / `deleteExpense` (Fiscal). `principles:check` debt 30 writes in 6 files → 24 in 3.
 - One change of behaviour, on Pem's GO: a Production column that still holds tasks is refused with their count (the foreign key cascades; « Cataloguer » held 451 rows, « Photographier » 356).
 - `flow-reviewer` was not available in this session (agent type not found): the lead read the diff against the trace itself — no test or stress script writes these three tables.
-- Not tried with a real save: no write spec covers these forms; a save on the Docker copy is owed before a push.
+- Pem « Yes, test on copy »: `tests/three-doors.spec.ts` (`@writes`, the first write spec) passes on the Docker copy, 3 of 3 — an enquiry refused then sent, a column added and deleted and the catalogue column refused (142 tasks kept), an expense created, changed, deleted; rows read back in the copy's database. Live counts unchanged before / after.
 - Found while reading, left for Pem (each is SQL): TRUNCATE granted to `authenticated` on 71 tables and `anon` on 5; the direct `inquiry` insert still open; the column check not in the database; expense + links in two steps.
 
 ## 2026-11-29 — before the freeze (MasterPlan §5 steps 4, 5, 7, 8, 9)
