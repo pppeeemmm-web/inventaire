@@ -1,7 +1,7 @@
 # « c. » dates and the provenance box — design (no build)
 
-Status: **design for Pem, 2026-11-29.** Nothing built, no SQL written. Answers to the questions at the end decide the
-build (its own batch, its SQL OKs asked once).
+Status: **design, answered by Pem 2026-11-29 (« defaults except 3 », §6).** Nothing built, no SQL written. The build is
+its own batch (its SQL OKs asked once).
 
 Pem 2026-11-27: « Provenance and history is a matter of recording sometimes less than perfect data. » A guessed date is
 recorded and shown as « c. 1999 », never as certain; the gaps are themselves data — counted, and opened down to each
@@ -96,3 +96,20 @@ As drafted in [`ProvenanceInput.md`](../2026-11-27/ProvenanceInput.md), now with
 10. A past gift makes the work « Don », so public: default yes, or ask at each step?
 11. A step with no paper (no deed): fine as is, with a note « pas d'acte » — yes?
 12. Build order: « c. » everywhere first, then the provenance box using it (default) — or both in one batch?
+
+## 6. Pem's answers (2026-11-29, chat: « defaults except 3 »)
+1. One mark only: « c. » (no separate « ? »).
+2. « c. » also on a month (« c. mars 1999 »).
+3. **Decades: yes** — « années 1990 ». So the precision values gain `decade` (stored as the decade's first day,
+   `1990-01-01`, a CHECK like the year one: `YYY0-01-01`); « c. » can sit on it too (« c. années 1990 »). Every
+   `*_precision` CHECK and `Année` (no precision column today → it gets `annee_precision` year / decade) change in the
+   same SQL file; sorting puts a decade with its first year.
+4. « c. 1999 » shows as is on the public site.
+5. The count « n dates c. à préciser » sits on the Overview health card (decades counted with it: a decade is a date to firm up).
+6. The 641 works with no year stay apart (they are the « Année » gap, not « c. »).
+7. A provenance step out of Pem's hands before the catalogue: the step alone changes owner / holder — no order, no papers.
+8. A move between other people (inheritance): the step alone changes today's owner / holder.
+9. Historique / Garde show the true date and « noté le … » beside it.
+10. A past gift makes the work public.
+11. A step with no deed is fine, noted « pas d'acte ».
+12. Build order: « c. » everywhere first (with decades), then the provenance box.
