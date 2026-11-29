@@ -79,6 +79,7 @@ select pg_temp.as_user(:'pem');
 select journal_purge_tests(true) as dry \gset
 select pg_temp.ok((:'dry'::jsonb ->> 'count')::int >= 3, 'dry run counts T, C, D');
 select pg_temp.ok((:'dry'::jsonb -> 'kept') @> jsonb_build_array(jsonb_build_object('id', :l, 'reason', 'laboratoire')), 'dry run keeps L for the Laboratoire');
+select pg_temp.ok((:'dry'::jsonb -> 'kept' -> 0 ->> 'first_line') = 'L test du labo', 'a kept entry carries its first line');
 select pg_temp.ok(exists (select 1 from journal_entry where id = :t), 'dry run deleted nothing');
 
 -- 5. The run: T, C, D and what hangs off them go; R, R2 and L stay; the link R2 → T goes; R's label stays.
@@ -91,7 +92,8 @@ select pg_temp.ok(exists (select 1 from journal_entry_label where entry_id = :r 
 select pg_temp.ok(not exists (select 1 from voice_note where id = '00000000-0000-0000-0000-0000000000a1'), 'voice note of T deleted');
 select pg_temp.ok(not exists (select 1 from document where id = '00000000-0000-0000-0000-0000000000d1'), 'document of D deleted');
 select pg_temp.ok(not exists (select 1 from ai_job where target_id = '00000000-0000-0000-0000-0000000000d1'), 'scan job of D deleted');
-select pg_temp.ok((:'run'::jsonb -> 'r2_keys') ? 'vault/test-scan.pdf', 'R2 keys returned for the recycle bin');
+select pg_temp.ok((:'run'::jsonb -> 'vault_keys') ? 'vault/test-scan.pdf', 'Vault key returned apart for its own bucket');
+select pg_temp.ok(not ((:'run'::jsonb -> 'r2_keys') ? 'vault/test-scan.pdf'), 'works-bucket keys hold no Vault file');
 select pg_temp.ok(not exists (select 1 from nodes where node_type = 'journal_entry' and source_pk in (:'t', :'c', :'d')), 'graph nodes deleted');
 
 -- 6. After the door, the rule is back: R cannot be deleted.

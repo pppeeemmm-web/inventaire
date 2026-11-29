@@ -149,6 +149,7 @@ Column-specific triggers (`UPDATE OF …`) fire on the columns **in the UPDATE s
 |---|---|
 | Team only; default visibility `team`; `private` = author + admins; nothing for anon | RLS on `journal_entry`, `journal_entry_link`; grants select/insert/update to `authenticated` only |
 | Append only: `body`, `kind`, `event_on`, `event_precision`, `created_at`, `author_id`, `provenance`, `corrects_id` never change | `trg_journal_entry_guard` → `journal_append_only` |
+| Never deleted, except a « test » entry (an active `test` label, or a correction of one) inside `journal_purge_tests` (admin only; the guards on entries, links and labels let through only the ids it chose, `pem.journal_purge_ids`) — `supabase/sql/journal_test_stamp.sql`, live 29/11 | `journal_entry_guard`, `journal_entry_link_guard`, `journal_entry_label_guard` → `journal_no_delete` |
 | Never deleted | no DELETE grant + guard → `journal_no_delete` |
 | Hide / visibility change: admin only | guard → `journal_admin_only` |
 | Links entry → work or concept; immutable target; AI proposals later (`proposed_by 'ai'`, `validated_at` null) | `journal_entry_link`, `trg_journal_entry_link_guard` |

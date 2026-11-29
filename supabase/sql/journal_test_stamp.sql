@@ -1,7 +1,7 @@
 -- « Test » stamp (docs/design/2026-11-29/TestStamp.md; Pem 2026-11-29: « the test stamp can be removed by admin only
 -- action », answers: the team stamps and un-stamps, only Pem deletes; the Vault document a test scan or share leaves
 -- goes too; the switch is shown to everyone).
--- NOT applied on live. Proved on the throwaway copy first (journal_test_stamp.test.sql), then shown to Pem.
+-- Applied on live 2026-11-29 on Pem's « Apply it » (migration journal_test_stamp), after the throwaway test (20 checks).
 --
 -- 1. « test » is one more Journal label (same list as lib/journal/labels.ts JOURNAL_LABELS).
 -- 2. An entry is a test when it carries an active « test » label, or corrects a test (a correction of a test is a test).
@@ -159,6 +159,7 @@ declare
   v_photo uuid[];
   v_docs uuid[];
   v_keys text[];
+  v_vault_keys text[];
 begin
   if auth.uid() is null or not is_admin() then
     raise exception 'admin_only' using errcode = '42501';
@@ -178,7 +179,9 @@ begin
     select e.corrects_id from journal_entry e join lab on e.id = lab.id where e.corrects_id is not null
   )
   select array(select id from t except select id from lab order by 1),
-         coalesce((select jsonb_agg(jsonb_build_object('id', id, 'reason', 'laboratoire')) from lab), '[]'::jsonb)
+         coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'reason', 'laboratoire', 'day', e.event_on,
+                    'first_line', left(split_part(e.body, E'\n', 1), 120)) order by e.event_on desc, e.id)
+                   from lab join journal_entry e on e.id = lab.id), '[]'::jsonb)
     into v_ids, v_kept;
 
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -206,13 +209,15 @@ begin
                and not exists (select 1 from work_order_work w where w.coa_document_id = e.document_id)
                and not exists (select 1 from moment m where m.document_id = e.document_id))
     into v_docs;
+  -- Two buckets: voice and photo files sit in the works bucket, a document's file in the Vault bucket.
   select array(
     select k from (
       select v.audio_r2_key as k from voice_note v where v.id = any(v_voice)
       union all select p.image_key from inspiration_photo p where p.id = any(v_photo)
-      union all select d.storage_path from document d where d.id = any(v_docs)
     ) x where k is not null and k <> '')
     into v_keys;
+  select array(select d.storage_path from document d where d.id = any(v_docs) and coalesce(d.storage_path, '') <> '')
+    into v_vault_keys;
 
   perform set_config('pem.journal_purge_ids', v_ids::text, true);
   delete from journal_entry_link where entry_id = any(v_ids) or target_entry_id = any(v_ids);
@@ -238,7 +243,7 @@ begin
   delete from ai_job where kind = 'scan' and target_id = any(select id::text from unnest(v_docs) id);
   delete from document where id = any(v_docs);
 
-  return jsonb_build_object('deleted', coalesce(array_length(v_ids, 1), 0), 'kept', v_kept, 'r2_keys', to_jsonb(v_keys),
+  return jsonb_build_object('deleted', coalesce(array_length(v_ids, 1), 0), 'kept', v_kept, 'r2_keys', to_jsonb(v_keys), 'vault_keys', to_jsonb(v_vault_keys),
                             'voice', coalesce(array_length(v_voice, 1), 0), 'photos', coalesce(array_length(v_photo, 1), 0),
                             'documents', coalesce(array_length(v_docs, 1), 0));
 end;
