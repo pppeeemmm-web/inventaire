@@ -45,6 +45,8 @@ const NEXT_ACTIONS: NextActionKey[] = ['today', 'tomorrow', 'week', 'waiting', '
 const AUDIO_BITS_PER_SECOND = 32_000
 /** A Server Action body is capped at 4.5 MB on Vercel; stop and save before that. */
 const MAX_UPLOAD_BYTES = 4_200_000
+/** Below this the recorder caught no sound (20/11: 5 bytes saved as a note). Same floor on the server (createVoiceNote). */
+const MIN_AUDIO_BYTES = 1024
 const LEVEL_BARS = 24
 /** Per-device switch for live words (on by default); the audio is kept either way. */
 const LIVE_WORDS_KEY = 'pem.voice-note.live-words.v1'
@@ -414,7 +416,9 @@ export function VoiceNoteSheet({
             ? 'voice_note_err_audio_size'
             : res.error === 'audio_mime'
               ? 'voice_note_err_audio_mime'
-              : 'vc_err_server'
+              : res.error === 'audio_empty'
+                ? 'vc_err_empty'
+                : 'vc_err_server'
       fail(key)
       return
     }
@@ -460,7 +464,7 @@ export function VoiceNoteSheet({
         } else toast.error(`${t('vc_failed_title')} — ${t('vc_err_recorder')}`)
         return
       }
-      if (blob.size === 0) {
+      if (blob.size < MIN_AUDIO_BYTES) {
         if (reason !== 'closed') {
           setFailKey('vc_err_empty')
           setPhase('failed')

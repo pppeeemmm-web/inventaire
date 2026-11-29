@@ -22,6 +22,9 @@ function voiceNoteTable(supabase: Awaited<ReturnType<typeof createClient>>) {
 
 const MAX_TRANSCRIPT = 100_000
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024
+/** Below this a recording holds no sound (20/11: a 5-byte file, the recorder's end mark only, saved as a note).
+ *  Real notes run ~3–6 KB per second. Same floor on the phone (`MIN_AUDIO_BYTES`, VoiceNoteSheet). */
+const MIN_AUDIO_BYTES = 1024
 const MAX_FOLLOW_UP_LABEL = 300
 
 function allowedAudioMime(m: string): boolean {
@@ -96,6 +99,7 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
   let audioMime: string | null = null
   if (file && file.size > 0) {
     if (file.size > MAX_AUDIO_BYTES) return { error: 'audio_too_large' }
+    if (file.size < MIN_AUDIO_BYTES) return { error: 'audio_empty' }
     audioMime = normalizeAudioMime(file.type || 'audio/webm')
     if (!allowedAudioMime(audioMime)) return { error: 'audio_mime' }
     audioBuf = Buffer.from(await file.arrayBuffer())

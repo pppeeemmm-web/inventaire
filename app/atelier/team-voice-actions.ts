@@ -16,7 +16,9 @@ export type TeamVoiceCard = {
   audioKey: string
 }
 
-const TAG = '#équipe'
+// With or without the accent (Pem 2026-11-29: a phone keyboard easily drops the é).
+const TAGS = ['#équipe', '#equipe']
+const TAG_RE = /#[ée]quipe/gi
 const DAYS = 21
 
 export async function getTeamVoiceCard(): Promise<TeamVoiceCard | null> {
@@ -29,7 +31,7 @@ export async function getTeamVoiceCard(): Promise<TeamVoiceCard | null> {
   const { data: notes } = await svc
     .from('voice_note')
     .select('id, created_at, subject, transcript, audio_r2_key, user_id')
-    .ilike('subject', `%${TAG}%`)
+    .or(TAGS.map((t) => `subject.ilike.%${t}%`).join(','))
     .not('audio_r2_key', 'is', null)
     .gte('created_at', since)
     .order('created_at', { ascending: false })
@@ -42,7 +44,7 @@ export async function getTeamVoiceCard(): Promise<TeamVoiceCard | null> {
       .eq('auth_user_id', n.user_id)
       .maybeSingle()
     if (!author?.is_admin) continue
-    const subject = (n.subject ?? '').replace(/#équipe/gi, '').replace(/\s{2,}/g, ' ').trim()
+    const subject = (n.subject ?? '').replace(TAG_RE, '').replace(/\s{2,}/g, ' ').trim()
     return {
       id: n.id,
       at: n.created_at,
