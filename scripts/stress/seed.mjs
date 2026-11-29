@@ -55,10 +55,10 @@ async function main() {
   const t0 = Date.now();
   const log = (m) => console.log(`[seed +${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`);
 
-  // 1. wipe — a public sequence made by another role (supabase_admin, e.g. edition_run_id_seq on 29/11) blocks
+  // 1. wipe — a public table / sequence made by another role (a table's own sequences follow it) (supabase_admin, e.g. edition_run_id_seq on 29/11) blocks
   // « restart identity »: hand them to postgres first, as supabase_admin (the copy only).
   const r0 = spawnSync('docker', ['exec', '-i', 'supabase_db_stress', 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-tA'], {
-    input: `do $$ declare r record; begin for r in select c.relname from pg_class c where c.relkind = 'S' and c.relnamespace = 'public'::regnamespace and pg_get_userbyid(c.relowner) <> 'postgres' loop execute format('alter sequence public.%I owner to postgres', r.relname); end loop; end $$;`,
+    input: `do $$ declare r record; begin for r in select c.relname, c.relkind from pg_class c where c.relkind in ('r', 'S') and c.relnamespace = 'public'::regnamespace and pg_get_userbyid(c.relowner) <> 'postgres' and not (c.relkind = 'S' and exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype in ('a', 'i'))) order by c.relkind desc loop execute format(case when r.relkind = 'r' then 'alter table public.%I owner to postgres' else 'alter sequence public.%I owner to postgres' end, r.relname); end loop; end $$;`,
     encoding: 'utf8',
     env: { ...process.env, MSYS_NO_PATHCONV: '1' },
   })

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 /**
  * @writes — the `#` picker in a voice note's « Sujet » (principle 13, Pem 2026-11-29), on the throwaway copy only.
  * The phone has no microphone here, so the voice sheet offers « Écrire plutôt »: a typed note through the same sheet,
- * the same fields and the same door (createVoiceNote). `#` + the start of a work's title opens the shared list;
+ * the same fields and the same door (createVoiceNote). `#` + a work's number opens the shared list;
  * choosing the work puts `#Titre` in the subject and, once saved, a real link row on the note's Journal entry.
  */
 const psql = (sql: string): string => {
@@ -19,9 +19,9 @@ test.describe('Voice subject # picker @writes', () => {
 
   test('# in the subject → pick a work → saved as a link of the note', async ({ page }) => {
     const stamp = `sujet-${Date.now().toString(36)}`
-    // A work with a plain title of 4+ letters to search by.
+    // A work whose title starts with 4+ letters (accents count: the copy's works are « Œuvre test n ») to search by.
     const [workId, title] = psql(
-      `select "OeuvreID" || '|' || "Titre" from public."Oeuvres" where "Titre" ~ '^[A-Za-z]{4}' and deleted_at is null order by "OeuvreID" limit 1;`,
+      `select "OeuvreID" || '|' || "Titre" from public."Oeuvres" where "Titre" ~ '^[[:alpha:]]{4}' and deleted_at is null order by "OeuvreID" limit 1;`,
     ).split('|')
     expect(workId).toMatch(/^\d+$/)
 
@@ -32,11 +32,14 @@ test.describe('Voice subject # picker @writes', () => {
 
     const subject = page.locator('#voice-note-subject')
     await subject.click()
-    await subject.pressSequentially(`#${title.slice(0, 4)}`, { delay: 40 })
+    // By number: the copy's titles all start « Œuvre test », and the picker's word stops at the first space.
+    await subject.pressSequentially(`#${workId}`, { delay: 40 })
     const list = page.getByTestId('link-picker')
     await expect(list).toBeVisible({ timeout: 20_000 })
-    await list.getByRole('option').filter({ hasText: title }).first().click()
-    await expect(subject).toHaveValue(new RegExp(`#${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+    // The row carries « #id · »: a title match alone would also take « Œuvre test 16 » for « Œuvre test 1 ».
+    await list.getByRole('option').filter({ hasText: `#${workId} ·` }).click()
+    const titleRe = new RegExp(`#${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`)
+    await expect(subject).toHaveValue(titleRe)
     await expect(page.getByTestId('link-picker-chips')).toBeVisible()
 
     await page.locator('#voice-note-transcript').fill(`Texte ${stamp}`)
@@ -50,7 +53,7 @@ test.describe('Voice subject # picker @writes', () => {
     )
     const [entryId, savedSubject] = row.split('|')
     expect(entryId).toMatch(/^\d+$/)
-    expect(savedSubject).toContain(`#${title}`)
+    expect(savedSubject).toMatch(titleRe)
     expect(psql(`select count(*) from public.journal_entry_link where entry_id = ${entryId} and oeuvre_id = ${workId};`)).toBe('1')
   })
 })
