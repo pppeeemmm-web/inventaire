@@ -14,6 +14,7 @@ import { INSPIRATION_SQL_LIVE, type InspirationPhoto } from '@/lib/inspiration-p
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { latestCorrectionRows, latestCorrections } from '@/lib/journal-corrections'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
+import { readScansByDay } from '@/lib/journal/scans'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
 import type {
   JournalDayChange,
@@ -657,6 +658,14 @@ export async function readJournalDays(
           dayOf(m.happened_on).moments?.push(item)
         }
       }
+    }
+  }
+
+  // Document scans made in the run (lib/journal/scans.ts): the Vault scan and the PC's reading of it, read only.
+  if (withEntries) {
+    for (const [day, scans] of await readScansByDay(supabase, win.from, win.to)) {
+      if (!inRange(day)) continue
+      dayOf(day).scans = scans
     }
   }
 

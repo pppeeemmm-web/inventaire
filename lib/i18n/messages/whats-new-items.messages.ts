@@ -6,6 +6,12 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
+  wn_scan_to_journal_t: { fr: 'Un scan devient un texte dans le Journal', en: 'A scan becomes text in the Journal' },
+  wn_scan_to_journal_d: {
+    fr: 'Après « Générer le PDF », le téléphone revient à la journée : le scan y apparaît tout de suite. Le PC lit son texte à son prochain passage ; touchez le scan pour le lire sur place, puis « Mettre dans le Journal » pour en faire une entrée à lier à une idée, une œuvre ou une personne. Une page couchée est signalée « non lue ». Le PDF reste dans le coffre.',
+    en: 'After « Générer le PDF », the phone goes back to the day: the scan shows there at once. The PC reads its text on its next pass; tap the scan to read it in place, then « Mettre dans le Journal » to make it an entry you can link to an idea, a work or a person. A page lying on its side is marked « not read ». The PDF stays in the Vault.',
+  },
   // 3.1.126 (2026-11-29) — document scan: pages straight.
   wn_scan_pages_straight_t: { fr: 'Scan de document : des pages droites', en: 'Document scan: straight pages' },
   wn_scan_pages_straight_d: {

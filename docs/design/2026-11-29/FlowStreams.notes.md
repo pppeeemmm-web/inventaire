@@ -7,6 +7,24 @@ match Pem's idea well enough; rethink it with Pem before asking the questions. N
 choice as described before »): it has its own design, [`DoubleTapCapture.md`](./DoubleTapCapture.md), and needs none
 of what follows. Question 4 and 5 below moved there.
 
+## 0. Pem's own example (2026-11-29, in his words, on the scanned article « Article ft 2026 2811 »)
+
+« This kind of document could be in the operation stream … with the use of colors, this would be a way to visualize
+better. Everything has moments. Basically, that's what we decided. This scan is a research tool for improving the
+system. That's why it's in the operations. And it can be used in the business as well, and the creative. But it's
+mainly an improvement document that I can use with you, for instance, to overview the system. »
+
+What this settles, as I read it (to confirm with Pem before any build):
+- **Everything is a moment**, a scan included; a stream is not a store.
+- **One main stream per moment, and it may also count in the others**: this article is mainly operations, also
+  business and creative. So a moment carries one main stream and zero, one or two secondary ones — a label, not a move.
+- **Colour is the overlay**: one page of the day, each moment marked with its stream's colour (the main one strong,
+  the others as small marks), so the three can be read together or one at a time — the phone included, where three
+  columns do not fit.
+- **Operations is not only bugs**: it holds what improves the system, such as research documents Pem reads with Claude.
+- A scan gets its stream when it is made or when its text is put in the Journal; the default for a scan is not
+  settled (Pem's example was operations; an invoice or a letter would be business).
+
 ## 1. Pem's words (as relayed by the lead session on 2026-11-29; the 28/11 original is not in the repository)
 - Three parallel timelines: **creative** (the work, reflection, notes, connections, the book), **business**, and
   **operations** (the system itself). They can be **overlaid** to show the whole life of the activity.

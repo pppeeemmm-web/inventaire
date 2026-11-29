@@ -13,6 +13,7 @@ import { latestCorrections } from '@/lib/journal-corrections'
 import { readJournalDays } from '@/lib/journal/day-read'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import type { ChangeAuthor } from '@/lib/journal/authors'
+import type { JournalDayScan } from '@/lib/journal/scans'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
 const KINDS: readonly JournalEntryKind[] = ['spark', 'trigger', 'reflection', 'note']
@@ -153,6 +154,8 @@ export type JournalDayExtras = {
   isAdmin: boolean
   /** Touches of the day (people, works); absent on older callers. */
   moments?: JournalDayMoment[]
+  /** Document scans made that day (lib/journal/scans.ts); absent on older callers. */
+  scans?: JournalDayScan[]
   /** Remarks on works / ideas written that day (empty when entries are not read). */
   remarks: JournalDayRemark[]
   entries: JournalDayEntry[]

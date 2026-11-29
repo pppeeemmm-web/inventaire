@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -38,6 +39,7 @@ async function prepareScanPage(shot: Shot): Promise<File> {
 export function CaptureDocClient() {
   const { t } = useI18n()
   const narrow = useMediaQuery('(max-width: 767px)')
+  const router = useRouter()
   const [busy, startBusy] = useTransition()
   const [title, setTitle] = useState('')
   const [shots, setShots] = useState<Shot[]>([])
@@ -110,8 +112,10 @@ export function CaptureDocClient() {
         toast.error(`${t('error_prefix')} ${res.error}`)
         return
       }
-      toast.success(t('capture_doc_ok'))
-      window.location.href = res.href
+      // Said on the day's page the phone goes back to (an in-app move: the message stays on screen).
+      if (res.queued) toast.success(t('capture_doc_ok_queued'))
+      else toast.error(t('capture_doc_ok_not_queued'))
+      router.push(res.href)
     })
   }
 

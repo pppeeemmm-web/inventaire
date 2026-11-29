@@ -74,7 +74,7 @@ async function buildScanPdf(pages: ScanPage[]): Promise<Buffer> {
   })
 }
 
-export async function submitDocScanCapture(formData: FormData): Promise<{ ok: true; href: string } | { error: string }> {
+export async function submitDocScanCapture(formData: FormData): Promise<{ ok: true; href: string; /** Queued for the PC to read its text. */ queued: boolean } | { error: string }> {
   const g = await guardTeam()
   if (g.error || !g.supabase) return { error: g.error ?? 'auth' }
 
@@ -112,15 +112,21 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
     return { error: String(e) }
   }
 
-  const { error: docErr } = await g.supabase.from('document').insert({
+  const { data: docRow, error: docErr } = await g.supabase.from('document').insert({
     name: title,
     kind: 'scan',
     storage_path: path,
     file_size: pdfBuf.length,
     mime_type: 'application/pdf',
     notes: `Field capture · ${files.length} page(s)`,
-  })
-  if (docErr) return { error: docErr.message }
+  }).select('id').single()
+  if (docErr || !docRow) return { error: docErr?.message ?? 'document' }
+
+  // The scan is an input (Pem 2026-11-29): its text is read on the studio PC. Queue it for the PC agent
+  // (scripts/ai-agent/scan.mjs; ai_job kind 'scan', supabase/sql/ai_job_scan.sql). The scan is saved either way:
+  // a refused queue line is reported, never hidden.
+  const { error: jobErr } = await g.supabase.from('ai_job').insert({ kind: 'scan', target_id: String(docRow.id), payload: { key: path } })
+  if (jobErr) console.error('[capture doc] scan not queued for the PC', jobErr.message)
 
   await logSystemEvent({
     eventType: 'VAULT_UPLOAD',
@@ -131,5 +137,6 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
 
   revalidatePath('/atelier')
   revalidatePath('/atelier/capture')
-  return { ok: true, href: '/atelier/vault' }
+  // Back to the day (the phone's home), not to the Vault: a scan is an input, the Vault only keeps its file.
+  return { ok: true, href: '/hub', queued: !jobErr }
 }

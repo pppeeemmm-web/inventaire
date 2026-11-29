@@ -10,6 +10,14 @@ export const captureCardMessages = defineMessages({
   // Document scan (CaptureDocClient): a tap on a page turns it a quarter turn.
   capture_doc_turn_hint: { fr: 'Touchez une page pour la tourner : elle part comme vous la voyez.', en: 'Tap a page to turn it: it is sent as you see it.' },
   capture_doc_turn_aria: { fr: 'Tourner la page {n} d’un quart de tour', en: 'Turn page {n} a quarter turn' },
+  capture_doc_ok_queued: {
+    fr: 'Scan enregistré. Son texte arrive sur le Bureau IA dès que le PC l’a lu.',
+    en: 'Scan saved. Its text comes to the AI desk as soon as the PC has read it.',
+  },
+  capture_doc_ok_not_queued: {
+    fr: 'Scan enregistré dans le coffre, mais sa lecture par le PC n’a pas pu être demandée.',
+    en: 'Scan saved in the Vault, but its reading by the PC could not be requested.',
+  },
   capture_doc_err_turn: { fr: 'Ce téléphone n’a pas pu tourner la page : remettez-la droite, ou reprenez la photo.', en: 'This phone could not turn the page: set it straight again, or retake the photo.' },
   capture_doc_err_too_big: {
     fr: 'Trop de pages pour un seul envoi : enlevez-en quelques-unes et envoyez le reste en un second scan.',

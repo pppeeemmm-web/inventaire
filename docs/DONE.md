@@ -2,6 +2,16 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — A document scan is an input: day's page → PC reading → Journal entry (Pem: « I need that scan function to be working seamlessly »)
+- Pem's wants, in his words: the text « in the right shape to be used by machines »; « a scan must be mentioned in the journal stream … linked to opening and reading the document, even on the phone … then collapse »; « the scanned document must carry a linking ability to an idea, to create an idea, to submit for review ».
+- Phone: `submitDocScanCapture` files the PDF, queues an `ai_job` of kind `scan` (target = the Vault document, payload = its key) and goes back to the day, not to the Vault; the message says whether the reading was requested.
+- PC agent (`scripts/ai-agent/scan.mjs`): checks the key against the `document` row, reads each page with the first installed page-reading model (`qwen2.5vl:7b` on this PC), shapes the pages into one document (title, paragraphs; a headline across two pages joined) → `result { title, markdown, text, pages, model }`. A page that repeats itself or runs to the length limit is « not read » and named, never passed on. `--try-scan <key>` reads one scan and writes nothing. The heartbeat lists every installed model.
+- Journal stream: `lib/journal/scans.ts` reads the day's scans and the state of their reading; `JournalDayScans` draws one card per scan — a tap opens it in place (text, « Mettre dans le Journal », « Copier le texte », « Ouvrir le PDF »), « Replier » folds it. A day holding only a scan is found by the stream.
+- « Mettre dans le Journal » (`putScanInJournal`, admin): the reading is claimed first, then one entry through `createJournalEntry` on the scan's day — the entry is what gets linked to an idea, a work, a person.
+- SQL `ai_job_scan.sql` (kind `scan` in the check and in the team's insert policy), rebuilt from the live definitions, proved on the copy. Trial on « Article ft 2026 2811 »: upright pages complete and in printed order in about a minute each; Pem: « quite good, apart from a few glitches ».
+- Proved on the copy at 375 px: `tests/scan-to-journal.spec.ts` (`@writes`: saved, queued, on the day, read, opened, put in the Journal once, folded) and `tests/scan-pages.spec.ts`.
+- What is left → TODO §2 (live SQL and one real scan) and §3 (regular pass of the agent, a sideways page, AVIF storage, the stream it belongs to).
+
 ## 2026-11-29 — Document scan: pages straight (Pem: one of two pages of « Article ft 2026 2811 » came out sideways)
 - Cause: the server dropped the photo's orientation (`sharp(…).jpeg()` with no `.rotate()`) and every page was A4 portrait; the phone's shrink step could also lose it on some iPhones.
 - Fix: each page is redrawn on the phone from the same decode as its thumbnail and sent as shown; a tap on a page turns it a quarter turn (104 px target, hint line); the server applies the photo's orientation; a picture wider than tall gets a landscape A4 page. `tests/scan-pages.spec.ts` (`@writes`) on the copy: the stored PDF has the two pages in landscape.

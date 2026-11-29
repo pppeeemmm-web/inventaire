@@ -163,6 +163,63 @@ async function readPageStream(model, jpeg, stop) {
   return { text: text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_PAGE_CHARS), failed: null }
 }
 
+/** A page's text as paragraphs. The reader gives real paragraphs (blank lines) or loose printed lines: those are joined by rule. */
+function paragraphsOf(text) {
+  const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
+  if (blocks.length > 2) return blocks.map((b) => b.replace(/\s*\n\s*/g, ' '))
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  if (lines.length < 4) return [lines.join(' ')].filter(Boolean)
+  const median = [...lines.map((l) => l.length)].sort((a, b) => a - b)[lines.length >> 1]
+  const out = []
+  let cur = ''
+  for (const l of lines) {
+    // A word cut at the end of a printed line is joined back; anything else gets a space.
+    if (/[a-zà-ÿ]-$/.test(cur)) cur = cur.slice(0, -1) + l
+    else cur += (cur ? ' ' : '') + l
+    // A printed paragraph ends on a full stop in a line shorter than most.
+    if (/[.!?][”"’)]?$/.test(l) && l.length < median * 0.86) {
+      out.push(cur)
+      cur = ''
+    }
+  }
+  if (cur) out.push(cur)
+  return out
+}
+
+/**
+ * The pages' texts → one document: { title, markdown }. The title is the first short line of the first page that
+ * was read; the pages follow each other as paragraphs (an article runs on from page to page); a page that was not
+ * read keeps its place as one line saying so.
+ */
+export function shapeScan(pageTexts) {
+  const notRead = (t) => t.startsWith('[page ')
+  // A heading line: short, and not a sentence. Taken off the top of a page before its lines are joined.
+  const headOf = (t, max) => {
+    const nl = t.indexOf('\n')
+    const line = (nl < 0 ? t : t.slice(0, nl)).trim()
+    return line && line.length <= max && !/[.!,;:]$/.test(line) ? { line, rest: nl < 0 ? '' : t.slice(nl + 1).trim() } : null
+  }
+  const texts = [...pageTexts]
+  let title = ''
+  const firstAt = texts.findIndex((t) => !notRead(t))
+  if (firstAt >= 0) {
+    const h = headOf(texts[firstAt], 90)
+    if (h) {
+      title = h.line
+      texts[firstAt] = h.rest
+      // A headline printed across two pages: the next page opens with its second half, starting in lower case.
+      const next = texts[firstAt + 1]
+      const h2 = next && !notRead(next) ? headOf(next, 60) : null
+      if (h2 && /^[a-zà-ÿ]/.test(h2.line)) {
+        title = `${title} ${h2.line}`
+        texts[firstAt + 1] = h2.rest
+      }
+    }
+  }
+  const body = texts.map((t) => (notRead(t) ? [t] : paragraphsOf(t))).flat().join('\n\n')
+  return { title: title.replace(/\s+/g, ' ').trim(), markdown: `${title ? `# ${title.replace(/\s+/g, ' ').trim()}\n\n` : ''}${body}`.trim() }
+}
+
 /**
  * Read one scan. Returns { text, pages: [{ n, words, seconds, failed }], model } or throws.
  * `failed` = that page was not read — most often a page lying on its side: its place in `text` holds one line saying
@@ -185,5 +242,5 @@ export async function readScan(key, onPage = () => {}) {
     texts.push(r.failed ? `[page ${n + 1}: not read — ${r.failed}]` : r.text)
     onPage(page, jpegs.length)
   }
-  return { text: texts.join('\n\n').trim(), pages, model }
+  return { ...shapeScan(texts), text: texts.join('\n\n').trim(), pages, model }
 }

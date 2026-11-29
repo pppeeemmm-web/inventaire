@@ -35,7 +35,8 @@ test.describe('Document scan pages @writes', () => {
 
     await root.locator('input[type=text]').fill(`Scan pages ${stamp}`)
     await page.getByTestId('capture-doc-submit').click()
-    await page.waitForURL(/\/atelier\/vault/, { timeout: 60_000 })
+    // Back to the day (the scan is an input), not to the Vault.
+    await page.waitForURL(/\/hub(\?|$)/, { timeout: 60_000 })
 
     // The PDF as stored by the copy's image-storage stub: both pages are A4 landscape (842 × 595 pt).
     const dir = path.join(process.cwd(), 'scripts', 'stress', 'dump', 'r2', 'vault')

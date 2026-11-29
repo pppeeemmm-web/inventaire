@@ -111,7 +111,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
   const today = todayCalendarDayInParis()
   const upper = before ?? shiftDay(today, 1)
 
-  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays] = await Promise.all([
+  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays] = await Promise.all([
     scale(supabase, upper, n, 'day'),
     sessionWorksByDay(),
     // An admin also sees hidden entries (dimmed, to unhide them): their days are paged too (`journal_scale` counts visible cards only).
@@ -122,6 +122,8 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     ideaChangeDays(supabase, upper, n),
     // Days whose only trace is a moment (a call, a visit, works added): `journal_scale` does not count moments.
     momentOnlyDays(supabase, upper, n),
+    // Days whose only trace is a document scan (lib/journal/scans.ts): `journal_scale` does not count scans.
+    scanOnlyDays(supabase, upper, n),
   ])
   const byDay = new Map<string, JournalScaleRow>()
   if (rows) for (const r of rows) byDay.set(r.bucket, r)
@@ -131,7 +133,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     r.sessionWorks = works.filter((w) => w.id != null).length || works.length
     byDay.set(day, r)
   }
-  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
+  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays, ...scanDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
   if (!before && !byDay.has(today)) byDay.set(today, zero(today))
   let days = [...byDay.keys()].sort((a, b) => b.localeCompare(a)).slice(0, n)
   // The count read failed: fall back to the 30 days before `upper`. No loop: when they hold nothing
@@ -141,7 +143,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     const extras = await readJournalDays(supabase, { userId: user.id, isAdmin }, from, shiftDay(upper, -1), { folds: true })
     if ('error' in extras) return extras
     const found = [...extras]
-      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || sessions.has(day))
+      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || sessions.has(day))
       .map(([day]) => day)
       .sort((a, b) => b.localeCompare(a))
       .slice(0, n)
@@ -172,7 +174,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     .filter((d) => {
       if (d.day === today) return true
       const x = d.extras
-      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
+      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
     })
   return { isAdmin, today, days: shown, next: days.length < n ? null : from }
 }
@@ -267,6 +269,26 @@ async function ideaChangeDays(supabase: Supabase, upper: string, n: number): Pro
   const days: string[] = []
   for (const r of data ?? []) {
     const day = calendarDayInParisFromIso(String(r.changed_at))
+    if (day >= upper || days.includes(day)) continue
+    days.push(day)
+    if (days.length >= n) break
+  }
+  return days
+}
+
+/** Paris days (before `upper`, newest first) on which a document was scanned (Vault `document`, kind « scan »). */
+async function scanOnlyDays(supabase: Supabase, upper: string, n: number): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('document')
+    .select('created_at')
+    .eq('kind', 'scan')
+    .lt('created_at', `${upper}T02:00:00Z`)
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) return []
+  const days: string[] = []
+  for (const r of data ?? []) {
+    const day = calendarDayInParisFromIso(String(r.created_at))
     if (day >= upper || days.includes(day)) continue
     days.push(day)
     if (days.length >= n) break

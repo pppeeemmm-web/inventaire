@@ -4,6 +4,20 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-29 — phone capture box and document scan (desk)
+- Double tap = a box of input choices, everywhere on the phone, the iPhone's own chooser for documents (Pem) →
+  `docs/design/2026-11-29/DoubleTapCapture.md`. The Back Tap shortcut's old `?write=1` address opens the box too.
+- A scan is an input: Pem wants the text, in its shape, usable by machines; read on the PC by a local model, never
+  in the cloud (Pem chose the local reader). Pages turned by a tap; a sideways stored page is refused, not guessed.
+- A scan shows in the Journal stream on its day, opens in place, folds back; its text can become a Journal entry
+  and so link to an idea or go to review (Pem). Pictures need not be kept as pictures (Pem « That's fine »).
+- `ai_job` kind `scan`: Pem « OK » to the SQL; proved on the copy, live application still to do.
+- No model download before telling Pem (Pem). Local models to be kept current, the Bureau IA says when a newer one
+  exists and asks.
+- Flow streams clarified (Pem): three overlapping streams, everything has moments; this scan sits mainly in
+  operations → `docs/design/2026-11-29/FlowStreams.notes.md` §0. Not a build request.
+- Lesson: a copy test that opens my own address proves nothing about the address the phone opens.
+
 ## 2026-11-29 — three browser writers behind server doors (desk)
 - Pem asked for a rating of the project from the docs, then « fix that » on the counted debt and the stale `WHERE_WE_STOPPED.md`: the page rewritten from live state.
 - Pem « Trace the 3 smallest », then « GO, build all three » (no SQL, local commits only): `sendEnquiry` (public enquiry), `addActionType` / `deleteActionType` (Production columns), `saveExpense` / `deleteExpense` (Fiscal). `principles:check` debt 30 writes in 6 files → 24 in 3.

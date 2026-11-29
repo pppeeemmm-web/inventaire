@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk — three browser writers moved behind server doors, `WHERE_WE_STOPPED.md` rewritten).
+Last updated: 2026-11-29 (desk — three server doors, phone capture box, document scan read on the PC and shown in the Journal stream).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -75,6 +75,18 @@ Last updated: 2026-11-29 (desk — three browser writers moved behind server doo
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
+  address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
+  queued for the PC (`ai_job` kind `scan`), read there by the local model (`scripts/ai-agent/scan.mjs`, picks an
+  installed vision model, a looping page is marked « not read »), and shows as a card on its day in the Journal
+  stream: opens in place, « Mettre dans le Journal » makes one entry whose text takes `#` / `@` links, folds back.
+  Proved on the Docker copy (`tests/scan-to-journal.spec.ts`, `scan-pages`, `capture-fork-box`, 9 of 9).
+  **Before the code is live: apply `supabase/sql/ai_job_scan.sql` on live** (Pem said OK; proved on the copy) —
+  without it the phone says the reading could not be requested. Then one real scan end to end with Pem.
+  Open, Pem to decide: a regular agent pass while the PC is on (Task Scheduler); lighter storage of scans
+  (AVIF pages, PDF on request, or delete the image once the text is checked); triple tap (Pem checks the floating ⚑
+  first); reload when a new version takes over. Rules from Pem: no model download before telling him; a spec for a
+  gesture or a link opens the address his device really opens; impatience is never a GO.
 - **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
   through server actions; a column that still holds tasks is refused. Checks pass; real saves proved on the Docker
   copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3, `d332f91`). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
