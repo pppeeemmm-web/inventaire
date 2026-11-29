@@ -1680,7 +1680,7 @@ share_triage_meta_title: 'Share inbox',
 share_triage_meta_description: 'Files and links received via the system share sheet (PWA).',
 share_triage_title: 'Share inbox',
   share_triage_intro:
-    'On Android, Share to the installed PEM app (home screen icon) lands here. On iPhone, Share does not list PWAs: use the form below, the Atelier, or a Shortcut to this page.',
+    'Sharing to PEM (iPhone or Android, app installed on the home screen) puts the item on the Journal’s page for the day. Here: file a share elsewhere, or import from this device with the form below.',
 share_triage_recent_heading: 'Recent shares',
   share_triage_empty_hint:
     'Nothing yet. Android: Share → PEM Workshop (installed PWA). iPhone: use the import form below.',

@@ -828,7 +828,8 @@ export function Orders({ openWork, contacts }: Props) {
       <tr key={o.id} onClick={() => { setSelectedId(o.id); setStepErr(null); setPayOpen(false); setRefundOpen(false) }} style={{ cursor: 'pointer', background: on ? 'color-mix(in srgb, var(--ac) 7%, transparent)' : undefined, color: FINISHED.has(o.status) ? 'var(--tx3)' : undefined }}>
         <td style={{ ...CELL, width: 34 }}>{kindChip(o.kind)}</td>
         <td style={{ ...CELL, whiteSpace: 'nowrap' }}><span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ac)' }}>{o.ref}</span></td>
-        <td style={CELL}>{thumbs(o, 28, 4)}</td>
+        {/* Capped so « Papiers » stays in view at 1280 with the panel open: a long title ends in « … » (its loupe shows it). */}
+        <td style={CELL}><div style={{ maxWidth: 130, minWidth: 0 }}>{thumbs(o, 28, 4)}</div></td>
         <td style={{ ...CELL, minWidth: 130, overflowWrap: 'break-word' }}>
           {o.party_name}
           {o.party_place && <span style={{ display: 'block', fontSize: 11, color: 'var(--tx3)' }}>{o.party_place}</span>}

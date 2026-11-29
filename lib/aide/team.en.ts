@@ -63,7 +63,7 @@ To change your password or sign out: at the bottom of the ☰ menu on the phone,
 - **iPhone**: open the site in Safari, tap Share, then "Add to Home Screen".
 - **Android**: open the site in Chrome, ⋮ menu, then "Install app" or "Add to Home screen".
 
-The icon opens **Today** directly. On Android, the installed app also shows in the phone's Share menu; on iPhone it does not (see Works → Adding photos).
+The icon opens **Today** directly. The installed app also shows in the phone's Share menu (iPhone and Android): what you share there lands on the Journal's page for the day.
 
 ## On the phone: Today
 
@@ -215,8 +215,7 @@ Every work has a number (#2407) and a card. The card opens the same way everywhe
 
 1. Prepare the photos in Lightroom and export them as JPEG to the phone's Photos.
 2. Open the work's card, tap the **+** box in the picture strip, then pick the photos.
-3. **Android only**: you can also, from Lightroom or the gallery, Share → PEM Workshop. The images land in "Share inbox", where you choose a new work, one work per image, or attach them to an existing work.
-4. **iPhone**: the Share menu does not list the app; use the card's **+** box, or the "Import from this device" form on the Share inbox page.
+3. Share → PEM from Photos or the gallery puts the image on the Journal's page for the day, not on the work. To file a share elsewhere (a work, a person, the Vault…), open "Share inbox"; its "Import from this device" form does the same without the Share menu.
 
 **Next:**
 - **Pem**: the photos are on the work at once.
@@ -869,7 +868,7 @@ The invoice is issued once the sale is paid, by Pem. The certificates of authent
 
 ### The Share menu does not list the app
 
-On iPhone, that is normal: use the card's **+** box, or "Import from this device" in the Share inbox. On Android, install the app on the home screen first.
+The app must be installed on the home screen (iPhone: Safari → Share → Add to Home Screen). Meanwhile: the card's **+** box, or "Import from this device" in the Share inbox.
 
 ### "Improve with AI" does not answer
 

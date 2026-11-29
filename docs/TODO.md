@@ -10,7 +10,7 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
-- Inputs review, open: moving a note to another day, seen on the phone (§6); the « Test » stamp — Pem's answers in, next the SQL proved on the copy and shown before live → [TestStamp](./design/2026-11-29/TestStamp.md); « Retirer le texte » for a photo's text waits for Pem's word; the Aide and the Réception partage page still say PEM is not in the iPhone's share sheet (it is).
+- Inputs review, open: the « Test » stamp — Pem's answers in, next the SQL proved on the copy and shown before live → [TestStamp](./design/2026-11-29/TestStamp.md); « Retirer le texte » for a photo's text waits for Pem's word.
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -20,9 +20,7 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 ## 1. Finish first — small, before anything new
 
 Small fixes
-- [ ] Readers of the retired « Commentaires » field (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, the weekly archive `comments` field in `scripts/archive-export.mjs`) read the work's note lines instead.
-- [ ] Public enquiry form: a message that is refused or fails shows nothing to the visitor (the form stays open, no line says why) — one line under the button, FR + EN.
-- [ ] Order list at 1280 with the panel open: check the « Papiers » header now fits (the header no longer wraps).
+- [ ] The retired « Commentaires » field: its readers (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, `scripts/archive-export.mjs`) read the work's note lines instead, and nothing writes to it any more (the new-work form's box, batch edit, the session screen, a share made into a new work) — 0 works hold text in it (live, 29/11).
 
 Checks
 - [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
@@ -156,10 +154,7 @@ On hold
 - [ ] Physical printing: one real labels sheet (L7163 image + QR, L7651 QR) with a QR scanned, and a 300 dpi print.
 - [ ] Live site: an old service worker (`sw.js`) never blocks pages.
 - [ ] A business card captured on the phone end to end: Bureau IA badge → « Lancer sur ce PC » → « Cartes lues » → Save.
-- [ ] Placing a note on another day (phone and desk, after a full reopen of the app): ⋯ → « Placer sur un autre jour », pick a day → the Journal opens on it, the note is ringed, the message stays until « OK »; scrolling up from there brings the newer days back.
-- [ ] « Remettre » after removing a photo (admin): the photo comes back within 8 s.
-- [ ] Team inputs with a team member's account: their note waits (« En attente de Pem »), « N à décider » shows on the Journal header, the Fil and the Overview; Accepter / Plus tard / Refuser each do what they say.
-- [ ] Bureau IA: the line « Lire les documents scannés » and Tesseract in the PC's engines.
+- [ ] Team inputs with a team member's account, during the mock-up session: their note waits (« En attente de Pem »), « N à décider » shows on the Journal header, the Fil and the Overview; Accepter / Plus tard / Refuser each do what they say.
 
 ## Rules (not tasks)
 

@@ -1,6 +1,11 @@
 import { defineMessages } from '../message-core'
 
 export const publicMessages = defineMessages({
+  // The enquiry form when the message is not sent (TODO §1): one line under the button, the form stays filled.
+  pub_enquiry_err_email: { fr: 'Cette adresse e-mail ne semble pas valide.', en: 'This e-mail address does not look valid.' },
+  pub_enquiry_err_too_long: { fr: 'Le message est trop long : raccourcissez-le un peu.', en: 'The message is too long: please shorten it a little.' },
+  pub_enquiry_err_empty: { fr: 'Nom, e-mail et message sont nécessaires.', en: 'Name, e-mail and message are needed.' },
+  pub_enquiry_err_failed: { fr: 'Le message n’est pas parti. Réessayez dans un instant.', en: 'The message was not sent. Please try again in a moment.' },
   pub_works_zoom_close_aria: {
     fr: 'Fermer le zoom',
     en: 'Close zoom',

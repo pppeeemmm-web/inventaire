@@ -46,6 +46,8 @@ export default function EnquiryClient({
   const searchParams = useSearchParams()
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
+  // Why the last send did not go (the door's code): one line under the button, the form stays filled for a retry.
+  const [sendError, setSendError] = useState<string | null>(null)
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [category, setCategory] = useState(() =>
     /^\d+$/.test(searchParams.get('oeuvre_id') ?? '') ? 'buy' : 'question',
@@ -97,6 +99,7 @@ export default function EnquiryClient({
     e.preventDefault()
     if (!form.name || !form.email || !form.message) return
     setLoading(true)
+    setSendError(null)
     // Buy / commission / show / press: real categories once supabase/sql/enquiry_categories.sql runs;
     // before that, `general` + « Motif : … » first line (lib/enquiry-categories.ts).
     const asGeneral = isProspectReason(category) && !ENQUIRY_CATEGORIES_SQL_LIVE
@@ -105,6 +108,7 @@ export default function EnquiryClient({
       : form.message
     // The door checks lengths, the email, the category and both ids (app/enquiry/actions.ts).
     let ok = false
+    let code = 'failed'
     try {
       const res = await sendEnquiry({
         name: form.name,
@@ -115,12 +119,14 @@ export default function EnquiryClient({
         orderId: orderParam,
       })
       ok = 'ok' in res
+      if ('error' in res) code = res.error
     // eslint-disable-next-line pem-i18n/no-silent-catch -- public page: no Atelier toast; the door logs its own refusals, the form stays open for a retry
     } catch (e) {
       console.error('[enquiry] not sent', e)
     }
     setLoading(false)
     if (ok) setSent(true)
+    else setSendError(code === 'email' || code === 'too_long' || code === 'empty' ? code : 'failed')
   }
 
   return (
@@ -320,6 +326,11 @@ export default function EnquiryClient({
                 <button type="submit" className="btn-submit" disabled={loading}>
                   {loading ? t('pub_sending').toUpperCase() : t('pub_send').toUpperCase()}
                 </button>
+                {sendError ? (
+                  <p role="alert" data-testid="enquiry-send-error" style={{ marginTop: 12, fontSize: 13, color: '#b4532a' }}>
+                    {t(`pub_enquiry_err_${sendError}` as 'pub_enquiry_err_failed')}
+                  </p>
+                ) : null}
               </form>
             )}
           </div>

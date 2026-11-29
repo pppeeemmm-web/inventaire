@@ -63,7 +63,7 @@ Pour changer de mot de passe ou vous déconnecter : en bas du menu ☰ sur le t�
 - **iPhone** : ouvrez le site dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».
 - **Android** : ouvrez le site dans Chrome, menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».
 
-L'icône ouvre directement **Aujourd'hui**. Sur Android, l'application installée apparaît aussi dans le menu Partager du téléphone ; sur iPhone, non (voir Œuvres → Ajouter des photos).
+L'icône ouvre directement **Aujourd'hui**. L'application installée apparaît aussi dans le menu Partager du téléphone (iPhone et Android) : ce que vous y partagez arrive sur la page du jour du Journal.
 
 ## Au téléphone : Aujourd'hui
 
@@ -215,8 +215,7 @@ Chaque œuvre a un numéro (#2407) et une fiche. La fiche s'ouvre partout de la 
 
 1. Préparez les photos dans Lightroom et exportez-les en JPEG vers les Photos du téléphone.
 2. Ouvrez la fiche de l'œuvre et touchez la case **+** dans la bande d'images, puis choisissez les photos.
-3. **Android seulement** : vous pouvez aussi, depuis Lightroom ou la galerie, Partager → PEM Workshop. Les images arrivent dans « Réception partage », où vous choisissez une nouvelle œuvre, une œuvre par image, ou de les joindre à une œuvre existante.
-4. **iPhone** : le menu Partager ne propose pas l'application ; utilisez la case **+** de la fiche, ou le formulaire « Importer depuis cet appareil » de la page Réception partage.
+3. Partager → PEM depuis Photos ou la galerie met l'image sur la page du jour du Journal, pas sur l'œuvre. Pour ranger un partage ailleurs (une œuvre, une personne, le Coffre…), ouvrez « Réception partage » ; son formulaire « Importer depuis cet appareil » fait de même sans passer par le menu Partager.
 
 **Ensuite :**
 - **Pem** : les photos sont sur l'œuvre tout de suite.
@@ -870,7 +869,7 @@ La facture s'émet une fois la vente payée, par Pem. Les certificats d'authenti
 
 ### Le menu Partager ne propose pas l'application
 
-Sur iPhone, c'est normal : utilisez la case **+** de la fiche, ou « Importer depuis cet appareil » dans Réception partage. Sur Android, installez d'abord l'application sur l'écran d'accueil.
+L'application doit être installée sur l'écran d'accueil (iPhone : Safari → Partager → Sur l'écran d'accueil). En attendant : la case **+** de la fiche, ou « Importer depuis cet appareil » dans Réception partage.
 
 ### « Améliorer avec l'IA » ne répond pas
 

@@ -1683,7 +1683,7 @@ share_triage_meta_title: 'Réception partage',
 share_triage_meta_description: 'Fichiers et liens reçus via le partage système (PWA).',
 share_triage_title: 'Réception partage',
   share_triage_intro:
-    'Sur Android, Partager vers l’app PEM installée (icône accueil) envoie ici. Sur iPhone, le menu Partager ne propose pas les PWA : utilisez le formulaire ci-dessous, l’Atelier, ou un Raccourci vers cette page.',
+    'Partager vers PEM (iPhone ou Android, app installée sur l’écran d’accueil) met l’élément sur la page du jour du Journal. Ici : ranger un partage ailleurs, ou importer depuis cet appareil avec le formulaire ci-dessous.',
 share_triage_recent_heading: 'Réceptions récentes',
   share_triage_empty_hint:
     'Aucune entrée encore. Android : Partager → PEM Workshop (PWA installée). iPhone : utilisez le formulaire d’import ci-dessous.',

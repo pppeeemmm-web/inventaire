@@ -12,6 +12,8 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 - Was TODO §6 « The capture box on the iPhone »: double tap and Back Tap open the box (Pem 29/11).
 - One shared `#` / `@` text box and link display across the Journal, every work thumbnail opens its preview, enforced by `principles:check` (`8f0c960`); the Laboratoire « Essai » box, Broadcast and Triage thumbnails, ☰ search duplicate-day rows (`73b6566`). Proved on the copy (`ef980f0`). Pem: « it should be the case everywhere … automatically ».
 - The Journal re-reads the days on screen after 20 s away (`1218de2`); phone Œuvres « Sélectionner » beside list / grid, grid long press stays the big picture (`a5ba4d1`, Pem « your call »); release named 3.5 (Pem « you choose »).
+- Checked by Pem on the phone: « Placer sur un autre jour » (« fine »), « Remettre » after a photo removal (« ok »). The French scan ran as PC job 19 with Tesseract, which the PC lists among its engines (read on live 29/11). Was TODO §6 ×3.
+- Public enquiry form: a refused or failed message shows one line under the button (FR + EN), seen with « a@b » on a local page. Orders at 1280 with the panel open: « Papiers » in view (the works cell capped, a long title ends in « … »), measured 656 / 656. The Aide and Réception partage say PEM is in the iPhone share sheet (Pem shared from Photos). Was TODO §1 ×2 and a Now line.
 
 ## 2026-11-29 — Stream colours with filter, step 1 (Pem: « Colour + filter », « Yeah, we do it », « Yes, step 1 »)
 - Scenario and mockup checked by Pem: `docs/design/2026-11-29/StreamColours.md`. A stream is a label on an item of the day's page, worked out from its kind when the page is drawn (`lib/journal/streams.ts`): nothing stored, no SQL, no write.
