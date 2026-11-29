@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useState, useTransition, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { submitDocScanCapture } from '@/app/atelier/capture/actions'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
+import { takePendingCaptureFiles } from '@/lib/pending-capture-files'
 
 type Shot = { id: string; file: File; preview: string }
 
@@ -17,17 +18,26 @@ export function CaptureDocClient() {
   const [title, setTitle] = useState('')
   const [shots, setShots] = useState<Shot[]>([])
 
-  const onFiles = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const list = e.target.files
-    if (!list?.length) return
+  const addFiles = useCallback((files: File[]) => {
     const added: Shot[] = []
-    for (const f of Array.from(list)) {
+    for (const f of files) {
       if (!f.type.startsWith('image/')) continue
       added.push({ id: crypto.randomUUID(), file: f, preview: URL.createObjectURL(f) })
     }
-    setShots((prev) => [...prev, ...added].slice(0, 24))
-    e.target.value = ''
+    if (added.length) setShots((prev) => [...prev, ...added].slice(0, 24))
   }, [])
+
+  const onFiles = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const list = e.target.files
+    if (!list?.length) return
+    addFiles(Array.from(list))
+    e.target.value = ''
+  }, [addFiles])
+
+  // Pictures picked in the phone capture box (📄) arrive with the navigation (lib/pending-capture-files.ts).
+  useEffect(() => {
+    addFiles(takePendingCaptureFiles())
+  }, [addFiles])
 
   const removeShot = (id: string) => {
     setShots((prev) => {

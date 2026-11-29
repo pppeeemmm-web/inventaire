@@ -2,6 +2,12 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Phone capture box: double tap → note · voix · document (Pem « Yes, design it », then « everywhere », « The iPhone's chooser », « Unchanged », « now »)
+- Why it had not become a task: it was filed inside `FlowStreams.notes.md`, parked whole. Split out: [`DoubleTapCapture.md`](./design/2026-11-29/DoubleTapCapture.md) + mockup.
+- Built, a stated exception to the freeze: a double tap on an empty part of any phone screen (`hooks/usePhoneDoubleTap.ts`), or `?capture=1` on the address, opens `CaptureForkBox` above the bar — nothing chosen, no keyboard, no microphone. The line → the writing sheet; 🎙️ → the recorder; 📄 → the phone's chooser, the pictures carried to the document screen (`lib/pending-capture-files.ts`). No SQL, no new record, the bar's « Écrire » unchanged.
+- Proved on the throwaway copy at 375 px: `tests/capture-fork-box.spec.ts`, 4 of 4. Not provable there → TODO §6: the microphone start, the iPhone chooser, the Back Tap.
+- What's new 3.1.126; Aide (team FR + EN); `app/hub/CLAUDE.md`.
+
 ## 2026-11-29 — Three browser writers behind server doors (Pem « GO, build all three », then « Yes, test on copy »)
 - Public enquiry form: `sendEnquiry` (`app/enquiry/actions.ts`) — lengths (name 200, email 320, message 4 000), email shape, known category and both ids checked on the server; same role and policy; the inputs carry the same limits — `bae2fb7`.
 - Production columns: `addActionType` / `deleteActionType` (`app/atelier/works/production-type-actions.ts`), team; a new column goes after the highest position; a column that still holds tasks is refused with their number (the foreign key cascades: live « Cataloguer » 451 rows, « Photographier » 356) — `2df5f44`.

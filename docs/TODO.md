@@ -79,7 +79,7 @@ Catalogue gaps, in build order ([draft with Pem's answers](./design/2026-11-19/C
 - [ ] Step 8: « Volée » as its own status 12 (admin constat → insurance claim with police report).
 
 Flow streams (Pem 2026-11-29: « later », the idea is not clear yet — rethink with Pem before any question or build)
-- [ ] Creative / business / operations timelines overlaid, capture by double tap with forks, the link tree, « web » links → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md).
+- [ ] Creative / business / operations timelines overlaid, the link tree, the triage slider, « web » links → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md).
 
 Public site
 - [ ] Website legal pages, A.2 part 2 ([`LegalPages_A2.notes.md`](./design/2026-11-18/LegalPages_A2.notes.md)): the four pages + footer, needs the C.1 facts (§2). `ANALYTICS_EXCLUDE_VISITOR_IDS` lists browser IDs that all renew on 2027-06-14 — the team should use « Ne pas être compté·e » instead. `CRON_SECRET` must be set on Vercel for the monthly retention cron.
@@ -144,6 +144,7 @@ On hold
 - [ ] Slideshow: full screen + swipe on an iPhone.
 - [ ] Physical printing: one real labels sheet (L7163 image + QR, L7651 QR) with a QR scanned, and a 300 dpi print.
 - [ ] Live site: an old service worker (`sw.js`) never blocks pages.
+- [ ] The capture box on the iPhone: a double tap on an empty part of the screen opens it; 🎙️ starts recording at once; 📄 shows photo · photothèque · fichier; the « Toucher le dos » shortcut pointed at the hub address with `?capture=1` opens it.
 - [ ] A business card captured on the phone end to end: Bureau IA badge → « Lancer sur ce PC » → « Cartes lues » → Save.
 
 ## Rules (not tasks)

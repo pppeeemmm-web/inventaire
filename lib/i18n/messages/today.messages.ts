@@ -27,6 +27,11 @@ export const todayMessages = defineMessages({
   bar_hold_hint: { fr: 'maintenir : {n} choix', en: 'hold: {n} choices' },
   bar_all_choices: { fr: 'Tous les choix — {label}', en: 'All choices — {label}' },
   today_bar_aria: { fr: 'Saisie rapide', en: 'Quick input' },
+  // The capture box (double tap / ?capture=1): CaptureForkBox.
+  fork_box_aria: { fr: 'Capturer : note, voix ou document', en: 'Capture: note, voice or document' },
+  fork_write: { fr: 'Écrire…', en: 'Write…' },
+  fork_voice: { fr: 'Note vocale', en: 'Voice note' },
+  fork_doc: { fr: 'Document : photo, photothèque ou fichier', en: 'Document: photo, library or file' },
   today_doc_document: { fr: 'Document', en: 'Document' },
   today_doc_document_sub: { fr: 'Scan d’une ou plusieurs pages, texte lu plus tard sur le PC', en: 'Scan one or more pages; the text is read later on the PC' },
   today_doc_card: { fr: 'Carte de visite', en: 'Business card' },

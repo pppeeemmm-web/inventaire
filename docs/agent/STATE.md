@@ -98,6 +98,12 @@ Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
 - **Laboratoire network:** design + both SQL files landed on main 29/11 (`TechniqueBook.md`; `laboratoire_network.sql`
   and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
   checks the list), then the screens.
+- **Double tap (29/11, Pem « Yes, design it »):** `design/2026-11-29/DoubleTapCapture.md` + mockup — one box above the
+  phone bar, note · voix · document, nothing chosen on opening; in-app double tap on the Journal and `?capture=1` for
+  the Back Tap. Built on Pem's answers (« everywhere », the iPhone's chooser, « Écrire » unchanged, « now » — a stated
+  freeze exception), 4 of 4 on the copy (`tests/capture-fork-box.spec.ts`). As built the line and 🎙️ open the existing
+  sheets (one more card than the mockup). Pem to try on the iPhone → TODO §6; the Back Tap shortcut needs the address
+  ending in `?capture=1`.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
   `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db

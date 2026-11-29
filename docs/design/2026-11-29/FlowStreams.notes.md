@@ -3,6 +3,10 @@
 Status: **later (Pem 2026-11-29: « later in todo because there seems to be confusion »).** The reading below did not
 match Pem's idea well enough; rethink it with Pem before asking the questions. Nothing built, no SQL.
 
+**The double tap is no longer part of this note** (Pem 2026-11-29: « opening a writing note is stupid, do input box
+choice as described before »): it has its own design, [`DoubleTapCapture.md`](./DoubleTapCapture.md), and needs none
+of what follows. Question 4 and 5 below moved there.
+
 ## 1. Pem's words (as relayed by the lead session on 2026-11-29; the 28/11 original is not in the repository)
 - Three parallel timelines: **creative** (the work, reflection, notes, connections, the book), **business**, and
   **operations** (the system itself). They can be **overlaid** to show the whole life of the activity.

@@ -25,7 +25,7 @@
 | [`design/2026-11-21/BuildingPrinciples.md`](./design/2026-11-21/BuildingPrinciples.md) | **Building principles** — the thirteen rules, the map of homes, phone and desk; read before any plan. Surveys beside it (`Survey_*.md`: museum standards, Journal capture, legacy, contacts, links, Delacroix) | 2026-11-21 |
 | [`design/2026-11-20/MasterPlan.md`](./design/2026-11-20/MasterPlan.md) | **Master plan** — scenario, target structure, the marching order (§5) to the pause; brief, scope interview and system map draft beside it | 2026-11-29 (§5 steps 1–9 built and live; the browser-write debt at 24 in 3 files) |
 | [`design/2026-11-19/CatalogueGaps.notes.md`](./design/2026-11-19/CatalogueGaps.notes.md) | Catalogue gaps, steps 1–8 (MasterPlan §4) | 2026-11-19 |
-| [`design/2026-11-29/`](./design/2026-11-29/) | « c. » dates + the provenance box (design, 12 questions), flow streams (Pem's 28/11 reflection, notes, 10 questions) | 2026-11-29 |
+| [`design/2026-11-29/`](./design/2026-11-29/) | « c. » dates + the provenance box (design, 12 questions), flow streams (Pem's 28/11 reflection, notes, 10 questions), the double tap → the phone capture box with three forks (design + mockup; built) | 2026-11-29 |
 | [`design/2026-11-28/`](./design/2026-11-28/) | This week's designs: review tool, Laboratoire, Équipement, one phone pattern (each note opens with a verified « Now » line) | 2026-11-28 |
 | [`agent/reports/`](./agent/reports/) | Claude's reports for Pem — week-1 system overview + data-quality report (`2026-11-28_system-overview.md`) | 2026-11-28 |
 | [`design/2026-11-18/`](./design/2026-11-18/) | This week's designs: R7b order chain, supply orders, collector share kit (Pem's answers), human What's new, Kaizen Création → Idées, products engine | 2026-11-18 |

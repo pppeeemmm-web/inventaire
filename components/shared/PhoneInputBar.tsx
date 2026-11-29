@@ -8,6 +8,8 @@
 // stack goes. Every choice opens exactly what it opened before. « Tous les choix » (screen reader) opens the old sheet.
 // Écrire opens a writing sheet over the page, saved on the day shown (PhoneNav.notes.md, option A):
 // `?write=1` (empty) or `?write=#1234` (a mention) on the URL, or the PHONE_WRITE_EVENT, open it too.
+// Double tap on an empty part of any phone screen, or `?capture=1` (the Back Tap Shortcut): the capture box with
+// three forks — note · voix · document — nothing chosen when it opens (docs/design/2026-11-29/DoubleTapCapture.md).
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
@@ -19,11 +21,16 @@ import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 import { INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { PHONE_WRITE_EVENT } from '@/lib/phone-write-event'
+import { setPendingCaptureFiles } from '@/lib/pending-capture-files'
+import { usePhoneDoubleTap } from '@/hooks/usePhoneDoubleTap'
 
 const DayWriteSheet = dynamic(() => import('@/components/shared/DayWriteSheet').then((m) => m.DayWriteSheet), { ssr: false })
+const CaptureForkBox = dynamic(() => import('@/components/shared/CaptureForkBox').then((m) => m.CaptureForkBox), { ssr: false })
+
+const DOC_CAPTURE_HREF = '/atelier/capture?mode=doc'
 
 const DOC_CHOICES = [
-  { href: '/atelier/capture?mode=doc', icon: '📄', label: 'today_doc_document', sub: 'today_doc_document_sub' },
+  { href: DOC_CAPTURE_HREF, icon: '📄', label: 'today_doc_document', sub: 'today_doc_document_sub' },
   { href: '/atelier/capture?mode=card', icon: '👤', label: 'today_doc_card', sub: 'today_doc_card_sub' },
   { href: '/atelier/scan', icon: '🔍', label: 'today_doc_qr', sub: 'today_doc_qr_sub' },
 ] as const
@@ -202,7 +209,10 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
   const [sheet, setSheet] = useState<'photo' | 'voice' | 'work' | null>(null)
   /** Écrire sheet: null = closed, else the text it starts with. */
   const [writing, setWriting] = useState<string | null>(null)
+  /** The capture box (double tap / `?capture=1`): three forks, nothing chosen. */
+  const [fork, setFork] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
+  const docRef = useRef<HTMLInputElement>(null)
   // Its height (safe area included) → `--pem-phone-bar-h`: toasts, the selection bar and page padding sit above it.
   const barRef = useRef<HTMLElement>(null)
   useBottomChromeHeight(barRef, '--pem-phone-bar-h')
@@ -218,6 +228,11 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
       url.searchParams.delete('write')
       window.history.replaceState(window.history.state, '', url.toString())
     }
+    if (url.searchParams.get('capture') === '1') {
+      setFork(true)
+      url.searchParams.delete('capture')
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
     // The sheet's code, fetched once the page is idle, so the tap never waits on it.
     const id = window.setTimeout(() => void import('@/components/shared/DayWriteSheet'), 1500)
     return () => {
@@ -225,6 +240,7 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
       window.clearTimeout(id)
     }
   }, [])
+  usePhoneDoubleTap(() => setFork(true), !fork && writing == null && sheet == null)
   // Capture is admin-only: only the session-capture href gets the sheet; anyone else keeps the plain link.
   const workSheet = workHref === SESSION_CAPTURE_HREF
 
@@ -301,6 +317,23 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
           e.target.value = ''
           if (f) onImportAudio(f)
         }} />
+      ) : null}
+
+      {/* The capture box's 📄: the phone's own chooser (photo · library · file), then the document screen with the pictures. */}
+      <input ref={docRef} type="file" accept="image/*" multiple hidden data-testid="fork-doc-input" onChange={(e) => {
+        const files = Array.from(e.target.files ?? [])
+        e.target.value = ''
+        if (!files.length) return
+        setPendingCaptureFiles(files)
+        router.push(DOC_CAPTURE_HREF)
+      }} />
+      {fork ? (
+        <CaptureForkBox
+          onClose={() => setFork(false)}
+          onWrite={() => { setFork(false); setWriting('') }}
+          onVoice={() => { setFork(false); onVoice() }}
+          onDocument={() => { docRef.current?.click(); setFork(false) }}
+        />
       ) : null}
 
       {sheet === 'photo' ? <ChoiceSheet title={t('js_bar_photo')} choices={photoChoices} onClose={() => setSheet(null)} testId="phone-doc-sheet" /> : null}

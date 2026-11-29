@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Double toucher — une boîte, trois voies</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; --rec:#b3392f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --rec:#e0685d; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; }
+  body { font: 15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); min-height:100dvh; touch-action: manipulation; }
+  main { padding: 16px 16px 190px; max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  .hint { margin: 0 0 14px; color: var(--tx3); font-size: 13px; }
+  .day { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin: 18px 0 8px; }
+  .card { background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .card small { display:block; color: var(--tx3); font-size: 12px; margin-bottom: 2px; }
+  .card.new { border-color: var(--ac); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+        background: var(--bg1); border-top: 1px solid var(--bd); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); z-index: 2; }
+  nav div { font-size: 12px; min-height: 56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color: var(--tx3); }
+  nav div span { font-size: 18px; }
+  .veil { position: fixed; inset: 0; background: rgba(0,0,0,.18); display: none; z-index: 3; }
+  .veil.on { display: block; }
+  .box { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 4;
+         background: var(--bg1); border: 1px solid var(--bd); border-radius: 16px; padding: 8px;
+         box-shadow: 0 8px 28px rgba(0,0,0,.22); display: none; }
+  .box.on { display: block; }
+  .row { display: flex; align-items: flex-end; gap: 6px; }
+  textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; color: var(--tx);
+             font: inherit; font-size: 16px; padding: 11px 8px; min-height: 44px; max-height: 40dvh; }
+  textarea::placeholder { color: var(--tx3); }
+  .fork { width: 48px; height: 48px; border-radius: 12px; border: 0; background: color-mix(in srgb, var(--ac) 12%, transparent);
+          font-size: 22px; color: var(--tx); flex: none; }
+  .send { height: 48px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--ac); color: #fff; font: inherit; font-weight: 600; flex: none; display: none; }
+  .box.typing .fork { display: none; }
+  .box.typing .send { display: block; }
+  .rec { display: none; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; }
+  .box.recording .row { display: none; }
+  .box.recording .rec { display: flex; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rec); animation: pulse 1s infinite; flex: none; }
+  .dot.paused { animation: none; opacity: .4; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .time { font-variant-numeric: tabular-nums; font-size: 18px; flex: 1; }
+  .rec button { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--bd); background: none; color: var(--tx); font-size: 18px; }
+  .rec button.stop { background: var(--rec); border-color: var(--rec); color: #fff; }
+  .chooser { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; display: none;
+             background: var(--bg1); border: 1px solid var(--bd); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
+  .chooser.on { display: block; }
+  .chooser p { margin: 0; padding: 8px 14px; font-size: 12px; color: var(--tx3); border-bottom: 1px solid var(--bd); }
+  .chooser button { display: block; width: 100%; min-height: 48px; text-align: left; padding: 0 16px; border: 0; border-bottom: 1px solid var(--bd);
+                    background: none; color: var(--tx); font: inherit; }
+  .chooser button:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>Journal — aujourd'hui</h1>
+  <p class="hint">Maquette. Touchez deux fois une partie vide de la page. Rien n'est enregistré.</p>
+  <div class="day">Dimanche 29 novembre</div>
+  <div id="feed">
+    <div class="card"><small>09:12 · note</small>Reprise du grand format, les ombres d'abord.</div>
+    <div class="card"><small>10:40 · vocal · 0:48</small>« Le blanc du fond tient mieux avec le Temperone… »</div>
+    <div class="card"><small>11:05 · œuvre #1189</small>Dimensions ajoutées.</div>
+  </div>
+</main>
+
+<div class="veil" id="veil"></div>
+
+<div class="box" id="box" role="dialog" aria-label="Capturer">
+  <div class="row">
+    <textarea id="line" rows="1" placeholder="Écrire sur aujourd'hui…" aria-label="Écrire sur aujourd'hui"></textarea>
+    <button class="fork" id="mic" aria-label="Enregistrer une note vocale">🎙️</button>
+    <button class="fork" id="doc" aria-label="Ajouter un document">📄</button>
+    <button class="send" id="send">Envoyer</button>
+  </div>
+  <div class="rec">
+    <span class="dot" id="dot"></span>
+    <span class="time" id="time">0:00</span>
+    <button id="pause" aria-label="Pause">⏸</button>
+    <button id="stop" class="stop" aria-label="Arrêter et enregistrer">■</button>
+  </div>
+</div>
+
+<div class="chooser" id="chooser" role="dialog" aria-label="Document">
+  <p>Le choix de l'iPhone (maquette)</p>
+  <button data-kind="Photo prise">Prendre une photo</button>
+  <button data-kind="Photo de la photothèque">Photothèque</button>
+  <button data-kind="Fichier">Choisir un fichier</button>
+</div>
+
+<nav aria-hidden="true">
+  <div><span>✍️</span>Écrire</div><div><span>🎙️</span>Vocal</div><div><span>📷</span>Photo</div><div><span>🖼️</span>Œuvre</div>
+</nav>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  const box = $('box'), veil = $('veil'), line = $('line'), chooser = $('chooser'), feed = $('feed')
+  let timer = null, secs = 0, paused = false
+
+  const now = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  function add(kind, text) {
+    const c = document.createElement('div'); c.className = 'card new'
+    const s = document.createElement('small'); s.textContent = now() + ' · ' + kind
+    c.append(s, document.createTextNode(text)); feed.append(c); c.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
+  function open() { box.classList.add('on'); veil.classList.add('on'); grow() }           // no focus: the keyboard stays down
+  function close() {
+    stopTimer(); box.classList.remove('on', 'recording'); chooser.classList.remove('on'); veil.classList.remove('on'); line.blur()
+  }                                                                                        // typed text is kept
+  function grow() { line.style.height = 'auto'; line.style.height = line.scrollHeight + 'px'; box.classList.toggle('typing', line.value.trim() !== '') }
+  function stopTimer() { clearInterval(timer); timer = null }
+  function show() { $('time').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') }
+
+  // Double tap on an empty part of the page (not a card, not while the box is open).
+  let last = { t: 0, x: 0, y: 0 }
+  $('page').addEventListener('pointerup', (e) => {
+    if (e.target.closest('.card')) return
+    const t = Date.now(), near = Math.abs(e.clientX - last.x) < 12 && Math.abs(e.clientY - last.y) < 12
+    if (t - last.t < 300 && near) { open(); last.t = 0 } else last = { t, x: e.clientX, y: e.clientY }
+  })
+  veil.addEventListener('click', close)
+  if (new URLSearchParams(location.search).get('capture') === '1') open()                  // the Back Tap address
+
+  line.addEventListener('input', grow)
+  $('send').addEventListener('click', () => { add('note', line.value.trim()); line.value = ''; close() })
+
+  $('mic').addEventListener('click', () => {
+    box.classList.add('recording'); secs = 0; paused = false; $('dot').classList.remove('paused'); $('pause').textContent = '⏸'; show()
+    timer = setInterval(() => { if (!paused) { secs++; show() } }, 1000)
+  })
+  $('pause').addEventListener('click', () => { paused = !paused; $('dot').classList.toggle('paused', paused); $('pause').textContent = paused ? '▶' : '⏸' })
+  $('stop').addEventListener('click', () => { const d = $('time').textContent; close(); add('vocal · ' + d, 'Note vocale enregistrée sur aujourd’hui.') })
+
+  $('doc').addEventListener('click', () => { box.classList.remove('on'); chooser.classList.add('on') })
+  chooser.addEventListener('click', (e) => {
+    const k = e.target.dataset.kind; if (!k) return
+    close(); add('document', k + ' → l’écran « Document » s’ouvre avec ce fichier.')
+  })
+</script>
+</body>
+</html>
