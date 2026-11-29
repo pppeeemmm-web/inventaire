@@ -35,7 +35,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
   const toggle = async () => {
     const next = !open
     setOpen(next)
-    if (!next || text || !isAdmin || scan.state !== 'read') return
+    if (!next || text || scan.state !== 'read') return
     setBusy(true)
     try {
       const res = await readScanText(scan.id)

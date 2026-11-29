@@ -4,9 +4,9 @@
 // idea, to create an idea, to submit for review … so that I can use that text »). The PC's reading (ai_job kind
 // 'scan', a SUGGESTION) is shown on the scan's card in the stream; « Mettre dans le Journal » makes it a Journal
 // entry through the entry door (`createJournalEntry`) — the home that already has `#` / `@` links, ideas, ✦
-// suggestions and search. Admin only: the Journal is Pem's, and `ai_job` is admin-only by RLS.
+// suggestions and search. Reading the text: any team member. Putting it in the Journal: admin only.
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { createJournalEntry } from './entry-actions'
@@ -62,9 +62,14 @@ async function latestReading(loose: Loose, docId: string) {
 
 /** The text the PC read from one scan, for its card in the stream. */
 export async function readScanText(docId: string): Promise<{ ok: true; scan: ScanText; inJournal: boolean } | { error: 'auth' | 'gone' }> {
-  const a = await admin()
-  if (!a) return { error: 'auth' }
-  const job = await latestReading(a.loose, String(docId))
+  // Any team member reads the text of a scan the Vault shows them: the document is asked with their own rights,
+  // then the reading (admin-only by RLS) with the service client.
+  const supabase = await createClient()
+  const { data: isTeam } = await supabase.rpc('is_team')
+  if (!isTeam) return { error: 'auth' }
+  const { data: doc } = await supabase.from('document').select('id').eq('id', String(docId)).eq('kind', 'scan').maybeSingle()
+  if (!doc) return { error: 'gone' }
+  const job = await latestReading(createServiceClient() as unknown as Loose, String(docId))
   const scan = textOf(job?.result)
   if (!job || !scan) return { error: 'gone' }
   return { ok: true, scan, inJournal: job.decision === 'accepted' }

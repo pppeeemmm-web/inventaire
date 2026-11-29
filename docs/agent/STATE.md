@@ -81,8 +81,8 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   installed vision model, a looping page is marked « not read »), and shows as a card on its day in the Journal
   stream: opens in place, « Mettre dans le Journal » makes one entry whose text takes `#` / `@` links, folds back.
   Proved on the Docker copy (`tests/scan-to-journal.spec.ts`, `scan-pages`, `capture-fork-box`, 9 of 9).
-  **Before the code is live: apply `supabase/sql/ai_job_scan.sql` on live** (Pem said OK; proved on the copy) —
-  without it the phone says the reading could not be requested. Then one real scan end to end with Pem.
+  `supabase/sql/ai_job_scan.sql` is live (29/11, Pem « Yes, both »). Any team member reads a scan's text; putting it
+  in the Journal stays the admin's. Next: one real scan end to end with Pem (phone, PC agent pass, card, Journal).
   Open, Pem to decide: a regular agent pass while the PC is on (Task Scheduler); lighter storage of scans
   (AVIF pages, PDF on request, or delete the image once the text is checked); triple tap (Pem checks the floating ⚑
   first); reload when a new version takes over. Rules from Pem: no model download before telling him; a spec for a

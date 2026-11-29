@@ -42,10 +42,19 @@ test.describe('Scan to Journal @writes', () => {
       expect(docId).not.toBe('')
       expect(psql(`select status || '|' || (payload->>'key' like '%_scan_Scan_flux_%.pdf') from public.ai_job where kind = 'scan' and target_id = '${docId}';`)).toBe('waiting|true')
 
-      // The PC's answer, written by hand; the fake team account is made admin for the reading (the Journal is the admin's).
-      // (The copy guards the admin flag with a trigger; this session steps past it — the throwaway copy only.)
-      psql(`set session_replication_role = replica; update public."Contact" set is_admin = true where auth_user_id = ${TEAM};`)
+      // The PC's answer, written by hand.
       psql(`update public.ai_job set status = 'done', done_at = now(), result = '{"title":"Titre du test","markdown":"# Titre du test\\n\\nPremier paragraphe du test.\\n\\nSecond paragraphe du test.","pages":[{"n":1,"words":9,"failed":null}],"model":"test"}'::jsonb where kind = 'scan' and target_id = '${docId}';`)
+
+      // A team member who is not admin reads the text, but has no « Mettre dans le Journal ».
+      await page.reload()
+      await expect(card).toHaveAttribute('data-state', 'read', { timeout: 45_000 })
+      await card.getByTestId('journal-scan-toggle').click()
+      await expect(card.getByTestId('journal-scan-text').locator('p').first()).toHaveText('Premier paragraphe du test.', { timeout: 30_000 })
+      await expect(card.getByTestId('journal-scan-put')).toHaveCount(0)
+
+      // The fake team account is made admin for the Journal step (the Journal is the admin's).
+      // (The copy guards the admin flag with a trigger; this session steps past it: the throwaway copy only.)
+      psql(`set session_replication_role = replica; update public."Contact" set is_admin = true where auth_user_id = ${TEAM};`)
 
       await page.reload()
       await expect(card).toBeVisible({ timeout: 45_000 })

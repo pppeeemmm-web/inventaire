@@ -10,7 +10,7 @@
 -- installed vision model → result = { title, markdown, text, pages: [{ n, words, seconds, failed }], model }.
 -- The result is a SUGGESTION: Pem accepts it on Bureau IA (→ a Journal entry through its own door), or rejects it.
 -- Readers of ai_job: Bureau IA (admin, all kinds, now « Scans lus »), the badge, getCardSuggestion (card only),
--- Équipement (equipment only). The team queues a scan but does not read it back: the Journal is Pem's.
+-- Équipement (equipment only), the scan card of the Journal stream (state and text, any team member, server side after the team check).
 
 alter table public.ai_job drop constraint if exists ai_job_kind_ck;
 alter table public.ai_job add constraint ai_job_kind_ck

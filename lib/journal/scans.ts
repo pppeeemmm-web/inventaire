@@ -1,8 +1,8 @@
 // Document scans on the day they were made (Pem 2026-11-29: « a scan must be mentioned in the journal stream … linked
 // to opening and reading the document, even on the phone »). Read only, no new store: the scan is the Vault `document`
 // (kind « scan ») the phone's Document screen filed; its text is the PC agent's reading in `ai_job` (kind 'scan',
-// target_id = the document id — admin only by RLS: a team member sees the scan and its PDF, not the text).
-import type { createClient } from '@/lib/supabase/server'
+// target_id = the document id — admin only by RLS, read for the team after the team check).
+import { createServiceClient, type createClient } from '@/lib/supabase/server'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -38,7 +38,10 @@ export async function readScansByDay(supabase: Supabase, winFrom: string, winTo:
     .limit(200)
   if (error || !docs?.length) return out
   const ids = docs.map((d) => String(d.id))
-  const loose = supabase as unknown as { from: (t: string) => any }
+  // `ai_job` is admin-only by RLS; a team member reads the state of the scans the Vault already shows them (the ids
+  // above came through their own rights) with the service client, after the team check.
+  const { data: isTeam } = await supabase.rpc('is_team')
+  const loose = (isTeam ? createServiceClient() : supabase) as unknown as { from: (t: string) => any }
   const { data: jobs } = await loose
     .from('ai_job')
     .select('target_id, status, decision, created_at, pages:result->pages')
