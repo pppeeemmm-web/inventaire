@@ -12,6 +12,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - Two side sessions follow Pem's input tests (note + double tap; voice + inspiration photo) — Pem « you are the lead ».
 - Share → today's page, no waiting list (Pem « GO »; « anytime I have an input, it goes into the journal »); the
   single-photo jump to « new work » removed (Pem « OK »). Pushed and deployed `eedc5bd` (Pem « Push »).
+- Test inputs deleted on live (Pem « I want the test inputs removed from the stream »): entries 80, 81, 84–94, their 2
+  links and search nodes, 5 test voice notes, 2 test photos (files to R2 recycle/2026-11-29/), one transaction past the
+  no-delete guards (session_replication_role replica, these rows only). Earlier, by the stream session on Pem's order:
+  82, 83, 71 and the idea « test ».
 - Review of TODO / STATE / rules / architecture / MasterPlan (Pem): four side-session landings had skipped the flow
   review — run after, bugs fixed (`98cfb9b`); TODO → DONE caught up. Team inputs SQL both live (Pem « Yes », « Yes, apply
   both »); stream by day only, month / year bands refused (Pem « Yes, days only »); entry 82 deleted on Pem's order.
