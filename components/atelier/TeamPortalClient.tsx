@@ -814,7 +814,7 @@ export function TeamPortalClient({
   const [tab,            setTab]          = useState<Tab>('overview')
   const [reminderCount,  setReminderCount] = useState(initialReminderUnread)
   const [teamActivityCount, setTeamActivityCount] = useState(0)
-  const [kaizenUnseen, setKaizenUnseen] = useState({ creation: 0, ops: 0 })
+  const [kaizenUnseen, setKaizenUnseen] = useState({ creation: 0, ops: 0, appOpen: 0 })
   // Work under way (Pem 2026-11-18): orders, production, pipeline, events, shipments — refreshed on tab change.
   const [underway, setUnderway] = useState<SidebarCounts>({ orders: 0, production: 0, pipeline: 0, events: 0, logistics: 0 })
   // Bureau IA (admin): what waits for the PC's AI — voice notes, index, queued jobs, cards to check (Pem 2026-11-19).
@@ -848,6 +848,7 @@ export function TeamPortalClient({
         setKaizenUnseen({
           creation: tab === 'kaizen' ? 0 : r.creation,
           ops: tab === 'kaizen-ops' ? 0 : r.ops,
+          appOpen: r.appOpen,
         })
       }).catch(() => { /* badges stay as they were */ })
       void afterForeground().then(() => openReadOr(shellOpenKey.sidebar, () => getSidebarCounts())).then((r) => {
@@ -1204,7 +1205,8 @@ export function TeamPortalClient({
       ['stock',         t('tab_stock')],
       ['notes',         t('tab_notes')],
       ['journal',       t('tab_journal'), teamActivityCount > 0 ? teamActivityCount : undefined],
-      ['kaizen-ops',    t('kaizen_group_ops'), kaizenUnseen.ops > 0 ? kaizenUnseen.ops : undefined],
+      // Open ⚑ App reports (Pem 2026-11-29: « numbers beside the section if you have tasks pending »), not « new by others ».
+      ['kaizen-ops',    t('kaizen_group_ops'), kaizenUnseen.appOpen > 0 ? kaizenUnseen.appOpen : undefined],
       ['system',        t('tab_system')],
       ['aide',          t('aide_tab')],
       ['ai',            t('ai_tab'), isAdmin && aiWaiting > 0 ? aiWaiting : undefined],

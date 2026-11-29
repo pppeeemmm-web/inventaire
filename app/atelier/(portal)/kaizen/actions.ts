@@ -298,7 +298,10 @@ export async function removeKaizenScreenshot(id: number, key: string): Promise<{
 // ── Badges (like the Audit count): entries others added since I last opened each scope ──
 
 /** Per scope: count of entries by others newer than my `kaizen_seen`. No row yet = start now (no flood). */
-export async function kaizenUnseenCounts(): Promise<Record<KaizenScope, number> | KaizenErr> {
+/** `appOpen`: ⚑ App reports not yet verified — the number beside « Opérations & Stratégie » (Pem 2026-11-29). */
+export type KaizenBadgeCounts = Record<KaizenScope, number> & { appOpen: number }
+
+export async function kaizenUnseenCounts(): Promise<KaizenBadgeCounts | KaizenErr> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -313,7 +316,7 @@ export async function kaizenUnseenCounts(): Promise<Record<KaizenScope, number> 
     await supabase.from('kaizen_seen').upsert(missing.map((scope) => ({ user_id: user.id, scope, seen_at: now })))
     for (const s of missing) since[s] = now
   }
-  const [c, o] = await Promise.all([
+  const [c, o, a] = await Promise.all([
     supabase
       .from('kaizen_item')
       .select('id', { count: 'exact', head: true })
@@ -326,8 +329,10 @@ export async function kaizenUnseenCounts(): Promise<Record<KaizenScope, number> 
       .or('section.is.null,section.neq.creation')
       .neq('author_id', user.id)
       .gt('created_at', since.ops!),
+    // Open = not verified, the same rule as the App pill's count (Kaizen.tsx `isClosed`).
+    supabase.from('kaizen_item').select('id', { count: 'exact', head: true }).eq('section', 'app').is('verified_at', null),
   ])
-  return { creation: c.count ?? 0, ops: o.count ?? 0 }
+  return { creation: c.count ?? 0, ops: o.count ?? 0, appOpen: a.count ?? 0 }
 }
 
 /** Opening a scope marks it seen; returns the previous time so the list can flag what is new. */

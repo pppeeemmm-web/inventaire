@@ -17,6 +17,7 @@ export const reviewMessages = defineMessages({
   review_point_hint: { fr: 'Cliquez l’élément dans la page (Échap pour annuler).', en: 'Click the element in the page (Esc to cancel).' },
   review_point_clear: { fr: 'Retirer l’élément montré', en: 'Remove the pointed element' },
   review_shot_fmt: { fr: 'Capture ({n}/{max})', en: 'Screenshot ({n}/{max})' },
+  review_paste_hint_phone: { fr: 'Ou copiez une capture, puis appui long dans le texte › Coller.', en: 'Or copy a screenshot, then long-press in the text › Paste.' },
   review_paste_hint: { fr: '📷 : Chrome demande quel onglet — choisissez celui de l’app. Ou collez une capture (Win+Maj+S puis Ctrl+V) ou glissez une image ici.', en: '📷: Chrome asks which tab — pick the app’s tab. Or paste a screenshot (Win+Shift+S then Ctrl+V) or drop an image here.' },
   review_shot_failed: { fr: 'Capture refusée ou impossible.', en: 'Screenshot refused or not possible.' },
   review_attach_fmt: { fr: 'Joindre une capture ({n}/{max})', en: 'Attach a screenshot ({n}/{max})' },

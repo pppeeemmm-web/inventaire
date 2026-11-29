@@ -106,7 +106,8 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
 
   const pending = useMemo(() => items.filter((i) => i.section == null), [items])
   const raw = parseView(searchParams.get('view'))
-  const opsDefault: View = pending.length > 0 && isAdmin ? 'review' : 'website'
+  // Opens on App, the ⚑ reports (Pem 2026-11-29: « the one we use the most »); « À valider » keeps its count on its pill.
+  const opsDefault: View = 'app'
   const view: View =
     scope === 'creation'
       ? 'creation'

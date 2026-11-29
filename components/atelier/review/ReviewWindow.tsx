@@ -238,7 +238,6 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   const attachRef = useRef(attach)
   attachRef.current = attach
   useEffect(() => {
-    if (phone) return
     const doc = rootRef.current?.ownerDocument
     if (!doc) return
     const take = (data: DataTransfer | null, e: Event) => {
@@ -246,6 +245,13 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
       if (e.defaultPrevented || (!inPip && !(e.target instanceof Node && rootRef.current?.contains(e.target)))) return
       const dt = new DataTransfer()
       for (const f of Array.from(data?.files ?? [])) if (f.type.startsWith('image/')) dt.items.add(f)
+      // Some browsers (iOS Safari) hand a pasted image only as a clipboard item, not in `files`.
+      if (!dt.files.length) {
+        for (const it of Array.from(data?.items ?? [])) {
+          const f = it.kind === 'file' && it.type.startsWith('image/') ? it.getAsFile() : null
+          if (f) dt.items.add(f)
+        }
+      }
       if (!dt.files.length) return
       e.preventDefault()
       setKind('bug')
@@ -257,6 +263,8 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     }
     const onDrop = (e: DragEvent) => take(e.dataTransfer, e)
     doc.addEventListener('paste', onPaste)
+    // Phone: paste only (copy a screenshot, long-press in the text, Coller — Pem 2026-11-29); no drag and drop there.
+    if (phone) return () => doc.removeEventListener('paste', onPaste)
     doc.addEventListener('dragover', onOver)
     doc.addEventListener('drop', onDrop)
     return () => {
@@ -361,7 +369,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
           </>
         ) : null}
       </div>
-      {kind === 'bug' && !phone ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{t('review_paste_hint')}</p> : null}
+      {kind === 'bug' ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{t(phone ? 'review_paste_hint_phone' : 'review_paste_hint')}</p> : null}
       {pointing ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--rust)' }}>{t('review_point_hint')}</p> : null}
       {kind === 'bug' && pointed ? (
         <div className="t-mono-sm" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--tx2)' }}>
