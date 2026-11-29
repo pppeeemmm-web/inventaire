@@ -6,6 +6,27 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.123 (2026-11-29) — before the freeze: MasterPlan §5 steps 7, 8, 9 + inline titles.
+  wn_receipts_book_t: { fr: 'Livre des recettes', en: 'Receipts book' },
+  wn_receipts_book_d: {
+    fr: 'Revenus & dépenses → Livre des recettes : chaque paiement reçu à sa date, les remboursements en négatif, un total par mois et pour l’année. Export CSV et PDF pour la déclaration micro-BNC.',
+    en: 'Revenue & expenses → Receipts book: every payment received on its day, refunds as negatives, a total per month and for the year. CSV and PDF export for the micro-BNC return.',
+  },
+  wn_record_post_t: { fr: '« + Publication » : noter un post Instagram', en: '« + Post »: record an Instagram post' },
+  wn_record_post_d: {
+    fr: '« + Publication » : notez un post Instagram déjà publié. Collez son lien, cochez les œuvres (celle de la fiche est déjà cochée), la date. Chaque œuvre garde la ligne « Publié sur Instagram — lien » dans sa fiche, et Diffusion la montre « à la main ».',
+    en: '« + Post »: record an Instagram post already published. Paste its link, tick the works (the card’s work is already ticked), the date. Each work keeps the line « Posted on Instagram — link » on its card, and Diffusion shows it « by hand ».',
+  },
+  wn_inline_title_t: { fr: 'Titres modifiables dans la liste', en: 'Titles editable in the list' },
+  wn_inline_title_d: {
+    fr: 'Œuvres, sur l’ordinateur : cliquez un titre dans la liste pour le changer. Entrée enregistre et ouvre le titre suivant, Tab passe à la ligne suivante tant que rien n’est tapé, Échap annule. Pour l’équipe, le changement part en proposition à Pem.',
+    en: 'Works, on the computer: click a title in the list to change it. Enter saves and opens the next title, Tab moves to the next row while nothing is typed, Esc cancels. For the team, the change goes to Pem as a proposal.',
+  },
+  wn_tab_usage_t: { fr: 'Onglets — 30 jours', en: 'Tabs — 30 days' },
+  wn_tab_usage_d: {
+    fr: 'Vue d’ensemble : une carte compte, pour chaque onglet, les jours où il a été ouvert et le nombre d’ouvertures sur 30 jours (toute l’équipe ; le téléphone /hub compte comme Journal). C’est la base de la liste « à retirer » de janvier.',
+    en: 'Overview: a card counts, for each tab, the days it was opened and the number of opens over 30 days (the whole team; the phone /hub counts as Journal). It is the basis for January’s « to remove » list.',
+  },
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
   wn_production_phone_t: { fr: 'Production sur le téléphone', en: 'Production on the phone' },
   wn_production_phone_d: {

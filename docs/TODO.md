@@ -8,7 +8,7 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
-- Journal: `journal_entry_mine_tighten.sql` (written, not applied, waits for Pem's OK) — the helper behind « an author reads Pem's correction of their private entry » lets a team account read who wrote any entry id; the tighter one answers only « did I write it? ».
+- **Freeze (MasterPlan §5):** steps 4, 5, 7, 8, 9 are committed locally, not pushed (Pem's word pushes). From then on, no new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md).
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -22,11 +22,14 @@ Small fixes
 - [ ] Order list at 1280 with the panel open: check the « Papiers » header now fits (the header no longer wraps).
 
 Checks
+- [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem
 
+- [ ] **Onglets — 30 jours:** its first 11 opens are test opens from localhost, counted before the dev skip: delete them, or keep them.
+- [ ] **A second Instagram post of the same work:** a work holds one post per platform (live key work × platform, Make's three routes rely on it); allowing more means dropping that key and changing Make's routes — SQL, your own OK.
 - [ ] **Lawyer / accountant:** [`LEGAL_POLICY.md`](./LEGAL_POLICY.md), [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md), [`POLICY_NOTES.md`](./POLICY_NOTES.md), the order papers ([`R7_Papers_Wording.md`](./design/2026-11-17/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
 - [ ] **Your look (desk):** R4 (Chronologie — the name stays —, map « Création », thumbnails), R6 (Studio → Expositions: enter one past show).
 - [ ] **Site module:** fill email, phone and Instagram.

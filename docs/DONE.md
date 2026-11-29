@@ -2,6 +2,18 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Before the freeze: MasterPlan §5 steps 4, 5, 7, 8, 9 (the lead; 8 and 9 in side sessions)
+
+Plan [`FreezeSteps.md`](./design/2026-11-29/FreezeSteps.md), Pem « GO, both SQL OK ». Committed locally, not pushed. Closed:
+- Step 4 — the checks that hold principles 2 and 6: `principles:check` (built earlier, `a872cf6` / `938d44c`) now also counts the typed helpers `fromX(sb).insert/update/delete` (PipelineProcessModal's 8 old writes listed) and refuses a debt file that grew against `origin/main` unless the base source already had that debt; CI fetches full history. Debt: 30 browser writes in 6 files, 69 `revalidatePath('/atelier')` in 20 files — `28009b8`.
+- Step 5 — Journal load time on live `2b9c6eb`, median of 5: desk first day 1.54 s stream vs 2.34 s old screen; phone 390 px 0.92 s vs 0.48 s (old today frame, not the same paint) → JournalDesign §10 — `26bcadb`.
+- Step 7 — usage count per tab: `tab_use` + door `bump_tab_use` (live, day in Paris), each tab opened counted once (phone `/hub` = Journal), deployed app only; Overview admin card « Onglets — 30 jours » (desk + phone) — `f080159`.
+- Step 9 — « + Publication »: an Instagram post recorded by hand on the work card (desk + phone) and in Diffusion; door `record_post` (live); Make's routes unchanged except confirm's queued-only guard — `078b381`.
+- Step 8 — Fiscal « Livre des recettes » (micro-BNC): payments on their day, refunds negative, month / year totals, CSV + PDF, phone; proved on the stress copy (live has 0 payments) — `44b114c`, cap fix `f20d79f`.
+- Inventory inline title editing on the desk list (Pem 2026-11-29) — `ff98bc0`.
+- `oeuvre_location_by_stage` runs as owner (saves of works in a box failed on `place_in_studio`; live, Pem « Yes, apply it ») — `f626df3`.
+- Journal: `journal_entry_mine_tighten.sql` is live (Pem « Yes, apply it », LOG 29/11): the TODO « Now » line and ARCHITECTURE's `_journal_entry_author` were stale, corrected.
+
 ## 2026-11-29 — Data-safety batch, small fixes (Pem « finish the 5 data safety edge cases… », the lead)
 
 Code `a3db63a`; SQL applied live 2026-11-29 on Pem's « Yes, apply all five » (append_process_notes, save_contacts_batch, journal_correction_author_read, cancel_work_order, merge_contacts_stock_stamp — checked live after). Closed:

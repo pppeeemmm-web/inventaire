@@ -179,14 +179,14 @@ Today 2026-11-20 → freeze 2026-12-10 → wind-down 2026-12-17. Three weeks of 
 
 Set after the architecture review of 2026-11-21 ([`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md)). The dates give the spirit — everything built is thought through so it works; they do not shrink a build. Sizes come from reading the code of each build, not from the calendar.
 
-**Progress (verified against live code 2026-11-29, the lead):** 1 — the stale save landed 2026-11-22; the last five
-data-safety items are built and proved on the stress copy, their SQL waits for Pem's OK (TODO « Now ») · 2–3 — the
-Journal design is written (`JournalDesign.md`) and built (5) · 4 — **not built**: no lint rule yet for « no table write
-from a browser file » or « no new whole-Atelier refresh » (only the i18n rules exist in `eslint-rules/`) · 5 — the
-Journal stream is built and is the default on desk and phone; the before / after load time on the live site is not
-recorded · 6 — AI desk « Lancer » proven on Pem's PC (job 17, 2026-11-28) · 7 usage count per tab, 8 receipts book
-export, 9 Instagram « posted » — **not started**. Outside the list, built since: People on one page, Places (phase B),
-editions, QR labels, works in boxes, the « Compléter » pass, the Laboratoire design.
+**Progress (verified against live code 2026-11-29, the lead, before the freeze — committed locally, not pushed):**
+1 — the stale save landed 2026-11-22; the five data-safety items live 2026-11-29 · 2–3 — the Journal design written
+(`JournalDesign.md`) and built · 4 — `principles:check` (no table write from a browser file, no new whole-Atelier
+refresh; debt 30 writes in 6 files / 69 refreshes in 20 files, may only shrink against `origin/main`) blocks in
+`ship.ps1` and CI (`28009b8`) · 5 — the stream is the default; load time measured on live (desk 1.54 s vs 2.34 s,
+`26bcadb`) · 6 — AI desk « Lancer » proven on Pem's PC (job 17, 2026-11-28) · 7 — usage count per tab, Overview card
+« Onglets — 30 jours » (`f080159`) · 8 — receipts book in Fiscal, proved on the stress copy (`44b114c`) · 9 — « +
+Publication » by hand (`078b381`). Next: the freeze — no new feature until the 10 → 17 Dec test week is done.
 
 1. `TODO.md` §1 — the data-safety items, the stale save on the work card first.
 2. The Journal design states the iPhone capture limits as assumptions in its scenario (a Shortcut opens a URL; a second icon may need its own sign-in → a Shortcut icon into the one installed app; recording stops when the page leaves the front; no lock-screen widget relied on; offline queue read in the code). Pem confirms the one real gesture (tap the back twice → the recorder opens on today) on the first working prototype, two minutes, with the thing in hand ([`Survey_JournalCapture.md`](../2026-11-21/Survey_JournalCapture.md) §2; Pem 2026-11-21: no homework before something exists).

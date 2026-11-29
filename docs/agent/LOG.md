@@ -4,6 +4,14 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-29 — before the freeze (MasterPlan §5 steps 4, 5, 7, 8, 9)
+- Pem « GO, both SQL OK » on FreezeSteps.md; then « you're gonna build 8 and 9 parallel » (relayed by the main session): 8 and 9 in side sessions, the lead does 4, 5, 7 and lands.
+- `tab_use.sql` proved on a throwaway Postgres, applied live, re-applied with the day in Paris after flow-reviewer (same file, same OK). The bump counts the deployed app only (lead's call: dev / e2e talk to the live database).
+- `record_post.sql` applied live by the record-post session (proved first). Live key work × platform kept (option A, lead's call within the OK); option B (two posts per work) → TODO §2 for Pem.
+- `location_by_stage_definer.sql` (live hotfix, Pem « Yes, apply it », by the main session) committed `f626df3`.
+- Landed: inline titles `ff98bc0`, « + Publication » `078b381`, receipts book `44b114c` (+ cap fix `f20d79f`). Nothing pushed.
+- Journal load time measured on live (read only, Pem's Chrome): desk 1.54 s stream vs 2.34 s old.
+
 ## 2026-11-29
 - Works in boxes landed (`3f5e82e`); `works_in_boxes.sql` live on Pem's « apply works_in_boxes.sql » (checked live by the lead: trigger enabled, rule A in the stage function).
 - « Compléter » pass landed (`d3466ec`, Pem « Land the Compléter pass »): rebase conflicts in SITE_MAP / ARCHITECTURE (QR + editions rows) resolved by the lead.

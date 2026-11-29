@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / provenance and flow-streams designs).
+Last updated: 2026-11-29 (desk, the freeze-steps lead — MasterPlan §5 steps 4, 5, 7, 8, 9 committed locally).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -75,6 +75,12 @@ Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / prove
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Before the freeze (29/11): MasterPlan §5 steps 4, 5, 7, 8, 9 committed locally, NOT pushed** (`28009b8` →
+  `f20d79f`, plus inline titles `ff98bc0` and the box-save SQL fix `f626df3`). `tab_use.sql` and `record_post.sql` live.
+  Push on Pem's word only (`& .\scripts\ship.ps1`). Then the freeze: no new feature until the 10 → 17 Dec test week.
+  Pem to decide: the 11 test opens in `tab_use` (delete or keep); a second Instagram post of one work (SQL, TODO §2).
+  Worktrees `inline-title`, `record-post-dc4f07`, `laboratoire-book-d704b4` (receipts) landed — remove once their dev
+  servers stop (unlink `node_modules`, delete `inline-title/.env.local`). Branch `claude/laboratoire-book-d704b4` (21be6f3) untouched.
 Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
 - **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** `journal_entry_mine_tighten.sql` also live (Pem « Yes, apply it »). Production phone = one stage at a time (`3fcd1d6`).
   Next: the « c. » build (card proposed, its own session), then the provenance box. Flow streams: later (Pem).
