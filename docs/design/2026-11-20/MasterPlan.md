@@ -179,7 +179,7 @@ Today 2026-11-20 → freeze 2026-12-10 → wind-down 2026-12-17. Three weeks of 
 
 Set after the architecture review of 2026-11-21 ([`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md)). The dates give the spirit — everything built is thought through so it works; they do not shrink a build. Sizes come from reading the code of each build, not from the calendar.
 
-**Progress (verified against live code 2026-11-29, the lead, before the freeze — committed locally, not pushed):**
+**Progress (verified against live code 2026-11-29, the lead, before the freeze — pushed to origin/main `fe9bb63`):**
 1 — the stale save landed 2026-11-22; the five data-safety items live 2026-11-29 · 2–3 — the Journal design written
 (`JournalDesign.md`) and built · 4 — `principles:check` (no table write from a browser file, no new whole-Atelier
 refresh; debt 30 writes in 6 files / 69 refreshes in 20 files, may only shrink against `origin/main`) blocks in
@@ -198,7 +198,7 @@ Publication » by hand (`078b381`). Next: the freeze — no new feature until th
 8. Receipts book export of existing payments (§10); « + Recette » and its kinds (§14.4, §15.1) need a change to `payments` (an order is required today) and come with their own design.
 9. Manual « posted » record for Instagram (§11); catalogue step 1 if time remains.
 
-Design only, before the freeze: People on one page (after `saveContact` is designed), places and storage locations (§1.1 b, §15.2), the gate contract and the `moment` table sketched.
+Design only, before the freeze: People on one page (after `saveContact` is designed), places and storage locations (§1.1 b, §15.2), the gate contract and the `moment` table sketched. **Done (checked 2026-11-29):** People designed (`People.md`) and built on `saveContact`; places and storage built (`Places.md`, §15.2 — the `place` tree, QR labels, works in boxes); the gate contract is §2.2, `moment` is live (people's moments, « Œuvres ajoutées »). The calendar, mail and Instagram gates stay after the pause.
 
 ### 2026-12-10 → 2026-12-17 — tests, fixes, runbook
 

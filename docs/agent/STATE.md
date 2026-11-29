@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk, the freeze-steps lead — MasterPlan §5 steps 4, 5, 7, 8, 9 committed locally).
+Last updated: 2026-11-29 (desk, the lead — before-the-freeze steps pushed, Laboratoire landed, stale lines fixed).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -75,13 +75,13 @@ Last updated: 2026-11-29 (desk, the freeze-steps lead — MasterPlan §5 steps 4
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
-- **Before the freeze (29/11): MasterPlan §5 steps 4, 5, 7, 8, 9 committed locally, NOT pushed** (`28009b8` →
-  `f20d79f`, plus inline titles `ff98bc0` and the box-save SQL fix `f626df3`). `tab_use.sql` and `record_post.sql` live.
-  Push on Pem's word only (`& .\scripts\ship.ps1`). Then the freeze: no new feature until the 10 → 17 Dec test week.
+- **Before the freeze (29/11): MasterPlan §5 steps 1–9 and the design-only line done, pushed to origin/main**
+  (`fe9bb63`; Laboratoire landing `a759229`). `tab_use.sql`, `record_post.sql`, `location_by_stage_definer.sql` live.
+  Now the freeze: no new feature until the 10 → 17 Dec test week (mock year, restore drill, R2 rotation, runbook).
   Pem to decide: the 11 test opens in `tab_use` (delete or keep); a second Instagram post of one work (SQL, TODO §2).
-  Worktrees `inline-title`, `record-post-dc4f07`, `laboratoire-book-d704b4` (receipts) landed — remove once their dev
-  servers stop (unlink `node_modules`, delete `inline-title/.env.local`). Branch `claude/laboratoire-book-d704b4` (21be6f3) untouched.
-Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
+  Landed worktrees removed from git; folders `app-worktrees\inline-title`, `record-post-dc4f07` (`.next` left),
+  `laboratoire-book-d704b4` (empty) and `qr-labels-27ca8b` wait for Pem's hand-delete. Branch `claude/laboratoire-book-d704b4` deleted (was 21be6f3).
+Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
 - **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** `journal_entry_mine_tighten.sql` also live (Pem « Yes, apply it »). Production phone = one stage at a time (`3fcd1d6`).
   Next: the « c. » build (card proposed, its own session), then the provenance box. Flow streams: later (Pem).
 - **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
@@ -90,7 +90,7 @@ Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (loca
 - **Phone 375 px guard (29/11):** 17 / 19 tabs pass; Production (sideways kanban) waits on Pem's call, Fiscal pending. The dev server dies after ~10 compiled pages (webpack « Invalid string length »): run the guard in parts.
 - **Laboratoire network:** design + both SQL files landed on main 29/11 (`TechniqueBook.md`; `laboratoire_network.sql`
   and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
-  checks the list), then the screens. Branch claude/laboratoire-book-d704b4 kept until the push.
+  checks the list), then the screens.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
   Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db
