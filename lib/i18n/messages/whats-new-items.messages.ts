@@ -6,6 +6,12 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.125 (2026-11-29) — Production column manager behind a server door.
+  wn_prod_column_keep_t: { fr: 'Production : une colonne garde ses tâches', en: 'Production: a column keeps its tasks' },
+  wn_prod_column_keep_d: {
+    fr: 'Une colonne du flux qui porte encore des tâches, cochées ou non, ne se supprime plus : un message donne leur nombre et rien n’est effacé.',
+    en: 'A board column that still holds tasks, ticked or not, can no longer be deleted: a message gives their number and nothing is erased.',
+  },
   // 3.1.124 (2026-11-29) — Journal idea changes as one card per session.
   wn_journal_idea_cards_t: { fr: 'Idées : une carte par séance', en: 'Ideas: one card per session' },
   wn_journal_idea_cards_d: {

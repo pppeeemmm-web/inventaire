@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk, the lead — before-the-freeze steps pushed, Laboratoire landed, stale lines fixed).
+Last updated: 2026-11-29 (desk — three browser writers moved behind server doors, `WHERE_WE_STOPPED.md` rewritten).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -75,6 +75,12 @@ Last updated: 2026-11-29 (desk, the lead — before-the-freeze steps pushed, Lab
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
+  through server actions; a column that still holds tasks is refused. Checks pass; no real save tried yet — one save
+  of each on the Docker copy before a push. Left in the tree, not part of this batch: the « API credits » lines in
+  `TODO.md` and `MasterPlan.md` (edited before this session). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
+  `Themes` 12, and 69 whole-Atelier refreshes. Pem to decide (SQL): revoke TRUNCATE (71 tables `authenticated`,
+  5 `anon`), close the direct `inquiry` insert, the column rule in the database → `WHERE_WE_STOPPED.md`.
 - **Before the freeze (29/11): MasterPlan §5 steps 1–9 and the design-only line done, pushed to origin/main**
   (`fe9bb63`; Laboratoire landing `a759229`). `tab_use.sql`, `record_post.sql`, `location_by_stage_definer.sql` live.
   Now the freeze: no new feature until the 10 → 17 Dec test week (mock year, restore drill, R2 rotation, runbook).
