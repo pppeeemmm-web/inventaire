@@ -10,7 +10,7 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
-- Inputs review, open: scenario 9 (correct / move) with Pem; a document scan in French; whether PEM shows in the iPhone's own share sheet (the Aide and the Réception partage page say it does not).
+- Inputs review, open: moving a note to another day, seen on the phone (§6); the « Test » stamp — Pem's answers in, next the SQL proved on the copy and shown before live → [TestStamp](./design/2026-11-29/TestStamp.md); « Retirer le texte » for a photo's text waits for Pem's word; the Aide and the Réception partage page still say PEM is not in the iPhone's share sheet (it is).
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
