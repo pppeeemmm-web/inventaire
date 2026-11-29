@@ -92,7 +92,7 @@ Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
   and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
   checks the list), then the screens.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
-  Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
+  `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db
 esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
   Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.

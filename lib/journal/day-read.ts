@@ -398,6 +398,8 @@ export async function readJournalDays(
         to: r.to_value,
         count: (prev?.count ?? 0) + 1,
         by: r.changed_by,
+        // Each change on its own (Journal idea cards, Pem 2026-11-29): the stream groups an idea's changes by session.
+        changes: [...(prev?.changes ?? []), { at: r.changed_at, to: r.to_value, by: r.changed_by, mine: r.changed_by === userId }],
       })
       perDay.set(day, m)
     }
@@ -408,7 +410,11 @@ export async function readJournalDays(
   for (const c of (contactsRes.data ?? []) as { auth_user_id: string | null; Prénom: string | null; Nom: string | null }[]) {
     if (c.auth_user_id) names[c.auth_user_id] = [c.Prénom, c.Nom].filter(Boolean).join(' ').trim() || '—'
   }
-  for (const d of out.values()) for (const x of d.ideaChanges ?? []) x.by = x.by ? names[x.by] ?? null : null
+  for (const d of out.values())
+    for (const x of d.ideaChanges ?? []) {
+      x.by = x.by ? names[x.by] ?? null : null
+      for (const c of x.changes ?? []) c.by = c.by ? names[c.by] ?? null : null
+    }
 
   const audioKeys = new Map<string, string | null>()
   const voiceLinks = new Map<string, VoiceNoteLinks>()

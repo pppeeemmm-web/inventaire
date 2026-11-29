@@ -103,7 +103,7 @@
 // '3.1.109' (2026-11-27): phone menu — Pipeline tile, « Ventes », « Tout le reste » open; « Tous les champs » ↔ « ← Formulaire court ».
 // '3.1.112' (2026-11-28 eve): review window, phone pattern on five more tabs, « Envoyer au PC », Laboratoire screens.
 // '3.1.113' (2026-11-28 pm): the year pass, phone labels from a fixed list.
-export const WHATS_NEW_RELEASE = '3.1.123'
+export const WHATS_NEW_RELEASE = '3.1.124'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -129,6 +129,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'journal_idea_cards', day: '2026-11-29', spot: 'journal' },
   { id: 'receipts_book', day: '2026-11-29', spot: 'fiscal' },
   { id: 'record_post', day: '2026-11-29', spot: 'broadcast' },
   { id: 'inline_title', day: '2026-11-29', spot: 'inventory' },

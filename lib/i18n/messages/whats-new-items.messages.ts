@@ -6,6 +6,12 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.124 (2026-11-29) — Journal idea changes as one card per session.
+  wn_journal_idea_cards_t: { fr: 'Idées : une carte par séance', en: 'Ideas: one card per session' },
+  wn_journal_idea_cards_d: {
+    fr: 'Dans le fil du Journal, les changements d’idées faits à moins d’une heure d’écart forment une seule carte « Idées », à l’heure du premier : une ligne par idée avec ce qui a changé (plantée en couleur, renommée, texte ×n). Votre nom n’y figure plus, celui d’un membre de l’équipe reste. Toucher la ligne ouvre ses changements heure par heure ; toucher le nom ouvre l’idée.',
+    en: 'In the Journal stream, idea changes made less than an hour apart form one « Ideas » card, at the time of the first: one line per idea with what changed (planted in colour, renamed, text ×n). Your own name is left off; a team member’s stays. Tap the line to see its changes hour by hour; tap the name to open the idea.',
+  },
   // 3.1.123 (2026-11-29) — before the freeze: MasterPlan §5 steps 7, 8, 9 + inline titles.
   wn_receipts_book_t: { fr: 'Livre des recettes', en: 'Receipts book' },
   wn_receipts_book_d: {

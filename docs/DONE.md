@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Journal idea changes as one card per session
+- One « Idées » card per session (changes < 1 h apart), at its first change among the notes; one line per idea with its kinds (« plantée » in colour, renommée / texte quiet, ×n); the reader's own name left off, a team member's kept; tap the line → its changes hour by hour + « Ouvrir l'idée », tap the name → the idea. Desk and phone stream; the old `?stream=0` day screen keeps its rows. Pem's answers 29/11: session (lead's pick), name rule OK, nothing else stands out, at the first change (lead's pick) → [mockup](./design/2026-11-29/JournalIdeaLines.mockup.html). Commit: see git log « feat(journal): idea changes ».
+
 ## 2026-11-29 — Before the freeze: MasterPlan §5 steps 4, 5, 7, 8, 9 (the lead; 8 and 9 in side sessions)
 
 Plan [`FreezeSteps.md`](./design/2026-11-29/FreezeSteps.md), Pem « GO, both SQL OK ». Committed locally, not pushed. Closed:

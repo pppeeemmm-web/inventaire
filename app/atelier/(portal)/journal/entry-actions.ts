@@ -86,6 +86,8 @@ export type JournalDayIdeaChange = {
   to: string | null
   count: number
   by: string | null
+  /** Every change of this kind that day, oldest first: time, its own new value, author's name (null when unknown), the reader's own. */
+  changes?: Array<{ at: string; to?: string | null; by: string | null; mine: boolean }>
 }
 /**
  * A voice note recorded that day (RLS: own notes, or all for admin). A voice note is a Journal entry

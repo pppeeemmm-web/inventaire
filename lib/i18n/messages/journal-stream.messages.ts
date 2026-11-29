@@ -182,4 +182,12 @@ export const journalStreamMessages = defineMessages({
   js_idea_parent: { fr: 'greffée sur une autre idée', en: 'grafted onto another idea' },
   js_idea_trunk: { fr: 'devenue un tronc', en: 'became a trunk' },
   js_idea_times: { fr: '×{n}', en: '×{n}' },
+  js_idea_text_short: { fr: 'texte', en: 'text' },
+  js_ideas_card: { fr: 'Idées', en: 'Ideas' },
+  js_ideas_one: { fr: '1 idée', en: '1 idea' },
+  js_ideas_n: { fr: '{n} idées', en: '{n} ideas' },
+  js_ideas_change_one: { fr: '1 changement', en: '1 change' },
+  js_ideas_change_n: { fr: '{n} changements', en: '{n} changes' },
+  js_ideas_open_changes: { fr: 'Voir les changements de « {title} »', en: 'Show the changes of « {title} »' },
+  js_ideas_open_idea: { fr: 'Ouvrir l’idée →', en: 'Open the idea →' },
 })
