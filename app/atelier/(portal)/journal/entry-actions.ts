@@ -300,6 +300,12 @@ export async function listJournalSourceDays(): Promise<JournalSourceDay[]> {
   return [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day))
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** `journal_entry.client_id` not there yet (phone_outbox.sql not applied): PostgREST schema cache or Postgres itself. */
+function missingClientIdColumn(e: { code?: string; message?: string }): boolean {
+  return e.code === 'PGRST204' || e.code === '42703' || /client_id/.test(e.message ?? '') && /column|schema cache/i.test(e.message ?? '')
+}
+
 export async function createJournalEntry(input: {
   day: string
   kind: string
@@ -311,7 +317,9 @@ export async function createJournalEntry(input: {
   conceptIds?: string[]
   /** Targets picked with `#` / `@` (one shared picker, principle 13): each becomes a link row on the entry. */
   links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>
-}): Promise<{ ok: true; id: number; linkError?: string } | Err> {
+  /** One-time id made by the phone (outbox, lib/mobile/capture-queue.ts): a resend finds the entry already there. */
+  clientId?: string
+}): Promise<{ ok: true; id: number; linkError?: string; already?: true } | Err> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -328,19 +336,36 @@ export async function createJournalEntry(input: {
   const eventOn =
     precision === 'year' ? `${input.day.slice(0, 4)}-01-01` : precision === 'month' ? `${input.day.slice(0, 7)}-01` : input.day
 
-  const { data, error } = await supabase
-    .from('journal_entry')
-    .insert({
-      kind,
-      body,
-      event_on: eventOn,
-      event_precision: precision,
-      author_id: user.id,
-      provenance: input.dictated ? 'voice' : 'typed',
-      verification: input.dictated ? 'unverified' : 'verified',
-    })
-    .select('id')
-    .single()
+  // The phone's one-time id (supabase/sql/phone_outbox.sql, `journal_entry.client_id`): a resend after a lost answer
+  // answers `already` with the entry it wrote the first time — never a second entry, never its links twice.
+  // Until that SQL is live the column is missing: the entry is written without it (no guard, as before).
+  const clientId = input.clientId && UUID_RE.test(input.clientId) ? input.clientId.toLowerCase() : null
+  const loose = supabase as unknown as { from: (t: string) => any }
+  let withClientId = !!clientId
+  if (clientId) {
+    const { data: already, error: lookErr } = await loose.from('journal_entry').select('id').eq('client_id', clientId).maybeSingle()
+    if (lookErr && missingClientIdColumn(lookErr)) withClientId = false
+    else if (already) return { ok: true, id: Number((already as { id: number }).id), already: true }
+  }
+  const row = {
+    kind,
+    body,
+    event_on: eventOn,
+    event_precision: precision,
+    author_id: user.id,
+    provenance: input.dictated ? 'voice' : 'typed',
+    verification: input.dictated ? 'unverified' : 'verified',
+  }
+  const insertRow = (r: Record<string, unknown>) => loose.from('journal_entry').insert(r).select('id').single() as Promise<{ data: { id: number } | null; error: { code?: string; message: string } | null }>
+  let { data, error } = await insertRow(withClientId ? { ...row, client_id: clientId } : row)
+  if (error && withClientId && missingClientIdColumn(error)) ({ data, error } = await insertRow(row))
+  // Two sends of the same one-time id at once: the other one wrote it (RLS may hide it from the lookup) — not an error.
+  if (error && clientId && error.code === '23505') {
+    const { data: other } = await loose.from('journal_entry').select('id').eq('client_id', clientId).maybeSingle()
+    const otherId = Number((other as { id: number } | null)?.id)
+    // Written by the other send, but not readable here: say « already », never an id that is not there.
+    return Number.isInteger(otherId) && otherId > 0 ? { ok: true, id: otherId, already: true } : { error: 'already' }
+  }
   if (error || !data) return { error: error?.message ?? 'insert' }
 
   const works = await worksMentioned(supabase, body)

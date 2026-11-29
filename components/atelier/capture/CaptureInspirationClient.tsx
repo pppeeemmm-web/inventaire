@@ -17,7 +17,7 @@ import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-c
 import { INSPIRATION_MAX_EDGE, INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
 import { doorErrorText } from '@/components/journal/DeskImageCapture'
-import { enqueueCapture, isNetworkFailure, newCaptureId } from '@/lib/mobile/capture-queue'
+import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
 import { listNoteRouteTargets } from '@/app/atelier/(portal)/notes/actions'
 
 export function CaptureInspirationClient() {
@@ -87,10 +87,11 @@ export function CaptureInspirationClient() {
         // Taken now with no network: it keeps today's date when it is sent later (an online pick lands on today,
         // as before; only a capture that waited carries its day).
         await enqueueCapture({ id: clientId, kind: 'photo', fields: { ...fields, taken_at: new Date().toISOString() }, blob: small, blobName: small instanceof File ? small.name : 'photo.jpg', createdAt: file.lastModified || Date.now() })
-        toast.success(t('cq_kept'))
-        leave(t('cq_kept'), '/hub')
+        toast.success(t(outboxHolding() ? 'ob_held_toast' : 'cq_kept'))
+        leave(t(outboxHolding() ? 'ob_held_toast' : 'cq_kept'), '/hub')
       }
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      // No network, or « Garder les envois jusqu'au Wi-Fi » on: straight to the outbox.
+      if (keepCaptureOnPhone()) {
         await keepOnPhone()
         return
       }

@@ -22,6 +22,7 @@ import { getPhoneMenuData, getPhoneMenuFilCount, searchMenuWorks, type MenuWork,
 import { searchInspirationText, searchJournalText, searchScanText, type InspirationTextHit, type JournalTextHit, type ScanTextHit } from '@/app/atelier/search/actions'
 import { useWhatsNewDots } from '@/lib/whats-new-dots'
 import { queueAll } from '@/lib/mobile/scan-queue'
+import { OutboxSwitch } from '@/components/journal/CaptureQueue'
 
 /** Atelier tab key of a menu link (`/atelier/inventory` → `inventory`) — the key What's new dots use. */
 const tabKeyOf = (href: string) => (href.startsWith('/atelier/') ? href.slice('/atelier/'.length).split(/[?/]/)[0] : null)
@@ -408,6 +409,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
               <span aria-hidden="true" style={{ width: 22, textAlign: 'center' }}>⚑</span>{t('review_open')}
             </button>
           ) : null}
+          {/* « Garder les envois jusqu'au Wi-Fi » (PhoneOutbox.md): this phone's outbox switch. */}
+          <OutboxSwitch withHint />
         </div>
 
         <details className="pem-fold" data-testid="phone-menu-rest" open style={{ borderTop: '1px solid var(--bd)' }}>

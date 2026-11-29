@@ -4,6 +4,8 @@
 // the page, saved as a Journal entry of that day — no jump into the Atelier. Same rules as the Journal
 // form (append only; `#1234` in the text links the work). Its own chunk, loaded when Écrire is tapped
 // (PhoneInputBar fetches it after first paint).
+// Outbox (docs/design/2026-11-29/PhoneOutbox.md): no network, or « Garder les envois jusqu'au Wi-Fi » on → the line waits on
+// the phone with its one-time id and its day, and lands on that day whenever it is sent.
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
@@ -12,6 +14,7 @@ import { PemModalOverlay } from '@/components/shared/PemModalOverlay'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
+import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
 
 const KINDS = [
   { id: 'spark', label: 'je_kind_spark' },
@@ -28,6 +31,8 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
   const [pending, startTransition] = useTransition()
   const box = useRef<HTMLTextAreaElement>(null)
   const picker = useLinkPicker(body, setBody)
+  // One-time id for this line: a second tap after a lost answer, or a resend from the outbox, never writes it twice.
+  const [clientId] = useState(newCaptureId)
 
   useEffect(() => {
     // Phone: the keyboard opens with the sheet.
@@ -48,7 +53,31 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       return
     }
     startTransition(async () => {
-      const res = await createJournalEntry({ day, kind, body, links: picker.links })
+      const links = picker.links.map((l) => ({ kind: l.kind, id: l.id }))
+      const keepOnPhone = async () => {
+        try {
+          await enqueueCapture({ id: clientId, kind: 'entry', fields: { day, kind, body, ...(links.length ? { links: JSON.stringify(links) } : {}) }, blob: null, blobName: '', createdAt: Date.now() })
+        // eslint-disable-next-line pem-i18n/no-silent-catch -- shown: the sheet stays open with the text
+        } catch {
+          toast.error(t('vc_err_offline'))
+          return
+        }
+        toast.success(t(outboxHolding() ? 'ob_held_toast' : 'cq_kept'))
+        onClose()
+      }
+      if (keepCaptureOnPhone()) {
+        await keepOnPhone()
+        return
+      }
+      let res: Awaited<ReturnType<typeof createJournalEntry>>
+      try {
+        res = await createJournalEntry({ day, kind, body, links, clientId })
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- network → kept on the phone; otherwise shown
+      } catch (err) {
+        if (isNetworkFailure(err)) await keepOnPhone()
+        else toast.error(t('je_err_fmt').replace('{msg}', err instanceof Error ? err.message : String(err)))
+        return
+      }
       if ('error' in res) {
         toast.error(t('je_err_fmt').replace('{msg}', res.error))
         return

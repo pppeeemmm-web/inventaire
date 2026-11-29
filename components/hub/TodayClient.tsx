@@ -32,7 +32,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
-import { CaptureQueueFlusher } from '@/components/journal/CaptureQueue'
+import { CaptureQueueFlusher, OutboxBar } from '@/components/journal/CaptureQueue'
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { WorkChip as WorkPreviewChip } from '@/components/atelier/WorkChip'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
@@ -154,6 +154,8 @@ export function TodayFrame({ day, today, children, stream = false }: { day: stri
         <Link href="/atelier/journal?days=1" aria-label={t('today_days')} style={{ ...iconLink, fontSize: 18 }}>📅</Link>
       </header>}
 
+      {/* The outbox (PhoneOutbox.md): what waits on the phone, « Envoyer », the hold switch (the stream mounts its own). */}
+      {stream ? null : <div style={{ padding: '0 12px' }}><OutboxBar onSent={() => router.refresh()} /></div>}
       {children}
 
       {/* Captures kept on the phone with no network are sent from here too (the stream mounts its own). */}

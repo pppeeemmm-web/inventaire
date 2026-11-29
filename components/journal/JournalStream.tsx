@@ -29,7 +29,7 @@ import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journa
 import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPanel'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { isNothingHeard, isPlaceholderText, isWaitingTranscript } from '@/lib/journal/nothing-heard'
-import { CaptureQueueFlusher, QueuedCaptureCards } from '@/components/journal/CaptureQueue'
+import { CaptureQueueFlusher, OutboxBar, QueuedCaptureCards } from '@/components/journal/CaptureQueue'
 import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { addJournalLabel, addJournalSuite, moveJournalEntry, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
 import { JOURNAL_LABELS } from '@/lib/journal/labels'
@@ -1471,6 +1471,7 @@ export function JournalStream({
             </button>
             {isToday && !folded.has(d.day) ? (
               <div style={{ padding: narrow ? '0 12px' : 0 }}>
+                <OutboxBar onSent={(days) => void reloadTop(days)} />
                 <QueuedCaptureCards onSent={(days) => void reloadTop(days)} />
               </div>
             ) : null}

@@ -18,7 +18,7 @@ import {
 } from '@/lib/voice/mic-permission'
 import { toast } from '@/lib/ui/toast'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
-import { enqueueCapture, isNetworkFailure, newCaptureId } from '@/lib/mobile/capture-queue'
+import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
 import { PEM_Z_INDEX } from '@/components/shared/BottomStack'
 import { LinkedTextField, useLinkPicker, type LinkPickerHandle } from '@/components/journal/LinkedTextField'
 
@@ -403,11 +403,12 @@ export function VoiceNoteSheet({
       }
       pendingRef.current = null
       setHasPending(false)
-      toast.success(t('cq_kept'))
+      toast.success(t(outboxHolding() ? 'ob_held_toast' : 'cq_kept'))
       onSaved?.({ day: calendarDayInParisFromIso(p.recordedAt.toISOString()) })
       if (!background && gen === genRef.current) onClose()
     }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    // No network, or « Garder les envois jusqu'au Wi-Fi » on: straight to the outbox.
+    if (keepCaptureOnPhone()) {
       await keepOnPhone()
       return
     }
