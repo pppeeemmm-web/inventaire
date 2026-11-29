@@ -41,6 +41,6 @@ until it says so.
 - [ ] Copy: the bon de commande PDF of a numbered copy (certificates and invoice proved).
 - [ ] Copy: one order's copies split across two boxes — each box lists only its own.
 - [ ] Pem: a Pipeline « Vente » of an edition on the iPhone, picking a copy.
-- Your call: delete the dead `ExhibitionDetail.tsx` (nothing uses it).
+- Your call: delete the dead `ExhibitionDetail.tsx` (proved: nothing imports it, typecheck passes without it).
 
 ## Laid aside for later sessions (said « build », not started): `@name` lookup, AI desk web addresses.
