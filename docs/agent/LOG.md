@@ -4,6 +4,22 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-29 evening — big builds batch, release 3.5 (desk)
+- Freeze lifted by Pem's word for this batch: « Test » stamp, « c. » dates, `@name` lookup, phone outbox, editions
+  (copies from every order, numbering across the whole edition), active studios, AI desk web addresses (« Let's go,
+  to build », « fast, go, build, done »). Side sessions: circa-dates, phone-outbox, editions-left, active-studios,
+  test-stamp-ui; `@name` and web addresses after, one at a time (both touch the PC agent). Their SQL goes live only
+  through the lead with Pem's OK.
+- « Test » stamp: a label, the guards let only the door's chosen ids go, `journal_purge_tests` admin only; proved on the
+  copy (18 checks, rolled back) → `supabase/sql/journal_test_stamp.sql`. Pem: team stamps, only Pem deletes; Vault
+  document goes too; switch for everyone.
+- Release named 3.5 (Pem « you choose »); 4.0 kept for R8, which is next week's job (Pem).
+- Reverse pricing parked (Pem): needs gallerists' practice and feedback first; the trap to avoid is raising prices too
+  fast — they cannot come down without looking dated.
+- PC agent regular pass, stream colours step 2, provenance box, Laboratoire network step 3, document scan leftovers,
+  moments view: explained to Pem, his word awaited.
+- Phone Œuvres: « Sélectionner » beside list / grid, long press stays the big picture (Pem « your call »).
+
 ## 2026-11-29 — interview, kaizen watch, research notes in the Hub (desk)
 - Scan reader: Tesseract (OCR) reads and turns the page, the vision model no longer writes scan text (Pem « It
   belongs to the machine to rotate it », « Yes, download », « Yes, fix then commit ») → `design/2026-11-29/ScanReader.md`.
