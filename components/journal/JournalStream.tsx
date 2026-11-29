@@ -358,6 +358,12 @@ export function EntryCard({
         {e.hidden ? <span>· {t('js_hidden')}</span> : null}
         {!e.mine && e.author !== '—' ? <span>· {t('js_by').replace('{name}', e.author)}</span> : null}
       </div>
+      {/* A voice note's subject, as typed (Pem 2026-11-29: « the text should be shown because you input it »), with its links. */}
+      {links?.subject?.trim() ? (
+        <p data-testid={`js-voice-subject-${e.id}`} style={{ margin: '6px 0 2px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
+          <WorkRefText text={links.subject} />
+        </p>
+      ) : null}
       {e.audioKey ? <Audio file={e.audioKey} /> : null}
       {nothing ? (
         <p style={{ ...textStyle, color: 'var(--tx3)', fontSize: 14 }}>{t('js_nothing_heard')}</p>
@@ -516,6 +522,11 @@ function VoiceCard({ v, isAdmin, run, refresh, pending }: { v: JournalDayVoice; 
         <span style={{ color: 'var(--ac)' }}>{t('js_kind_voice')}</span>
         {!v.mine && v.author !== '—' ? <span>· {t('js_by').replace('{name}', v.author)}</span> : null}
       </div>
+      {v.subject?.trim() ? (
+        <p data-testid={`js-voice-subject-v-${v.id}`} style={{ margin: '6px 0 2px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
+          <WorkRefText text={v.subject} />
+        </p>
+      ) : null}
       <Audio file={v.audioKey} />
       {v.transcript?.trim() ? (
         <div style={textStyle}>
