@@ -33,6 +33,8 @@ function tokenAt(value: string, caret: number): Token | null {
   const word = value.slice(start, caret)
   const m = /^([#@])([^\s#@]*)$/.exec(word)
   if (!m) return null
+  // « #équipe » is a word of its own (a voice note for the whole team, app/atelier/team-voice-actions.ts): never a pick.
+  if (m[1] === '#' && /^[ée]quipe$/i.test(m[2])) return null
   return { trigger: m[1] as '#' | '@', word: m[2], start, end: caret }
 }
 

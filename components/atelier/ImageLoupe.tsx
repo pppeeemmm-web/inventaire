@@ -23,6 +23,7 @@ export function ImageLoupe({
   style,
   tapOpens = false,
   caption,
+  hoverOnly = false,
 }: {
   file: string
   alt: string
@@ -31,6 +32,8 @@ export function ImageLoupe({
   tapOpens?: boolean
   /** R4 (Pem 2026-11-17): the picture comes with its caption (`#id` · title · year · technique…). */
   caption?: ReactNode
+  /** Desk hover only, no hold on the phone: thumbnails you drag or tap to pick (Pem 2026-11-29). */
+  hoverOnly?: boolean
 }) {
   const [open, setOpen] = useState<null | { mode: 'hover'; rect: DOMRect } | { mode: 'hold' }>(null)
   const box = useRef<HTMLDivElement | null>(null)
@@ -84,7 +87,7 @@ export function ImageLoupe({
         setOpen((o) => (o?.mode === 'hover' ? null : o))
       }}
       onPointerDown={(e) => {
-        if (e.pointerType === 'mouse' || !own(e)) return
+        if (e.pointerType === 'mouse' || hoverOnly || !own(e)) return
         swallow.current = false
         start.current = { x: e.clientX, y: e.clientY }
         clear()

@@ -1822,7 +1822,7 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                     <div style={{ width: 44, height: 44, background: '#000', overflow: 'hidden', flexShrink: 0, border: '1px solid var(--bd)', position: 'relative' }}>
                       {o.txtImageNameLink ? (
-                        <WorkThumb file={o.txtImageNameLink} size={128} alt="" />
+                        <WorkThumb file={o.txtImageNameLink} size={128} alt="" loupe />
                       ) : (
                         <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--tx3)', fontSize: 8 }}>—</div>
                       )}

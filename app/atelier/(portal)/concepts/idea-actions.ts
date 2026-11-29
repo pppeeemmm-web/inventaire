@@ -11,6 +11,7 @@ import { logError } from '@/lib/error-reporter/server'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { momentLinkedToIdea } from '@/lib/ideas/link-check'
+import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
 import { r2DeleteObject } from '@/lib/r2-s3-object'
 
 type Err = { error: string }
@@ -36,7 +37,14 @@ async function signedIn() {
  * Plants an idea (graine): from a moment (`fromEntryId`, it stays on its day) or with a new moment written on
  * today (`body`, else the title). One database call: idea + moment + link + label Idée, all or nothing.
  */
-export async function plantIdea(input: { title: string; body?: string | null; fromEntryId?: number | null; parentId?: string | null }): Promise<{ ok: true; conceptId: string; entryId: number } | Err> {
+export async function plantIdea(input: {
+  title: string
+  body?: string | null
+  fromEntryId?: number | null
+  parentId?: string | null
+  /** Targets picked with `#` / `@` in the first words: links of the idea's first moment (principle 13). */
+  links?: PickedLink[]
+}): Promise<{ ok: true; conceptId: string; entryId: number; linkError?: string } | Err> {
   const title = (input.title ?? '').trim()
   if (!title) return { error: 'empty' }
   if (input.parentId && !UUID_RE.test(input.parentId)) return { error: 'not_found' }
@@ -54,17 +62,29 @@ export async function plantIdea(input: { title: string; body?: string | null; fr
     return { error: c }
   }
   const res = data as { concept_id: string; entry_id: number }
-  return { ok: true, conceptId: res.concept_id, entryId: Number(res.entry_id) }
+  const entryId = Number(res.entry_id)
+  const linkError = input.links?.length
+    ? entryId > 0
+      ? await insertPickedLinks(supabase, entryId, user.id, input.links, 'ideas.plantIdea')
+      : 'no_entry'
+    : undefined
+  return linkError ? { ok: true, conceptId: res.concept_id, entryId, linkError } : { ok: true, conceptId: res.concept_id, entryId }
 }
 
 /** Writes a moment into an idea: a Journal entry on today, already linked to the idea. */
-export async function writeInIdea(conceptId: string, body: string, dictated = false): Promise<{ ok: true; entryId: number } | Err> {
+export async function writeInIdea(
+  conceptId: string,
+  body: string,
+  dictated = false,
+  /** Targets picked with `#` / `@` in the text (principle 13). */
+  links?: PickedLink[],
+): Promise<{ ok: true; entryId: number; linkError?: string } | Err> {
   if (!UUID_RE.test(conceptId)) return { error: 'not_found' }
-  const res = await createJournalEntry({ day: todayCalendarDayInParis(), kind: 'note', body, dictated, conceptIds: [conceptId] })
+  const res = await createJournalEntry({ day: todayCalendarDayInParis(), kind: 'note', body, dictated, conceptIds: [conceptId], links })
   if ('error' in res) return res
   // The entry is on today; say so in words if its link to the idea did not hold.
   if (!(await momentLinkedToIdea(res.id, conceptId))) return { error: 'link_failed' }
-  return { ok: true, entryId: res.id }
+  return res.linkError ? { ok: true, entryId: res.id, linkError: res.linkError } : { ok: true, entryId: res.id }
 }
 
 async function updateOne(id: string, patch: Record<string, unknown>, what: string): Promise<{ ok: true } | Err> {

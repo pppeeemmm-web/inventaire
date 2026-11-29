@@ -9,6 +9,7 @@
 // « Refroidies » (left alone > 14 days) is folded at the end, read only.
 
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -231,7 +232,7 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
       >
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" width={36} height={36} loading="lazy" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} />
+          <ImageLoupe file={item.image ?? item.work?.thumb ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={thumb} alt="" width={36} height={36} loading="lazy" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} /></ImageLoupe>
         ) : (
           <span style={{ width: 36, height: 36, borderRadius: 4, background: 'var(--bg2)' }} />
         )}

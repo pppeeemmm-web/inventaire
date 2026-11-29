@@ -5,6 +5,8 @@
 // a new entry pointing at the original (append-only, `correctJournalEntry`); readers show it in place.
 // Shared by the desk day page (JournalDayExtras) and the phone day tools (DayTools).
 import { useState, useTransition } from 'react'
+import { LinkedText } from '@/components/journal/LinkedText'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
@@ -40,6 +42,7 @@ export function EntryCorrectAction({
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(entry.body)
+  const picker = useLinkPicker(text, setText)
   const [pending, startTransition] = useTransition()
   // A placeholder is no text to confirm: « rien entendu » can only be written over; a note waiting for
   // the PC transcript offers nothing (confirming it would stop the PC from ever transcribing it).
@@ -79,16 +82,18 @@ export function EntryCorrectAction({
 
   return (
     <div data-testid={`journal-entry-fix-editor-${entry.id}`} style={{ flexBasis: '100%', display: 'grid', gap: 8 }}>
-      <textarea
+      <LinkedTextField
+        multiline
+        picker={picker}
         value={text}
-        onChange={(ev) => setText(ev.target.value)}
+        onValue={setText}
         rows={Math.min(14, Math.max(4, Math.ceil(text.length / 70)))}
         style={{ width: '100%', boxSizing: 'border-box', fontSize: 15, lineHeight: 1.5, padding: 10 }}
         autoFocus
       />
       {entry.pcProposal ? (
         <div data-testid={`journal-entry-proposal-${entry.id}`} style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--tx2)', borderLeft: '2px solid var(--ac)', paddingLeft: 8 }}>
-          <span style={{ color: 'var(--ac)' }}>{t('js_pc_proposes')}</span> « {entry.pcProposal.body} »{' '}
+          <span style={{ color: 'var(--ac)' }}>{t('js_pc_proposes')}</span> « <LinkedText line text={entry.pcProposal.body} /> »{' '}
           <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setText(entry.pcProposal?.body ?? '')} style={{ minHeight: 36 }}>
             {t('js_live_use')}
           </button>
@@ -117,9 +122,13 @@ export function EntryCorrectAction({
         {/* One main action, filled; the others quiet (ghost). */}
         {changed ? (
           <button type="button" className="btn sm" disabled={pending} onClick={() => run(async () => {
-              const res = await correctJournalEntry(entry.id, text)
+              const res = await correctJournalEntry(entry.id, text, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
               // Taking (or rewriting) the PC's proposal settles it: it is not offered again.
               if (!('error' in res) && entry.pcProposal) await setJournalEntryVerified(entry.pcProposal.id, true)
+              if (!('error' in res)) {
+                picker.clear()
+                if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+              }
               return res
             }, t('je_fix_done'))} style={{ minHeight: 44, ...MAIN_ACTION_STYLE }}>
             {t('je_fix_save')}

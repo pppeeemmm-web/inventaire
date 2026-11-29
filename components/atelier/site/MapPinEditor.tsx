@@ -1,4 +1,5 @@
 'use client'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 
 import {
   useEffect, useMemo, useRef, useState, useTransition,
@@ -215,7 +216,7 @@ export function MapPinEditor({ works, panoramaKey, pinSize = 16, collections = [
             >
               {thumb
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={thumb} alt="" draggable={false} style={{ display: 'block', width: '100%', height: 'auto', pointerEvents: 'none' }} />
+                ? <ImageLoupe file={work?.txtImageNameLink ?? ''} alt="" hoverOnly style={{ display: 'block', width: '100%' }}><img src={thumb} alt="" draggable={false} style={{ display: 'block', width: '100%', height: 'auto', pointerEvents: 'none' }} /></ImageLoupe>
                 : <span style={{ display: 'block', width: '100%', aspectRatio: '1', background: 'rgba(255,180,40,0.9)' }} />}
             </button>
           )

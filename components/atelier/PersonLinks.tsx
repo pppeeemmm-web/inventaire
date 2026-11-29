@@ -5,6 +5,7 @@
 // searchLinkTargets (`@` people, `#` works).
 
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -186,7 +187,7 @@ export function PersonLinks({
                         <span style={{ display: 'block', width: TILE, height: TILE, background: 'var(--bg2)', borderRadius: 3, overflow: 'hidden' }}>
                           {src ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={src} alt="" width={TILE} height={TILE} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <ImageLoupe file={l.workImage ?? ''} alt="" style={{ width: '100%', height: '100%' }}><img src={src} alt="" width={TILE} height={TILE} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></ImageLoupe>
                           ) : null}
                         </span>
                         <span className="t-mono-sm" style={{ display: 'block', fontSize: 9, color: 'var(--tx3)' }}>

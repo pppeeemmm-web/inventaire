@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
+import { LinkedText } from '@/components/journal/LinkedText'
 import { thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
 import type { JournalDayMoment } from '@/app/atelier/(portal)/journal/entry-actions'
@@ -21,7 +23,7 @@ export function JournalDayMoments({ moments }: { moments: JournalDayMoment[] | u
             {added.map((w) => (
               <Link key={w.id} href={`/atelier/inventory?work=${w.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, minWidth: 0, color: 'var(--tx3)' }}>
                 {w.thumb ? (
-                  <img src={thumbUrl(w.thumb) ?? undefined} alt="" loading="lazy" style={{ width: 32, height: 32, flexShrink: 0, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} />
+                  <ImageLoupe file={w.thumb} alt="" style={{ display: 'inline-flex', flexShrink: 0 }}><img src={thumbUrl(w.thumb) ?? undefined} alt="" loading="lazy" style={{ width: 32, height: 32, flexShrink: 0, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} /></ImageLoupe>
                 ) : (
                   <span style={{ width: 32, height: 32, flexShrink: 0, borderRadius: 4, background: 'var(--bg2)' }} />
                 )}
@@ -56,11 +58,11 @@ export function JournalDayMoments({ moments }: { moments: JournalDayMoment[] | u
                   ))}
                 </span>
               ) : null}
-              {m.summary ? <span>— {m.summary}</span> : null}
+              {m.summary ? <span>— <LinkedText line text={m.summary} /></span> : null}
               {m.works.map((w) => (
                 <Link key={w.id} href={`/atelier/inventory?work=${w.id}`} title={w.title ?? undefined} style={{ display: 'inline-flex' }}>
                   {w.thumb ? (
-                    <img src={thumbUrl(w.thumb) ?? undefined} alt={w.title ?? ''} loading="lazy" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} />
+                    <ImageLoupe file={w.thumb} alt="" style={{ display: 'inline-flex' }}><img src={thumbUrl(w.thumb) ?? undefined} alt={w.title ?? ''} loading="lazy" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4, background: 'var(--bg2)' }} /></ImageLoupe>
                   ) : (
                     <span style={{ width: 32, height: 32, borderRadius: 4, background: 'var(--bg2)' }} />
                   )}

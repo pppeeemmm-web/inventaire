@@ -5,6 +5,7 @@
 // for the open tab: left = discard (Retirer / Refuser), right = keep (Garder / Valider), 6 s « Annuler ».
 // Items left alone more than 14 days fold into « Refroidies » (read only, never lost).
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -36,7 +37,7 @@ function Thumb({ file, size }: { file: string | null; size: number }) {
   const src = thumbUrl(file)
   const box: CSSProperties = { width: size, height: size, borderRadius: 6, objectFit: 'cover', background: 'var(--bg2)', flex: 'none' }
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" width={size} height={size} loading="lazy" style={box} /> : <span style={{ ...box, display: 'inline-block' }} />
+  return src ? <ImageLoupe file={file ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={src} alt="" width={size} height={size} loading="lazy" style={box} /></ImageLoupe> : <span style={{ ...box, display: 'inline-block' }} />
 }
 
 function changeValue(key: string, value: string | null): string {
@@ -253,7 +254,7 @@ function FilCard({ item, compact = false }: { item: FilItem; compact?: boolean }
 
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" loading="lazy" style={{ maxWidth: '100%', maxHeight: 220, objectFit: 'contain', borderRadius: 6, justifySelf: 'start' }} />
+        <ImageLoupe file={item.image ?? ''} alt="" style={{ justifySelf: 'start', maxWidth: '100%' }}><img src={image} alt="" loading="lazy" style={{ maxWidth: '100%', maxHeight: 220, objectFit: 'contain', borderRadius: 6, justifySelf: 'start' }} /></ImageLoupe>
       ) : null}
 
       {item.order ? (

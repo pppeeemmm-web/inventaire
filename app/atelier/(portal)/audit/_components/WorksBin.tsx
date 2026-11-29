@@ -100,7 +100,7 @@ export function WorksBin() {
               style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', padding: '8px 16px', borderBottom: '1px solid var(--bg2)' }}
             >
               <div style={{ width: 48, height: 48, flex: '0 0 48px', borderRadius: 4, overflow: 'hidden', background: 'var(--bg2)' }}>
-                {w.image ? <WorkThumb file={w.image} alt={w.title ?? `#${w.id}`} size={128} displaySize="48px" /> : <MissingThumb id={w.id} />}
+                {w.image ? <WorkThumb file={w.image} alt={w.title ?? `#${w.id}`} size={128} displaySize="48px" loupe /> : <MissingThumb id={w.id} />}
               </div>
               <div style={{ flex: '1 1 180px', minWidth: 0 }}>
                 <div style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

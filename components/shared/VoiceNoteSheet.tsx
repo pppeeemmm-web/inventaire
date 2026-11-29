@@ -20,6 +20,7 @@ import { toast } from '@/lib/ui/toast'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { enqueueCapture, isNetworkFailure, newCaptureId } from '@/lib/mobile/capture-queue'
 import { PEM_Z_INDEX } from '@/components/shared/BottomStack'
+import { LinkedTextField, useLinkPicker, type LinkPickerHandle } from '@/components/journal/LinkedTextField'
 
 /**
  * Ring B — voice note (Verb 2). Record first (Pem 2026-11-14): opening the sheet starts the
@@ -229,6 +230,23 @@ export function VoiceNoteSheet({
   const [saved, setSaved] = useState<SavedNote | null>(null)
   const [details, setDetails] = useState<Details>(() => emptyDetails(defaultWork))
   const [baseline, setBaseline] = useState<Details>(() => emptyDetails(defaultWork))
+  // `#` a work or an idea, `@` a person in the subject (principle 13, Pem 2026-11-29: « a little preview will show it »).
+  const subjectPicker = useLinkPicker(details.subject, (v) => setDetails((d) => ({ ...d, subject: v })))
+  // The words box too (typed corrections of what was heard): its picks go to the same Journal entry.
+  const textPicker = useLinkPicker(details.transcript, (v) => setDetails((d) => ({ ...d, transcript: v })))
+  const pickedRef = useRef([...subjectPicker.links, ...textPicker.links])
+  pickedRef.current = [...subjectPicker.links, ...textPicker.links]
+  const clearPickedRef = useRef(() => {})
+  clearPickedRef.current = () => {
+    subjectPicker.clear()
+    textPicker.clear()
+  }
+  /** The picked targets ride with the save (`links`, JSON); the door writes the real link rows. */
+  const withLinks = useCallback((fd: FormData): FormData => {
+    const picked = pickedRef.current
+    if (picked.length) fd.append('links', JSON.stringify(picked.map((l) => ({ kind: l.kind, id: l.id }))))
+    return fd
+  }, [])
   const [detailsSaving, setDetailsSaving] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [confirmLose, setConfirmLose] = useState(false)
@@ -508,6 +526,7 @@ export function VoiceNoteSheet({
     sizeStopRef.current = false
     const fresh = emptyDetails(defaultWork)
     setDetails(fresh)
+    clearPickedRef.current()
     setBaseline(fresh)
     setPhase('starting')
     setPermHint(false)
@@ -746,17 +765,19 @@ export function VoiceNoteSheet({
 
   const saveDetails = useCallback(async (): Promise<boolean> => {
     if (!saved) return true
-    if (JSON.stringify(detailsRef.current) === JSON.stringify(baseline)) return true
+    if (JSON.stringify(detailsRef.current) === JSON.stringify(baseline) && !pickedRef.current.length) return true
     if (dictStopRef.current) stopDictation()
     const d = detailsRef.current
     setDetailsSaving(true)
     try {
-      const res = await updateVoiceNoteDetails(saved.id, detailsFormData(d, t(nextActionLabelKey(d.nextAction))))
+      const res = await updateVoiceNoteDetails(saved.id, withLinks(detailsFormData(d, t(nextActionLabelKey(d.nextAction)))))
       if ('error' in res) {
         toast.error(res.error === 'auth' ? t('login_restricted') : t('vc_details_failed'))
         return false
       }
       if (res.followUpOk === false) toast.error(t('voice_follow_up_save_failed'))
+      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      clearPickedRef.current()
       setBaseline({ ...d, nextAction: 'none' })
       setDetails((cur) => ({ ...cur, nextAction: 'none' }))
       toast.success(t('vc_details_saved'))
@@ -768,7 +789,7 @@ export function VoiceNoteSheet({
     } finally {
       setDetailsSaving(false)
     }
-  }, [baseline, onSaved, saved, stopDictation, t])
+  }, [baseline, onSaved, saved, stopDictation, t, withLinks])
 
   const saveTextNote = useCallback(async (): Promise<boolean> => {
     if (dictStopRef.current) stopDictation()
@@ -780,7 +801,7 @@ export function VoiceNoteSheet({
     }
     setDetailsSaving(true)
     try {
-      const fd = detailsFormData(d, t(nextActionLabelKey(d.nextAction)))
+      const fd = withLinks(detailsFormData(d, t(nextActionLabelKey(d.nextAction))))
       // Typed instead of spoken (mic blocked) inside an idea: the note still goes into the idea.
       if (conceptRef.current) fd.append('concept_id', conceptRef.current)
       const res = await createVoiceNote(fd)
@@ -789,6 +810,8 @@ export function VoiceNoteSheet({
         return false
       }
       if (res.followUpOk === false) toast.error(t('voice_follow_up_save_failed'))
+      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      clearPickedRef.current()
       try {
         window.localStorage.removeItem(DRAFT_KEY)
       } catch {
@@ -807,7 +830,7 @@ export function VoiceNoteSheet({
     } finally {
       setDetailsSaving(false)
     }
-  }, [onSaved, stopDictation, t])
+  }, [onSaved, stopDictation, t, withLinks])
 
   const enterTextMode = useCallback(() => {
     genRef.current++
@@ -1108,6 +1131,8 @@ export function VoiceNoteSheet({
                 setInterim('')
               }}
               oeuvreOptions={oeuvreOptions}
+              picker={subjectPicker}
+              textPicker={textPicker}
             />
           ) : null}
         </div>
@@ -1395,6 +1420,8 @@ function DetailsFields({
   onToggleDictation,
   onTranscriptTyped,
   oeuvreOptions,
+  picker,
+  textPicker,
 }: {
   t: TFn
   heading: string | null
@@ -1406,6 +1433,10 @@ function DetailsFields({
   onToggleDictation: () => void
   onTranscriptTyped: () => void
   oeuvreOptions: { OeuvreID: number; Titre: string | null }[]
+  /** The shared `#` / `@` picker on the subject (owned by the sheet: its links ride with the save). */
+  picker: LinkPickerHandle
+  /** The same picker on the words box. */
+  textPicker: LinkPickerHandle
 }) {
   const set = <K extends keyof Details>(k: K, v: Details[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const chip = (active: boolean) => ({
@@ -1419,23 +1450,29 @@ function DetailsFields({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {heading ? <div className="t-label" style={{ marginBottom: 6 }}>{heading}</div> : null}
       <label className="t-label" style={{ display: 'block', marginBottom: 6 }} htmlFor="voice-note-subject">{t('voice_subject_label')}</label>
-      <input
+      <LinkedTextField
+        picker={picker}
+        lists={false}
         id="voice-note-subject"
         className="input"
         value={details.subject}
-        onChange={(e) => set('subject', e.target.value)}
+        onValue={(v) => set('subject', v)}
         placeholder={t('voice_subject_ph')}
-        style={{ width: '100%', marginBottom: 10, minHeight: 44, fontSize: 16 }}
+        style={{ width: '100%', marginBottom: picker.popover || picker.chips ? 4 : 10, minHeight: 44, fontSize: 16 }}
       />
+      {picker.popover}
+      {picker.chips ? <div style={{ marginBottom: 10 }}>{picker.chips}</div> : null}
 
       <label className="t-label" style={{ display: 'block', marginBottom: 6 }} htmlFor="voice-note-transcript">{t('voice_transcript_label')}</label>
-      <textarea
+      <LinkedTextField
+        multiline
+        picker={textPicker}
         id="voice-note-transcript"
         className="input"
         value={transcriptDisplay}
-        onChange={(e) => {
+        onValue={(v) => {
           onTranscriptTyped()
-          set('transcript', e.target.value)
+          set('transcript', v)
         }}
         placeholder={t('voice_transcript_ph')}
         rows={3}

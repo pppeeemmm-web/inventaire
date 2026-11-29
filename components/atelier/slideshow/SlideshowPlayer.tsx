@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { createPortal } from 'react-dom'
 import { useI18n } from '@/lib/i18n/context'
 import { imageUrl, thumbUrl } from '@/lib/data'
@@ -631,7 +632,7 @@ function SettingsPanel({
                 <div key={id} style={{ flex: '0 0 auto', width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                   {thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={thumb} alt={w?.title ?? ''} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 4, border: '1px solid var(--bd)' }} />
+                    <ImageLoupe file={w?.file ?? ''} alt="" hoverOnly style={{ display: 'inline-flex', flex: 'none' }}><img src={thumb} alt={w?.title ?? ''} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 4, border: '1px solid var(--bd)' }} /></ImageLoupe>
                   ) : (
                     <div style={{ width: 56, height: 56, borderRadius: 4, border: '1px solid var(--bd)' }} />
                   )}

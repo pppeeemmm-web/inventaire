@@ -1467,7 +1467,7 @@ function ImageManager({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
         {sorted.map((img, si) => (
           <div key={img.ImageID} style={{ position: 'relative', aspectRatio: '1', background: 'var(--bg2)', border: '1px solid var(--bd)' }}>
-            <WorkThumb file={img.txtImageNameLink ?? ''} size={256} alt="" />
+            <WorkThumb file={img.txtImageNameLink ?? ''} size={256} alt="" loupe />
             <button type="button" onClick={() => onDelete(img.ImageID)}
               style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, fontSize: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               ✕

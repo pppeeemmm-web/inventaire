@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { saveMoment, type MomentKind } from '@/app/atelier/(portal)/contacts/moment-actions'
-import { useLinkPicker } from '@/components/journal/LinkPicker'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { useI18n } from '@/lib/i18n/context'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
 import { toast } from '@/lib/ui/toast'
@@ -217,19 +217,14 @@ export function MomentSheet({
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={lbl}>{t('mm_summary')}</span>
-          <textarea
+          <LinkedTextField
+            multiline
+            picker={picker}
+            lists={false}
             value={summary}
+            onValue={setSummary}
             rows={5}
             placeholder={t('mm_summary_ph')}
-            onChange={(e) => {
-              setSummary(e.target.value)
-              picker.onChange(e)
-            }}
-            onKeyDown={(e) => {
-              picker.onKeyDown(e)
-            }}
-            onClick={picker.onChange}
-            onKeyUp={picker.onCaret}
             style={{ ...field, width: '100%', resize: 'vertical' }}
           />
         </label>

@@ -6,10 +6,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
-import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
 import { listLinkedVoiceNotes, type LinkedVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import { openReadOr } from '@/lib/atelier/open-reads'
 import { linkedVoiceNotesKey } from '@/lib/atelier/open-read-keys'
+import { LinkedText } from '@/components/journal/LinkedText'
 
 export function LinkedVoiceNotes({
   field,
@@ -79,7 +79,7 @@ export function LinkedVoiceNotes({
             </Link>
             {tx ? (
               <span style={{ display: 'block', color: 'var(--tx2)', lineHeight: 1.4, overflowWrap: 'anywhere' }}>
-                <WorkRefText text={tx.length > 140 ? `${tx.slice(0, 140)}…` : tx} />
+                <LinkedText line text={tx.length > 140 ? `${tx.slice(0, 140)}…` : tx} />
               </span>
             ) : null}
           </div>

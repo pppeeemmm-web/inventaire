@@ -10,8 +10,6 @@
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
-import { EntryText } from '@/components/atelier/journal/EntryText'
-import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
@@ -34,6 +32,8 @@ import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
+import { LinkedText } from '@/components/journal/LinkedText'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import {
   createJournalEntry,
   decideJournalLink,
@@ -103,6 +103,7 @@ export function JournalDayExtras({
   const [data, setData] = useState<Extras | null>(null)
   const [kind, setKind] = useState<Kind>('spark')
   const [body, setBody] = useState('')
+  const picker = useLinkPicker(body, setBody)
   const [conceptId, setConceptId] = useState('')
   /** Voice note whose « Relier » panel is open. */
   const [linkOpen, setLinkOpen] = useState<string | null>(null)
@@ -131,11 +132,13 @@ export function JournalDayExtras({
     }
     startTransition(async () => {
       stopDictation()
-      const res = await createJournalEntry({ day, kind, body, dictated, conceptIds: conceptId ? [conceptId] : [] })
+      const res = await createJournalEntry({ day, kind, body, dictated, conceptIds: conceptId ? [conceptId] : [], links: picker.links.map((l) => ({ kind: l.kind, id: l.id })) })
       if ('error' in res) {
         toast.error(t('je_err_fmt').replace('{msg}', res.error))
         return
       }
+      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      picker.clear()
       setBody('')
       setDictated(false)
       setConceptId('')
@@ -471,7 +474,7 @@ export function JournalDayExtras({
                     id={p.id}
                     caption={p.caption}
                     canEdit={!!data?.isAdmin}
-                    render={(text) => <EntryText text={text} />}
+                    render={(text) => <LinkedText text={text} />}
                     onSaved={() => void load()}
                   />
                 </div>
@@ -536,12 +539,12 @@ export function JournalDayExtras({
                 {v.audioKey && !v.transcript?.trim() ? <span>{t('je_voice_waiting')}</span> : null}
               </div>
               {v.subject?.trim() ? (
-                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><WorkRefText text={v.subject} /></p>
+                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><LinkedText line text={v.subject} /></p>
               ) : null}
               {v.audioKey ? (
                 <audio controls preload="none" src={imageUrl(v.audioKey) ?? undefined} style={{ width: '100%', maxWidth: 480, margin: '2px 0 8px' }} />
               ) : null}
-              {v.transcript?.trim() ? <EntryText text={v.transcript} /> : null}
+              {v.transcript?.trim() ? <LinkedText text={v.transcript} /> : null}
               {linkBlock(v.id, v, { canDelete: v.mine || !!data?.isAdmin, hasEntry: false })}
             </article>
             ) : e ? (
@@ -581,12 +584,12 @@ export function JournalDayExtras({
                 {e.hidden ? <span>{t('je_hidden_label')}</span> : null}
               </div>
               {e.voiceLinks?.subject?.trim() ? (
-                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><WorkRefText text={e.voiceLinks.subject} /></p>
+                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><LinkedText line text={e.voiceLinks.subject} /></p>
               ) : null}
               {e.audioKey ? (
                 <audio controls preload="none" src={imageUrl(e.audioKey) ?? undefined} style={{ width: '100%', maxWidth: 480, margin: '2px 0 8px' }} data-testid={`journal-entry-audio-${e.id}`} />
               ) : null}
-              {isNothingHeard(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_nothing_heard')}</p> : isWaitingTranscript(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_waiting')}</p> : <EntryText text={e.body} />}
+              {isNothingHeard(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_nothing_heard')}</p> : isWaitingTranscript(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_waiting')}</p> : <LinkedText text={e.body} />}
               <CorrectedOriginal original={e.original} />
               {e.concepts.length > 0 ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
@@ -696,7 +699,10 @@ export function JournalDayExtras({
           ) : null}
           <label className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11 }}>
             {t('je_body_label')}
-            <textarea
+            <LinkedTextField
+              multiline
+              picker={picker}
+              lists={false}
               className="input"
               id="journal-entry-body"
               data-testid="journal-entry-body"
@@ -705,10 +711,12 @@ export function JournalDayExtras({
               // Same cap as `createJournalEntry` (MAX_BODY): the box stops there instead of the save cutting the text unseen.
               maxLength={20_000}
               placeholder={t('je_body_placeholder')}
-              onChange={(ev) => setBody(ev.target.value)}
+              onValue={setBody}
               style={{ fontSize: 16, width: '100%', boxSizing: 'border-box' }}
             />
           </label>
+          {picker.popover}
+          {picker.chips}
           {listening ? (
             <p className="t-mono-sm" data-testid="journal-dictation-live" style={{ margin: 0, fontSize: 12, color: 'var(--ac)', overflowWrap: 'anywhere' }}>
               {interim || t('je_dictate_listening')}
@@ -822,7 +830,7 @@ export function JournalDayExtras({
                     WebkitBoxOrient: 'vertical',
                   }}
                 >
-                  <WorkRefText text={k.body} />
+                  <LinkedText line text={k.body} />
                 </p>
               ) : null}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8, alignItems: 'center' }}>

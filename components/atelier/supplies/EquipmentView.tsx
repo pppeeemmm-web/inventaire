@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { toast } from '@/lib/ui/toast'
@@ -514,7 +515,7 @@ export function EquipmentView() {
                   <div style={{ aspectRatio: '1', borderRadius: 6, overflow: 'hidden', background: 'var(--bg1)', border: '1px solid var(--bd)' }}>
                     {w.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- R2 thumb in a grid; no optimizer by design (see thumbUrl)
-                      <img src={thumbUrl(w.image) ?? ''} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                      <ImageLoupe file={w.image} alt="" style={{ width: '100%', height: '100%' }}><img src={thumbUrl(w.image) ?? ''} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></ImageLoupe>
                     ) : null}
                   </div>
                   <span className="t-mono-sm" style={{ fontSize: 11 }}>#{w.id}{deep && w.placeId !== here ? ` · ${byId.get(w.placeId)?.code ?? ''}` : ''}</span>

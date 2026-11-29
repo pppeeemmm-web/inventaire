@@ -13,7 +13,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { untitledLine } from '@/lib/work-preview-cache'
 
 /** The thumbnail alone, with the loupe + caption on it (lists of thumbnails, number shown elsewhere). */
-export function WorkLoupeThumb({ id, image, title, px = 32, style }: { id: number; image?: string | null; title?: string | null; px?: number; style?: CSSProperties }) {
+export function WorkLoupeThumb({ id, image, title, px = 32, style, hoverOnly = false }: { id: number; image?: string | null; title?: string | null; px?: number; style?: CSSProperties; /** Desk hover only (a thumbnail you drag or pick). */ hoverOnly?: boolean }) {
   const known = image !== undefined
   const p = useWorkPreview(id, known)
   const file = known ? image : (p?.image ?? null)
@@ -21,7 +21,7 @@ export function WorkLoupeThumb({ id, image, title, px = 32, style }: { id: numbe
   const box: CSSProperties = { width: px, height: px, borderRadius: 2, flex: 'none', ...style }
   if (!file || !src) return <span aria-hidden style={{ ...box, background: 'var(--bg3)', display: 'inline-block' }} />
   return (
-    <ImageLoupe file={file} alt={title ?? `#${id}`} caption={<WorkCaption id={id} />} style={{ display: 'inline-flex', flex: 'none' }}>
+    <ImageLoupe file={file} alt={title ?? `#${id}`} caption={<WorkCaption id={id} />} hoverOnly={hoverOnly} style={{ display: 'inline-flex', flex: 'none' }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- R2 thumbnail */}
       <img src={src} alt="" width={px} height={px} loading="lazy" style={{ ...box, objectFit: 'cover', display: 'block' }} />
     </ImageLoupe>

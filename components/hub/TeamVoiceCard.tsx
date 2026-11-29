@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { imageUrl } from '@/lib/data'
 import { WHATS_NEW_ITEMS } from '@/lib/whats-new'
 import { getTeamVoiceCard, type TeamVoiceCard as Card } from '@/app/atelier/team-voice-actions'
-import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
+import { LinkedText } from '@/components/journal/LinkedText'
 
 const SEEN_KEY = 'pem_team_voice_seen'
 type ItemCopy = Record<string, { fr: string; en?: string } | undefined>
@@ -68,9 +68,9 @@ export default function TeamVoiceCard() {
       <div className="t-eyebrow" style={{ fontSize: 10, color: 'var(--ac)', marginBottom: 6 }}>
         {t('wn_voice_card_title').replace('{name}', card.author)}
       </div>
-      {card.subject ? <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4 }}><WorkRefText text={card.subject} /></p> : null}
+      {card.subject ? <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4 }}><LinkedText line text={card.subject} /></p> : null}
       <audio controls preload="none" src={imageUrl(card.audioKey) ?? undefined} style={{ width: '100%', margin: '2px 0 8px' }} />
-      {card.transcript ? <p style={{ margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--tx2)' }}>{card.transcript}</p> : null}
+      {card.transcript ? <p style={{ margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--tx2)' }}><LinkedText line text={card.transcript} /></p> : null}
       {copy && highlights.length ? (
         <>
           <div className="t-eyebrow" style={{ fontSize: 10, color: 'var(--tx3)', margin: '4px 0 4px' }}>{t('wn_voice_card_new')}</div>

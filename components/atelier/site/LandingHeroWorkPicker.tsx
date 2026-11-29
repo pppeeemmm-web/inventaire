@@ -300,7 +300,7 @@ export function LandingHeroWorkPicker({ oeuvres, landing, onApply }: Props) {
                           }}
                           data-testid={`landing-hero-image-${row.ImageID}`}
                         >
-                          <WorkThumb file={file} size={176} alt="" />
+                          <WorkThumb file={file} size={176} alt="" loupe="hover" />
                         </button>
                       )
                     })}

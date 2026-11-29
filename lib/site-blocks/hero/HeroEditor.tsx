@@ -1,6 +1,7 @@
 'use client'
 
 import { useI18n } from '@/lib/i18n/context'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import type { BlockEditorProps } from '@/lib/site-blocks/registry'
 import type { HeroFields } from './HeroRenderer'
 import { thumbUrl } from '@/lib/data'
@@ -55,7 +56,7 @@ export default function HeroEditor({ fields, ctx }: BlockEditorProps<HeroFields>
       {previewSrc ? (
         <div className="sb-hero-row">
           <div className="sb-hero-preview">
-            <img src={previewSrc} alt="" />
+            <ImageLoupe file={fields.hero_image_key ?? ''} alt="" style={{ display: 'inline-block' }}><img src={previewSrc} alt="" /></ImageLoupe>
           </div>
           <div className="sb-hero-meta">
             {caption && <span className="sb-hero-caption">{caption}</span>}

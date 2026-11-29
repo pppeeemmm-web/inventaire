@@ -7,6 +7,8 @@
 // Texte in the centre and a rail on the right (`wide`).
 
 import { useCallback, useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
+import { LinkedText } from '@/components/journal/LinkedText'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
@@ -51,6 +53,18 @@ export function IdeaDesk({
   const [failed, setFailed] = useState<string | null>(null)
   const [seg, setSeg] = useState<Seg>('fil')
   const [draft, setDraft] = useState('')
+  // `#` / `@` in a moment written into the idea (principle 13): the links ride with writeInIdea.
+  const picker = useLinkPicker(draft, setDraft)
+  const write = () =>
+    step(async () => {
+      const res = await writeInIdea(id, draft, false, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
+      if (!('error' in res) && res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      return res
+    }, t('it_written')).then((ok) => {
+      if (!ok) return
+      setDraft('')
+      picker.clear()
+    })
   const [text, setText] = useState('')
   const [planting, setPlanting] = useState(false)
   const [grafting, setGrafting] = useState(false)
@@ -131,7 +145,7 @@ export function IdeaDesk({
                   <img src={thumbUrl(e.photo.image_key) ?? undefined} alt={e.photo.caption ?? ''} loading="lazy" style={{ display: 'block', maxWidth: '100%', maxHeight: 240, objectFit: 'contain', borderRadius: 8, background: 'var(--bg3)' }} />
                 </a>
               </ImageLoupe>
-              {e.photo.caption?.trim() ? <p style={{ margin: '4px 0', fontSize: 15, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{e.photo.caption}</p> : null}
+              {e.photo.caption?.trim() ? <p style={{ margin: '4px 0', fontSize: 15, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}><LinkedText line text={e.photo.caption} /></p> : null}
             </div>
           ) : (
           <EntryCard
@@ -167,6 +181,7 @@ export function IdeaDesk({
   ].sort((a, b) => b.at.localeCompare(a.at))
 
   const composer = (
+    <>
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
       {/* 🎤 into the idea (Idées 2026-11-23): the Journal's recorder, aimed here — the note lands on today and in the idea. */}
       <button
@@ -179,12 +194,15 @@ export function IdeaDesk({
       >
         🎤
       </button>
-      <textarea
+      <LinkedTextField
+        multiline
+        picker={picker}
+        lists={false}
         className="input"
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onValue={setDraft}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && draft.trim()) void step(() => writeInIdea(id, draft), t('it_written')).then((ok) => ok && setDraft(''))
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && draft.trim()) void write()
         }}
         rows={wide ? 2 : 2}
         placeholder={t('it_write_placeholder')}
@@ -196,7 +214,7 @@ export function IdeaDesk({
         className="btn sm"
         disabled={busy || !draft.trim()}
         data-testid="idea-write"
-        onClick={() => void step(() => writeInIdea(id, draft), t('it_written')).then((ok) => ok && setDraft(''))}
+        onClick={() => void write()}
         style={{ minHeight: 44, ...(draft.trim() ? MAIN_ACTION_STYLE : {}) }}
       >
         {t('it_write_go')}
@@ -213,6 +231,9 @@ export function IdeaDesk({
         />
       ) : null}
     </div>
+    {picker.popover}
+    {picker.chips}
+    </>
   )
 
   const fil = (

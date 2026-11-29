@@ -1,0 +1,118 @@
+/**
+ * Shared pieces, push-blocking (part of `npm run principles:check`, so ship.ps1 and CI run it).
+ * Pem 2026-11-29: « when you have a function like this … it should be the case everywhere … automatically, there's
+ * no need to go and find something you forgot ». Principle 13 (one way to link).
+ *
+ * Rule C1 — text typed for a Journal-type record goes through THE text box (components/journal/LinkedTextField.tsx,
+ *   `#` / `@` picker): no raw <textarea> in the Journal areas (SCOPE below).
+ * Rule C2 — the picker is used only through that box: no import of components/journal/LinkPicker anywhere else.
+ * Rule C3 — such text is shown through THE display (components/journal/LinkedText.tsx): no <EntryText> /
+ *   <WorkRefText> anywhere else.
+ * Rule C4 — a work's picture shows bigger on hover (desk) / hold (phone) (Pem 2026-11-29): a file that draws an
+ *   <img> / <Image> from thumbUrl() / imageUrl() uses the shared preview (ImageLoupe, WorkLoupeThumb, WorkThumbLabel,
+ *   WorkChip, WorkRef). The public site keeps its own lightbox and is not checked (Pem 29/11).
+ * Rule C5 — <WorkThumb> carries `loupe` (or `loupe="hover"` where it is dragged / picked), unless the file wraps it in
+ *   ImageLoupe itself.
+ *
+ * Exceptions are written, with their reason, in scripts/shared-pieces-allow.json ({ rule: { file: reason } }).
+ * A file listed that no longer breaks the rule is reported so the list shrinks.
+ */
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+
+const root = process.cwd()
+const allowPath = path.join(root, 'scripts', 'shared-pieces-allow.json')
+
+/** Where typed text belongs to a Journal-type record (entries, voice notes, photos, ideas, moments, captures). */
+const SCOPE = [
+  'components/journal/',
+  'components/atelier/journal/',
+  'components/hub/',
+  'components/shared/',
+  'components/atelier/concepts/',
+  'components/atelier/capture/',
+  'components/atelier/MomentSheet.tsx',
+]
+const HOME = {
+  C1: 'components/journal/LinkedTextField.tsx',
+  C2: 'components/journal/LinkedTextField.tsx',
+  C3: 'components/journal/LinkedText.tsx',
+}
+const OWN = new Set([
+  'components/journal/LinkPicker.tsx',
+  'components/atelier/journal/EntryText.tsx',
+  'components/atelier/journal/WorkRefText.tsx',
+  ...Object.values(HOME),
+])
+
+async function walk(dir) {
+  const out = []
+  let entries
+  try {
+    entries = await fs.readdir(path.join(root, dir), { withFileTypes: true })
+  } catch {
+    return out
+  }
+  for (const e of entries) {
+    const rel = `${dir}/${e.name}`
+    if (e.isDirectory()) {
+      if (e.name === 'node_modules' || e.name === '.next') continue
+      out.push(...(await walk(rel)))
+    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.d\.ts$/.test(e.name)) out.push(rel)
+  }
+  return out
+}
+
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+const inScope = (f) => SCOPE.some((s) => (s.endsWith('/') ? f.startsWith(s) : f === s))
+
+const found = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {} }
+const PREVIEW = /\b(ImageLoupe|WorkLoupeThumb|WorkThumbLabel|WorkChip|WorkRef)\b/
+const NOT_C4 = ['components/public/', 'components/atelier/ImageLoupe.tsx', 'components/atelier/WorkThumb.tsx']
+for (const dir of ['app', 'components', 'hooks', 'lib']) {
+  for (const file of await walk(dir)) {
+    if (OWN.has(file)) continue
+    const src = stripComments(await fs.readFile(path.join(root, file), 'utf8'))
+    const ta = (src.match(/<textarea\b/g) || []).length
+    if (ta && inScope(file)) found.C1[file] = ta
+    if (/from\s+['"]@\/components\/journal\/LinkPicker['"]/.test(src)) found.C2[file] = 1
+    const disp = (src.match(/<(EntryText|WorkRefText)\b/g) || []).length
+    if (disp) found.C3[file] = disp
+    if (file.endsWith('.tsx') && !NOT_C4.some((p) => file.startsWith(p))) {
+      if (/\b(thumbUrl|imageUrl)\(/.test(src) && /<(img|Image)\b/.test(src) && !PREVIEW.test(src)) found.C4[file] = 1
+      const bare = (src.match(/<WorkThumb\b[^>]*>/g) || []).filter((tag) => !/\bloupe\b/.test(tag)).length
+      if (bare && !/\bImageLoupe\b/.test(src)) found.C5[file] = bare
+    }
+  }
+}
+
+let allow = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {} }
+try {
+  allow = JSON.parse(await fs.readFile(allowPath, 'utf8'))
+} catch {
+  console.error('shared-pieces check — scripts/shared-pieces-allow.json missing or invalid')
+  process.exit(1)
+}
+
+const what = {
+  C1: `raw <textarea> in a Journal area — use LinkedTextField (${HOME.C1})`,
+  C2: `LinkPicker imported directly — use LinkedTextField (${HOME.C2})`,
+  C3: `<EntryText>/<WorkRefText> used directly — use LinkedText (${HOME.C3})`,
+  C4: 'a work picture (thumbUrl / imageUrl) without the shared preview — wrap it in ImageLoupe, or use WorkLoupeThumb / WorkChip',
+  C5: '<WorkThumb> without `loupe` — add loupe (or loupe="hover" where it is dragged or picked)',
+}
+const fails = []
+const stale = []
+for (const rule of ['C1', 'C2', 'C3', 'C4', 'C5']) {
+  const ok = allow[rule] || {}
+  for (const [file, n] of Object.entries(found[rule])) if (!(file in ok)) fails.push(`${file}: ${n} — ${what[rule]}`)
+  for (const file of Object.keys(ok)) if (!(file in found[rule])) stale.push(`${rule} ${file}`)
+}
+if (fails.length) {
+  console.error('shared-pieces check FAILED\n' + fails.map((f) => '  ' + f).join('\n'))
+  console.error('Use the shared piece, or write the place in scripts/shared-pieces-allow.json with its reason (Pem decides).')
+  process.exit(1)
+}
+const count = (o) => Object.keys(o || {}).length
+console.log(`shared-pieces check OK — exceptions written: C1 ${count(allow.C1)}, C2 ${count(allow.C2)}, C3 ${count(allow.C3)}, C4 ${count(allow.C4)}, C5 ${count(allow.C5)}`)
+if (stale.length) console.log('Exceptions no longer needed — remove them from scripts/shared-pieces-allow.json:\n' + stale.map((s) => '  ' + s).join('\n'))

@@ -8,6 +8,7 @@
 // Pem's reason (« sans raison » when none) — RLS `pending_changes_select` lets the author read their own.
 
 import Link from 'next/link'
+import { LinkedText } from '@/components/journal/LinkedText'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { FitList } from '@/components/atelier/overview/FitList'
@@ -119,7 +120,7 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
                     display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                   }}
                 >
-                  {l.body}
+                  <LinkedText line text={l.body} />
                 </div>
               </div>
             )

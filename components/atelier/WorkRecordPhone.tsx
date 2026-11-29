@@ -10,6 +10,7 @@
 // Pictures: one button, no `capture` (CLAUDE.md: Lightroom → Share → PEM is the canonical path).
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -161,7 +162,7 @@ function WorkPicker({ value, onPick, label, testId }: { value: RecordWorkHit | n
     return (
       <div data-testid={testId} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: 6, border: '1px solid var(--bd2)', borderRadius: 3, minWidth: 0 }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- R2 thumb, as WorkRef */}
-        {src ? <img src={src} alt="" width={44} height={44} style={{ objectFit: 'cover', flexShrink: 0, borderRadius: 2 }} /> : <span style={{ width: 44, height: 44, flexShrink: 0, background: 'var(--bg3)' }} />}
+        {src ? <ImageLoupe file={value.cover ?? ''} alt="" style={{ display: 'inline-flex', flexShrink: 0 }}><img src={src} alt="" width={44} height={44} style={{ objectFit: 'cover', flexShrink: 0, borderRadius: 2 }} /></ImageLoupe> : <span style={{ width: 44, height: 44, flexShrink: 0, background: 'var(--bg3)' }} />}
         <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 14 }}>
           <b>#{value.id}</b> {value.title || t('wr_untitled')}
           {value.year ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {value.year}</span> : null}

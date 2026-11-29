@@ -7,7 +7,7 @@
 import { useEffect, useState, useTransition, type ReactNode } from 'react'
 import { setInspirationCaption } from '@/app/atelier/capture/inspiration-actions'
 import { useI18n } from '@/lib/i18n/context'
-import { useLinkPicker } from '@/components/journal/LinkPicker'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { toast } from '@/lib/ui/toast'
 
 export function InspirationText({
@@ -58,7 +58,10 @@ export function InspirationText({
   if (draft != null) {
     return (
       <div data-testid={`inspiration-text-${id}`} style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-        <textarea
+        <LinkedTextField
+          multiline
+          picker={picker}
+          onValue={(v) => setDraft(v)}
           className="input"
           aria-label={t('insp_text_label')}
           data-testid={`inspiration-text-box-${id}`}
@@ -67,19 +70,8 @@ export function InspirationText({
           maxLength={2000}
           value={draft}
           placeholder={t('insp_text_placeholder')}
-          onChange={(ev) => {
-            setDraft(ev.target.value)
-            picker.onChange(ev)
-          }}
-          onClick={picker.onChange}
-          onKeyUp={picker.onCaret}
-          onKeyDown={(ev) => {
-            picker.onKeyDown(ev)
-          }}
           style={{ fontSize: 16, width: '100%', boxSizing: 'border-box' }}
         />
-        {picker.popover}
-        {picker.chips}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <button type="button" className="btn primary sm" disabled={pending} onClick={save} style={{ minHeight: 44 }} data-testid={`inspiration-text-save-${id}`}>
             {t(pending ? 'je_saving' : 'insp_text_save')}

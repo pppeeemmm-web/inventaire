@@ -21,10 +21,10 @@ import { JournalDayScans } from '@/components/journal/JournalDayScans'
 import { JournalDayResearch } from '@/components/journal/JournalDayResearch'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
-import { EntryText } from '@/components/atelier/journal/EntryText'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
-import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
+import { LinkedText } from '@/components/journal/LinkedText'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
 import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPanel'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
@@ -74,7 +74,7 @@ function Thumb({ file, size = 22, round = false }: { file: string | null; size?:
   const src = thumbOf(file)
   const style: CSSProperties = { width: size, height: size, borderRadius: round ? '50%' : 4, flex: 'none', objectFit: 'cover', background: 'var(--bg3)', display: 'inline-block' }
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" loading="lazy" style={style} /> : <span aria-hidden="true" style={style} />
+  return src ? <ImageLoupe file={file ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={src} alt="" loading="lazy" style={style} /></ImageLoupe> : <span aria-hidden="true" style={style} />
 }
 
 function useFormat() {
@@ -268,6 +268,7 @@ export function EntryCard({
   const [asking, setAsking] = useState(false)
   const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | null>(null)
   const [suiteText, setSuiteText] = useState('')
+  const suitePicker = useLinkPicker(suiteText, setSuiteText)
   // Empty until Pem picks a day (29/11: a field pre-filled with today was taken for the choice). Days only: the stream is
   // by day; what runs across days is an idea (StreamTiers.md).
   const [moveDay, setMoveDay] = useState('')
@@ -366,7 +367,7 @@ export function EntryCard({
       {/* A voice note's subject, as typed (Pem 2026-11-29: « the text should be shown because you input it »), with its links. */}
       {links?.subject?.trim() ? (
         <p data-testid={`js-voice-subject-${e.id}`} style={{ margin: '6px 0 2px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
-          <WorkRefText text={links.subject} />
+          <LinkedText line text={links.subject} />
         </p>
       ) : null}
       {e.audioKey ? <Audio file={e.audioKey} /> : null}
@@ -376,7 +377,7 @@ export function EntryCard({
         <p style={{ ...textStyle, color: 'var(--tx3)', fontSize: 14 }}>{t('js_waiting')}</p>
       ) : (
         <div style={textStyle}>
-          <EntryText text={e.body} />
+          <LinkedText text={e.body} />
         </div>
       )}
       <CorrectedOriginal original={e.original} />
@@ -416,14 +417,19 @@ export function EntryCard({
       ) : null}
       {panel === 'suite' ? (
         <div data-testid={`js-suite-${e.id}`} style={{ display: 'grid', gap: 8, marginTop: 8 }}>
-          <textarea value={suiteText} onChange={(ev) => setSuiteText(ev.target.value)} rows={3} placeholder={t('js_suite_placeholder')} autoFocus style={{ width: '100%', boxSizing: 'border-box', fontSize: 15, padding: 10 }} />
+          <LinkedTextField multiline picker={suitePicker} value={suiteText} onValue={setSuiteText} rows={3} placeholder={t('js_suite_placeholder')} autoFocus style={{ width: '100%', boxSizing: 'border-box', fontSize: 15, padding: 10 }} />
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"
               className="btn sm"
               disabled={busy || !suiteText.trim()}
               onClick={() =>
-                void step(() => addJournalSuite(e.id, suiteText, today), t('js_suite_done'), async () => {
+                void step(async () => {
+                  const res = await addJournalSuite(e.id, suiteText, today, suitePicker.links.map((l) => ({ kind: l.kind, id: l.id })))
+                  if (!('error' in res) && res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+                  return res
+                }, t('js_suite_done'), async () => {
+                  suitePicker.clear()
                   setSuiteText('')
                   setPanel(null)
                   await Promise.all([refresh(), reloadTop()])
@@ -506,7 +512,7 @@ export function EntryCard({
               <div style={{ fontSize: 11.5, color: 'var(--tx3)' }}>
                 <span style={{ color: 'var(--ac)' }}>{t('js_suite')}</span> · {shortDay(x.day)}
               </div>
-              <WorkRefText text={x.body} />
+              <LinkedText line text={x.body} />
             </div>
           ))
         : null}
@@ -531,13 +537,13 @@ function VoiceCard({ v, isAdmin, run, refresh, pending }: { v: JournalDayVoice; 
       </div>
       {v.subject?.trim() ? (
         <p data-testid={`js-voice-subject-v-${v.id}`} style={{ margin: '6px 0 2px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
-          <WorkRefText text={v.subject} />
+          <LinkedText line text={v.subject} />
         </p>
       ) : null}
       <Audio file={v.audioKey} />
       {v.transcript?.trim() ? (
         <div style={textStyle}>
-          <WorkRefText text={v.transcript} />
+          <LinkedText line text={v.transcript} />
         </div>
       ) : null}
       {v.audioKey ? <p style={{ margin: '4px 0', fontSize: 13, color: 'var(--tx3)' }}>{t('js_waiting')}</p> : null}
@@ -624,7 +630,7 @@ function PhotoCard({
           <img src={thumbUrl(p.image_key) ?? undefined} alt={p.caption ?? ''} loading="lazy" style={{ display: 'block', maxWidth: '100%', maxHeight: 320, objectFit: 'contain', borderRadius: 8, background: 'var(--bg3)' }} />
         </a>
       </ImageLoupe>
-      <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin && !p.hidden} startEditing={isAdmin && !p.hidden && editing} render={(text) => <WorkRefText text={text} />} onSaved={() => void refresh()} />
+      <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin && !p.hidden} startEditing={isAdmin && !p.hidden && editing} render={(text) => <LinkedText line text={text} />} onSaved={() => void refresh()} />
       <ChipRow works={p.works} concepts={p.concepts} people={p.people} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
         <MoreMenu items={menu} testId={`js-more-photo-${p.id}`} />
@@ -788,7 +794,7 @@ function DayCards({
             {r.author !== '—' ? <span>· {r.author}</span> : null}
           </div>
           <div style={textStyle}>
-            <WorkRefText text={r.body} />
+            <LinkedText line text={r.body} />
           </div>
           {r.batchWorks && r.batchWorks.length > 1 ? (
             <details style={{ fontSize: 13, color: 'var(--tx2)' }}>
@@ -820,7 +826,7 @@ function DayCards({
           {k.title ? <div style={{ ...textStyle, fontWeight: 600, marginBottom: 0 }}>{k.title}</div> : null}
           {k.body ? (
             <div style={textStyle}>
-              <WorkRefText text={k.body} />
+              <LinkedText line text={k.body} />
             </div>
           ) : null}
           {k.works.length ? (

@@ -62,7 +62,7 @@ export function WorksReorder({ privateWorks, orderIds, onReorder, onMakePublic }
                   border: '2px solid var(--rust)', boxSizing: 'border-box', position: 'relative',
                 }}>
                   {w.txtImageNameLink
-                    ? <WorkThumb file={w.txtImageNameLink} size={128} alt="" />
+                    ? <WorkThumb file={w.txtImageNameLink} size={128} alt="" loupe="hover" />
                     : <span style={{ fontSize: 20, fontWeight: 900, color: 'var(--tx3)', opacity: 0.4, lineHeight: 1 }}>{w.OeuvreID}</span>
                   }
                 </div>

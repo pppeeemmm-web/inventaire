@@ -9,13 +9,14 @@
 // and 🎤 — the phone's recorder with the PC microphone, live words off unless this PC turned them on.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { thumbUrl } from '@/lib/data'
 import { foregroundSettled } from '@/lib/atelier/foreground-gate'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
-import { useLinkPicker } from '@/components/journal/LinkPicker'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { JournalScaleSwitch, JournalStream, type JournalSelection } from '@/components/journal/JournalStream'
 import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
@@ -34,7 +35,7 @@ function Pic({ file, size }: { file: string | null; size: number }) {
   const src = thumbUrl(file)
   const style: CSSProperties = { width: size, height: size, borderRadius: 6, flex: 'none', objectFit: 'cover', background: 'var(--bg3)' }
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" loading="lazy" style={style} /> : <span aria-hidden="true" style={{ ...style, display: 'inline-block' }} />
+  return src ? <ImageLoupe file={file ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={src} alt="" loading="lazy" style={style} /></ImageLoupe> : <span aria-hidden="true" style={{ ...style, display: 'inline-block' }} />
 }
 
 /** One work in the rail: its picture, title, and the other days that mention it (clickable). */
@@ -155,17 +156,13 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
   return (
     <div data-testid="js-composer" style={{ marginTop: 4, display: 'grid', gap: 6, minWidth: 0 }}>
       <div style={{ display: 'flex', gap: 8 }}>
-      <input
+      <LinkedTextField
+        picker={picker}
+        lists={false}
         className="input"
         value={text}
-        onChange={(e) => {
-          setText(e.target.value)
-          picker.onChange(e)
-        }}
-        onClick={picker.onChange}
-        onKeyUp={picker.onCaret}
+        onValue={setText}
         onKeyDown={(e) => {
-          if (picker.onKeyDown(e)) return
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
             void send()

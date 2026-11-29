@@ -16,6 +16,7 @@ import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import type { ChangeAuthor } from '@/lib/journal/authors'
 import type { JournalDayScan } from '@/lib/journal/scans'
 import type { JournalDayResearch } from '@/lib/journal/research'
+import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
 const KINDS: readonly JournalEntryKind[] = ['spark', 'trigger', 'reflection', 'note']
@@ -353,27 +354,8 @@ export async function createJournalEntry(input: {
     const { error: linkErr } = await supabase.from('journal_entry_link').insert(linkRows)
     if (linkErr) await logError('journal entry links failed', linkErr, { source: 'journal.createJournalEntry', metadata: { id: data.id } })
   }
-  // Picked targets, one row each so a duplicate (23505: already linked by `#1234` or the concept list) skips only itself.
-  // `contact_id` is not in the generated types until journal_step_b2.sql is live.
-  let linkError: string | undefined
-  const picked = new Map<string, Record<string, unknown>>()
-  for (const l of input.links ?? []) {
-    const id = String(l?.id ?? '')
-    if (l?.kind === 'oeuvre' && /^\d{1,9}$/.test(id)) picked.set(`o${id}`, { oeuvre_id: Number(id) })
-    else if (l?.kind === 'contact' && /^\d{1,9}$/.test(id)) picked.set(`c${id}`, { contact_id: Number(id) })
-    else if (l?.kind === 'concept' && /^[0-9a-f-]{36}$/i.test(id)) picked.set(`i${id}`, { concept_id: id })
-    else linkError = 'bad_link'
-  }
-  const loose = supabase as unknown as { from: (t: string) => { insert: (r: unknown) => PromiseLike<{ error: { code?: string; message: string } | null }> } }
-  for (const target of picked.values()) {
-    const { error: pErr } = await loose
-      .from('journal_entry_link')
-      .insert({ entry_id: data.id, ...target, created_by: user.id, proposed_by: 'pem', validated_at: now })
-    if (pErr && pErr.code !== '23505') {
-      linkError = pErr.message
-      await logError('journal entry picked link failed', pErr, { source: 'journal.createJournalEntry', metadata: { id: data.id } })
-    }
-  }
+  // Picked targets (`#` / `@`), shared with the voice note's subject: lib/journal/picked-links.ts.
+  const linkError = await insertPickedLinks(supabase, data.id, user.id, input.links, 'journal.createJournalEntry')
   revalidatePath('/atelier/journal')
   return linkError ? { ok: true, id: data.id, linkError } : { ok: true, id: data.id }
 }
@@ -565,7 +547,12 @@ export async function setJournalEntryVerified(id: number, verified: boolean): Pr
  * proposer skips it (`ai_links_at` set at insert); works named `#1234` in the new text are linked to
  * the original, so the links stay on one record.
  */
-export async function correctJournalEntry(id: number, text: string): Promise<{ ok: true; id: number } | Err> {
+export async function correctJournalEntry(
+  id: number,
+  text: string,
+  /** Targets picked with `#` / `@` in the correction box: links of the original (the root). */
+  links?: PickedLink[],
+): Promise<{ ok: true; id: number; linkError?: string } | Err> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -650,8 +637,9 @@ export async function correctJournalEntry(id: number, text: string): Promise<{ o
     )
     if (linkErr) await logError('journal correction links failed', linkErr, { source: 'journal.correctJournalEntry', metadata: { id: root.id } })
   }
+  const linkError = await insertPickedLinks(supabase, root.id, user.id, links, 'journal.correctJournalEntry')
   revalidatePath('/atelier/journal')
-  return { ok: true, id: data.id }
+  return linkError ? { ok: true, id: data.id, linkError } : { ok: true, id: data.id }
 }
 
 export type WorkJournalEntry = { id: number; day: string; kind: string; snippet: string }

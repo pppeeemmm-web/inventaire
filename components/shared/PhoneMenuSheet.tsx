@@ -7,6 +7,7 @@
 // The account sits at the bottom.
 // Its own chunk (PhoneMenu.tsx loads it): nothing here weighs on the first screen of /hub.
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { usePathname, useRouter } from 'next/navigation'
 import { aideChapterForPath } from '@/lib/aide/screen-map'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react'
@@ -294,7 +295,7 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
                     <>
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={src} alt="" width={40} height={40} loading="lazy" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', flex: 'none' }} />
+                        <ImageLoupe file={w.thumb ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={src} alt="" width={40} height={40} loading="lazy" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', flex: 'none' }} /></ImageLoupe>
                       ) : (
                         <span style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--bg2)', flex: 'none' }} />
                       )}

@@ -533,7 +533,7 @@ export default function PdfExportDrawer({
                       }}
                     >
                       <div style={{ width: 44, height: 44, background: '#eee', overflow: 'hidden' }}>
-                        {work.txtImageNameLink && <WorkThumb file={work.txtImageNameLink} alt={work.Titre ?? ''} size={96} />}
+                        {work.txtImageNameLink && <WorkThumb file={work.txtImageNameLink} alt={work.Titre ?? ''} size={96} loupe="hover" />}
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontSize: 10, color: '#1a1816', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -600,7 +600,7 @@ export default function PdfExportDrawer({
                           overflow: 'hidden',
                         }}
                       >
-                        {work.txtImageNameLink && <WorkThumb file={work.txtImageNameLink} alt={work.Titre ?? ''} size={96} />}
+                        {work.txtImageNameLink && <WorkThumb file={work.txtImageNameLink} alt={work.Titre ?? ''} size={96} loupe="hover" />}
                       </button>
                     ))}
                   </div>

@@ -6,6 +6,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { plantIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
@@ -34,6 +35,8 @@ export function PlantIdeaSheet({
   const firstWords = fromEntry ? fromEntry.text.replace(/\s+/g, ' ').trim().split(/[.!?\n]/)[0].slice(0, 60) : ''
   const [title, setTitle] = useState(firstWords)
   const [body, setBody] = useState('')
+  // `#` / `@` in the first words (principle 13): links of the idea's first moment.
+  const picker = useLinkPicker(body, setBody)
   const [parent, setParent] = useState<string>(initialParent ?? '')
   const [options, setOptions] = useState<PlantParentOption[]>(parents ?? [])
   const [busy, setBusy] = useState(false)
@@ -55,12 +58,15 @@ export function PlantIdeaSheet({
   async function go() {
     if (!title.trim() || busy) return
     setBusy(true)
-    const res = await plantIdea({ title, body: fromEntry ? null : body, fromEntryId: fromEntry?.id ?? null, parentId: parent || null })
+    const links = fromEntry ? [] : picker.links.map((l) => ({ kind: l.kind, id: l.id }))
+    const res = await plantIdea({ title, body: fromEntry ? null : body, fromEntryId: fromEntry?.id ?? null, parentId: parent || null, links })
     setBusy(false)
     if ('error' in res) {
       toast.error(ideaErrorText(res.error, t))
       return
     }
+    if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+    picker.clear()
     toast.success(t('it_planted').replace('{title}', title.trim()))
     onPlanted(res.conceptId)
   }
@@ -76,7 +82,7 @@ export function PlantIdeaSheet({
       {fromEntry ? null : (
         <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
           {t('it_field_first_lines')}
-          <textarea className="input" value={body} onChange={(e) => setBody(e.target.value)} rows={3} style={fieldSt} />
+          <LinkedTextField multiline picker={picker} className="input" value={body} onValue={setBody} rows={3} style={fieldSt} />
         </label>
       )}
       <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>

@@ -12,6 +12,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { WorkChip } from '@/components/atelier/WorkChip'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { INSPIRATION_MAX_EDGE, INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
@@ -33,6 +34,8 @@ export function CaptureInspirationClient() {
   const [clientId, setClientId] = useState('')
   const [preview, setPreview] = useState<string | null>(null)
   const [caption, setCaption] = useState('')
+  // `#` / `@` in the text (principle 13): the photo door writes them as real links (`links`, also kept offline).
+  const picker = useLinkPicker(caption, setCaption)
   const [workNo, setWorkNo] = useState('')
   const [conceptId, setConceptId] = useState('')
   const [concepts, setConcepts] = useState<Array<{ id: string; titre: string }>>([])
@@ -77,6 +80,7 @@ export function CaptureInspirationClient() {
         client_id: clientId,
         ...(workId != null ? { oeuvre_id: String(workId) } : {}),
         ...(conceptId ? { concept_id: conceptId } : {}),
+        ...(picker.links.length ? { links: JSON.stringify(picker.links.map((l) => ({ kind: l.kind, id: l.id }))) } : {}),
       }
       // No network: the photo stays on the phone and is sent when the network returns.
       const keepOnPhone = async () => {
@@ -180,7 +184,7 @@ export function CaptureInspirationClient() {
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, marginBottom: 12 }}>
         <span>{t('insp_caption')}</span>
-        <textarea value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={2000} rows={2} style={{ ...field, minHeight: 64 }} />
+        <LinkedTextField multiline picker={picker} value={caption} onValue={setCaption} maxLength={2000} rows={2} style={{ ...field, minHeight: 64 }} />
       </label>
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, marginBottom: 6 }}>

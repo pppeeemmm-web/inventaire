@@ -7,6 +7,7 @@
 // of the Fil comes back from RLS only to Pem and its author; it shows dimmed, marked « retirée du Fil ».
 
 import { useEffect, useState, type MutableRefObject } from 'react'
+import { LinkedText } from '@/components/journal/LinkedText'
 import { addWorkNoteLine, listWorkNoteLines, type WorkNoteLine } from '@/app/atelier/fil/note-lines-actions'
 import { isUndatedOldNote } from '@/lib/note-line-dates'
 import { useI18n } from '@/lib/i18n/context'
@@ -116,7 +117,7 @@ export function WorkNoteLines({
                 {l.flagged && <span style={{ color: 'var(--ac)' }}>{t('nl_flagged')}</span>}
                 {l.discarded && <span style={{ fontStyle: 'italic' }}>· {t('nl_discarded')}</span>}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--tx)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{l.body}</div>
+              <div style={{ fontSize: 12, color: 'var(--tx)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><LinkedText line text={l.body} /></div>
             </li>
           ))}
         </ol>

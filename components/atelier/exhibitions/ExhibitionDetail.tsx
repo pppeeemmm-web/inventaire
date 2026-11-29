@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import Image from 'next/image'
 import type { Oeuvre } from '@/lib/types/database'
 import { thumbUrl, EXHIBITION_LIST_TYPES } from '@/lib/data'
@@ -343,7 +344,7 @@ export function ExhibitionDetail({ exhibition, oeuvres, contacts, themes, tM, se
                     <div key={o.OeuvreID} style={{ width: 120, flexShrink: 0 }}>
                       <div style={{ width: 120, height: 120, background: 'var(--bg2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 4, overflow: 'hidden', position: 'relative' }}>
                         {thumb
-                          ? <Image src={thumb} alt={o.Titre ?? ''} fill sizes="120px" style={{ objectFit: 'cover' }} />
+                          ? <ImageLoupe file={o.txtImageNameLink ?? ''} alt="" style={{ position: 'relative', width: '100%', height: '100%' }}><Image src={thumb} alt={o.Titre ?? ''} fill sizes="120px" style={{ objectFit: 'cover' }} /></ImageLoupe>
                           : <span style={{ fontSize: 9, color: 'var(--tx3)' }}>#{o.OeuvreID}</span>}
                       </div>
                       {o.anonymity_level === 2 && (

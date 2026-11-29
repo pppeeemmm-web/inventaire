@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl } from '@/lib/data'
 import type { Oeuvre } from '@/lib/types/database'
@@ -91,7 +92,7 @@ export function SlideshowsTab({
             >
               {thumb ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={thumb} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 4, border: '1px solid var(--bd)' }} />
+                <ImageLoupe file={first ?? ''} alt="" style={{ display: 'inline-flex', flex: 'none' }}><img src={thumb} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 4, border: '1px solid var(--bd)' }} /></ImageLoupe>
               ) : (
                 <div style={{ width: 56, height: 56, borderRadius: 4, border: '1px solid var(--bd)' }} />
               )}

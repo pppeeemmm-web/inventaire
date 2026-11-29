@@ -44,7 +44,7 @@ export function ReorderableThumb({ w, index, total, onMove, onDropFrom }: {
         border: '2px solid transparent', boxSizing: 'border-box',
       }}>
         {w.txtImageNameLink
-          ? <WorkThumb file={w.txtImageNameLink} size={160} alt="" />
+          ? <WorkThumb file={w.txtImageNameLink} size={160} alt="" loupe="hover" />
           : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', fontSize: 20, fontWeight: 900, color: 'var(--tx3)', opacity: 0.4 }}>{w.OeuvreID}</div>
         }
         <div className="t-mono-xs" style={{

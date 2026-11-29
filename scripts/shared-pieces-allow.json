@@ -1,0 +1,30 @@
+{
+  "C1": {
+    "components/hub/DayTools.tsx": "work session notes: no place to save a link (Pem 29/11: leave out)",
+    "components/atelier/concepts/IdeaDesk.tsx": "the idea's description (saveIdeaText): the idea record has no link table of its own (checked 29/11, told Pem)",
+    "components/atelier/concepts/LabPanel.tsx": "lab recipe steps and trial text (lab tables): not a Journal entry — to ask Pem",
+    "components/atelier/capture/CaptureCardClient.tsx": "business card: the text read from a card becomes a contact, not a Journal entry"
+  },
+  "C2": {
+    "components/atelier/posts/RecordPostForm.tsx": "a « add a work » field (puts # in front by itself), not text of a record; its caption is an Instagram text where # is a hashtag"
+  },
+  "C3": {},
+  "C4": {
+    "app/atelier/(portal)/kaizen/_components/KaizenScreenshots.tsx": "screenshots of the app, not works",
+    "app/atelier/(portal)/themes/_components/Themes.tsx": "TO DO: the mosaic tiles (their mount / scale layout needs its own look before a wrapper goes in)",
+    "components/atelier/complete/CompletePassClient.tsx": "the picture is already big (Pem 29/11: leave out)",
+    "components/atelier/ContactJournalSection.tsx": "inspiration photos and notes of a person, not work pictures",
+    "components/atelier/session/SessionPhotoCapture.tsx": "photos being taken in a session, not yet a work's picture",
+    "components/atelier/ShareTriageClient.tsx": "pictures shared to the app, not yet a work's picture",
+    "components/atelier/site/SiteEditorPanel.tsx": "public site panorama in the site editor, not a work thumbnail",
+    "components/atelier/SystemTab.tsx": "storage tool preview of one file, not a work list",
+    "components/atelier/work-drawer/ConditionReportsSection.tsx": "condition report photos, not the work's picture",
+    "components/atelier/WorkForm.tsx": "files being added (not yet a work image); the work's own images use WorkThumb loupe",
+    "components/atelier/WorldMapInner.tsx": "map pop-ups drawn by the map tool (Pem 29/11: leave out)",
+    "components/journal/TeamInputsDecide.tsx": "a team member's inspiration photo waiting for Pem, not a work's picture"
+  },
+  "C5": {
+    "components/atelier/work-drawer/WorkDrawerImageArea.tsx": "the drawer's image strip: a tap shows that image big right above it",
+    "components/portals/PortalLayout.tsx": "collector / gallery portals: the picture is already big (Pem 29/11: leave out)"
+  }
+}

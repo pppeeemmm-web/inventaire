@@ -496,7 +496,7 @@ export function BatchEditModal({
         <div style={{ flex: 'none', minHeight: 40, display: 'flex', alignItems: 'center', flexWrap: narrow ? 'wrap' : 'nowrap', gap: 4, padding: narrow ? '6px 12px' : '0 16px', background: 'var(--bg0)', borderBottom: '1px solid var(--bd)' }}>
           {thumbs.map(o => (
             <span key={o.OeuvreID} title={`#${o.OeuvreID} ${o.Titre ?? ''}`} style={{ display: 'block', flex: 'none', width: 24, height: 28, overflow: 'hidden', background: 'var(--bd)' }}>
-              <WorkThumb file={o.txtImageNameLink!} size={64} displaySize="24px" alt="" />
+              <WorkThumb file={o.txtImageNameLink!} size={64} displaySize="24px" alt="" loupe />
             </span>
           ))}
           {N > thumbs.length && thumbs.length > 0 && <span style={{ marginLeft: 4, fontSize: 12, color: 'var(--tx2)' }}>+{N - thumbs.length}</span>}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { thumbUrl, imageUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 
 function withCacheKey(src: string, cacheKey?: string): string {
   if (!src || !cacheKey) return src
@@ -12,9 +13,12 @@ function withCacheKey(src: string, cacheKey?: string): string {
 }
 
 export function WorkThumb({
-  file, alt, size = 128, displaySize = "40px", className, style, priority, cacheKey
+  file, alt, size = 128, displaySize = "40px", className, style, priority, cacheKey, loupe = false
 }: {
   file: string; alt: string; size?: number; displaySize?: string; className?: string; style?: React.CSSProperties; priority?: boolean; cacheKey?: string
+  /** The shared preview (Pem 2026-11-29: a thumbnail shows the work bigger): `true` = hover on the desk, hold on the
+   *  phone; `'hover'` = desk hover only (a thumbnail you drag or tap to pick). Left off where the picture is already big. */
+  loupe?: boolean | 'hover'
 }) {
   const [errorFile, setErrorFile] = useState<string | null>(null)
 
@@ -23,7 +27,7 @@ export function WorkThumb({
 
   const src = errorFile === file ? fullSrc : defaultSrc
 
-  return (
+  const img = (
     <img
       src={src}
       alt={alt}
@@ -34,6 +38,12 @@ export function WorkThumb({
         setErrorFile(file)
       }}
     />
+  )
+  if (!loupe || !file) return img
+  return (
+    <ImageLoupe file={file} alt={alt} hoverOnly={loupe === 'hover'} style={{ width: '100%', height: '100%' }}>
+      {img}
+    </ImageLoupe>
   )
 }
 

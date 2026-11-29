@@ -10,8 +10,8 @@ import { toast } from '@/lib/ui/toast'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { decideJournalLink, decideTeamInput } from '@/app/atelier/(portal)/journal/entry-actions'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
-import { EntryText } from '@/components/atelier/journal/EntryText'
 import type { WaitingInput, WaitingLink, WaitingList } from '@/lib/journal/team-inputs'
+import { LinkedText } from '@/components/journal/LinkedText'
 
 const card: CSSProperties = { background: 'var(--bg1)', border: '1px solid var(--bd)', borderRadius: 10, padding: '10px 12px', display: 'grid', gap: 8, minWidth: 0 }
 const meta: CSSProperties = { fontSize: 12, color: 'var(--tx3)', display: 'flex', flexWrap: 'wrap', gap: 6 }
@@ -69,7 +69,7 @@ function InputCard({ item, busy, onDecide }: { item: WaitingInput; busy: boolean
       {item.audioKey && imageUrl(item.audioKey) ? <audio controls preload="none" src={imageUrl(item.audioKey) as string} style={{ display: 'block', width: '100%', height: 36 }} /> : null}
       {showText ? (
         <div style={{ fontSize: 15, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
-          <EntryText text={item.body} />
+          <LinkedText text={item.body} />
         </div>
       ) : null}
       {item.document?.storagePath ? (

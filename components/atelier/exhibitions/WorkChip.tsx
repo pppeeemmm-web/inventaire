@@ -20,7 +20,7 @@ export function WorkChip({ oeuvre, onDragStart }: {
     >
       {oeuvre.txtImageNameLink && (
         <div style={{ width: 40, height: 40, position: 'relative', flexShrink: 0 }}>
-          <WorkThumb file={oeuvre.txtImageNameLink} size={256} alt="" />
+          <WorkThumb file={oeuvre.txtImageNameLink} size={256} alt="" loupe="hover" />
         </div>
       )}
       <div style={{ minWidth: 0 }}>

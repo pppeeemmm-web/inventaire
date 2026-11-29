@@ -6,6 +6,7 @@ import crypto from 'crypto'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { insertPickedLinks, parsePickedLinks } from '@/lib/journal/picked-links'
 import { r2PutObject } from '@/lib/r2-s3-object'
 import type { VoiceNoteRow } from '@/lib/types/database'
 
@@ -44,7 +45,7 @@ async function rpcIsAdmin(supabase: Awaited<ReturnType<typeof createClient>>): P
 }
 
 export type NotesActionErr = { error: string }
-export type CreateVoiceNoteResult = { ok: true; id: string; followUpOk?: boolean }
+export type CreateVoiceNoteResult = { ok: true; id: string; followUpOk?: boolean; linkError?: string }
 
 /** PC transcript of an audio note: `scripts/transcribe/voice_batch.py` writes it as a Journal entry
  *  (`journal_entry.voice_note_id`) and leaves `voice_note.transcript` empty (TODO B1). */
@@ -201,7 +202,9 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
   const entryId = await addVoiceNoteEntry(supabase, {
     noteId: id,
     userId: user.id,
-    text: transcript,
+    // A typed note with only a subject: the subject is its text (shown on its day, and its picked links have an
+    // entry to sit on — flow review 2026-11-29).
+    text: transcript.trim() || audio_r2_key ? transcript : (subjectRaw ?? ''),
     hasAudio: !!audio_r2_key,
     createdAt: created_at ?? new Date().toISOString(),
   })
@@ -216,10 +219,40 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
 
   const followUpOk = await insertFollowUp(supabase, formData, subjectRaw)
 
+  // A typed note (no audio) with `#` / `@` picked in its subject: real links of its Journal entry (principle 13).
+  const picked = parsePickedLinks(formData.get('links'))
+  const linkError = picked.length
+    ? entryId != null
+      ? await insertPickedLinks(supabase, entryId, user.id, picked, 'notes.createVoiceNote')
+      : 'no_entry'
+    : undefined
+
   revalidatePath('/atelier')
   revalidatePath('/hub')
   revalidatePath('/atelier/field-inbox')
-  return { ok: true, id, followUpOk }
+  return linkError ? { ok: true, id, followUpOk, linkError } : { ok: true, id, followUpOk }
+}
+
+/** The picked links of a voice note's subject, on its Journal entry (the root, not a correction). */
+async function linkVoiceNoteEntry(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  noteId: string,
+  userId: string,
+  formData: FormData,
+): Promise<string | undefined> {
+  const picked = parsePickedLinks(formData.get('links'))
+  if (!picked.length) return undefined
+  const { data: root, error } = await supabase
+    .from('journal_entry')
+    .select('id')
+    .eq('voice_note_id', noteId)
+    .is('corrects_id', null)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+  if (error) return error.message
+  if (!root) return 'no_entry'
+  return insertPickedLinks(supabase, Number(root.id), userId, picked, 'notes.updateVoiceNoteDetails')
 }
 
 async function correctVoiceNoteEntry(
@@ -325,7 +358,7 @@ async function insertFollowUp(
 export async function updateVoiceNoteDetails(
   id: string,
   formData: FormData,
-): Promise<{ ok: true; followUpOk?: boolean } | NotesActionErr> {
+): Promise<{ ok: true; followUpOk?: boolean; linkError?: string } | NotesActionErr> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -367,9 +400,12 @@ export async function updateVoiceNoteDetails(
   const subject = typeof patch.subject === 'string' ? patch.subject : null
   const followUpOk = await insertFollowUp(supabase, formData, subject)
 
+  // Works / ideas / people picked with `#` / `@` in the subject: real links of the note's Journal entry (principle 13).
+  const linkError = await linkVoiceNoteEntry(supabase, id, user.id, formData)
+
   revalidatePath('/atelier')
   revalidatePath('/hub')
-  return { ok: true, followUpOk }
+  return linkError ? { ok: true, followUpOk, linkError } : { ok: true, followUpOk }
 }
 
 /**

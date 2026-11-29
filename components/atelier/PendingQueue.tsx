@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useTransition } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl, imageUrl } from '@/lib/data'
 import {
@@ -160,11 +161,14 @@ export function PendingQueue() {
                     const href = thumbUrl(r.payload.filename) ?? imageUrl(r.payload.filename)
                     return href ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={href}
-                        alt=""
-                        style={{ maxWidth: 220, maxHeight: 220, objectFit: 'cover', border: '1px solid var(--bd)' }}
-                      />
+                      <ImageLoupe file={r.payload.filename} alt="" style={{ display: 'inline-block' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={href}
+                          alt=""
+                          style={{ maxWidth: 220, maxHeight: 220, objectFit: 'cover', border: '1px solid var(--bd)' }}
+                        />
+                      </ImageLoupe>
                     ) : (
                       <div style={{ fontSize: 11, opacity: 0.5 }}>{t('pending_no_changes')}</div>
                     )

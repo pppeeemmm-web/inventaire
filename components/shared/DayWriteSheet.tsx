@@ -11,7 +11,7 @@ import { toast } from '@/lib/ui/toast'
 import { PemModalOverlay } from '@/components/shared/PemModalOverlay'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
-import { useLinkPicker } from '@/components/journal/LinkPicker'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 
 const KINDS = [
   { id: 'spark', label: 'je_kind_spark' },
@@ -93,8 +93,11 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
             </button>
           ))}
         </div>
-        <textarea
-          ref={box}
+        <LinkedTextField
+          multiline
+          picker={picker}
+          onValue={setBody}
+          fieldRef={box}
           data-testid="day-write-body"
           rows={5}
           value={body}
@@ -102,19 +105,8 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
           maxLength={20_000}
           placeholder={t('je_body_placeholder')}
           aria-label={t('je_body_label')}
-          onChange={(e) => {
-            setBody(e.target.value)
-            picker.onChange(e)
-          }}
-          onClick={picker.onChange}
-          onKeyUp={picker.onCaret}
-          onKeyDown={(e) => {
-            picker.onKeyDown(e)
-          }}
           style={{ width: '100%', boxSizing: 'border-box', fontSize: 16, lineHeight: 1.45, padding: 10, borderRadius: 8, border: '1px solid var(--bd2)', background: 'var(--bg1)', color: 'var(--tx)', resize: 'vertical' }}
         />
-        {picker.popover}
-        {picker.chips}
         <p style={{ margin: 0, fontSize: 11, color: 'var(--tx3)' }}>{t('je_append_only_hint')}</p>
         <button type="button" className="btn primary" data-testid="day-write-save" disabled={pending || !body.trim()} onClick={save} style={{ minHeight: 48 }}>
           {t(pending ? 'je_saving' : 'je_save')}

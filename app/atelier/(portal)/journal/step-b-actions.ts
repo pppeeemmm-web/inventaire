@@ -58,7 +58,13 @@ export async function removeJournalLabel(labelId: number): Promise<{ ok: true } 
  * (`relation 'suite'`). It shows under the earlier entry on its day and on today's page.
  * If the link cannot be written the new entry stays (append-only) and the answer says `link_failed`.
  */
-export async function addJournalSuite(entryId: number, text: string, today: string): Promise<{ ok: true; id: number } | Err> {
+export async function addJournalSuite(
+  entryId: number,
+  text: string,
+  today: string,
+  /** Targets picked with `#` / `@` in the suite's text (principle 13). */
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>,
+): Promise<{ ok: true; id: number; linkError?: string } | Err> {
   if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'not_found' }
   if (!DAY_RE.test(today)) return { error: 'day' }
   const { supabase, loose, user } = await who()
@@ -66,13 +72,13 @@ export async function addJournalSuite(entryId: number, text: string, today: stri
   const { data: target } = await supabase.from('journal_entry').select('id, corrects_id').eq('id', entryId).maybeSingle()
   if (!target) return { error: 'not_found' }
   const rootId = target.corrects_id != null ? Number(target.corrects_id) : Number(target.id)
-  const created = await createJournalEntry({ day: today, kind: 'note', body: text })
+  const created = await createJournalEntry({ day: today, kind: 'note', body: text, links })
   if ('error' in created) return created
   const { error } = await loose
     .from('journal_entry_link')
     .insert({ entry_id: created.id, target_entry_id: rootId, relation: 'suite', created_by: user.id, proposed_by: 'pem', validated_at: new Date().toISOString() })
   if (error) return { error: 'link_failed' }
-  return { ok: true, id: created.id }
+  return created.linkError ? { ok: true, id: created.id, linkError: created.linkError } : { ok: true, id: created.id }
 }
 
 /** « Placer sur un autre jour »: the author or an admin; the entry and its corrections move together. */
