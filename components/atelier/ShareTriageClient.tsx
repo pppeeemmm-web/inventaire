@@ -55,7 +55,6 @@ export function ShareTriageClient(props: {
   const narrow = useMediaQuery('(max-width: 767px)')
   const [pending, startTransition] = useTransition()
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [autoNavDone, setAutoNavDone] = useState(false)
   const [returnSession, setReturnSession] = useState<LightroomReturnContext | null>(null)
 
   useEffect(() => {
@@ -98,13 +97,8 @@ export function ShareTriageClient(props: {
 
   const imageFiles = parsed ? shareImageFiles(parsed) : []
 
-  useEffect(() => {
-    if (returnSession) return
-    if (!narrow || autoNavDone || !props.detail?.id || !parsed) return
-    if (imageFiles.length !== 1) return
-    setAutoNavDone(true)
-    router.replace(`/atelier/works/new?shareInbox=${encodeURIComponent(props.detail.id)}`)
-  }, [returnSession, narrow, autoNavDone, props.detail?.id, parsed, imageFiles.length, router])
+  // No jump to « new work » for a single shared photo (Pem 2026-11-29: a share is not only for works): the choices
+  // always show.
 
   const attachToSession = useCallback(() => {
     if (!returnSession || !props.detail?.id) return
