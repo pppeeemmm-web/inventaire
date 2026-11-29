@@ -272,6 +272,7 @@ export type Database = {
           id: string
           image_note: string | null
           lab_role: string | null
+          lab_url: string | null
           lab_version: number | null
           maturity: string
           medium: string | null
@@ -295,6 +296,7 @@ export type Database = {
           id?: string
           image_note?: string | null
           lab_role?: string | null
+          lab_url?: string | null
           lab_version?: number | null
           maturity?: string
           medium?: string | null
@@ -318,6 +320,7 @@ export type Database = {
           id?: string
           image_note?: string | null
           lab_role?: string | null
+          lab_url?: string | null
           lab_version?: number | null
           maturity?: string
           medium?: string | null
@@ -2403,6 +2406,129 @@ export type Database = {
           },
         ]
       }
+      lab_fact: {
+        Row: {
+          fact: string
+          id: number
+          journal_entry_id: number | null
+          position: number
+          source_id: string | null
+          source_ref: string | null
+          subject_id: string
+          unit: string | null
+          value: string
+        }
+        Insert: {
+          fact: string
+          id?: never
+          journal_entry_id?: number | null
+          position: number
+          source_id?: string | null
+          source_ref?: string | null
+          subject_id: string
+          unit?: string | null
+          value: string
+        }
+        Update: {
+          fact?: string
+          id?: never
+          journal_entry_id?: number | null
+          position?: number
+          source_id?: string | null
+          source_ref?: string | null
+          subject_id?: string
+          unit?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_fact_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_fact_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_fact_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_link: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          from_id: string
+          id: number
+          kind: string
+          note: string | null
+          to_contact_id: number | null
+          to_id: string | null
+          to_stock_item_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          from_id: string
+          id?: never
+          kind: string
+          note?: string | null
+          to_contact_id?: number | null
+          to_id?: string | null
+          to_stock_item_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          from_id?: string
+          id?: never
+          kind?: string
+          note?: string | null
+          to_contact_id?: number | null
+          to_id?: string | null
+          to_stock_item_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_link_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_link_to_contact_id_fkey"
+            columns: ["to_contact_id"]
+            isOneToOne: false
+            referencedRelation: "Contact"
+            referencedColumns: ["ContactID"]
+          },
+          {
+            foreignKeyName: "lab_link_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lab_link_to_stock_item_id_fkey"
+            columns: ["to_stock_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_item"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moment: {
         Row: {
           channel: string | null
@@ -3590,8 +3716,10 @@ export type Database = {
       recipe_ingredient: {
         Row: {
           amount: number | null
+          amount_text: string | null
           id: number
           label: string | null
+          material_id: string | null
           note: string | null
           position: number
           ratio_pct: number | null
@@ -3601,8 +3729,10 @@ export type Database = {
         }
         Insert: {
           amount?: number | null
+          amount_text?: string | null
           id?: never
           label?: string | null
+          material_id?: string | null
           note?: string | null
           position: number
           ratio_pct?: number | null
@@ -3612,8 +3742,10 @@ export type Database = {
         }
         Update: {
           amount?: number | null
+          amount_text?: string | null
           id?: never
           label?: string | null
+          material_id?: string | null
           note?: string | null
           position?: number
           ratio_pct?: number | null
@@ -3622,6 +3754,13 @@ export type Database = {
           unit?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "recipe_ingredient_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "recipe_ingredient_recipe_id_fkey"
             columns: ["recipe_id"]
@@ -3676,6 +3815,83 @@ export type Database = {
           },
           {
             foreignKeyName: "recipe_step_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_trial: {
+        Row: {
+          created_at: string
+          entry_id: number
+          recipe_id: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          entry_id: number
+          recipe_id: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          entry_id?: number
+          recipe_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_trial_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: true
+            referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_trial_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "concept"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_version: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: number
+          ingredients: Json
+          note: string | null
+          recipe_id: string
+          steps: Json
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          ingredients?: Json
+          note?: string | null
+          recipe_id: string
+          steps?: Json
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          ingredients?: Json
+          note?: string | null
+          recipe_id?: string
+          steps?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_version_recipe_id_fkey"
             columns: ["recipe_id"]
             isOneToOne: false
             referencedRelation: "concept"
@@ -6165,6 +6381,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      _journal_entry_author: { Args: { p_entry: number }; Returns: string }
       _merge_person_links: {
         Args: { p_keep: number; p_lose: number }
         Returns: undefined
@@ -6186,8 +6403,13 @@ export type Database = {
           version_id: number
         }[]
       }
+      _recipe_lines: { Args: { p_recipe: string }; Returns: Json }
       append_contact_notes: {
         Args: { p_block: string; p_contact: number }
+        Returns: Json
+      }
+      append_process_notes: {
+        Args: { p_block: string; p_process: string }
         Returns: Json
       }
       archive_contact: {
@@ -6203,6 +6425,10 @@ export type Database = {
           deleted_system_log: number
         }[]
       }
+      cancel_work_order: {
+        Args: { p_from: string; p_order: string }
+        Returns: Json
+      }
       contact_list_label: {
         Args: { p_inst: string; p_nom: string; p_prenom: string }
         Returns: string
@@ -6211,6 +6437,7 @@ export type Database = {
         Args: { p_decision: string; p_id: number }
         Returns: boolean
       }
+      delete_lab_link: { Args: { p_id: number }; Returns: Json }
       edition_held: {
         Args: {
           p_except?: string
@@ -6323,6 +6550,10 @@ export type Database = {
       }
       my_contact_id: { Args: never; Returns: number }
       node_search_text: { Args: { p_node_id: string }; Returns: string }
+      note_trial_version: {
+        Args: { p_entry: number; p_recipe: string }
+        Returns: Json
+      }
       oeuvre_contact_label: {
         Args: { p_id: number; p_with_place?: boolean }
         Returns: string
@@ -6400,6 +6631,8 @@ export type Database = {
         Args: { p_contact: number; p_rows: Json }
         Returns: Json
       }
+      save_contacts_batch: { Args: { p_items: Json }; Returns: Json }
+      save_lab_link: { Args: { p: Json }; Returns: Json }
       save_moment: { Args: { p: Json }; Returns: Json }
       save_person_link: { Args: { p: Json }; Returns: Json }
       save_recipe: { Args: { p: Json }; Returns: Json }

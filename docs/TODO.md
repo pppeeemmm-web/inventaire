@@ -8,7 +8,7 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
-- Data-safety batch (2026-11-29, main checkout, committed locally, not pushed): five SQL files proved on the stress copy wait for Pem's OK — `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`, `cancel_work_order`, `merge_contacts_stock_stamp`; the code that calls them is pushed only after they are live.
+- Journal: `journal_entry_mine_tighten.sql` (written, not applied, waits for Pem's OK) — the helper behind « an author reads Pem's correction of their private entry » lets a team account read who wrote any entry id; the tighter one answers only « did I write it? ».
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -16,13 +16,6 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 - Tests on the copy, open: the live dev server's auto-login (plan §2B: B2 would also stop the LAN phone's real-account login — Pem decides); `e2e:writes:check` in `ship.ps1` / CI with the first `@writes` spec; the copy's `next dev` can exit mid-run (« exited code=0 », 7 specs then refused) — a rerun passes; the copy's `save_contact` / `merge_contacts` are older than live → [TestsOnDockerCopy](./design/2026-11-23/TestsOnDockerCopy.md).
 
 ## 1. Finish first — small, before anything new
-
-Data safety — built and proved, waiting on the SQL (see Now)
-- [ ] Share sheet → Pipeline notes in one statement; share → a work, the Inventory batch note and a new work's note become note lines (the retired « Commentaires » field is no longer written).
-- [ ] Contacts batch edit saves all its cards or none, and names the refused card.
-- [ ] Journal: Pem's correction of a team member's private entry shows to its author; the PC transcript script re-checks for a person's words right before it writes.
-- [ ] Order « Annuler » in one transaction: the order never reads « cancelled » while its works are held, a refused move undoes all.
-- [ ] Contact merge marks the moved Stock lines changed (a Stock card open across the merge is refused as stale, no « erreur de la base »).
 
 Small fixes
 - [ ] Readers of the retired « Commentaires » field (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, the weekly archive `comments` field in `scripts/archive-export.mjs`) read the work's note lines instead.

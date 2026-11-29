@@ -4,7 +4,13 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 
 ## 2026-11-29 — Data-safety batch, small fixes (Pem « finish the 5 data safety edge cases… », the lead)
 
-All in `a3db63a`, **committed locally, not pushed** (its SQL is not live yet; the five data-safety lines stay in TODO §1 until it is).
+Code `a3db63a`; SQL applied live 2026-11-29 on Pem's « Yes, apply all five » (append_process_notes, save_contacts_batch, journal_correction_author_read, cancel_work_order, merge_contacts_stock_stamp — checked live after). Closed:
+- Share sheet → Pipeline notes in one statement; share → a work, the Inventory batch note and a new work's note become note lines (the retired « Commentaires » field is no longer written).
+- Contacts batch edit saves all its cards or none, and names the refused card.
+- Journal: Pem's correction of a team member's private entry shows to its author.
+- Order « Annuler » in one transaction (step + works), a refused move undoes all.
+- Theme / group lists of a card save or an approval written as a change against what the plan read.
+- Contact merge marks the moved Stock lines changed.
 - Journal: « search by meaning still matches the uncorrected words » — already fixed live on 2026-11-23 (`journal_suggest_from_shown_text.sql`, trigger `trg_journal_correction_resuggest`, checked live 2026-11-29); « a second machine transcription shows in Notes over Pem's correction » — fixed by the « proposition » rule of 23/11, its last gap (a person's check during a long run) closed in `voice_batch.py`.
 - Contacts « n / total »: the total is the shelf on screen (archived cards only under « archivées »).
 - « Commandes » badge counts the reconstituted open orders too (= the list's « Toutes », stress test 179 vs 187).

@@ -76,10 +76,8 @@ Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / prove
 
 ## Next actions (in order)
 Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
-- **Data-safety batch — committed locally `a3db63a` + docs, NOT pushed.** Waits for Pem's OK on five SQL files (proved
-  on the stress copy): `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`,
-  `cancel_work_order`, `merge_contacts_stock_stamp`. Order: apply the five live (rebuild from live bodies, md5 guards
-  in the files) → `npm run gen:types` → push. The code calls the new functions: **never push before they are live.**
+- **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** Waiting on Pem:
+  `journal_entry_mine_tighten.sql` (advisor: the Journal helper exposes who wrote an entry id to team accounts).
 - **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
   « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
   pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
