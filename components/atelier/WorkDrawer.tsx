@@ -56,6 +56,8 @@ interface Props {
   guardApiRef?: MutableRefObject<{
     isDirty: () => boolean
     performSave: () => Promise<boolean>
+    /** The open work was saved elsewhere (Inventory inline title): reload the form from its patched row. */
+    resyncFromRow?: (oeuvreId: number) => void
   }>
   onDrawerDirtyChange?: (dirty: boolean) => void
   /** Enables admin-only controls inside the editor (field sessions, etc.). */
@@ -73,6 +75,7 @@ export type WorkDrawerGuardHandle = {
   runGuarded: (fn: () => void) => void
   isDirty: () => boolean
   performSave: () => Promise<boolean>
+  resyncFromRow: (oeuvreId: number) => void
 }
 
 export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function WorkDrawer({
@@ -94,7 +97,7 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
 
   const closeAttemptRef = useRef<(() => void) | null>(null)
 
-  const internalGuardApiRef = useRef({
+  const internalGuardApiRef = useRef<NonNullable<Props['guardApiRef']>['current']>({
     isDirty: () => false,
     performSave: async () => true as boolean,
   })
@@ -105,6 +108,7 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
     runGuarded: (fn) => runGuardedSlot.current(fn),
     isDirty: () => guardApiRef.current.isDirty(),
     performSave: () => guardApiRef.current.performSave(),
+    resyncFromRow: (oeuvreId) => guardApiRef.current.resyncFromRow?.(oeuvreId),
   }), [guardApiRef])
 
   /** Overlay ⤢ (work card R3): 820 px, two columns. */

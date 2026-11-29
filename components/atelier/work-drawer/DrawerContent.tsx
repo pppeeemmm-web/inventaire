@@ -1330,8 +1330,12 @@ export function DrawerContent({
     if (guardApiRef) {
       guardApiRef.current.isDirty = () => isDirtyRef.current
       guardApiRef.current.performSave = saveAll
+      // Not dirty only: the next row patch for this work reloads the form (same path as a save that kept fields).
+      guardApiRef.current.resyncFromRow = (oeuvreId) => {
+        if (oeuvreId === o.OeuvreID && !isDirtyRef.current) resyncFromRowRef.current = oeuvreId
+      }
     }
-  }, [guardApiRef, isDirty, extraDirty, lineDirty, saveAll])
+  }, [guardApiRef, isDirty, extraDirty, lineDirty, saveAll, o.OeuvreID])
 
   useLayoutEffect(() => {
     onDrawerDirtyChange?.(isDirty || extraDirty || lineDirty)

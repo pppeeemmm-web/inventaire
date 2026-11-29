@@ -6,6 +6,7 @@
 import { useWhereIndex } from '@/lib/places/studio-places-context'
 import { whereOf, whereText, type WhereIndex } from '@/lib/places/work-where'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
+import { InventoryTitleInput, saveInventoryTitle, type TitleEdit } from './InventoryTitleCell'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { createClient } from '@/lib/supabase/client'
@@ -1616,6 +1617,13 @@ export function Inventory({
               onLoadMore={onLoadMore}
               periodName={(o) => periodOf(o)?.name ?? ''}
               placeOf={placeOf}
+              themeIdsOf={(id) => oeuvreThemeMap.get(id) ?? []}
+              groupIdsOf={(id) => oeuvreGroupMap.get(id) ?? []}
+              onTitleSaved={(id, patch) => {
+                panelDrawerGuardRef.current?.resyncFromRow(id)
+                handlePanelWorkSaved(id, patch)
+              }}
+              drawerDirty={() => !!panelDrawerGuardRef.current?.isDirty()}
             />
             {showPreview && !narrow && (
               <WorkDrawer
@@ -1886,6 +1894,7 @@ function InvList({
   rows, tM, sM, cM, locMap, addrMap, statusLabelMap, embeddingStatusMap, focused, setFocused, selection, setSelection,
   sortKey, sortDir, toggleSort,
   onImageDoubleClick, onOpen, publicMode, onLoadMore, periodName, placeOf,
+  themeIdsOf, groupIdsOf, onTitleSaved, drawerDirty,
 }: {
   rows:           Oeuvre[]
   tM:             Record<number, string>
@@ -1909,6 +1918,13 @@ function InvList({
   periodName?:    (o: Oeuvre) => string
   /** Second line of the period cell: the place (greyed when it comes from the period). */
   placeOf?:       (o: Oeuvre) => EffectivePlace
+  /** Inline title editing (InventoryTitleCell): the lists as this list read them, sent so saveWork keeps them. */
+  themeIdsOf?:    (id: number) => number[]
+  groupIdsOf?:    (id: number) => string[]
+  /** A saved title: patch the row in place (catalogue + focused work). Absent = no inline editing. */
+  onTitleSaved?:  (id: number, patch: Partial<Oeuvre>) => void
+  /** The side panel holds unsaved edits: a title move goes through its guard instead of opening the input. */
+  drawerDirty?:   () => boolean
 }) {
   const { t, lang } = useI18n()
   const lastSelIdxRef = useRef<number | null>(null)
@@ -2028,6 +2044,52 @@ function InvList({
     if (!o) return
     setFocused(o)
     virtualizer.scrollToIndex(nextIdx, { align: 'auto' })
+  }
+
+  // Inline title editing (Pem 2026-11-29): only Enter saves, then the next row's title opens; Tab moves on only
+  // when nothing is typed. The draft lives here, so a row scrolled out of the virtual window keeps it.
+  const titleEditable = !publicMode && !!onTitleSaved
+  const [titleEdit, setTitleEdit] = useState<TitleEdit | null>(null)
+  const titleDirty = (e: TitleEdit | null) => {
+    if (!e) return false
+    const o = visible.find((x) => x.OeuvreID === e.id)
+    return (e.text.trim() || '') !== ((o?.Titre ?? '').trim())
+  }
+  function openTitleAt(idx: number) {
+    const o = visible[idx]
+    if (!o) { setTitleEdit(null); return }
+    if (drawerDirty?.()) { setTitleEdit(null); setFocused(o); return }
+    setFocused(o)
+    virtualizer.scrollToIndex(idx, { align: 'auto' })
+    setTitleEdit({ id: o.OeuvreID, text: o.Titre ?? '', busy: false, err: null, hint: false })
+  }
+  function openTitle(o: Oeuvre) {
+    if (!titleEditable || titleEdit?.id === o.OeuvreID) return
+    // Typed text elsewhere is never dropped by a click: that cell stays open and says how to save or give up.
+    if (titleDirty(titleEdit)) { setTitleEdit((e) => (e ? { ...e, hint: true } : e)); return }
+    openTitleAt(visible.findIndex((x) => x.OeuvreID === o.OeuvreID))
+  }
+  function moveTitle(delta: 1 | -1) {
+    if (!titleEdit) return
+    if (titleDirty(titleEdit)) { setTitleEdit({ ...titleEdit, hint: true }); return }
+    const idx = visible.findIndex((x) => x.OeuvreID === titleEdit.id)
+    openTitleAt(idx + delta)
+  }
+  async function saveTitle() {
+    const e = titleEdit
+    if (!e || e.busy) return
+    const idx = visible.findIndex((x) => x.OeuvreID === e.id)
+    const o = visible[idx]
+    if (!o) { setTitleEdit(null); return }
+    if (!titleDirty(e)) { openTitleAt(idx + 1); return }
+    setTitleEdit({ ...e, busy: true, err: null, hint: false })
+    const r = await saveInventoryTitle(o, e.text, themeIdsOf?.(o.OeuvreID) ?? [], groupIdsOf?.(o.OeuvreID) ?? [], t)
+    if ('error' in r) { setTitleEdit({ ...e, busy: false, err: r.error, hint: false }); return }
+    const typed = e.text.trim()
+    if (r.pending) toast.info(t('inv_title_pending').replace('{n}', String(o.OeuvreID)).replace('{v}', typed))
+    else if (r.unchanged) toast.info(t('inv_title_unchanged').replace('{n}', String(o.OeuvreID)))
+    if (!r.pending) onTitleSaved?.(o.OeuvreID, r.patch)
+    openTitleAt(idx + 1)
   }
 
   function onKeyNav(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -2305,8 +2367,24 @@ function InvList({
                     const titleTip = [o.Titre, show('medium') ? '' : medium].filter(Boolean).join(' — ')
                     return (
                       <>
-                        <td title={titleTip || undefined} style={{ color: 'var(--tx)', padding: '0 4px', ...cellDivider, verticalAlign: 'middle' }}>
-                          <div style={INV_CLAMP2}>{o.Titre || '—'}</div>
+                        <td
+                          title={titleEdit?.id === o.OeuvreID ? undefined : [titleTip, titleEditable ? t('inv_title_click_tip') : ''].filter(Boolean).join(' — ') || undefined}
+                          onClick={titleEditable ? (e) => { e.stopPropagation(); openTitle(o) } : undefined}
+                          style={{ color: 'var(--tx)', padding: '0 4px', cursor: titleEditable ? 'text' : undefined, ...cellDivider, verticalAlign: 'middle' }}
+                        >
+                          {titleEdit?.id === o.OeuvreID ? (
+                            <InventoryTitleInput
+                              edit={titleEdit}
+                              original={o.Titre ?? ''}
+                              onChange={(text) => setTitleEdit((x) => (x ? { ...x, text, err: null, hint: false } : x))}
+                              onEnter={() => { void saveTitle() }}
+                              onMove={moveTitle}
+                              onCancel={() => setTitleEdit(null)}
+                              onBlurDirty={() => setTitleEdit((x) => (!x || x.busy ? x : titleDirty(x) ? { ...x, hint: true } : null))}
+                            />
+                          ) : (
+                            <div style={INV_CLAMP2}>{o.Titre || '—'}</div>
+                          )}
                         </td>
                         {show('medium') ? (
                           <td title={medium || undefined} style={{ padding: '0 4px', opacity: 0.8, fontSize: 13, ...cellDivider, verticalAlign: 'middle' }}>

@@ -75,6 +75,8 @@ export type DrawerContentProps = {
   guardApiRef: MutableRefObject<{
     isDirty: () => boolean
     performSave: () => Promise<boolean>
+    /** The open work was saved elsewhere (Inventory inline title): reload the form from its patched row. */
+    resyncFromRow?: (oeuvreId: number) => void
   }>
   onDrawerDirtyChange?: (dirty: boolean) => void
   /** Admin-only affordances inside the drawer (e.g. delete field sessions). */

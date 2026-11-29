@@ -155,4 +155,12 @@ export const inventoryUiMessages = defineMessages({
   inv_fl_production_completed_on: { fr: 'Fin de production', en: 'Production ended' },
   inv_fl_production_origin: { fr: 'Nouvelle / retrouvée', en: 'New / found' },
   inv_fl_production_started_on: { fr: 'Début de production', en: 'Production started' },
+  // Inline title editing in the desk list (InventoryTitleCell.tsx).
+  inv_title_edit_label: { fr: 'Titre de l’œuvre', en: 'Work title' },
+  inv_title_placeholder: { fr: 'Sans titre — tapez un titre', en: 'Untitled — type a title' },
+  inv_title_hint: { fr: 'Entrée pour enregistrer · Échap pour annuler', en: 'Enter to save · Esc to cancel' },
+  inv_title_click_tip: { fr: 'Cliquer pour modifier le titre', en: 'Click to edit the title' },
+  inv_title_err_network: { fr: 'Pas de réponse du serveur, réessayez.', en: 'No answer from the server, try again.' },
+  inv_title_pending: { fr: '#{n} : « {v} » envoyé pour validation.', en: '#{n}: “{v}” sent for approval.' },
+  inv_title_unchanged: { fr: '#{n} : rien n’a changé.', en: '#{n}: nothing changed.' },
 })
