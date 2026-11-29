@@ -121,7 +121,6 @@ Speed and code health
 
 ## 5. Parked — no GO
 
-- [ ] Phone Inventory, grid view: selecting is hidden (a long press on a picture opens the preview, « Sélectionner » sits in « … »), so the selection dock (Modifier · Diaporama · Export) looks absent — a long press selects in grid view, or « Sélectionner » beside the list / grid switch.
 - [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
 Separate systems (another time, maybe another tool)
