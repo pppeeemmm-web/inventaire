@@ -60,6 +60,12 @@ if ($willPush) {
   }
 }
 
+# No push state in the living docs (Pem 2026-11-29) — also with -NoChecks: docs-only commits are where it slips in.
+if ($dirty -or $willPush) {
+  $out = & node scripts/docs-status-check.mjs 2>&1
+  if ($LASTEXITCODE -ne 0) { $out | Write-Host; throw "Check failed: docs:status:check" }
+}
+
 # Checks before any commit and before any push (landed worktree commits included), ~10 s.
 if (-not $NoChecks -and ($dirty -or $willPush)) {
   foreach ($c in @("i18n:check", "atelier:chrome:check", "docs:routes:check", "principles:check", "typecheck", "lint")) {

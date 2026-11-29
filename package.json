@@ -11,6 +11,7 @@
     "atelier:chrome:check": "node scripts/atelier-chrome-check.mjs",
     "principles:check": "node scripts/check-no-browser-writes.mjs",
     "docs:routes:check": "node scripts/docs-routes-check.mjs",
+    "docs:status:check": "node scripts/docs-status-check.mjs",
     "checks:live": "node scripts/checks/live-checks.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "gen:types": "node scripts/gen-supabase-types.mjs",
