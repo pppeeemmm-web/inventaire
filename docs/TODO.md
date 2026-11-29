@@ -26,7 +26,7 @@ Small fixes
 
 Checks
 - [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
-- [ ] Triage swipe vs work preview, on the copy: queue a broadcast so the deck shows its card; a hold on the picture opens the preview, a swipe on the card still swipes with no preview (`73b6566`, checked by reading only).
+- [ ] Drag vs work preview, on the copy (`73b6566`, checked by reading only): queue a broadcast — on the Triage card a hold on the picture opens the preview, a swipe still swipes with no preview; make an exhibition — on its floor plan a chip dragged on the phone opens no preview, hover on the desk does.
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
@@ -74,6 +74,7 @@ Checks
 - [ ] **Reverse pricing:** from the net wanted after discount, commission, taxes and costs back to the list price per channel; the wholesale price falls out of it (needs your inputs, §2) → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 - [ ] **Phone outbox on mobile data (designed with the Journal capture):** a « hold uploads until Wi-Fi / Tout envoyer » switch (manual — an iPhone can't tell Wi-Fi from mobile data); an outbox for voice notes, photos, journal entries and captures, a one-time id per item so a resend never duplicates, « send » from /hub too, the phone's capture time trusted past 24 h. Today only work text saves are kept and resent.
 - [ ] **R8 public site:** look decisions A big painting vs true-scale wall, B a work's page, C landing, D one name → [`R8_SiteAssessment.notes.md`](./design/2026-11-17/R8_SiteAssessment.notes.md); then one page per work (`/works/[id]-[slug]`), landing, one name, real FR / EN, About / Practice content, daily feed (`/journal` + RSS → weekly letter + Instagram) → [SITE_REVIEW](./SITE_REVIEW_2026-11-16.md)
+- [ ] **Portfolio on the phone (with R8):** the collection slot picker locks the page (no scroll in the body) and reordering uses desk drag, which iOS does not support — only ↑↓ work.
 - [ ] **Editions, what is left:** an order made from Exhibitions or Pipeline cannot carry an edition's copies (refused with a message); copy numbers run across the edition, not per run; certificates and papers of a copy and the card block at 390 px to check on live → [`Editions.md` §7](./design/2026-11-28/Editions.md)
 - [ ] **AI desk, web addresses:** contacts with a web address read by the PC agent and suggested on Bureau IA like the cards — which contacts, how often reread → [`AiDesk.notes.md`](./design/2026-11-18/AiDesk.notes.md)
 
