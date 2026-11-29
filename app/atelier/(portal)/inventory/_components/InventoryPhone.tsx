@@ -167,6 +167,14 @@ export function InventoryPhone({
           {countLine}
           {partial ? <span> · {t('inv_phone_loaded_fmt').replace('{n}', String(loaded))}</span> : null}
         </div>
+        {/* In sight, not in « … » (2026-11-29): in grid view a long press shows the big picture (every thumbnail does), so
+            this is the way into selecting there. Tapped again with nothing selected, it ends selecting. */}
+        <button type="button" className="btn ghost sm" data-testid="inventory-phone-select" aria-pressed={selecting}
+          aria-label={selecting ? t('inv_phone_select_end') : t('inv_phone_select')} title={selecting ? t('inv_phone_select_end') : t('inv_phone_select')}
+          onClick={() => setSelecting(!selecting || selection.size > 0)}
+          style={{ ...square, fontSize: 18, color: selecting ? 'var(--ac)' : undefined }}>
+          {selecting ? '☑' : '☐'}
+        </button>
         <div role="group" style={{ display: 'flex', border: '1px solid var(--bd)', borderRadius: 10, overflow: 'hidden' }}>
           {(['list', 'grid'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} aria-label={v === 'list' ? t('listView') : t('gridView')} onClick={() => setView(v)}
@@ -298,8 +306,6 @@ export function InventoryPhone({
 
       {sheet === 'more' ? (
         <PhoneSheet title={t('phone_more_actions')} onClose={() => setSheet(null)} testId="inventory-phone-more">
-          <button type="button" className="btn ghost" onClick={() => { setSheet(null); setSelecting(true) }} style={{ width: '100%', minHeight: 48, justifyContent: 'flex-start' }}>{t('inv_phone_select')}</button>
-          <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '4px 0 10px' }}>{t('inv_phone_hold_hint')}</p>
           <ReportLinkButton source="works" style={{ minHeight: 48, width: '100%' }} />
         </PhoneSheet>
       ) : null}

@@ -17,7 +17,6 @@ export const phoneWorksSuiviMessages = defineMessages({
   inv_phone_select_all_fmt: { fr: 'Tout ({n})', en: 'All ({n})' },
   inv_phone_select_end: { fr: 'Fin de la sélection', en: 'End selection' },
   inv_phone_trash: { fr: 'Corbeille', en: 'Trash' },
-  inv_phone_hold_hint: { fr: 'Appui long sur une ligne : sélection', en: 'Long press a row to select' },
   // Suivi
   suivi_phone_search_ph: { fr: 'Dossier, contact, lieu', en: 'Project, contact, place' },
   suivi_phone_count_fmt: { fr: '{n} dossiers', en: '{n} projects' },

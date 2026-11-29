@@ -73,8 +73,8 @@ grant execute on function public.journal_purge_tests(boolean) to authenticated; 
 - **Not in scope:** Vault documents made by a test scan or share stay in the Vault (it has its own delete); the scan's
   `ai_job` row stays. To decide: should the purge also take those?
 
-## Questions for Pem
+## Pem's answers (2026-11-29)
 
-1. Team members can stamp (and un-stamp) their own entries; only you delete. Right?
-2. A test scan or share also leaves a Vault document: delete it with the purge, or leave it?
-3. The switch in the four sheets: visible to everyone, or admin only (team members rarely test)?
+1. Team members stamp and un-stamp; only Pem deletes — « Right ».
+2. The Vault document a test scan or share leaves goes with the purge — « Shoot » (and the scan's `ai_job` row with it).
+3. The « Test » switch is visible to everyone — « everyone ».

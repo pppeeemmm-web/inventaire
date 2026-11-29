@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.5 (2026-11-29) — the inputs day.
+  wn_inv_select_in_sight_t: { fr: 'Œuvres sur le téléphone : « Sélectionner » à côté de liste / grille', en: 'Works on the phone: « Select » beside list / grid' },
+  wn_inv_select_in_sight_d: {
+    fr: 'La case ☐ à côté de la bascule liste / grille lance la sélection, aussi en grille (où un appui long montre l’image en grand) ; la barre en bas propose Tout, Source, Corbeille, puis Modifier · Diaporama · Export.',
+    en: 'The ☐ box beside the list / grid switch starts selecting, in the grid too (where a long press shows the picture large); the bar below offers All, Source, Trash, then Edit · Slideshow · Export.',
+  },
   wn_stream_reread_on_return_t: { fr: 'Le Journal se remet à jour quand on y revient', en: 'The Journal brings itself up to date when you come back' },
   wn_stream_reread_on_return_d: {
     fr: 'Revenu sur le Journal après 20 secondes ailleurs (une autre appli, un autre onglet), les jours affichés sont relus : ce qui a été ajouté, corrigé ou supprimé entre-temps se voit sans recharger la page.',
