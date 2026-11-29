@@ -7,6 +7,7 @@
  */
 
 import { yearOf } from '@/lib/data'
+import { isActiveOn, isUpcoming, localToday } from '@/lib/places/active-studio'
 
 /** `start_on` / `end_on` (YYYY-MM-DD) are the truth; the years follow them (DB trigger). */
 export type WorkPeriod = {
@@ -30,11 +31,13 @@ export type Place = {
   latitude: number | null
   longitude: number | null
   /**
-   * When the place existed (R3 rule « place vs date »). Present only once
-   * `supabase/sql/place_validity_dates.sql` is applied; absent = always offered.
+   * When the place was in use (R3 rule « place vs date », active studios, `active_studios.sql`). Absent or null =
+   * always offered.
    */
   valid_from?: string | null
   valid_to?: string | null
+  /** `place.kind` (`studio`, `motif`, …) when the loader kept it: active studios are listed first. */
+  kind?: string | null
 }
 
 /** Kinds of creation line, in the order they are offered. */
@@ -334,8 +337,10 @@ export function sortPeriods(periods: WorkPeriod[]): WorkPeriod[] {
   )
 }
 
-export function sortPlaces(places: Place[]): Place[] {
-  return [...places].sort((a, b) => a.name.localeCompare(b.name))
+/** By name, studios in use today (or booked ahead) first (ActiveStudios.md); a former studio sorts with the rest. */
+export function sortPlaces(places: Place[], today: string = localToday()): Place[] {
+  const rank = (p: Place) => (p.kind === 'studio' && (isActiveOn(p, today) || isUpcoming(p, today)) ? 0 : 1)
+  return [...places].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
 }
 
 /** "Atelier Belle de Mai · Marseille, France" */

@@ -1,3 +1,4 @@
+-- SUPERSEDED by active_studios.sql (same column pair + admin-only rule + doors, 2026-11-29). Do not apply this one.
 -- R3 rule « place vs date » (docs/design/2026-11-16/WorkCard.notes.md, « Rules the build must enforce »):
 -- a creation-history place is only offered for dates when it existed (« commencée 2014 · atelier rue
 -- Mazenod » is refused if that atelier opened later).

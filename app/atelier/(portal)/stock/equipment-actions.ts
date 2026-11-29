@@ -19,7 +19,11 @@ const STUDIO_KINDS = ['studio', 'zone', 'furniture', 'container'] as const
 export type StudioKind = (typeof STUDIO_KINDS)[number]
 export type EquipmentCondition = 'bon' | 'a_reparer' | 'hors_service' | 'prete'
 
-export type StudioPlace = { id: number; name: string; kind: StudioKind; parent_id: number | null; code: string | null }
+export type StudioPlace = {
+  id: number; name: string; kind: StudioKind; parent_id: number | null; code: string | null
+  /** In-use dates (active_studios.sql, live 2026-11-29). « Active » is read from today (lib/places/active-studio.ts). */
+  valid_from?: string | null; valid_to?: string | null
+}
 export type EquipmentItem = {
   id: number; name: string; category: string | null; quantity: number; unit: string; place_id: number | null
   condition: EquipmentCondition | null; acquired_on: string | null; acquired_precision: string | null; notes: string | null
@@ -47,10 +51,12 @@ function dbError(where: string, e: unknown): Err {
  * `zone` (save_contact_places) but hangs under an address, so it is left out.
  */
 async function studioTree(sb: Loose): Promise<StudioPlace[] | Err> {
-  const { data, error } = await sb.from('place').select('id, name, kind, parent_id, code')
-    .in('kind', STUDIO_KINDS).is('archived_at', null).order('name')
+  const read = (cols: string) => sb.from('place').select(cols).in('kind', STUDIO_KINDS).is('archived_at', null).order('name')
+  let { data, error } = await read('id, name, kind, parent_id, code, valid_from, valid_to')
+  // The date pair comes with active_studios.sql (live); a copy without it still reads the tree.
+  if (error?.code === '42703') ({ data, error } = await read('id, name, kind, parent_id, code'))
   if (error) return dbError('place list', error)
-  const all = (data ?? []) as StudioPlace[]
+  const all = (data ?? []) as unknown as StudioPlace[]
   const byId = new Map(all.map((p) => [p.id, p]))
   const inStudio = (p: StudioPlace): boolean => {
     for (let n: StudioPlace | undefined = p, hops = 0; n && hops < 20; n = n.parent_id != null ? byId.get(n.parent_id) : undefined, hops++) {
@@ -62,18 +68,20 @@ async function studioTree(sb: Loose): Promise<StudioPlace[] | Err> {
 }
 
 /** The studio tree and every Stock line that is placed or filed under « Équipement » (equipment is a few hundred lines at most). */
-export async function listEquipment(): Promise<{ places: StudioPlace[]; items: EquipmentItem[] } | Err> {
+export async function listEquipment(): Promise<{ places: StudioPlace[]; items: EquipmentItem[]; isAdmin: boolean } | Err> {
   const g = await guardTeam()
   if ('error' in g) return g
-  const [places, i] = await Promise.all([
+  const [places, i, admin] = await Promise.all([
     studioTree(g.sb),
     g.sb.from('stock_item')
       .select('id, name, category, quantity, unit, place_id, condition, acquired_on, acquired_precision, notes, photo_key, updated_at')
       .or('place_id.not.is.null,category.eq.Équipement').order('name').limit(1000),
+    // Pem alone sets a studio's dates (ActiveStudios.md): the view shows « Dates » to the admin only.
+    g.sb.rpc('is_admin'),
   ])
   if ('error' in places) return places
   if (i.error) return dbError('stock list', i.error)
-  return { places, items: (i.data ?? []) as EquipmentItem[] }
+  return { places, items: (i.data ?? []) as EquipmentItem[], isAdmin: admin.data === true }
 }
 
 /** A zone, a piece of furniture or a box under a place of the studio tree. */

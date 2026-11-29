@@ -20,6 +20,9 @@ import { imageUrl, thumbUrl } from '@/lib/data'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { splitSpokenList } from '@/lib/equipment-lines'
 import { useSearchParams } from 'next/navigation'
+import { setPlaceActive } from '@/app/atelier/(portal)/stock/studio-actions'
+import { refreshPeriodSource } from '@/lib/atelier/use-period-source'
+import { dayLabel, isActiveOn, isUpcoming, localToday } from '@/lib/places/active-studio'
 
 /** The « Sans lieu » node: Équipement lines not placed yet. */
 const UNPLACED = -1
@@ -86,6 +89,10 @@ export function EquipmentView() {
   const [places, setPlaces] = useState<StudioPlace[]>([])
   const [items, setItems] = useState<EquipmentItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [isAdmin, setIsAdmin] = useState(false)
+  // Active studios (ActiveStudios.md): former studios folded under « Anciens ateliers (n) »; Pem sets the dates.
+  const [showFormer, setShowFormer] = useState(false)
+  const [datesEdit, setDatesEdit] = useState<{ id: number; from: string; until: string } | null>(null)
   // A place QR (`/atelier/p/<id>`) opens the view at that place; an archived one lands on its parent with a line.
   const [here, setHere] = useState<number | null>(() => {
     const n = Number(params.get('place'))
@@ -135,7 +142,7 @@ export function EquipmentView() {
   const load = useCallback(async () => {
     const r = await listEquipment()
     if ('error' in r) toast.error(t('eq_load_error').replace('{e}', errText(r.error)))
-    else { setPlaces(r.places); setItems(r.items) }
+    else { setPlaces(r.places); setItems(r.items); setIsAdmin(r.isAdmin) }
     const q = await listPcProposals()
     if (!('error' in q)) setPc(q.rows)
     setLoading(false)
@@ -145,7 +152,10 @@ export function EquipmentView() {
 
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places])
   const roots = useMemo(() => places.filter((p) => p.parent_id == null || !byId.has(p.parent_id)), [places, byId])
-  const children = here == null ? roots : here === UNPLACED ? [] : places.filter((p) => p.parent_id === here)
+  const today = localToday()
+  // At the root: studios in use (or booked ahead) first; the others folded below (read from the dates, never typed).
+  const formerRoots = here == null ? roots.filter((p) => !isActiveOn(p, today) && !isUpcoming(p, today)) : []
+  const children = here == null ? roots.filter((p) => !formerRoots.includes(p)) : here === UNPLACED ? [] : places.filter((p) => p.parent_id === here)
   // A line whose place is gone from the tree (archived) counts as « Sans lieu », so it never disappears.
   const isUnplaced = (i: EquipmentItem) => i.place_id == null || !byId.has(i.place_id)
   /** The place and, with « avec tout ce qu'il contient », every place below it. */
@@ -176,6 +186,27 @@ export function EquipmentView() {
     return { id: p.id, label: names.join(' › ') }
   }).sort((a, b) => a.label.localeCompare(b.label, lang)), [places, byId, lang])
   const kindLabel = (k: StudioKind) => t(`eq_kind_${k}` as DictKey)
+  /** « actif », « actif jusqu'au … », « à partir du … », « inactif · 2009 – 2014 » — studios only. */
+  const activeLabel = (p: StudioPlace): string => {
+    if (p.kind !== 'studio') return ''
+    if (isUpcoming(p, today)) return t('as_upcoming').replace('{d}', dayLabel(p.valid_from!))
+    if (isActiveOn(p, today)) return p.valid_to ? t('as_active_until').replace('{d}', dayLabel(p.valid_to)) : t('as_active')
+    const range = t('as_range').replace('{from}', p.valid_from ? dayLabel(p.valid_from) : '…').replace('{until}', p.valid_to ? dayLabel(p.valid_to) : '…')
+    return `${t('as_inactive')} · ${range}`
+  }
+  const placeSub = (p: StudioPlace) => [kindLabel(p.kind), activeLabel(p)].filter(Boolean).join(' · ')
+  const saveDates = async () => {
+    if (!datesEdit) return
+    setBusy(true)
+    const r = await setPlaceActive(datesEdit.id, datesEdit.from || null, datesEdit.until || null)
+    setBusy(false)
+    if ('error' in r) { toast.error(t('as_error').replace('{e}', t(`as_err_${r.error}` as DictKey))); return }
+    if ('unchanged' in r) toast.info(t('as_err_unchanged'))
+    else toast.success(t('as_dates_saved'))
+    setDatesEdit(null)
+    void refreshPeriodSource()
+    await load()
+  }
   const condLabel = (c: EquipmentCondition) => t(`eq_cond_${c}` as DictKey)
   const countUnder = (id: number) => items.filter((i) => i.place_id === id).length + places.filter((p) => p.parent_id === id).length
 
@@ -442,7 +473,10 @@ export function EquipmentView() {
           >
             {current.code ?? t('eq_code_none')}
           </button>
-          <span className="t-mono-sm" style={{ color: 'var(--tx3)', flex: 1, minWidth: 80 }}>{kindLabel(current.kind)}</span>
+          <span className="t-mono-sm" data-testid="equipment-place-kind" style={{ color: 'var(--tx3)', flex: 1, minWidth: 80 }}>{placeSub(current)}</span>
+          {isAdmin && current.kind === 'studio' ? (
+            <button type="button" className="btn ghost sm" data-testid="equipment-dates" style={{ minHeight: 44 }} onClick={() => setDatesEdit({ id: current.id, from: current.valid_from ?? '', until: current.valid_to ?? '' })}>{t('as_dates')}</button>
+          ) : null}
           <button type="button" className="btn ghost sm" data-testid="equipment-labels" style={{ minHeight: 44 }} onClick={() => setLabels({ withContents: false, start: 1 })}>{t('eq_labels')}</button>
         </div>
       ) : null}
@@ -481,8 +515,14 @@ export function EquipmentView() {
 
       <ul style={{ margin: 0, padding: 0 }}>
         {children.map((p) => (
-          <PhoneListRow key={`p${p.id}`} title={p.name} sub={kindLabel(p.kind)} value={String(countUnder(p.id))} onClick={() => setHere(p.id)} testId={`equipment-place-${p.id}`} />
+          <PhoneListRow key={`p${p.id}`} title={p.name} sub={placeSub(p)} value={String(countUnder(p.id))} onClick={() => setHere(p.id)} testId={`equipment-place-${p.id}`} />
         ))}
+        {formerRoots.length > 0 ? (
+          <PhoneListRow title={`${showFormer ? '▾' : '▸'} ${t('as_former').replace('{n}', String(formerRoots.length))}`} onClick={() => setShowFormer((v) => !v)} testId="equipment-former" />
+        ) : null}
+        {showFormer ? formerRoots.map((p) => (
+          <PhoneListRow key={`p${p.id}`} title={p.name} sub={placeSub(p)} value={String(countUnder(p.id))} onClick={() => setHere(p.id)} testId={`equipment-place-${p.id}`} />
+        )) : null}
         {here == null && unplacedCount > 0 ? (
           <PhoneListRow title={t('eq_unplaced')} value={String(unplacedCount)} onClick={() => setHere(UNPLACED)} testId="equipment-unplaced" />
         ) : null}
@@ -605,6 +645,23 @@ export function EquipmentView() {
           <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 12 }}>{t('eq_code')}</label>
           <input value={newPlace.code} autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder={t('eq_code_ph')} onChange={(e) => setNewPlace({ ...newPlace, code: e.target.value })} style={codeField} data-testid="equipment-new-place-code" />
           <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '6px 0 0' }}>{newPlace.code ? t('eq_code_rule') : t('eq_code_parent_first')}</p>
+        </PhoneSheet>
+      ) : null}
+
+      {datesEdit ? (
+        <PhoneSheet
+          title={t('as_dates_title')}
+          onClose={() => setDatesEdit(null)}
+          testId="equipment-dates-sheet"
+          footer={<button type="button" className="btn primary" disabled={busy || (!!datesEdit.from && !!datesEdit.until && datesEdit.until < datesEdit.from)} onClick={() => void saveDates()} style={{ width: '100%', minHeight: 48 }}>{t('as_save')}</button>}
+        >
+          <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block' }}>{t('as_from')}</label>
+          <input type="date" value={datesEdit.from} onChange={(e) => setDatesEdit({ ...datesEdit, from: e.target.value })} style={field} data-testid="equipment-dates-from" />
+          <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 10 }}>{t('as_until')}</label>
+          <input type="date" value={datesEdit.until} onChange={(e) => setDatesEdit({ ...datesEdit, until: e.target.value })} style={field} data-testid="equipment-dates-until" />
+          <p className="t-mono-sm" style={{ color: datesEdit.from && datesEdit.until && datesEdit.until < datesEdit.from ? 'var(--rust)' : 'var(--tx3)', margin: '8px 0 0' }}>
+            {datesEdit.from && datesEdit.until && datesEdit.until < datesEdit.from ? t('as_err_bad_range') : t('as_dates_hint')}
+          </p>
         </PhoneSheet>
       ) : null}
 

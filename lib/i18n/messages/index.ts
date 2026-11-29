@@ -34,6 +34,7 @@ import { stockUiMessages } from './stock-ui.messages'
 import { phonePatternMessages } from './phone-pattern.messages'
 import { phoneWorksSuiviMessages } from './phone-works-suivi.messages'
 import { equipmentMessages } from './equipment.messages'
+import { activeStudiosMessages } from './active-studios.messages'
 import { tabUseMessages } from './tab-use.messages'
 import { qrScanMessages } from './qr-scan.messages'
 import { supplyOrdersMessages } from './supply-orders.messages'
@@ -133,6 +134,7 @@ export const featureMessages = {
   ...phonePatternMessages,
   ...phoneWorksSuiviMessages,
   ...equipmentMessages,
+  ...activeStudiosMessages,
   ...tabUseMessages,
   ...qrScanMessages,
   ...supplyOrdersMessages,

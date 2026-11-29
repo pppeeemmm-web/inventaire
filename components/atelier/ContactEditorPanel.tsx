@@ -45,6 +45,7 @@ import { contactLinks, LINK_GLYPH } from '@/lib/contacts/contact-links'
 import { PHONE_LABELS } from '@/lib/contacts/phone-labels'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { useRouter } from 'next/navigation'
+import { AddressStudio } from '@/components/atelier/AddressStudio'
 
 type EditorTab = 'identity' | 'addresses' | 'about' | 'relations'
 const TAB_IDS: EditorTab[] = ['identity', 'addresses', 'about', 'relations']
@@ -1424,6 +1425,11 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                       )}
                     </div>
                   )}
+                  {(() => {
+                    // Active studios (ActiveStudios.md): Pem alone turns a saved address into a studio.
+                    const saved = isAdminUser && addr.id != null ? initialAddresses.find((a) => a.id === addr.id) : undefined
+                    return saved?.building_id ? <AddressStudio addressId={saved.building_id} town={saved.ville} /> : null
+                  })()}
                   <div style={{ marginTop: 8 }}>
                     <FRow label={t('contactEditorShippingNotes')}>
                       <input

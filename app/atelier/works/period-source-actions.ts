@@ -29,9 +29,8 @@ const MAX_STEP_NOTE = 500
 type PlaceValidity = { id: number; valid_from: string | null; valid_to: string | null }
 
 /**
- * Place from / to dates (R3 « place vs date »). The columns come with `supabase/sql/place_validity_dates.sql`
- * (needs Pem's OK); until then the select fails and the rule no-ops (null). Not in the generated types yet,
- * hence the cast.
+ * Place from / to dates (R3 « place vs date », active studios; `supabase/sql/active_studios.sql`, live 2026-11-29).
+ * A failed read no-ops the rule (null). Not in the generated types yet, hence the cast.
  */
 async function placeValidity(supabase: Supa, id?: number): Promise<PlaceValidity[] | null> {
   let q = supabase.from('place').select('id, valid_from, valid_to' as 'id')
@@ -108,7 +107,8 @@ export async function loadPeriodSourceData(): Promise<PeriodSourceData | Err> {
     overrides,
     sourcesByWork,
     sourceNotes,
-    places: ((plRes.data ?? []) as (Place & { kind: string | null })[]).filter((p) => !isPersonAddress(p)).map(({ kind: _kind, ...p }) => {
+    // `kind` kept: the pickers list studios in use first (sortPlaces, ActiveStudios.md).
+    places: ((plRes.data ?? []) as (Place & { kind: string | null })[]).filter((p) => !isPersonAddress(p)).map((p) => {
       const v = validity?.find((x) => x.id === p.id)
       return v ? { ...p, valid_from: v.valid_from, valid_to: v.valid_to } : p
     }),
@@ -322,7 +322,8 @@ export async function savePlace(input: PlaceInput): Promise<{ ok: true; place: P
     input.id != null
       ? supabase.from('place').update(values).eq('id', input.id)
       : supabase.from('place').insert(values)
-  const { data, error } = await q.select(PLACE_COLS).single()
+  // kind + dates too: callers swap this row into the shared store, which sorts studios first and runs R3 on the dates.
+  const { data, error } = await q.select(`${PLACE_COLS}, kind, valid_from, valid_to` as typeof PLACE_COLS).single()
   if (error || !data) return { error: error?.code === '23505' ? 'duplicate' : (error?.message ?? 'save') }
   return { ok: true, place: data as Place }
 }
