@@ -15,6 +15,7 @@ import {
 } from '@/lib/graph/query-embedding-cache'
 import { resolveOllamaClientUrl } from '@/lib/contact-url-enrich'
 import { logError } from '@/lib/error-reporter/server'
+import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { dbEntityToEntityRow } from '@/lib/graph/entity-rows'
 import type { EntityRow } from '@/lib/graph/node-ref'
 
@@ -299,4 +300,78 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
     .filter((h) => h.text && !isPlaceholderText(h.text))
     .sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
     .slice(0, 6)
+}
+
+export type ScanTextHit = { id: string; day: string; name: string; snippet: string | null }
+
+/**
+ * Document scans whose name, or the text the PC read from them, contains the words typed (plain match, no AI) —
+ * « find an input again by words: … scan texts » (InputsInterview 2026-11-29 §5). Same reading rule as the scan's
+ * card (lib/journal/scans.ts, readScanText): the Vault documents are asked with the caller's rights; the PC's
+ * readings (`ai_job`, admin only by RLS) with the service client after the team check. A scan whose text was put in
+ * the Journal is found as that note (searchJournalText), never twice. At most 4, newest first; opens its day.
+ */
+export async function searchScanText(query: string): Promise<ScanTextHit[]> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return []
+  const q = String(query ?? '').replace(/\*/g, ' ').trim().slice(0, 80)
+  if (q.length < 2) return []
+  const pattern = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`
+  const svc = createServiceClient() as unknown as { from: (t: string) => any }
+  try {
+    // Candidates: by name (own rights), by the PC's text (any reading; the latest one is checked below).
+    const [byName, byMarkdown, byText] = await Promise.all([
+      supabase.from('document').select('id').eq('kind', 'scan').ilike('name', pattern).limit(20),
+      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>markdown', pattern).limit(40),
+      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>text', pattern).limit(40),
+    ])
+    const firstErr = byName.error ?? byMarkdown.error ?? byText.error
+    if (firstErr) throw firstErr
+    const ids = [
+      ...new Set(
+        [...(byName.data ?? []).map((d: { id: string }) => d.id), ...[...(byMarkdown.data ?? []), ...(byText.data ?? [])].map((j: { target_id: string }) => j.target_id)]
+          .filter(Boolean)
+          .map(String),
+      ),
+    ]
+    if (!ids.length) return []
+    // Only the scans this person's Vault shows them.
+    const { data: docs, error: docErr } = await supabase.from('document').select('id, name, created_at').eq('kind', 'scan').in('id', ids)
+    if (docErr) throw docErr
+    if (!docs?.length) return []
+    const { data: jobs, error: jobErr } = await svc
+      .from('ai_job')
+      .select('target_id, decision, done_at, markdown:result->>markdown, text:result->>text')
+      .eq('kind', 'scan')
+      .eq('status', 'done')
+      .in('target_id', docs.map((d) => String(d.id)))
+      .order('done_at', { ascending: true })
+      .limit(200)
+    if (jobErr) throw jobErr
+    const latest = new Map<string, { decision: string | null; text: string }>()
+    for (const j of (jobs ?? []) as Array<{ target_id: string; decision: string | null; markdown: string | null; text: string | null }>) {
+      latest.set(String(j.target_id), { decision: j.decision, text: (j.markdown?.trim() ? j.markdown : j.text) ?? '' })
+    }
+    const needle = q.toLowerCase()
+    const hits: Array<ScanTextHit & { at: string }> = []
+    for (const d of docs) {
+      const reading = latest.get(String(d.id))
+      if (reading?.decision === 'accepted') continue
+      const name = String(d.name ?? '').trim()
+      // Markdown marks out, so the snippet reads as plain words (same as the note rows).
+      const text = (reading?.text ?? '').replace(/[#*`|_>]+/g, ' ').replace(/\s+/g, ' ').trim()
+      const at = text.toLowerCase().indexOf(needle)
+      if (at < 0 && !name.toLowerCase().includes(needle)) continue
+      // A few words before the match only, so the word typed still shows on a narrow phone line.
+      const snippet = at < 0 ? null : `${at > 12 ? '…' : ''}${text.slice(Math.max(0, at - 12), at + needle.length + 50).trim()}${at + needle.length + 50 < text.length ? '…' : ''}`
+      hits.push({ id: String(d.id), day: calendarDayInParisFromIso(String(d.created_at)), name: name || '—', snippet, at: String(d.created_at) })
+    }
+    return hits
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 4)
+      .map(({ at: _at, ...h }) => h)
+  } catch (err) {
+    await logError('Scan text search failed', err, { source: 'search.searchScanText' })
+    return []
+  }
 }

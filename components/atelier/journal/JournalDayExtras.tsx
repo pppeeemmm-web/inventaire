@@ -10,6 +10,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { EntryText } from '@/components/atelier/journal/EntryText'
+import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
@@ -535,7 +536,7 @@ export function JournalDayExtras({
                 {v.audioKey && !v.transcript?.trim() ? <span>{t('je_voice_waiting')}</span> : null}
               </div>
               {v.subject?.trim() ? (
-                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{v.subject}</p>
+                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><WorkRefText text={v.subject} /></p>
               ) : null}
               {v.audioKey ? (
                 <audio controls preload="none" src={imageUrl(v.audioKey) ?? undefined} style={{ width: '100%', maxWidth: 480, margin: '2px 0 8px' }} />
@@ -578,7 +579,7 @@ export function JournalDayExtras({
                 {e.hidden ? <span>{t('je_hidden_label')}</span> : null}
               </div>
               {e.voiceLinks?.subject?.trim() ? (
-                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{e.voiceLinks.subject}</p>
+                <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}><WorkRefText text={e.voiceLinks.subject} /></p>
               ) : null}
               {e.audioKey ? (
                 <audio controls preload="none" src={imageUrl(e.audioKey) ?? undefined} style={{ width: '100%', maxWidth: 480, margin: '2px 0 8px' }} data-testid={`journal-entry-audio-${e.id}`} />
@@ -832,7 +833,7 @@ export function JournalDayExtras({
                     WebkitBoxOrient: 'vertical',
                   }}
                 >
-                  {k.body}
+                  <WorkRefText text={k.body} />
                 </p>
               ) : null}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8, alignItems: 'center' }}>

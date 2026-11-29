@@ -18,7 +18,7 @@ import { AccountActions } from '@/components/shared/AccountActions'
 import { PemThemeToggle } from '@/components/PemThemeToggle'
 import type { PhoneNavigate } from '@/components/shared/PhoneMenu'
 import { getPhoneMenuData, getPhoneMenuFilCount, searchMenuWorks, type MenuWork, type PhoneMenuData } from '@/app/hub/menu-actions'
-import { searchInspirationText, searchJournalText, type InspirationTextHit, type JournalTextHit } from '@/app/atelier/search/actions'
+import { searchInspirationText, searchJournalText, searchScanText, type InspirationTextHit, type JournalTextHit, type ScanTextHit } from '@/app/atelier/search/actions'
 import { useWhatsNewDots } from '@/lib/whats-new-dots'
 import { queueAll } from '@/lib/mobile/scan-queue'
 
@@ -95,6 +95,7 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
   /** Inspiration photos whose text holds the words typed (same door as the desk ⌘K). */
   const [photoHits, setPhotoHits] = useState<InspirationTextHit[]>([])
   const [noteHits, setNoteHits] = useState<JournalTextHit[]>([])
+  const [scanHits, setScanHits] = useState<ScanTextHit[]>([])
   const dragY = useRef<number | null>(null)
   const [drag, setDrag] = useState(0)
   // Scans of a tidy-up session still held on this phone (lib/mobile/scan-queue.ts) — the Scanner sends them.
@@ -139,6 +140,7 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
     const term = q.trim()
     setPhotoHits([])
     setNoteHits([])
+    setScanHits([])
     if (!term || term === '#') {
       setHits(null)
       return
@@ -150,10 +152,12 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
       const words = term.length >= 2 && !/^#?\d+$/.test(term)
       const photos = words ? searchInspirationText(term).catch(() => []) : Promise.resolve([])
       const notes = words ? searchJournalText(term).catch(() => [] as JournalTextHit[]) : Promise.resolve([] as JournalTextHit[])
-      void Promise.all([searchMenuWorks(term).catch(() => [] as MenuWork[]), photos, notes]).then(([works, found, entries]) => {
+      const scans = words ? searchScanText(term).catch(() => [] as ScanTextHit[]) : Promise.resolve([] as ScanTextHit[])
+      void Promise.all([searchMenuWorks(term).catch(() => [] as MenuWork[]), photos, notes, scans]).then(([works, found, entries, docs]) => {
         if (!live) return
         setPhotoHits(found)
         setNoteHits(entries)
+        setScanHits(docs)
         setHits(works)
       })
     }, 250)
@@ -304,7 +308,7 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
                   )
                 })}
               </div>
-            ) : photoHits.length || noteHits.length ? null : (
+            ) : photoHits.length || noteHits.length || scanHits.length ? null : (
               <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '8px 2px 0' }}>{t('pn_search_none')}</p>
             )
           ) : null}
@@ -334,6 +338,23 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
                   </span>,
                   { ...row, minHeight: 48, borderBottom: '1px solid var(--bd)' },
                   `phone-menu-note-hit-${h.id}`,
+                ),
+              )}
+            </div>
+          ) : null}
+          {scanHits.length ? (
+            <div data-testid="phone-menu-scan-hits" style={{ display: 'grid', marginTop: 6 }}>
+              {/* The scan's card lives in the Journal stream (JournalDayScans), not on Aujourd'hui. */}
+              {scanHits.map((h) =>
+                link(
+                  `/atelier/journal?day=${h.day}`,
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 14 }}>
+                    <span style={{ color: 'var(--tx3)' }}>📄 {h.day} · </span>
+                    {h.name}
+                    {h.snippet ? <span style={{ color: 'var(--tx3)' }}> — {h.snippet}</span> : null}
+                  </span>,
+                  { ...row, minHeight: 48, borderBottom: '1px solid var(--bd)' },
+                  `phone-menu-scan-hit-${h.id}`,
                 ),
               )}
             </div>

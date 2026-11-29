@@ -7,7 +7,7 @@ import { useIsAdmin } from '@/hooks/useIsAdmin'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
-import { searchInspirationText, searchJournalText, searchSemanticAtelier, type InspirationTextHit, type JournalTextHit, type SemanticSearchHit } from '@/app/atelier/search/actions'
+import { searchInspirationText, searchJournalText, searchScanText, searchSemanticAtelier, type InspirationTextHit, type JournalTextHit, type ScanTextHit, type SemanticSearchHit } from '@/app/atelier/search/actions'
 import { searchMenuWorks, type MenuWork } from '@/app/hub/menu-actions'
 import { atelierTabHref } from '@/lib/atelier/tab-routes'
 import { isSegmentedAtelierTab } from '@/lib/atelier/tab-routes'
@@ -120,10 +120,13 @@ export function CommandPalette({
   // Journal notes (written and voice) by their words, the same lookup as the phone menu.
   const [inspHits, setInspHits] = useState<InspirationTextHit[]>([])
   const [noteHits, setNoteHits] = useState<JournalTextHit[]>([])
+  // Document scans by their name or the text the PC read, the same lookup as the phone menu.
+  const [scanHits, setScanHits] = useState<ScanTextHit[]>([])
   useEffect(() => {
     const trimmed = q.trim()
     setInspHits([])
     setNoteHits([])
+    setScanHits([])
     if (!open || trimmed.length < 2 || /^#?\d+$/.test(trimmed)) return
     let alive = true
     const timer = setTimeout(() => {
@@ -132,6 +135,9 @@ export function CommandPalette({
       })
       void searchJournalText(trimmed).then((r) => {
         if (alive) setNoteHits(r)
+      })
+      void searchScanText(trimmed).then((r) => {
+        if (alive) setScanHits(r)
       })
     }, 250)
     return () => {
@@ -274,6 +280,18 @@ export function CommandPalette({
       })
     }
 
+    for (const h of scanHits) {
+      result.push({
+        id: `scan:${h.id}`,
+        label: `📄 ${h.day} · ${h.name}${h.snippet ? ` — ${h.snippet}` : ''}`,
+        group: tk('js_title'),
+        action: () => {
+          window.location.href = `/atelier/journal?day=${h.day}`
+          onClose()
+        },
+      })
+    }
+
     if (semanticLoading) {
       result.push({
         id: 'semantic:loading',
@@ -328,7 +346,7 @@ export function CommandPalette({
     onCaptureSession, onScanQr, onFieldNote, onReminders, onNewWork, onNewSale,
     onStockTake, onPendingApprovals, onExportXlsx,
     semanticHits, semanticLoading, semanticUnavailable, semanticPending, numHit,
-    catalogueComplete, serverTitleHits, inspHits, noteHits,
+    catalogueComplete, serverTitleHits, inspHits, noteHits, scanHits,
   ])
 
   const clampedIdx = Math.min(idx, Math.max(0, items.length - 1))

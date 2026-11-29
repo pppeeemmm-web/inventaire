@@ -35,6 +35,7 @@ import { CaptureQueueFlusher } from '@/components/journal/CaptureQueue'
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { WorkChip as WorkPreviewChip } from '@/components/atelier/WorkChip'
 import { EntryText } from '@/components/atelier/journal/EntryText'
+import { WorkRefText } from '@/components/atelier/journal/WorkRefText'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -379,7 +380,7 @@ export function TodayEntries({
                     {v.duration_ms != null ? ` · ${Math.round(v.duration_ms / 1000)} s` : ''}
                     {more(key)}
                   </span>
-                  {v.subject?.trim() ? <b style={{ display: 'block' }}>{v.subject}</b> : null}
+                  {v.subject?.trim() ? <b style={{ display: 'block' }}><WorkRefText text={v.subject} /></b> : null}
                   {audio(v.audioKey)}
                   {v.transcript?.trim() ? <EntryText text={v.transcript} /> : null}
                   {v.oeuvre_id != null ? (
@@ -404,7 +405,7 @@ export function TodayEntries({
                   {e.hidden ? <>{' · '}{t('je_hidden_label')}</> : null}
                   {hasTools ? more(key) : null}
                 </span>
-                {e.voiceLinks?.subject?.trim() ? <b style={{ display: 'block' }}>{e.voiceLinks.subject}</b> : null}
+                {e.voiceLinks?.subject?.trim() ? <b style={{ display: 'block' }}><WorkRefText text={e.voiceLinks.subject} /></b> : null}
                 {audio(e.audioKey)}
                 {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <EntryText text={e.body} />}
                 <CorrectedOriginal original={e.original} />
