@@ -154,6 +154,11 @@ On hold
 - [ ] Physical printing: one real labels sheet (L7163 image + QR, L7651 QR) with a QR scanned, and a 300 dpi print.
 - [ ] Live site: an old service worker (`sw.js`) never blocks pages.
 - [ ] A business card captured on the phone end to end: Bureau IA badge → « Lancer sur ce PC » → « Cartes lues » → Save.
+- [ ] Placing a note on another day (phone and desk, after a full reopen of the app): ⋯ → « Placer sur un autre jour », pick a day → the Journal opens on it, the note is ringed, the message stays until « OK »; scrolling up from there brings the newer days back.
+- [ ] « Remettre » after removing a photo (admin): the photo comes back within 8 s.
+- [ ] Team inputs with a team member's account: their note waits (« En attente de Pem »), « N à décider » shows on the Journal header, the Fil and the Overview; Accepter / Plus tard / Refuser each do what they say.
+- [ ] A document scan in French: the text is read (Tesseract, French) and shows on the day's card.
+- [ ] Bureau IA: the line « Lire les documents scannés » and Tesseract in the PC's engines.
 
 ## Rules (not tasks)
 
