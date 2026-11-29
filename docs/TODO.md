@@ -26,6 +26,7 @@ Small fixes
 
 Checks
 - [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
+- [ ] Triage swipe vs work preview, on the copy: queue a broadcast so the deck shows its card; a hold on the picture opens the preview, a swipe on the card still swipes with no preview (`73b6566`, checked by reading only).
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
