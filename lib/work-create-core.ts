@@ -19,7 +19,8 @@ export function creationOrigin(stated: string | null | undefined, year: number |
 
 /** Column payload for a new Oeuvres row — provenance stamps are added by insertOeuvreRow. */
 export type OeuvreCreateColumns = Partial<
-  Omit<OeuvreInsert, 'OeuvreID' | 'created_by' | 'edited_by' | 'edited_at'>
+  // The retired remarks field is never written: a note given at creation is `provenance.note` (a note line).
+  Omit<OeuvreInsert, 'OeuvreID' | 'created_by' | 'edited_by' | 'edited_at' | 'Commentaires'>
 >
 
 /**
@@ -52,7 +53,12 @@ export async function insertOeuvreRow(
   svc: SupabaseClient,
   oid: number,
   columns: OeuvreCreateColumns,
-  provenance: { actorId: string | null; editedAt: string },
+  provenance: {
+    actorId: string | null
+    editedAt: string
+    /** A note given at creation (work form, session, share sheet, an approved proposal): the work's first note line. */
+    note?: string | null
+  },
 ): Promise<{ error: string; code?: string } | { ok: true; noteError?: string }> {
   // Studio rule: the artist is the producer, so a new work is owned by the artist
   // unless the caller names another holder — ownership moves only by explicit transfer.
@@ -64,12 +70,11 @@ export async function insertOeuvreRow(
   const contactId = columns.ContactID ?? PEM_CONTACT_ID
   const localisationId = columns.LocalisationID ?? contactId
 
-  // The old « Commentaires » field is retired (old_comments_retire.sql, 2026-11-18): the card no longer shows it.
-  // A note given at creation (session, share sheet, an approved proposal) becomes the work's first note line.
-  const { Commentaires: note, ...rest } = columns
+  // The old remarks field is retired (old_comments_retire.sql, 2026-11-18): a note given at creation (work form,
+  // session, share sheet, an approved proposal) becomes the work's first note line, never a column.
   const { error: insertErr } = await svc.from('Oeuvres').insert({
     OeuvreID: oid,
-    ...rest,
+    ...columns,
     ContactID: contactId,
     LocalisationID: localisationId,
     created_by: provenance.actorId,
@@ -78,7 +83,7 @@ export async function insertOeuvreRow(
   })
 
   if (insertErr) return { error: insertErr.message, code: insertErr.code }
-  const body = (note ?? '').trim()
+  const body = (provenance.note ?? '').trim()
   if (body) {
     // Service client: the author is the work's actor — on an approved proposal that is the team member who wrote it,
     // not the admin calling (note_line RLS wants author = caller). Every caller is a team-checked server door.

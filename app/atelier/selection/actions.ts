@@ -20,6 +20,7 @@ import {
   type ExportDpi,
 } from '@/lib/export/image-quality'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { workNoteTexts } from '@/lib/work-note-text'
 import { PEM_CONTACT_ID, STATUS_ID_ARCHIVE_ARTISTE } from '@/lib/data'
 import { createHash }   from 'crypto'
 import { revalidatePath } from 'next/cache'
@@ -50,8 +51,8 @@ export interface BatchChanges {
   Année?:             string | null
   /** One of Pem's places — applies only to the works Pem holds (on any other it would be a place its holder is not linked to). */
   place_id?: number | null
-  /** Added to each work's comments on a new line with the date — never replaces them (owner 2026-11-13). */
-  Commentaires?:      string | null
+  /** A remark added to each work as its own note line — never replaces anything (owner 2026-11-13). */
+  note?:              string | null
   /** Period for every selected work: 'auto' (from its date), 'none', or a period id (`work_period_override`). */
   periodChoice?:      'auto' | 'none' | number
   /** A place the works were made: adds an undated « Création » line with it to each work that has no line there. */
@@ -209,7 +210,7 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
     }
   }
 
-  const commentToAdd      = changes.Commentaires?.trim() || ''
+  const commentToAdd      = changes.note?.trim() || ''
   const hasScalarChanges  = Object.keys(update).length > 0
   const hasComment        = commentToAdd.length > 0
   const hasPeriodChange   = changes.periodChoice !== undefined
@@ -673,12 +674,20 @@ export async function generateExport(
   // Fetch selected works
   const { data: oeuvres, error: fetchErr } = await supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", Technique, Support, Format, Hauteur, Largeur, Profondeur, Prix, PrixFinal, Discount, statusId, Exposable, "Catalogué", txtImageNameLink, Commentaires, is_public')
+    .select('OeuvreID, Titre, "Année", Technique, Support, Format, Hauteur, Largeur, Profondeur, Prix, PrixFinal, Discount, statusId, Exposable, "Catalogué", txtImageNameLink, is_public')
     .in('OeuvreID', ids)
     .is('deleted_at', null)
     .order('OeuvreID', { ascending: false })
 
   if (fetchErr || !oeuvres) return { error: fetchErr?.message ?? 'Fetch failed' }
+
+  // « Notes » on the cards = each work's note lines (the old Commentaires field is retired), read only when ticked.
+  let noteTexts = new Map<number, string>()
+  if (config.fields.notes && config.layout === 'cards') {
+    const res = await workNoteTexts(supabase, oeuvres.map((o) => o.OeuvreID))
+    if ('error' in res) return { error: res.error }
+    noteTexts = res
+  }
 
   const R2   = process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? ''
   const STR  = R2
@@ -760,7 +769,7 @@ export async function generateExport(
   }
 
   if (config.format === 'html') {
-    const html = buildHtml(oeuvres, config, tM, sM, statusLabelMap, imageMap, lang, headerCount ?? oeuvres.length, await exportFontOrigin())
+    const html = buildHtml(oeuvres, config, tM, sM, statusLabelMap, imageMap, lang, headerCount ?? oeuvres.length, await exportFontOrigin(), noteTexts)
     const ts   = new Date().toISOString().slice(0, 10)
     return { ok: true, content: html, filename: `export_${ts}.html`, mime: 'text/html' }
   }
@@ -806,8 +815,19 @@ type Oeuvre = {
   Hauteur?: string | null; Largeur?: string | null; Profondeur?: string | null
   Prix?: number | null; PrixFinal?: number | null; Discount?: number | null
   statusId?: number | null; Exposable?: boolean | null; ['Catalogué']?: boolean | null
-  txtImageNameLink?: string | null; Commentaires?: string | null; is_public?: boolean | null
+  txtImageNameLink?: string | null; is_public?: boolean | null
   anonymity_level?: number | null
+}
+
+/** Note text typed by the team, put into the export page: escaped, one line per note line. */
+function escapeNoteHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/\n/g, '<br>')
 }
 
 function buildHtml(
@@ -820,6 +840,8 @@ function buildHtml(
   lang:           Lang,
   total:          number,
   fontOrigin:     string,
+  /** Work id → its note lines as one text (`workNoteTexts`). */
+  noteTexts:      Map<number, string>,
 ): string {
   const L = dict[lang]
   const f = cfg.fields
@@ -870,7 +892,7 @@ function buildHtml(
       f.dims      && dims    && `<tr><td class="lbl">${L.dimensions}</td><td>${dims}</td></tr>`,
       f.price     && price   && `<tr><td class="lbl">Prix</td><td>€\u202f${price.toLocaleString('fr-FR')}</td></tr>`,
       f.status    && status  && `<tr><td class="lbl">Statut</td><td>${status}</td></tr>`,
-      f.notes     && o.Commentaires && `<tr><td class="lbl" colspan="2" style="padding-top:8px">${o.Commentaires}</td></tr>`,
+      f.notes     && noteTexts.get(o.OeuvreID) && `<tr><td class="lbl" colspan="2" style="padding-top:8px">${escapeNoteHtml(noteTexts.get(o.OeuvreID) ?? '')}</td></tr>`,
     ].filter(Boolean).join('\n')
 
     return `<div class="card">

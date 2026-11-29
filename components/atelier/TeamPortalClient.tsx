@@ -42,6 +42,7 @@ import { WorkDrawer, type WorkDrawerGuardHandle } from '@/components/atelier/Wor
 import { CurationDock }        from '@/components/atelier/CurationDock'
 import { fetchContactConflicts } from '@/app/atelier/(portal)/contacts/conflicts-actions'
 import { loadOeuvreLongText } from '@/app/atelier/works/actions'
+import { listWorkNoteTexts } from '@/app/atelier/fil/note-lines-actions'
 import { fetchOeuvresKeysetPage, fetchOeuvresInitialKeysetPage, fetchOeuvreById, fetchOeuvresRest } from '@/app/atelier/works/actions'
 import { tabNeedsCatalogueChunkOnColdStart, tabNeedsWholeCatalogue } from '@/lib/atelier/atelier-catalogue-tabs'
 import { revalidateRemindersTag } from '@/app/atelier/reminders-actions'
@@ -1701,20 +1702,25 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
   const works = oeuvres.filter(o => ids.includes(o.OeuvreID))
 
   const [longById, setLongById] = useState<
-    Record<number, { Commentaires: string | null; Historique: string | null }>
+    Record<number, { notes: string | null; Historique: string | null }>
   >({})
 
   useEffect(() => {
     let cancelled = false
     setLongById({})
     ;(async () => {
-      const next: Record<number, { Commentaires: string | null; Historique: string | null }> = {}
-      await Promise.all(
-        ids.map(async (id) => {
+      const next: Record<number, { notes: string | null; Historique: string | null }> = {}
+      // Notes = each work's note lines, one read for all the compared works (the old remarks field is retired).
+      const [notesRes] = await Promise.all([
+        listWorkNoteTexts(ids),
+        ...ids.map(async (id) => {
           const r = await loadOeuvreLongText(id)
-          if (!('error' in r)) next[id] = { Commentaires: r.Commentaires, Historique: r.Historique }
+          if (!('error' in r)) next[id] = { notes: null, Historique: r.Historique }
         }),
-      )
+      ])
+      if ('error' in notesRes && !cancelled) toast.error(t('error'))
+      const texts = 'error' in notesRes ? {} : notesRes.texts
+      for (const id of ids) next[id] = { notes: texts[id] ?? null, Historique: next[id]?.Historique ?? null }
       if (!cancelled) setLongById(next)
     })()
     return () => {
@@ -1779,7 +1785,7 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
     { l: 'Commission',     k: (o: any) => o.IsCommission ? '✓' : '—' },
     {
       l: t('notes'),
-      k: (o: any) => longById[o.OeuvreID]?.Commentaires ?? (o as Oeuvre).Commentaires ?? '—',
+      k: (o: any) => longById[o.OeuvreID]?.notes ?? '—',
     },
     {
       l: t('history'),

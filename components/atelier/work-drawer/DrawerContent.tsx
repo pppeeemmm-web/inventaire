@@ -239,7 +239,6 @@ export function DrawerContent({
   const [tvaRate, setTvaRate] = useState(String((o as { tva_rate?: number | null }).tva_rate ?? '0'))
   const [discount, setDiscount] = useState(String((o as { Discount?: number | null }).Discount ?? '0'))
   const [paymentDone, setPaymentDone] = useState(!!((o as { PaymentDone?: boolean; is_paid?: boolean | null }).PaymentDone ?? (o as { is_paid?: boolean | null }).is_paid ?? false))
-  const [commentaires, setCommentaires] = useState('')
   const [historique, setHistorique] = useState('')
   const [selThemes, setSelThemes] = useState<Set<number>>(new Set())
   const [selGroups, setSelGroups] = useState<Set<string>>(new Set())
@@ -266,7 +265,7 @@ export function DrawerContent({
       .catch(() => {})
     return () => { live = false }
   }, [o.OeuvreID, o.statusId])
-  const [noteBaseline, setNoteBaseline] = useState({ c: '', h: '' })
+  const [noteBaseline, setNoteBaseline] = useState({ h: '' })
   /** False after a session draft is restored: its Historique was edited from an older text, so the
    *  server must keep every stored line (no base sent → union). docs/WORK_RULES.md rule 14. */
   const historiqueBaseKnownRef = useRef(true)
@@ -517,7 +516,8 @@ export function DrawerContent({
         paymentDone,
         exposable,
         broadcastReady,
-        commentaires,
+        // The old remarks field is retired: a work's remarks are its note lines (WorkNoteLines), saved on their own.
+        commentaires: '',
         historique,
         selThemes: Array.from(selThemes),
         selGroups: Array.from(selGroups),
@@ -545,7 +545,6 @@ export function DrawerContent({
       paymentDone,
       exposable,
       broadcastReady,
-      commentaires,
       historique,
       selThemes,
       selGroups,
@@ -576,7 +575,6 @@ export function DrawerContent({
     setPaymentDone(!!d.paymentDone)
     setExposable(!!d.exposable)
     setBroadcastReady(!!d.broadcastReady)
-    setCommentaires(d.commentaires ?? '')
     setHistorique(d.historique ?? '')
     setSelThemes(new Set(d.selThemes ?? []))
     setSelGroups(new Set(d.selGroups ?? []))
@@ -607,7 +605,7 @@ export function DrawerContent({
       },
     }
     setLongTextReady(false)
-    setNoteBaseline({ c: '', h: '' })
+    setNoteBaseline({ h: '' })
     setTitre(o.Titre ?? '')
     setAnnee(o.Année ?? '')
     setTechniqueId(String(o.Technique ?? ''))
@@ -671,7 +669,6 @@ export function DrawerContent({
     }
     setAnonymityLevel(normalizeAnonymityLevel((o as { anonymity_level?: unknown }).anonymity_level))
     setLocalContacts((prev) => mergeCardContacts(prev, initialContacts as DrawerContactRow[]))
-    setCommentaires('')
     setHistorique('')
     setImageCacheKeys({})
     if (persisted) {
@@ -757,18 +754,15 @@ export function DrawerContent({
           : await loadOeuvreLongText(o.OeuvreID)
         if (cancelled) return
         if (!('error' in r)) {
-          const c = r.Commentaires ?? ''
           const h = r.Historique ?? ''
-          setCommentaires(c)
           setHistorique(h)
-          setNoteBaseline({ c, h })
+          setNoteBaseline({ h })
           historiqueBaseKnownRef.current = true
-          if (loadedBaseRef.current?.id === o.OeuvreID) loadedBaseRef.current.extra.Commentaires = c
           setEditorBaseline((prev) =>
-            prev ? normalizeWorkFormDraftContent({ ...prev, commentaires: c, historique: h }) : prev,
+            prev ? normalizeWorkFormDraftContent({ ...prev, historique: h }) : prev,
           )
         } else {
-          setNoteBaseline({ c: '', h: '' })
+          setNoteBaseline({ h: '' })
         }
       } finally {
         if (!cancelled) setLongTextReady(true)
@@ -978,7 +972,6 @@ export function DrawerContent({
     form.groups = (fd.getAll('groups') as string[]).join(',')
     delete form.oeuvre_id
     delete form.historique
-    if (!longTextReady) delete form.commentaires
     cleanFormRef.current = { id: o.OeuvreID, form }
   })
   isDirtyRef.current = isDirty || extraDirty || lineDirty
@@ -1107,7 +1100,6 @@ export function DrawerContent({
     fd.append('prix_final', String(prixFinalComputed))
     fd.append('tva_rate', tvaRate)
     fd.append('is_paid', paymentDone ? '1' : '0')
-    fd.append('commentaires', commentaires)
     fd.append('historique', historique)
     // The text this card loaded: the server keeps any line the database wrote since (rule 14).
     if (historiqueBaseKnownRef.current) fd.append('historique_base', noteBaseline.h)
@@ -1191,7 +1183,7 @@ export function DrawerContent({
       }
       if (res.pending) {
         commitEditorAfterSave()
-        setNoteBaseline({ c: commentaires, h: historique })
+        setNoteBaseline({ h: historique })
         toast.success(t('wf_save_pending_toast'))
         return true
       }
@@ -1205,13 +1197,13 @@ export function DrawerContent({
         loadedBaseRef.current = {
           id: oid,
           row: { ...loadedBaseRef.current.row, ...(res.saved as Record<string, unknown> | undefined) },
-          extra: { themes: Array.from(selThemes).join(','), groups: Array.from(selGroups).join(','), Commentaires: commentaires },
+          extra: { themes: Array.from(selThemes).join(','), groups: Array.from(selGroups).join(',') },
         }
       }
       if (res.unchanged) {
         if (kept.length > 0 && res.saved) onWorkSaved?.(oid, res.saved)
         commitEditorAfterSave()
-        setNoteBaseline({ c: commentaires, h: historique })
+        setNoteBaseline({ h: historique })
         toast.info(kept.length > 0 ? t('wc_save_kept_elsewhere').replace('{fields}', workFieldLabels(kept, t)) : t('wc_save_nothing'))
         return true
       }
@@ -1219,7 +1211,7 @@ export function DrawerContent({
       // Patch the list row with what the DB stored (triggers included) — pill/location update, no reload.
       onWorkSaved?.(oid, { anonymity_level: savedLevel, ...res.saved })
       commitEditorAfterSave()
-      setNoteBaseline({ c: commentaires, h: historique })
+      setNoteBaseline({ h: historique })
       setLongTextReloadNonce((n) => n + 1)
       router.refresh()
       const runUndo = () => {
@@ -1297,7 +1289,6 @@ export function DrawerContent({
     discount,
     tvaRate,
     paymentDone,
-    commentaires,
     historique,
     noteBaseline,
     anonymityLevel,
@@ -1346,13 +1337,13 @@ export function DrawerContent({
     titre, annee, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
     prodStage, needsPhoto, ownStage, contactId, placeId, ownerId, buyerId, anonymityLevel,
     prix, tvaRate, discount, paymentDone, exposable, broadcastReady,
-    commentaires, historique,
+    commentaires: '', historique,
     selThemes: Array.from(selThemes), selGroups: Array.from(selGroups),
   }), [
     titre, annee, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
     prodStage, needsPhoto, ownStage, contactId, placeId, ownerId, buyerId, anonymityLevel,
     prix, tvaRate, discount, paymentDone, exposable, broadcastReady,
-    commentaires, historique, selThemes, selGroups,
+    historique, selThemes, selGroups,
   ])
 
   useEffect(() => {
@@ -1654,7 +1645,6 @@ export function DrawerContent({
   const priceEmpty = prixVal === 0 && !isGiftStage
   const creationSummary = [
     yearOf(annee) != null ? t('wc_sum_period_fmt').replace('{p}', String(yearOf(annee))) : '',
-    commentaires.trim() ? t('wc_sum_comments') : '',
     voiceCount ? t('wc_sum_voice_fmt').replace('{n}', String(voiceCount)) : '',
     selThemes.size ? t('wc_sum_themes_fmt').replace('{n}', String(selThemes.size)) : '',
     stagedCount ? t('wc_session_photos_fmt').replace('{n}', String(stagedCount)) : '',

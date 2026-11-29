@@ -505,7 +505,7 @@ async function createWorkFromSessionFields(
     session_at?: string
     production_origin?: WorkProductionOrigin
   },
-): Promise<{ ok: true; oeuvreId: number } | { error: string }> {
+): Promise<{ ok: true; oeuvreId: number; noteFailed?: boolean } | { error: string }> {
   const titre = fields.title_hint.trim()
   if (!titre) return { error: 'Titre requis pour créer une œuvre' }
 
@@ -522,7 +522,7 @@ async function createWorkFromSessionFields(
 
   const sessionAt = normalizeSessionAt(fields.session_at) ?? new Date().toISOString()
   const dateStr = formatSessionHistoryDate(sessionAt)
-  // History records where the work came from; the session note goes to Comments only
+  // History records where the work came from; the session note becomes the work's first note line only
   // (Pem 2026-11-14: the note was written to both).
   const parisYear = Number(calendarDayInParisFromIso(new Date().toISOString()).slice(0, 4))
   const origin = creationOrigin(fields.production_origin, null, parisYear)
@@ -543,7 +543,6 @@ async function createWorkFromSessionFields(
       Hauteur: (fields.height_cm ?? '').trim() || null,
       Technique: fkOrNull(fields.technique_id),
       Support: fkOrNull(fields.support_id),
-      Commentaires: notesTrim || null,
       Historique: historique,
       statusId: 1,
       NeedsPhotograph: true,
@@ -553,10 +552,10 @@ async function createWorkFromSessionFields(
       production_origin: origin,
       production_started_on: origin === 'new' ? dateStr.replace(/\//g, '-') : null,
     },
-    { actorId, editedAt },
+    { actorId, editedAt, note: notesTrim || null },
   )
   if ('error' in inserted) return { error: inserted.error }
-  return { ok: true, oeuvreId: oid }
+  return { ok: true, oeuvreId: oid, ...(inserted.noteError ? { noteFailed: true } : {}) }
 }
 
 export async function getSessionNewPageContext(): Promise<{
@@ -1979,7 +1978,7 @@ export async function removeWorkSessionItemShot(
 export async function createAndLinkWorkFromSessionItem(
   sessionId: string,
   itemId: string,
-): Promise<{ ok: true; oeuvreId: number } | { error: string }> {
+): Promise<{ ok: true; oeuvreId: number; noteFailed?: boolean } | { error: string }> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -2027,7 +2026,7 @@ export async function createAndLinkWorkFromSessionItem(
 
   revalidatePath('/atelier')
   revalidatePath('/atelier/session/new')
-  return { ok: true, oeuvreId: created.oeuvreId }
+  return { ok: true, oeuvreId: created.oeuvreId, ...(created.noteFailed ? { noteFailed: true } : {}) }
 }
 
 export async function linkWorkSessionToOeuvre(

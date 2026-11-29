@@ -9,6 +9,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { workNoteTexts } from '@/lib/work-note-text'
 
 export type WorkNoteLine = {
   id: number
@@ -90,6 +91,21 @@ export async function listWorkNoteLines(oeuvreId: number): Promise<{ lines: Work
       mine: r.author_id === userId,
     })),
   }
+}
+
+/**
+ * Works' remarks as one text each (standing lines, oldest first, joined with newlines), for the screens that show
+ * them in a cell: Reports « notes », Export « notes ». `ids` omitted = every work. Works without a line are absent.
+ */
+export async function listWorkNoteTexts(ids?: number[]): Promise<{ texts: Record<number, string> } | Err> {
+  const g = await gateTeam()
+  if ('error' in g) return g
+  const res = await workNoteTexts(g.supabase, ids ?? null)
+  if ('error' in res) {
+    await logError('work note texts list failed', new Error(res.error), { source: 'note-lines.listWorkNoteTexts' })
+    return { error: res.error }
+  }
+  return { texts: Object.fromEntries(res) }
 }
 
 /** Anyone on the team adds a line to a work, live at once. `flagForPem` = the « Une idée pour Pem ? » nudge. */

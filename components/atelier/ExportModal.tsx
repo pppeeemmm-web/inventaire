@@ -37,6 +37,7 @@ import {
   type ExportFields,
 } from '@/app/atelier/selection/actions'
 import { stringifyError } from '@/lib/error'
+import { listWorkNoteTexts } from '@/app/atelier/fil/note-lines-actions'
 import { reloadAtelierAfterBatchSuccess } from '@/lib/atelier/reload-after-batch'
 import type { Oeuvre } from '@/lib/types/database'
 
@@ -230,6 +231,20 @@ export function ExportModal({
   useEffect(() => () => { if (preview?.kind === 'pdf') URL.revokeObjectURL(preview.src) }, [preview])
 
   // ── CSV / XLSX: rows already loaded, columns = ticked fields (no image) ───
+  // « Notes » = each work's note lines (the old Commentaires field is retired), read only when that column is ticked.
+  const [noteTexts, setNoteTexts] = useState<Record<number, string> | null>(null)
+  const wantNotes = csvMode && cfg.fields.notes
+  const idsKey = ids.join(',')
+  useEffect(() => {
+    if (!wantNotes) return
+    let live = true
+    void listWorkNoteTexts(idsKey ? idsKey.split(',').map(Number) : []).then((r) => {
+      if (!live) return
+      if ('error' in r) setError(stringifyError(r.error))
+      else setNoteTexts(r.texts)
+    }).catch((e) => { if (live) setError(stringifyError(e)) })
+    return () => { live = false }
+  }, [wantNotes, idsKey])
   const csvTable = useMemo(() => {
     if (!csvMode) return null
     const byId = new Map(oeuvres.map((o) => [o.OeuvreID, o]))
@@ -243,12 +258,12 @@ export function ExportModal({
     if (f.dims) cols.push({ label: FIELD_LABELS.dims, get: (o) => (o.Hauteur && o.Largeur ? `${o.Hauteur} × ${o.Largeur}${o.Profondeur ? ` × ${o.Profondeur}` : ''}` : '') })
     if (f.price) cols.push({ label: FIELD_LABELS.price, get: (o) => (o.PrixFinal ?? o.Prix ?? null) as number | null })
     if (f.status) cols.push({ label: FIELD_LABELS.status, get: (o) => (o.statusId != null ? statusLabelMap[o.statusId] ?? '' : '') })
-    if (f.notes) cols.push({ label: FIELD_LABELS.notes, get: (o) => (o.Commentaires ?? '').replace(/\s+/g, ' ').trim() })
+    if (f.notes) cols.push({ label: FIELD_LABELS.notes, get: (o) => (noteTexts?.[o.OeuvreID] ?? '').replace(/\s+/g, ' ').trim() })
     const rows = ids.map((id) => byId.get(id)).filter((o): o is Oeuvre => !!o).map((o) => cols.map((c) => c.get(o)))
     return { headers: cols.map((c) => c.label), rows }
     // FIELD_LABELS is rebuilt each render from t(); its content only changes with the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [csvMode, oeuvres, ids, cfg.fields, tM, sM, statusLabelMap, lang])
+  }, [csvMode, oeuvres, ids, cfg.fields, tM, sM, statusLabelMap, lang, noteTexts])
 
   function downloadCsv() {
     if (!csvTable) return
@@ -826,7 +841,7 @@ export function ExportModal({
             <button type="button" className="btn ghost" onClick={onClose}>{t('cancel')}</button>
             {csvMode ? (
               <>
-                <button type="button" className="btn secondary" data-testid="export-download-csv" onClick={downloadCsv}>{t('ex_download_csv')}</button>
+                <button type="button" className="btn secondary" data-testid="export-download-csv" disabled={wantNotes && !noteTexts} onClick={downloadCsv}>{wantNotes && !noteTexts ? t('ex_notes_loading') : t('ex_download_csv')}</button>
                 <button type="button" className="btn primary" data-testid="export-download-xlsx" onClick={downloadXlsx}>{t('ex_download_xlsx')}</button>
               </>
             ) : <button

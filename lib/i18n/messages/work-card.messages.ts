@@ -135,7 +135,10 @@ export const workCardMessages = defineMessages({
   wc_done: { fr: 'OK', en: 'Done' },
 
   wc_sum_none: { fr: 'rien de saisi', en: 'nothing entered' },
-  wc_sum_comments: { fr: 'commentaires', en: 'comments' },
+  work_note_save_failed: {
+    fr: 'L’œuvre est créée, mais sa première note n’a pas été enregistrée — ajoutez-la dans ses notes.',
+    en: 'The work is created, but its first note was not saved — add it in its notes.',
+  },
   wc_sum_themes_fmt: { fr: '{n} thème(s)', en: '{n} theme(s)' },
   wc_sum_period_fmt: { fr: 'période {p}', en: 'period {p}' },
   wc_sum_provenance: { fr: 'provenance', en: 'provenance' },

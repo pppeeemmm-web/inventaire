@@ -230,7 +230,9 @@ export function WorkForm({
   const [selGroups,       setSelGroups]       = useState<Set<string>>(new Set(currentGroupIds))
   const [allThemes, setAllThemes] = useState(initialThemes)
   const [selThemes, setSelThemes] = useState<Set<number>>(new Set(currentThemeIds))
-  const [commentaires, setCommentaires] = useState(oeuvre?.Commentaires ?? '')
+  /** New work only: a first note, saved as the work's first note line (the old remarks field is retired; an existing
+   *  work's remarks are its note lines, on the card). */
+  const [commentaires, setCommentaires] = useState('')
   const [historique,   setHistorique]   = useState(oeuvre?.Historique ?? '')
 
   const draftSnapshot = useMemo((): WorkFormDraftContent => ({
@@ -298,7 +300,7 @@ export function WorkForm({
       paymentDone: !!(oeuvre.is_paid ?? false),
       exposable: !!((oeuvre as { Exposable?: boolean }).Exposable ?? false),
       broadcastReady: !!((oeuvre as { broadcast_ready?: boolean }).broadcast_ready ?? false),
-      commentaires: String((oeuvre as { Commentaires?: string | null }).Commentaires ?? ''),
+      commentaires: '',
       historique: String((oeuvre as { Historique?: string | null }).Historique ?? ''),
       selThemes: [...currentThemeIds],
       selGroups: [...currentGroupIds],
@@ -369,7 +371,7 @@ export function WorkForm({
     setPaymentDone(!!d.paymentDone)
     setExposable(!!d.exposable)
     setBroadcastReady(!!d.broadcastReady)
-    setCommentaires(d.commentaires ?? '')
+    if (!oeuvre) setCommentaires(d.commentaires ?? '')
     setHistorique(d.historique ?? '')
     historiqueBaseKnownRef.current = false
     setSelThemes(new Set(d.selThemes ?? []))
@@ -494,7 +496,7 @@ export function WorkForm({
     fd.set('exposable', exposable ? '1' : '0')
     fd.set('prix_final', String(prixFinal))
     fd.set('is_paid', paymentDone ? '1' : '0')
-    fd.set('commentaires', commentaires)
+    if (!oeuvre) fd.set('commentaires', commentaires)
     fd.set('historique', historique)
     // Edit: the text this form loaded, so the server keeps lines the database wrote since (rule 14).
     if (oeuvre && historiqueBaseKnownRef.current && typeof (oeuvre as { Historique?: unknown }).Historique === 'string') {
@@ -542,6 +544,7 @@ export function WorkForm({
           return
         }
         if (typeof res.newId === 'number') {
+          if (res.noteFailed) toast.error(t('work_note_save_failed'))
           if (shareInboxPrefill?.inboxId) {
             const attach = await attachShareInboxToWork(shareInboxPrefill.inboxId, res.newId)
             if ('error' in attach) {
@@ -785,11 +788,13 @@ export function WorkForm({
             </div>
           </div>
 
-          <div style={{ marginTop: 32, borderTop: '1px solid var(--bd)', paddingTop: 24 }}>
-            <div className="t-eyebrow" style={{ marginBottom: 12, fontSize: 11 }}>{t('wf_comments')}</div>
-            <textarea value={commentaires} onChange={e => setCommentaires(e.target.value)}
-              style={{ ...FIS, height: 120, resize: 'vertical', fontSize: 13 }} placeholder={t('wf_comments_placeholder')} />
-          </div>
+          {!oeuvre && (
+            <div style={{ marginTop: 32, borderTop: '1px solid var(--bd)', paddingTop: 24 }}>
+              <div className="t-eyebrow" style={{ marginBottom: 12, fontSize: 11 }}>{t('wf_comments')}</div>
+              <textarea value={commentaires} onChange={e => setCommentaires(e.target.value)}
+                style={{ ...FIS, height: 120, resize: 'vertical', fontSize: 13 }} placeholder={t('wf_comments_placeholder')} />
+            </div>
+          )}
 
           <div style={{ marginTop: 32, borderTop: '1px solid var(--bd)', paddingTop: 24, display: fieldMode ? 'none' : undefined }}>
             <div className="t-eyebrow" style={{ marginBottom: 12, fontSize: 11 }}>{t('wf_history_title')}</div>

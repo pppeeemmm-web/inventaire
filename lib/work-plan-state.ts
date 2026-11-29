@@ -32,11 +32,11 @@ export async function loadWorkPlanState(
  * Read guard (TODO §1, the split second between a card save's read and its write): the planned write also
  * requires every column it writes to still hold the value read when it was planned — in the same UPDATE, so
  * an order step, batch edit or board change landing in between makes it write nothing (then re-planned once).
- * Not guarded: what the save itself stamps or merges, the retired long text, and any text longer than
+ * Not guarded: what the save itself stamps or merges, and any text longer than
  * PLAN_READ_MAX_TEXT (each guarded value rides in the request URL; a long caption would make it too long).
  */
 export const PLAN_READ_FIELD = '__plan_read'
-const PLAN_READ_SKIP = new Set(['edited_at', 'edited_by', 'Historique', 'Commentaires', 'txtImageNameLink'])
+const PLAN_READ_SKIP = new Set(['edited_at', 'edited_by', 'Historique', 'txtImageNameLink'])
 const PLAN_READ_MAX_TEXT = 300
 
 export function planReadGuardJson(state: Record<string, unknown>): string {

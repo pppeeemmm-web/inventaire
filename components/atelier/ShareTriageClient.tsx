@@ -427,6 +427,7 @@ function ParsedShareDetail(props: {
         onAttachDone()
         return
       }
+      if (res.noteFailed) toast.error(t('work_note_save_failed'))
       if (res.href) window.location.href = res.href
     })
   }

@@ -118,6 +118,8 @@ export type ReportMaps = {
   groupNameMap: Record<string, string>
   oeuvreThemeMap: Map<number, number[]>
   oeuvreGroupMap: Map<number, string[]>
+  /** Work id → its standing note lines as one text (`listWorkNoteTexts`); absent until the « notes » column asks for it. */
+  noteTexts?: Record<number, string>
 }
 
 export type ReportFilterState = {
@@ -285,7 +287,7 @@ export function formatReportCell(o: Oeuvre, col: ReportColumnId, maps: ReportMap
     case 'exposable':
       return o.Exposable ? '✓' : '—'
     case 'notes':
-      return (o.Commentaires ?? '').replace(/\s+/g, ' ').trim().slice(0, 500) || '—'
+      return (maps.noteTexts?.[o.OeuvreID] ?? '').replace(/\s+/g, ' ').trim().slice(0, 500) || '—'
     default:
       return '—'
   }

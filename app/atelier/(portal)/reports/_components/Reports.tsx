@@ -32,6 +32,7 @@ import { deleteSavedReport, listSavedReports, saveReport } from '@/app/atelier/(
 import { listReportContacts, type ReportContactRow } from '@/app/atelier/(portal)/reports/source-actions'
 import { listDescriptionRatings, type DescriptionRating } from '@/app/atelier/works/description-actions'
 import { listKaizen } from '@/app/atelier/(portal)/kaizen/actions'
+import { listWorkNoteTexts } from '@/app/atelier/fil/note-lines-actions'
 import { fetchSaleOrdersForReport, type ReportSaleOrder } from '@/app/atelier/(portal)/sales/orders-actions'
 import { PivotAtlasPanel } from '@/app/atelier/(portal)/reports/_components/PivotAtlasPanel'
 import { ReportsPhoneList, type ReportPhoneRow } from '@/app/atelier/(portal)/reports/_components/ReportsPhoneList'
@@ -82,6 +83,8 @@ type Loaded = {
   orders?: ReportSaleOrder[]
   contacts?: ReportContactRow[]
   aiRatings?: Record<number, DescriptionRating>
+  /** Work id → its note lines as one text: the « notes » field (the old Commentaires field is retired). */
+  noteTexts?: Record<number, string>
 }
 
 export function Reports({
@@ -145,8 +148,9 @@ export function Reports({
       groupNameMap: Object.fromEntries(groups.map((g) => [g.id, g.name])),
       oeuvreThemeMap,
       oeuvreGroupMap,
+      noteTexts: loaded.noteTexts,
     }
-  }, [tM, sM, cM, pM, locMap, addresses, whereIdx, statusLabelMap, formats, themes, groups, oeuvreThemeIdsByOeuvre, oeuvreGroupIdsByOeuvre])
+  }, [tM, sM, cM, pM, locMap, addresses, whereIdx, statusLabelMap, formats, themes, groups, oeuvreThemeIdsByOeuvre, oeuvreGroupIdsByOeuvre, loaded.noteTexts])
 
   const worksByBuyer = useMemo(() => {
     const m = new Map<number, number>()
@@ -190,8 +194,12 @@ export function Reports({
       orders: source === 'sales',
       contacts: source === 'contacts',
       aiRatings: source === 'works' || source === 'production' || source === 'sales',
+      // Note lines only when the « notes » field is shown, filtered or sorted on (a screen asks for what it shows).
+      noteTexts:
+        (source === 'works' || source === 'production' || source === 'sales') &&
+        (config.fields.includes('notes') || 'notes' in config.filters || config.sort.field === 'notes'),
     }
-  }, [source])
+  }, [source, config])
   useEffect(() => {
     let live = true
     const fail = () => { if (live) setLoadErr(source) }
@@ -237,6 +245,15 @@ export function Reports({
       // Optional column: a failed load leaves it empty instead of failing the whole report.
       listDescriptionRatings()
         .then((r) => { if (live) setLoaded((p) => ({ ...p, aiRatings: 'error' in r ? {} : r })) })
+        .catch(fail)
+    }
+    if (needs.noteTexts && !loaded.noteTexts) {
+      listWorkNoteTexts()
+        .then((r) => {
+          if (!live) return
+          if ('error' in r) fail()
+          else setLoaded((p) => ({ ...p, noteTexts: r.texts }))
+        })
         .catch(fail)
     }
     return () => { live = false }

@@ -11,6 +11,7 @@ export const exportUiMessages = defineMessages({
     fr: 'Le vrai fichier, sur les {n} premières œuvres de {total}',
     en: 'The real file, on the first {n} of {total} works',
   },
+  ex_notes_loading: { fr: 'Lecture des notes…', en: 'Reading notes…' },
   ex_preview_loading: { fr: 'Aperçu en cours…', en: 'Updating preview…' },
   ex_preview_error: { fr: 'Aperçu impossible :', en: 'Preview failed:' },
   ex_layout_options: { fr: 'Mise en page', en: 'Layout' },

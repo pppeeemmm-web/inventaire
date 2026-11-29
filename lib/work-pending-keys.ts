@@ -20,6 +20,7 @@ export const PENDING_SCALAR_FORM_KEYS = [
   'prix_final',
   'status_id',
   'contact_id',
+  /** New work only: its first note line (saveWork → insertOeuvreRow). No column: the old remarks field is retired. */
   'commentaires',
   'historique',
   /** The Historique text the editor loaded — saveWork keeps lines the database wrote since. */
@@ -197,7 +198,6 @@ export const PENDING_FORM_KEY_TO_COLUMN: Record<string, string> = {
   prix_final: 'PrixFinal',
   status_id: 'statusId',
   contact_id: 'ContactID',
-  commentaires: 'Commentaires',
   historique: 'Historique',
   localisation_id: 'LocalisationID',
   place_id: 'place_id',
@@ -333,7 +333,7 @@ export function pendingLoadedBaseFromRow(
 ): Record<string, string | number | boolean | null> {
   const out: Record<string, string | number | boolean | null> = {}
   for (const col of Array.from(PENDING_BASE_COLUMNS)) {
-    if (col === 'Historique' || col === 'Commentaires' || col === 'themes' || col === 'groups') continue
+    if (col === 'Historique' || col === 'themes' || col === 'groups') continue
     if (!(col in row)) continue
     const v = row[col]
     if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') out[col] = v
@@ -480,9 +480,6 @@ export function formDataForPendingEdit(
   fd.set('oeuvre_id', String(oeuvreId))
   for (const [key, column] of Object.entries(PENDING_FORM_KEY_TO_COLUMN)) {
     if (key === 'historique' || key === 'themes' || key === 'groups') continue
-    // Commentaires only when it is the change: other writers append to it (batch note, share triage), and a
-    // copy of the value read would put back what they added in between (saveWork leaves it alone when absent).
-    if (key === 'commentaires' && !take.has(key)) continue
     const v = take.has(key) ? payload[key] : pendingFormValueFromColumn(key, current[column])
     if (v != null) fd.append(key, v)
   }

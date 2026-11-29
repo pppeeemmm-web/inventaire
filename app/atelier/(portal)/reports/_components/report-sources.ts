@@ -160,7 +160,7 @@ function workFields(c: SourceCtx): ReportField<Oeuvre>[] {
     { id: 'needs_photo', label: t('report_f_needs_photo'), kind: 'bool', value: (o) => !!o.NeedsPhotograph },
     { id: 'exposable', label: h('exposable'), kind: 'bool', value: (o) => !!o.Exposable },
     { id: 'delivery', label: t('report_f_delivery'), kind: 'date', value: (o) => o.DateLivraison ?? null, display: (o) => day(o.DateLivraison, locale) },
-    { id: 'notes', label: h('notes'), kind: 'text', value: (o) => orNull((o.Commentaires ?? '').replace(/\s+/g, ' ').slice(0, 500)) },
+    { id: 'notes', label: h('notes'), kind: 'text', value: (o) => orNull((maps.noteTexts?.[o.OeuvreID] ?? '').replace(/\s+/g, ' ').trim().slice(0, 500)) },
     // A2: 0 useless … 4 spot on; empty = never described or not yet judged.
     { id: 'ai_usefulness', label: t('wd_report_field'), kind: 'number', value: (o) => c.aiRatings[o.OeuvreID]?.usefulness ?? null },
   ]

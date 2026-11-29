@@ -39,7 +39,7 @@ export type ShareAttachSearchHit =
   | { type: 'concept'; id: string; label: string }
 
 type ShareActionErr = { error: string }
-type ShareActionOk = { ok: true; href?: string; pending?: true }
+type ShareActionOk = { ok: true; href?: string; pending?: true; noteFailed?: boolean }
 
 async function guardTeam(): Promise<
   | { error: string; supabase: null; user: null }
@@ -762,7 +762,6 @@ export async function createDraftWorkFromShareInbox(
     oid,
     {
       Titre: titre,
-      Commentaires: commentaires,
       Historique: `[${dateStr}] Atelier (share)`,
       statusId: 1,
       Catalogué: false,
@@ -771,7 +770,7 @@ export async function createDraftWorkFromShareInbox(
       production_origin: origin,
       production_started_on: origin === 'new' ? parisToday : null,
     },
-    { actorId, editedAt },
+    { actorId, editedAt, note: commentaires },
   )
   if ('error' in insertRes) return { error: insertRes.error }
 
@@ -790,7 +789,7 @@ export async function createDraftWorkFromShareInbox(
   }
 
   revalidatePath('/atelier')
-  return { ok: true, href: `/atelier/inventory?work=${oid}` }
+  return { ok: true, href: `/atelier/inventory?work=${oid}`, ...(insertRes.noteError ? { noteFailed: true } : {}) }
 }
 
 /** After admin approves a share-originated pending create, attach inbox image(s). */

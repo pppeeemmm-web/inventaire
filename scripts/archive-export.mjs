@@ -114,7 +114,7 @@ async function main() {
     Oeuvres: 'OeuvreID', tblImage: 'ImageID', Technique: 'TechniqueID', Support: 'SupportID', Format: null,
     OeuvreStatus: 'id', theme: 'id', oeuvre_theme: 'oeuvre_id', work_period: 'id', work_period_override: 'oeuvre_id',
     work_source: 'id', work_source_link: 'oeuvre_id', working_group: null, working_group_work: null,
-    journal_entry: 'id', journal_entry_link: 'id', journal_entry_label: 'id', journal_entry_day_change: 'id', concept: null, concept_change: 'id', voice_note: 'created_at',
+    journal_entry: 'id', journal_entry_link: 'id', journal_entry_label: 'id', journal_entry_day_change: 'id', concept: null, concept_change: 'id', voice_note: 'created_at', note_line: 'created_at',
     condition_report: 'id', condition_issue: 'id', kaizen_item: 'id', document: 'created_at', work_session: 'created_at',
     work_order: 'created_at', work_order_work: null, payments: 'payment_date', suivi_process: null, suivi_etape: null, expense: null, stock_item: null,
   }
@@ -138,6 +138,9 @@ async function main() {
   const themesBy = group(db.oeuvre_theme, 'oeuvre_id')
   const sourcesBy = group(db.work_source_link, 'oeuvre_id')
   const imagesBy = group(db.tblImage, 'OeuvreID')
+  // A work's remarks are its note lines (the old « Commentaires » field is retired, old_comments_retire.sql): standing
+  // lines only, oldest first (the table is read in created_at order) — the rule of lib/work-note-text.ts.
+  const notesBy = group(db.note_line.filter((l) => l.target_kind === 'work' && l.oeuvre_id != null && !l.discarded_at && (l.body ?? '').trim()), 'oeuvre_id')
   const override = new Map(db.work_period_override.map((o) => [o.oeuvre_id, o.period_id]))
   const periodById = label(db.work_period, 'id', 'name')
   const periodOf = (w) => {
@@ -169,7 +172,7 @@ async function main() {
     owner: contactName.get(w.ContactID) ?? '',
     held_by: contactName.get(w.LocalisationID) ?? '',
     price: w.Prix ?? '',
-    comments: w.Commentaires ?? '',
+    notes: (notesBy.get(w.OeuvreID) ?? []).map((l) => l.body.trim()).join('\n'),
     history: w.Historique ?? '',
     cover: w.txtImageNameLink ?? '',
     images: (imagesBy.get(w.OeuvreID) ?? []).sort((a, b) => (a.SeqNo ?? 0) - (b.SeqNo ?? 0)).map((i) => i.txtImageNameLink).filter(Boolean).join(' | '),
@@ -251,7 +254,7 @@ function show(){const t=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolea
  document.getElementById('n').textContent=list.length+' / '+WORKS.length;
  grid.innerHTML=list.slice(0,600).map(w=>'<div class=c data-n='+w.number+'><img loading=lazy src="'+h(thumb(w.cover))+'" alt=""><b>#'+w.number+'</b> '+h(w.title)+' '+h(w.year)+'</div>').join('')}
 grid.onclick=e=>{const c=e.target.closest('.c');if(!c)return;const w=WORKS.find(x=>x.number==c.dataset.n);
- const rows=[['Titre / title',w.title],['Année / year',w.year],['Technique',w.technique],['Support',w.support],['Dimensions (cm)',[w.height_cm,w.width_cm,w.depth_cm].filter(x=>x!=='').join(' × ')],['Statut / status',w.status+(w.fate?' · '+w.fate:'')],['Période / period',w.period],['Thèmes / themes',w.themes],['Source',w.sources],['Production',[w.production_start,w.production_end].filter(Boolean).join(' → ')],['Commentaires',w.comments],['Historique',w.history]].filter(r=>r[1]!==''&&r[1]!=null);
+ const rows=[['Titre / title',w.title],['Année / year',w.year],['Technique',w.technique],['Support',w.support],['Dimensions (cm)',[w.height_cm,w.width_cm,w.depth_cm].filter(x=>x!=='').join(' × ')],['Statut / status',w.status+(w.fate?' · '+w.fate:'')],['Période / period',w.period],['Thèmes / themes',w.themes],['Source',w.sources],['Production',[w.production_start,w.production_end].filter(Boolean).join(' → ')],['Commentaires & notes',w.notes],['Historique',w.history]].filter(r=>r[1]!==''&&r[1]!=null);
  d.innerHTML='<form method=dialog><button>Fermer / close</button></form><h2>#'+w.number+' '+h(w.title)+'</h2>'+w.images.split(' | ').filter(Boolean).map(f=>'<img src="images/'+h(f)+'" alt="">').join('')+'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+h(r[1])+'</dd>').join('')+'</dl>'+(w.journal.length?'<h3>Journal</h3>'+w.journal.map(j=>'<blockquote><b>'+j.on+'</b>\\n'+h(j.body)+'</blockquote>').join(''):'');d.showModal()};
 q.oninput=show;show();
 </script></html>`)

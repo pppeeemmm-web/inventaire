@@ -139,7 +139,7 @@ async function applyJunctionDiff(
 /** `saved`: the row as stored after the DB triggers ran — lets the list patch one row, no reload. */
 /** `unchanged`: a card save with nothing left to write (no row touched). `kept`: card fields (form keys) changed
  *  elsewhere since the card opened and left as stored — the card reloads them. */
-export type SaveResult   = { error: string; editedAt?: string } | { ok: true; newId?: number; pending?: boolean; saved?: Partial<Oeuvre>; editedAt?: string; unchanged?: boolean; kept?: string[]; storedThemes?: number[]; storedGroups?: string[] }
+export type SaveResult   = { error: string; editedAt?: string } | { ok: true; newId?: number; noteFailed?: boolean; pending?: boolean; saved?: Partial<Oeuvre>; editedAt?: string; unchanged?: boolean; kept?: string[]; storedThemes?: number[]; storedGroups?: string[] }
 export type DeleteResult =
   | { error: string; deletedIds?: number[] }
   | { ok: true; deletedIds?: number[] }
@@ -421,7 +421,8 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
   const prixFinal    = numOrNull(formData.get('prix_final'))
   const statusId     = numOrNull(formData.get('status_id'))
   const contactId    = numOrNull(formData.get('contact_id'))
-  const commentaires      = (formData.get('commentaires')       as string | null)?.trim() || null
+  /** New work only: the note typed at creation, saved as its first note line (the old remarks field is retired). */
+  const firstNote         = (formData.get('commentaires')       as string | null)?.trim() || null
   const historique        = (formData.get('historique')         as string | null)?.trim() || null
   let localisationId      = numOrNull(formData.get('localisation_id'))
   /** Which of the location contact's addresses holds the work (null = unspecified). */
@@ -548,7 +549,6 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
       PrixFinal:    prixFinal,
       statusId:     statusId,
       ContactID:    contactId,
-      Commentaires:      commentaires,
       Historique:        initialHistorique,
       LocalisationID:    localisationId,
       place_id: placeId,
@@ -570,7 +570,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
       txtImageNameLink:  imageName,
       production_origin: productionOrigin,
       production_started_on: productionOrigin === 'new' ? calendarDayInParisFromIso(new Date().toISOString()) : null,
-    }, { actorId, editedAt })
+    }, { actorId, editedAt, note: firstNote })
 
     // A contact named on the card (owner, location…) deleted meanwhile: say it in words (WORK_CONTACT_GONE_ERROR).
     if ('error' in insertRes) return { error: isContactGoneDbError({ code: insertRes.code, message: insertRes.error }) ? WORK_CONTACT_GONE_ERROR : insertRes.error }
@@ -590,7 +590,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
 
     revalidatePath('/atelier')
     revalidatePath(`/atelier/works/${oid}/edit`)
-    return { ok: true, newId: oid }
+    return { ok: true, newId: oid, ...(insertRes.noteError ? { noteFailed: true } : {}) }
 
   } else {
     const oid = parseInt(oeuvreIdRaw!, 10)
@@ -685,7 +685,6 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
       PrixFinal:    prixFinal,
       statusId:     sid,
       ContactID:    contactId,
-      Commentaires:      commentaires,
       LocalisationID:    localisationId,
       place_id: placeId,
       AcheteurID:        acheteurId,
@@ -713,7 +712,6 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     // (checkboxes read as false when absent, text/number keys as null).
     // Keep in sync with the form fields in WorkForm.tsx / work-drawer/DrawerContent.tsx.
     const OPTIONAL_UPDATE_COLUMNS: Record<string, string> = {
-      Commentaires:             'commentaires',        // left out by a planned save unless it is the change
       DateLivraison:            'date_livraison',      // drawer only (Objet › Logistique)
       ReturnDate:               'return_date',         // drawer only (Objet › Logistique)
       Montee:                   'montee',              // drawer only
@@ -1638,21 +1636,21 @@ export async function listWorkDrawerImages(oeuvreId: number): Promise<WorkDrawer
   return (data ?? []) as WorkDrawerImageRow[]
 }
 
-/** Long text fields omitted from the bulk Atelier payload — fetch when comparing works or full edit. */
+/** Long text omitted from the bulk Atelier payload — fetch when comparing works or full edit. A work's remarks are its
+ *  note lines (`listWorkNoteTexts`); the old remarks field is retired. */
 export async function loadOeuvreLongText(
   oeuvreId: number,
-): Promise<{ Commentaires: string | null; Historique: string | null } | { error: string }> {
+): Promise<{ Historique: string | null } | { error: string }> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Non authentifié' }
   const { data, error } = await supabase
     .from('Oeuvres')
-    .select('Commentaires, Historique')
+    .select('Historique')
     .eq('OeuvreID', oeuvreId)
     .maybeSingle()
   if (error) return { error: error.message }
   return {
-    Commentaires: data?.Commentaires ?? null,
     Historique: data?.Historique ?? null,
   }
 }

@@ -410,7 +410,7 @@ wf_in_selection_short: '✓ Sél.',
 wf_add_selection_short: '+ Sél.',
 wf_themes_series: 'Thèmes / Séries',
 wf_comments: 'Commentaires',
-wf_comments_placeholder: 'Notes internes…',
+wf_comments_placeholder: 'Une première note sur l’œuvre (elle rejoint « Commentaires & notes »)…',
 wf_history_title: 'Historique / Provenance',
 wf_history_placeholder: 'Historique des mouvements…',
 wf_history_hint:

@@ -235,7 +235,7 @@ export function BatchEditModal({
     if (prix       !== '') c.Prix       = parseFloat(prix)
     if (discount   !== '') c.Discount   = parseFloat(discount)
     if (annee      !== '') c.Année      = annee.trim() || null
-    if (note.trim() !== '') c.Commentaires = note.trim()
+    if (note.trim() !== '') c.note = note.trim()
     if (period     !== '') c.periodChoice = period === 'auto' || period === 'none' ? period : Number(period)
     if (place      !== '') c.placeChoice  = Number(place)
 
