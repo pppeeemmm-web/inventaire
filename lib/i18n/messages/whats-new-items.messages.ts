@@ -7,6 +7,11 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_production_phone_t: { fr: 'Production sur le téléphone', en: 'Production on the phone' },
+  wn_production_phone_d: {
+    fr: 'Sur le téléphone, la Production montre une étape à la fois : touchez une étape en haut (avec son nombre d’œuvres) pour voir sa colonne en pleine largeur. Le bureau garde toutes les colonnes côte à côte.',
+    en: 'On the phone, Production shows one stage at a time: tap a stage at the top (with its number of works) to see its column full width. The desk keeps all the columns side by side.',
+  },
   wn_safer_saves_t: { fr: 'Enregistrements plus sûrs', en: 'Safer saves' },
   wn_safer_saves_d: {
     fr: "La modification groupée des contacts enregistre toutes les fiches ou aucune, et nomme celle qui est refusée. Un texte partagé vers une œuvre (ou une note de modification groupée) devient une ligne de « Commentaires & notes ». Annuler une commande se fait d'un seul coup. Le compteur des contacts ne compte plus les fiches archivées ; le badge Commandes compte toutes les commandes ouvertes. Une photo ajoutée plus tard à un jour passé affiche « ajouté le … » sur le téléphone, et une photo en attente montre le jour où elle ira.",

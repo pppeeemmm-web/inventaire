@@ -89,6 +89,8 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
   const { t } = useI18n()
   const router = useRouter()
   const [search,      setSearch]      = useState('')
+  // Phone (Pem 2026-11-29: « one column at a time on the phone »): the stage shown; null = the first holding works.
+  const [phoneCol,    setPhoneCol]    = useState<number | null>(null)
   const [actionTypes, setActionTypes] = useState<ActionType[]>([])
   const [actions,     setActions]     = useState<WorkAction[]>([])
   const [fieldIssues, setFieldIssues] = useState<FieldIssue[]>([])
@@ -239,6 +241,26 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
   /** Columns whose « + » search is open: an empty column widens back while it is used. */
   const [addOpenCols, setAddOpenCols] = useState<Set<number>>(() => new Set())
 
+  const boardColumns = useMemo(() => actionTypes.map((at) => {
+      const ids   = actionMap.get(at.id) ?? new Set<number>()
+      // Cascade (owner 2026-11-12): Cataloguer → Photographier → Disponible. A work sits in
+      // ONE of these two stages: not catalogued = Catalogue only, whatever its photo flag
+      // or task; Photography once catalogued. Handling columns (frame, mount, ship…) can
+      // stack — that work is past production stages.
+      const isPhotoColumn = at.id === 6 // 'Photographier'
+      const isCatalogueColumn = at.id === 9 // 'Cataloguer'
+      const works = active.filter((o) => {
+        if (isCatalogueColumn) return ids.has(o.OeuvreID) || !o.Catalogué
+        if (isPhotoColumn) return !!o.Catalogué && (ids.has(o.OeuvreID) || !!o.NeedsPhotograph)
+        return ids.has(o.OeuvreID)
+      })
+      return { at, works }
+    }), [actionTypes, actionMap, active])
+  const stageCounts = useMemo(() => new Map(boardColumns.map((c) => [c.at.id, c.works.length])), [boardColumns])
+  const phoneShownId = phoneCol != null && boardColumns.some((c) => c.at.id === phoneCol)
+    ? phoneCol
+    : (boardColumns.find((c) => c.works.length > 0) ?? boardColumns[0])?.at.id ?? null
+
   if (loading) {
     return <div className="t-mono-sm" style={{ padding: 40, color: 'var(--tx3)' }}>{t('loading')}</div>
   }
@@ -257,6 +279,7 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
     )
   }
   const statLine = statParts.join(' · ')
+
 
   return (
     <div style={{ padding: narrow ? '12px 16px 0' : '16px 28px 0', height: '100%', display: 'flex', flexDirection: 'column', overflowX: 'hidden', overflowY: 'auto', width: '100%', flex: 1 }}>
@@ -360,6 +383,15 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
         />
       )}
 
+      {narrow ? (
+        <ProductionStagePills
+          stages={actionTypes.map((at) => ({ id: at.id, label: workActionTypeDisplayLabel(at.id, at.label, t), color: at.color }))}
+          counts={stageCounts}
+          selected={phoneShownId}
+          onSelect={setPhoneCol}
+        />
+      ) : null}
+
       {/* Kanban — fills the remaining height, but never collapses: on a short viewport the
           page scrolls instead (the header, overview and pivot above take their height first). */}
       <div style={{
@@ -374,42 +406,29 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
           display: 'flex',
           gap: 1,
           height: '100%',
-          flex: narrow ? '0 0 auto' : 1,
+          flex: 1,
           alignItems: 'stretch',
-          width: narrow ? 'max-content' : undefined,
-          minWidth: narrow ? '100%' : undefined,
+          minWidth: 0,
         }}>
           {(() => {
-            const columns = actionTypes.map((at) => {
-              const ids   = actionMap.get(at.id) ?? new Set<number>()
-              // Cascade (owner 2026-11-12): Cataloguer → Photographier → Disponible. A work sits in
-              // ONE of these two stages: not catalogued = Catalogue only, whatever its photo flag
-              // or task; Photography once catalogued. Handling columns (frame, mount, ship…) can
-              // stack — that work is past production stages.
-              const isPhotoColumn = at.id === 6 // 'Photographier'
-              const isCatalogueColumn = at.id === 9 // 'Cataloguer'
-              const works = active.filter((o) => {
-                if (isCatalogueColumn) return ids.has(o.OeuvreID) || !o.Catalogué
-                if (isPhotoColumn) return !!o.Catalogué && (ids.has(o.OeuvreID) || !!o.NeedsPhotograph)
-                return ids.has(o.OeuvreID)
-              })
-              return { at, works }
-            })
+            const columns = boardColumns
             // Desktop (LayoutFixes.notes.md 2026-11-18): an empty column folds to a 44 px strip (still a drop
             // target, « + » still there) and the columns holding works share the room — equal columns left
             // 36 px for a card title at 1280.
             const anyWorks = columns.some((c) => c.works.length > 0)
-            return columns.map(({ at, works }) => {
+            // Phone: one stage at a time, full width (the desk keeps the whole board side by side).
+            const shown = narrow ? columns.filter((c) => c.at.id === phoneShownId) : columns
+            return shown.map(({ at, works }) => {
             const folded = !narrow && anyWorks && works.length === 0 && !addOpenCols.has(at.id)
             return (
               <div
                 key={at.id}
                 style={{
-                  flex: narrow || folded ? '0 0 auto' : '1 1 0',
+                  flex: narrow ? '1 1 auto' : folded ? '0 0 auto' : '1 1 0',
                   display: 'flex',
                   flexDirection: 'column',
-                  minWidth: narrow ? 'min(72vw, 240px)' : folded ? 44 : 140,
-                  width: narrow ? 'min(72vw, 240px)' : folded ? 44 : undefined,
+                  minWidth: narrow ? 0 : folded ? 44 : 140,
+                  width: narrow ? '100%' : folded ? 44 : undefined,
                   height: '100%',
                 }}
               >
@@ -1143,6 +1162,39 @@ function ActionTypeManager({ actionTypes, onRefresh, onClose }: {
           }}
         >{saving ? t('prod_tab_saving_btn') : t('prod_tab_add_column_btn')}</button>
       </div>
+    </div>
+  )
+}
+
+/** Phone Production (Pem 2026-11-29): the stages as a short row of pills (name + count); a tap shows that stage. */
+function ProductionStagePills({ stages, counts, selected, onSelect }: {
+  stages: Array<{ id: number; label: string; color: string }>
+  counts: Map<number, number>
+  selected: number | null
+  onSelect: (id: number) => void
+}) {
+  return (
+    <div role="tablist" data-testid="prod-stage-pills" style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '4px 0 10px', flex: 'none' }}>
+      {stages.map((st) => {
+        const on = st.id === selected
+        return (
+          <button
+            key={st.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            data-testid={`prod-stage-${st.id}`}
+            onClick={() => onSelect(st.id)}
+            style={{
+              flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 22, cursor: 'pointer', whiteSpace: 'nowrap',
+              border: `1px solid ${on ? st.color || 'var(--ac)' : 'var(--bd2)'}`,
+              background: on ? 'var(--bg2)' : 'transparent', color: on ? 'var(--tx)' : 'var(--tx2)', fontSize: 14,
+            }}
+          >
+            {st.label} <span style={{ opacity: 0.6 }}>{counts.get(st.id) ?? 0}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
