@@ -24,6 +24,11 @@ export const accountMessages = defineMessages({
     fr: 'Photographier : l’œuvre doit d’abord être cataloguée.',
     en: 'Photograph: the work must be catalogued first.',
   },
+  // Column manager refusal (production-type-actions.ts).
+  prod_err_type_in_use: {
+    fr: 'Cette colonne porte encore {n} tâche(s), cochées ou non : rien n’est supprimé.',
+    en: 'This column still holds {n} task(s), ticked or not: nothing was deleted.',
+  },
   // `#1234` preview (WorkRef).
   wr_untitled: { fr: 'Sans titre', en: 'Untitled' },
   wr_not_found: { fr: 'Œuvre introuvable', en: 'Work not found' },

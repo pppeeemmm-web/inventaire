@@ -19,6 +19,7 @@ import { workActionTypeDisplayLabel } from '@/lib/work-action-type-label'
 import { imageUrl, thumbUrl, yearOf, statusOf } from '@/lib/data'
 import { isInProduction } from '@/lib/production-scope'
 import { addBoardTask, completeBoardTask, moveBoardTask, type BoardResult } from '@/app/atelier/works/production-board-actions'
+import { addActionType, deleteActionType } from '@/app/atelier/works/production-type-actions'
 import { gateErrorKey } from '@/lib/work-save-error'
 import { useConfirmStep } from '@/hooks/useConfirmStep'
 import { ReportLinkButton } from '@/components/atelier/ReportLinkButton'
@@ -1039,7 +1040,6 @@ function ActionTypeManager({ actionTypes, onRefresh, onClose }: {
   onClose:     () => void
 }) {
   const { t } = useI18n()
-  const sb = createClient()
   const [newLabel,    setNewLabel]    = useState('')
   const [newColor,    setNewColor]    = useState('#6e7a8a')
   const [newFieldKey, setNewFieldKey] = useState('')
@@ -1048,28 +1048,28 @@ function ActionTypeManager({ actionTypes, onRefresh, onClose }: {
   async function addType() {
     if (!newLabel.trim()) return
     setSaving(true)
-    const { error } = await sb.from('work_action_type').insert({
-      label:      newLabel.trim(),
-      color:      newColor,
-      field_key:  newFieldKey || null,
-      sort_order: actionTypes.length,
-    })
-    if (error) {
-      alert(t('prod_tab_err_add_type').replace('{msg}', error.message))
-    } else {
-      setNewLabel('')
-      setNewFieldKey('')
-      invalidateWorkActionTypesCache()
-      await onRefresh()
+    try {
+      const res = await addActionType({ label: newLabel.trim(), color: newColor, fieldKey: newFieldKey || null })
+      if ('error' in res) {
+        alert(t('prod_tab_err_add_type').replace('{msg}', res.error === 'db' ? res.message : res.error))
+      } else {
+        setNewLabel('')
+        setNewFieldKey('')
+        invalidateWorkActionTypesCache()
+        await onRefresh()
+      }
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   async function deleteType(id: number) {
     if (!confirm(t('prod_tab_confirm_delete_column'))) return
-    const { error } = await sb.from('work_action_type').delete().eq('id', id)
-    if (error) {
-      alert(t('prod_tab_err_delete_type').replace('{msg}', error.message))
+    const res = await deleteActionType(id)
+    if ('error' in res) {
+      alert(res.error === 'in_use'
+        ? t('prod_err_type_in_use').replace('{n}', String(res.count))
+        : t('prod_tab_err_delete_type').replace('{msg}', res.error === 'db' ? res.message : res.error))
     } else {
       invalidateWorkActionTypesCache()
       onRefresh()
