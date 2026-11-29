@@ -82,9 +82,10 @@ Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (loca
   « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
   pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
 - **Phone 375 px guard (29/11):** 17 / 19 tabs pass; Production (sideways kanban) waits on Pem's call, Fiscal pending. The dev server dies after ~10 compiled pages (webpack « Invalid string length »): run the guard in parts.
+- **Laboratoire network:** design + SQL on branch claude/laboratoire-book-d704b4 (21be6f3), to land into main
+  (laboratoire_versions.sql is live, the repo must carry it); screens are build step 2. The Laboratoire session is archived.
 - **Designs waiting on Pem:** « c. » dates + provenance (`design/2026-11-29/CircaAndProvenance.md`, 12 questions) ·
-  flow streams (`FlowStreams.notes.md`, 10 questions) · Laboratoire → private network of nodes (worktree
-  laboratoire-book, 10 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
+  flow streams (`FlowStreams.notes.md`, 10 questions) · Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db
 esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
   Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.

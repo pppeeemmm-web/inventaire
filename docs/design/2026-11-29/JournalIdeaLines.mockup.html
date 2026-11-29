@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal — idea changes (draft)</title>
+<style>
+  :root { --bg:#f4f2ee; --card:#e9e8e5; --line:#fbfaf8; --tx:#1f1d1a; --tx2:#6f6a62; --tx3:#9a948a; --ac:#a8781a; --bd:#d9d5cd; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141311; --card:#1e1c19; --line:#191816; --tx:#f1ede6; --tx2:#b3ada3; --tx3:#8a857c; --ac:#d9a62a; --bd:#34302a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--tx3); margin: 0 0 10px; }
+  .note { font-size: 13px; color: var(--tx2); max-width: 1060px; margin: 16px auto 0; padding: 0 16px; }
+  /* BEFORE */
+  .old { border: 1px dashed var(--bd); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; background: var(--line); font-size: 14px; }
+  .old .t { color: var(--tx3); margin-right: 6px; } .old .k { color: var(--ac); margin-right: 6px; } .old .s, .old .a { color: var(--tx3); }
+  /* AFTER */
+  .card { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .meta { font-size: 12px; color: var(--tx3); display: flex; gap: 8px; align-items: baseline; }
+  .meta b { color: var(--ac); font-weight: 600; }
+  .ideas { margin: 6px 0 0; padding: 0; list-style: none; }
+  .ideas li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--bd); }
+  .ideas li:first-child { border-top: 0; }
+  .name { font-weight: 500; }
+  .name a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; } .name a:hover { border-color: var(--tx3); }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .act { font-size: 12px; color: var(--tx2); background: color-mix(in srgb, var(--tx) 6%, transparent); border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+  .act.new { color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, transparent); }
+  .when { font-size: 12px; color: var(--tx3); grid-column: 1 / -1; margin-top: -2px; }
+  details summary { cursor: pointer; list-style: none; } details summary::-webkit-details-marker { display: none; }
+  .tl { margin: 6px 0 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--bd); font-size: 13px; color: var(--tx2); }
+  .tl div { padding: 2px 0; } .tl span { color: var(--tx3); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .entry { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .chip { display: inline-block; font-size: 12px; border: 1px dashed var(--bd); border-radius: 12px; padding: 2px 10px; color: var(--tx2); }
+  .q { max-width: 1060px; margin: 8px auto 32px; padding: 0 16px; font-size: 14px; }
+  .q li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<p class="note">Draft — nothing built. Left: today (your screenshot). Right: the proposal. Same data, Pem's ideas of 28 Nov.</p>
+<div class="wrap">
+  <section>
+    <h2>Today — one row per idea per kind of change</h2>
+    <div class="old"><span class="t">01:08</span><span class="k">Idée</span>Laboratoire <span class="s">· plantée 🌰</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">01:08</span><span class="k">Idée</span>Oil: refractive index and saturation <span class="s">· plantée 🌰</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">01:10</span><span class="k">Idée</span>Laboratoire <span class="s">· renommée</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">01:42</span><span class="k">Idée</span>Temperone (Kremer) — Tintoretto's way? <span class="s">· plantée 🌰</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">02:06</span><span class="k">Idée</span>Laboratoire <span class="s">· texte retravaillé</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">02:06</span><span class="k">Idée</span>Oil: refractive index and saturation <span class="s">· renommée</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">02:06</span><span class="k">Idée</span>Oil: refractive index and saturation <span class="s">· texte retravaillé</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">02:06</span><span class="k">Idée</span>Temperone (Kremer) — Tintoretto's way? <span class="s">· renommée</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+    <div class="old"><span class="t">02:08</span><span class="k">Idée</span>Temperone (Kremer) — Tintoretto's way? <span class="s">· texte retravaillé · ×4</span> <span class="a">· Pierre Emmanuel Moulin</span></div>
+  </section>
+
+  <section>
+    <h2>Proposal — one card « Idées » for the session, one line per idea</h2>
+    <div class="card">
+      <div class="meta"><span>01:08 – 02:08</span><b>Idées</b><span>3 idées · 9 changements</span></div>
+      <ul class="ideas">
+        <li>
+          <span class="name"><a href="#">Laboratoire</a></span>
+          <span class="acts"><span class="act new">🌰 plantée</span><span class="act">renommée</span><span class="act">texte</span></span>
+        </li>
+        <li>
+          <span class="name"><a href="#">Oil: refractive index and saturation</a></span>
+          <span class="acts"><span class="act new">🌰 plantée</span><span class="act">renommée</span><span class="act">texte</span></span>
+        </li>
+        <li>
+          <details>
+            <summary><span class="name"><a href="#">Temperone (Kremer) — Tintoretto's way?</a></span> <span style="color:var(--tx3);font-size:12px">▾</span></summary>
+            <div class="tl">
+              <div><span>01:42</span>plantée 🌰</div>
+              <div><span>02:06</span>renommée (était « Temperone, Kremer »)</div>
+              <div><span>02:06–02:08</span>texte retravaillé ×4</div>
+            </div>
+          </details>
+          <span class="acts"><span class="act new">🌰 plantée</span><span class="act">renommée</span><span class="act">texte ×4</span></span>
+        </li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="meta"><span>15:12</span><b>Note</b><span>écrit</span></div>
+      <div style="margin-top:6px">Visite à Madrid : <a href="#" style="color:var(--ac)">museolazarogaldiano.es/…</a></div>
+    </div>
+    <p class="note" style="padding:0;margin:4px 0 0">Tap an idea's line → its own timeline opens in place (times, old name). Tap the name → the idea.</p>
+  </section>
+</div>
+<ol class="q">
+  <li>One card per <b>session</b> (changes less than ~1 h apart) — or one card for the whole day?</li>
+  <li>Your name drops off your own changes; a team member's name stays on theirs. OK?</li>
+  <li>« plantée » (a new idea) stands out in colour; renamed / text are quiet. Anything else that should stand out — a stage change, a graft?</li>
+  <li>The card sits at the time of the first change (01:08), between your notes in time order. Or always at the end of the day?</li>
+</ol>
+</body>
+</html>
