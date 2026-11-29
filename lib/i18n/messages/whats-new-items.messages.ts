@@ -8,6 +8,11 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_scans_by_words_t: { fr: 'Retrouver un document scanné par ses mots', en: 'Find a scanned document by its words' },
+  wn_scans_by_words_d: {
+    fr: 'Dans la recherche ☰ et ⌘K : un scan par son nom ou par le texte que le PC a lu ; un toucher ouvre son jour. Sur le téléphone, une note de recherche ou un scan montre ses boutons au-dessus du texte, et la page de lecture a « Retour ».',
+    en: 'In the ☰ and ⌘K search: a scan by its name or by the text the PC read; a tap opens its day. On the phone, a research note or a scan shows its buttons above the text, and the reading page has « Back ».',
+  },
   wn_notes_by_words_t: { fr: 'Retrouver une note ou un vocal par ses mots', en: 'Find a note or a voice note by its words' },
   wn_notes_by_words_d: {
     fr: 'Dans la recherche du menu ☰ (et ⌘K au bureau) : les notes écrites et les vocaux dont le texte contient vos mots, les plus récents d’abord ; un toucher ouvre le jour. Marche même PC éteint. Et après avoir retiré une photo, « Remettre » l’annule pendant 8 secondes.',
