@@ -103,17 +103,21 @@ export async function addTrial(input: {
   criterion?: LabCriterion | null
   sign?: LabSign | null
   score?: number | null
-}): Promise<{ ok: true; entryId: number } | Err> {
+  /** Targets picked with `#` / `@` in the trial's text (principle 13, Pem 2026-11-29): links of its Journal entry. */
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>
+}): Promise<{ ok: true; entryId: number; linkError?: string } | (Err & { linkError?: string })> {
   if (!UUID_RE.test(input.recipeId)) return { error: 'not_found' }
   const body = input.body.trim()
   if (!body) return { error: 'empty' }
   const g = await admin()
   if ('error' in g) return g
-  const wrote = await writeInIdea(input.recipeId, body)
+  const wrote = await writeInIdea(input.recipeId, body, false, input.links)
   if ('error' in wrote) return wrote
+  // The entry is saved from here on: a failed picked link is said even when the label or the grid fails after it.
+  const linkError = wrote.linkError
   const label = await addJournalLabel(wrote.entryId, 'essai')
-  if ('error' in label) return { error: 'label_failed' }
-  if (!input.criterion || !input.sign) return { ok: true, entryId: wrote.entryId }
+  if ('error' in label) return linkError ? { error: 'label_failed', linkError } : { error: 'label_failed' }
+  if (!input.criterion || !input.sign) return linkError ? { ok: true, entryId: wrote.entryId, linkError } : { ok: true, entryId: wrote.entryId }
 
   const { data: me } = await g.sb.from('concept').select('updated_at').eq('id', input.recipeId).maybeSingle()
   const { data: rows } = await g.sb.from('lab_assessment').select('criterion, source, sign, score, note, source_ref, journal_entry_id').eq('subject_id', input.recipeId)
@@ -123,6 +127,6 @@ export async function addTrial(input: {
   const score = Number.isInteger(input.score) && Number(input.score) >= 1 && Number(input.score) <= 5 ? Number(input.score) : null
   kept.push({ criterion: input.criterion, source: 'trials', sign: input.sign, score, note: body.slice(0, 500), sourceRef: null, journalEntryId: wrote.entryId })
   const saved = await saveRecipe({ id: input.recipeId, readUpdatedAt: me?.updated_at ?? '', assessments: kept })
-  if ('error' in saved) return { error: `grid:${saved.error}` }
-  return { ok: true, entryId: wrote.entryId }
+  if ('error' in saved) return linkError ? { error: `grid:${saved.error}`, linkError } : { error: `grid:${saved.error}` }
+  return linkError ? { ok: true, entryId: wrote.entryId, linkError } : { ok: true, entryId: wrote.entryId }
 }

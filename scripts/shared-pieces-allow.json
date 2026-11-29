@@ -2,7 +2,7 @@
   "C1": {
     "components/hub/DayTools.tsx": "work session notes: no place to save a link (Pem 29/11: leave out)",
     "components/atelier/concepts/IdeaDesk.tsx": "the idea's description (saveIdeaText): the idea record has no link table of its own (checked 29/11, told Pem)",
-    "components/atelier/concepts/LabPanel.tsx": "lab recipe steps and trial text (lab tables): not a Journal entry — to ask Pem",
+    "components/atelier/concepts/LabPanel.tsx": "a recipe's steps: stored inside the recipe, no place for a link (checked 29/11). The « Essai » box has the # / @ list (Pem 29/11 « yes »)",
     "components/atelier/capture/CaptureCardClient.tsx": "business card: the text read from a card becomes a contact, not a Journal entry"
   },
   "C2": {

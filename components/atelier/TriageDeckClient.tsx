@@ -3,6 +3,7 @@
 // Hub Triage on the shared swipe deck (R1 + R2 build step 4): left = reject / archive, right = approve,
 // each with a 6 s « Annuler » before it is sent (components/shared/SwipeDeck.tsx).
 import Link from 'next/link'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -68,8 +69,15 @@ export function TriageDeckClient() {
       {card.kind === 'broadcast' ? (
         <>
           {card.thumb ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={card.thumb} alt="" style={{ width: '100%', maxHeight: 160, objectFit: 'contain', marginBottom: 12 }} />
+            card.thumbKey ? (
+              <ImageLoupe file={card.thumbKey} alt="" style={{ marginBottom: 12 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={card.thumb} alt="" style={{ width: '100%', maxHeight: 160, objectFit: 'contain' }} />
+              </ImageLoupe>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={card.thumb} alt="" style={{ width: '100%', maxHeight: 160, objectFit: 'contain', marginBottom: 12 }} />
+            )
           ) : null}
           <div style={{ fontWeight: 600, marginBottom: 6 }}>{card.titre ?? `#${card.oeuvreId}`}</div>
           <p className="t-mono-sm" style={{ fontSize: 11, margin: 0 }}>{card.platform}</p>

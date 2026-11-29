@@ -21,6 +21,8 @@ export type BroadcastQueueRow = {
   oeuvreId: number
   titre: string | null
   thumb: string | null
+  /** The work's image key, for the shared preview (hover / hold). */
+  thumbKey: string | null
   anneeYear: number | null
   platform: string
   status: 'queued' | 'posted'
@@ -34,6 +36,8 @@ export type BroadcastPostedRow = {
   oeuvreId: number
   titre: string | null
   thumb: string | null
+  /** The work's image key, for the shared preview (hover / hold). */
+  thumbKey: string | null
   platform: string
   broadcastAt: string
   externalUrl: string | null
@@ -134,12 +138,13 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
     if (wErr) return { error: wErr.message }
     works = wRows ?? []
   }
-  const workMap = new Map<number, { titre: string | null; annee: string | null; thumb: string | null }>()
+  const workMap = new Map<number, { titre: string | null; annee: string | null; thumb: string | null; thumbKey: string | null }>()
   for (const w of works) {
     workMap.set(w.OeuvreID, {
       titre: w.Titre,
       annee: w.Année,
       thumb: thumbUrl(w.txtImageNameLink ?? undefined),
+      thumbKey: w.txtImageNameLink ?? null,
     })
   }
 
@@ -153,6 +158,7 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
       oeuvreId: row.oeuvre_id,
       titre: w?.titre ?? null,
       thumb: w?.thumb ?? null,
+      thumbKey: w?.thumbKey ?? null,
       anneeYear: yearFromAnnee(w?.annee),
       platform: row.platform,
       status: row.status,
@@ -173,6 +179,7 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
       oeuvreId: row.oeuvre_id,
       titre: w?.titre ?? null,
       thumb: w?.thumb ?? null,
+      thumbKey: w?.thumbKey ?? null,
       platform: row.platform,
       broadcastAt: row.broadcast_at,
       externalUrl: row.external_url,

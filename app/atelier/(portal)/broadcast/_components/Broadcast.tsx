@@ -5,6 +5,7 @@
 // Admin-only. Reads from app/atelier/broadcast/actions.ts.
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import Image from 'next/image'
 import { useI18n } from '@/lib/i18n/context'
 import { RecordPostForm } from '@/components/atelier/posts/RecordPostForm'
@@ -254,13 +255,19 @@ function PlatformChip({ p }: { p: string }) {
   )
 }
 
-function Thumb({ src, alt }: { src: string | null; alt: string | null }) {
+function Thumb({ src, file, alt }: { src: string | null; file: string | null; alt: string | null }) {
   if (!src) {
     return <div style={{ width: 48, height: 48, background: 'var(--bg2)', border: '1px solid var(--bd)' }} />
   }
   return (
     <div style={{ position: 'relative', width: 48, height: 48, background: 'var(--bg2)', border: '1px solid var(--bd)', flexShrink: 0 }}>
-      <Image src={src} alt={alt ?? ''} fill style={{ objectFit: 'cover' }} sizes="48px" />
+      {file ? (
+        <ImageLoupe file={file} alt={alt ?? ''} style={{ position: 'relative', width: '100%', height: '100%' }}>
+          <Image src={src} alt={alt ?? ''} fill style={{ objectFit: 'cover' }} sizes="48px" />
+        </ImageLoupe>
+      ) : (
+        <Image src={src} alt={alt ?? ''} fill style={{ objectFit: 'cover' }} sizes="48px" />
+      )}
     </div>
   )
 }
@@ -290,7 +297,7 @@ function QueueView({
             background: 'var(--bg1)',
           }}
         >
-          <Thumb src={r.thumb} alt={r.titre} />
+          <Thumb src={r.thumb} file={r.thumbKey} alt={r.titre} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="t-mono-sm" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               #{r.oeuvreId} {r.titre ?? '—'}{r.anneeYear ? ` · ${r.anneeYear}` : ''}
@@ -338,7 +345,7 @@ function PostedView({
             background: 'var(--bg1)',
           }}
         >
-          <Thumb src={r.thumb} alt={r.titre} />
+          <Thumb src={r.thumb} file={r.thumbKey} alt={r.titre} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="t-mono-sm" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               #{r.oeuvreId} {r.titre ?? '—'}

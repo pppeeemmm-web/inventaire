@@ -6,6 +6,7 @@
 import { useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
+import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { PhoneListRow } from '@/components/shared/phone/PhoneListRow'
 import { LabBook } from './LabBook'
@@ -421,6 +422,8 @@ function TrialSheet({ recipeId, onClose, onDone }: { recipeId: string; onClose: 
   const { t } = useI18n()
   const tt = t as unknown as (k: string) => string
   const [body, setBody] = useState('')
+  // `#` / `@` in the trial (Pem 2026-11-29 « yes »): the trial is a Journal entry, its links are real rows.
+  const picker = useLinkPicker(body, setBody)
   const [criterion, setCriterion] = useState<LabCriterion | ''>('')
   const [sign, setSign] = useState<LabSign | ''>('')
   const [score, setScore] = useState('')
@@ -429,17 +432,23 @@ function TrialSheet({ recipeId, onClose, onDone }: { recipeId: string; onClose: 
   async function submit() {
     if (!body.trim()) return
     setBusy(true)
-    const res = await addTrial({ recipeId, body, criterion: criterion || null, sign: criterion && sign ? sign : null, score: score ? Number(score) : null })
+    const res = await addTrial({ recipeId, body, criterion: criterion || null, sign: criterion && sign ? sign : null, score: score ? Number(score) : null, links: picker.links.map((l) => ({ kind: l.kind, id: l.id })) })
     setBusy(false)
+    // A picked link that did not hold is said whether the rest succeeded or the label / grid failed after the entry.
+    if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
     if ('error' in res) {
       const code = res.error
       if (code === 'label_failed') toast.error(t('lab_trial_label_failed'))
       else if (code.startsWith('grid:')) toast.error(t('lab_trial_grid_failed'))
       else toast.error(KNOWN_ERR.includes(code) ? tt(`lab_err_${code}`) : code)
       // The entry is kept in those two cases: refresh so the screen shows it.
-      if (code === 'label_failed' || code.startsWith('grid:')) onDone()
+      if (code === 'label_failed' || code.startsWith('grid:')) {
+        picker.clear()
+        onDone()
+      }
       return
     }
+    picker.clear()
     toast.success(t('lab_trial_saved'))
     onDone()
   }
@@ -452,7 +461,7 @@ function TrialSheet({ recipeId, onClose, onDone }: { recipeId: string; onClose: 
       footer={<button type="button" className="btn" disabled={busy || !body.trim()} onClick={() => void submit()} style={{ width: '100%', minHeight: 48, ...(body.trim() ? MAIN_ACTION_STYLE : {}) }}>{t('lab_save')}</button>}
     >
       <div style={{ display: 'grid', gap: 10 }}>
-        <textarea className="input" aria-label={t('lab_trial_body')} placeholder={t('lab_trial_body')} rows={4} value={body} onChange={(e) => setBody(e.target.value)} style={{ ...inp, minHeight: 100, fontSize: 16 }} />
+        <LinkedTextField multiline picker={picker} className="input" aria-label={t('lab_trial_body')} placeholder={t('lab_trial_body')} rows={4} value={body} onValue={setBody} style={{ ...inp, minHeight: 100, fontSize: 16 }} />
         <select className="input" aria-label={t('lab_trial_criterion')} value={criterion} onChange={(e) => setCriterion(e.target.value as LabCriterion | '')} style={inp}>
           <option value="">{t('lab_trial_none')}</option>
           {LAB_CRITERIA.map((c) => <option key={c} value={c}>{tt(`lab_crit_${c}`)}</option>)}

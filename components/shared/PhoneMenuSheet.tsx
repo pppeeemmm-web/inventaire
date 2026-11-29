@@ -179,7 +179,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
   }
 
   const link = (href: string, children: ReactNode, style: CSSProperties, testId?: string) => (
-    <Link key={href} href={href} onClick={(e) => go(href, e)} data-testid={testId} style={style}>
+    // Keyed by its test id when it has one: several search hits can open the same day (same href).
+    <Link key={testId ?? href} href={href} onClick={(e) => go(href, e)} data-testid={testId} style={style}>
       {children}
     </Link>
   )

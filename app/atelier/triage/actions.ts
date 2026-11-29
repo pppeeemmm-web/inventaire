@@ -12,6 +12,8 @@ export type TriageDeckCard =
       oeuvreId: number
       titre: string | null
       thumb: string | null
+      /** The work's image key, for the shared preview (hover / hold). */
+      thumbKey: string | null
       platform: string
       queuedAt: string | null
     }
@@ -69,6 +71,7 @@ export async function listTriageDeck(): Promise<{ cards: TriageDeckCard[] } | { 
         oeuvreId: r.oeuvre_id as number,
         titre: w?.Titre ?? null,
         thumb: w?.txtImageNameLink ? thumbUrl(w.txtImageNameLink) : null,
+        thumbKey: w?.txtImageNameLink ?? null,
         platform: r.platform as string,
         queuedAt: r.queued_at as string | null,
       })
