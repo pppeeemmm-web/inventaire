@@ -286,14 +286,48 @@ export async function fetchEditionSources(oeuvreIds: number[]): Promise<EditionS
   }))
 }
 
-/** Copies in the studio per edition and set (view `edition_stock`), for the order form's hint. */
-export async function fetchEditionStudio(oeuvreIds: number[]): Promise<{ oeuvre_id: number; copy_set: CopySet; studio: number; printed: number }[]> {
+/**
+ * Copies in the studio per edition and set (view `edition_stock`), for the order form's hint, with the numbers
+ * already taken across the whole edition (all runs): numbered copies sold, given or reserved on a sale / gift not
+ * cancelled, or out on an open deposit / loan / Confié — the lines rule 1 counts (editions.sql, ord_err_copy_busy).
+ * A hint only: the database still refuses a taken number.
+ */
+export async function fetchEditionStudio(oeuvreIds: number[]): Promise<{ oeuvre_id: number; copy_set: CopySet; studio: number; printed: number; taken: number[] }[]> {
   const ids = [...new Set(oeuvreIds.filter(okId))]
   if (!ids.length) return []
   const g = await guardTeam()
   if ('error' in g) return []
-  const { data } = await g.supabase.from('edition_stock').select('oeuvre_id, copy_set, studio, printed').in('oeuvre_id', ids)
+  const [{ data }, { data: numbered }] = await Promise.all([
+    g.supabase.from('edition_stock').select('oeuvre_id, copy_set, studio, printed').in('oeuvre_id', ids),
+    g.supabase.from('work_order_work')
+      .select('oeuvre_id, copy_set, copy_n, line_status, work_order!work_order_work_order_id_fkey(kind, status)')
+      .in('oeuvre_id', ids).not('copy_n', 'is', null).in('line_status', ['active', 'sold', 'given']),
+  ])
+  type O = { kind: string; status: string }
+  const taken = new Map<string, number[]>()
+  for (const l of numbered ?? []) {
+    const o = l.work_order as unknown as O | null
+    if (!o || l.copy_n == null) continue
+    const busy = (o.kind === 'sale' || o.kind === 'gift') ? o.status !== 'cancelled'
+      : l.line_status === 'active' && o.status !== 'closed' && o.status !== 'cancelled'
+    if (!busy) continue
+    const k = `${l.oeuvre_id}|${l.copy_set}`
+    taken.set(k, [...(taken.get(k) ?? []), l.copy_n])
+  }
   return (data ?? []).filter((r) => r.oeuvre_id != null).map((r) => ({
     oeuvre_id: r.oeuvre_id as number, copy_set: r.copy_set as CopySet, studio: r.studio ?? 0, printed: r.printed ?? 0,
+    taken: [...new Set(taken.get(`${r.oeuvre_id}|${r.copy_set}`) ?? [])].sort((a, b) => a - b),
   }))
+}
+
+/** Which of these works are editions, and what each announces — for pickers whose works come without it (the Pipeline's new process). */
+export async function fetchEditionsOf(oeuvreIds: number[]): Promise<{ oeuvre_id: number; edition: EditionInfo }[]> {
+  const ids = [...new Set(oeuvreIds.filter(okId))]
+  if (!ids.length) return []
+  const g = await guardTeam()
+  if ('error' in g) return []
+  const { data } = await g.supabase.from('Oeuvres')
+    .select('OeuvreID, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat')
+    .in('OeuvreID', ids).not('edition_kind', 'is', null)
+  return (data ?? []).flatMap((w) => { const ed = editionOf(w); return ed ? [{ oeuvre_id: w.OeuvreID, edition: ed }] : [] })
 }

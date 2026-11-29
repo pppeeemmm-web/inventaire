@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
-import { copyLabel, editionAnnounced, PROOF_SETS, SET_SHORT_KEY, type EditionKind, type ProofSet } from '@/lib/editions'
+import { copyLabel, editionAnnounced, PROOF_SETS, runRanges, SET_SHORT_KEY, type EditionKind, type ProofSet } from '@/lib/editions'
 import {
   deleteEditionRun,
   fetchWorkEdition,
@@ -138,6 +138,8 @@ export function WorkEditionBlock({
   const totalStudio = view.stock.reduce((n, s) => n + s.studio, 0)
   const totalPrinted = view.stock.reduce((n, s) => n + s.printed, 0)
   const fmt = (k: DictKey, n: number) => t(k).replace('{n}', String(n))
+  // Numbers each run holds, counted across the whole edition (run 2 of « 20 then 10 » = 21–30).
+  const ranges = runRanges(view.runs)
   const stockLine = (s: WorkEditionView['stock'][number]) => [
     s.announced ? fmt('ed_announced_fmt', s.announced) : null,
     fmt('ed_printed_fmt', s.printed),
@@ -256,6 +258,12 @@ export function WorkEditionBlock({
               <span className="t-mono-sm">{t('ed_run_no_fmt').replace('{n}', String(r.run_no))}</span>
               {r.made_on && <span>{new Date(`${r.made_on}T12:00:00`).toLocaleDateString(loc)}</span>}
               <span>{[r.prints ? String(r.prints) : null, ...PROOF_SETS.map((ps) => (r[ps] ? `${r[ps]} ${t(SET_SHORT_KEY[ps])}` : null))].filter(Boolean).join(' + ')}</span>
+              {ranges.get(r.id) && (
+                <span className="t-mono-sm" data-testid="work-edition-run-range" style={{ color: 'var(--tx3)' }}>
+                  ({[ranges.get(r.id)!.num ? t('ed_run_range_fmt').replace('{range}', ranges.get(r.id)!.num!) : null,
+                    ...PROOF_SETS.map((ps) => (ranges.get(r.id)![ps] && (ed?.[ps] ?? 0) > 1 ? `${t(SET_SHORT_KEY[ps])} ${ranges.get(r.id)![ps]}` : null))].filter(Boolean).join(' · ')})
+                </span>
+              )}
               {r.printer_name && <span style={{ color: 'var(--tx2)' }}>· {r.printer_name}</span>}
               {r.process_name && <span style={{ color: 'var(--tx3)' }}>· ↗ {r.process_name}</span>}
               {r.note && <span style={{ color: 'var(--tx3)' }}>· {r.note}</span>}

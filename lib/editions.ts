@@ -87,3 +87,25 @@ export function copyPhrase(line: CopyFields, ed: EditionInfo | null, t: T & ((k:
   if (!label) return null
   return line.copy_n != null ? `${t('ed_copy_word').toLowerCase()} ${label}` : label
 }
+
+/**
+ * Which numbers each run holds — numbering runs across the whole edition, not per run (Pem 2026-11-29):
+ * « 20 then 10 » → run 1 holds 1–20, run 2 holds 21–30; an open edition keeps counting. Per set, in run order.
+ * The database rule is the same sum (editions.sql: a number exists once the runs' total reaches it).
+ */
+export function runRanges(runs: ({ id: number; run_no: number; prints: number } & Record<ProofSet, number>)[]): Map<number, Partial<Record<CopySet, string>>> {
+  const out = new Map<number, Partial<Record<CopySet, string>>>()
+  const seen: Record<CopySet, number> = { num: 0, ea: 0, hc: 0, pp: 0, bat: 0 }
+  for (const r of [...runs].sort((a, b) => a.run_no - b.run_no)) {
+    const m: Partial<Record<CopySet, string>> = {}
+    for (const s of COPY_SETS) {
+      const n = s === 'num' ? r.prints : r[s]
+      if (!n) continue
+      const from = seen[s] + 1
+      seen[s] += n
+      m[s] = from === seen[s] ? String(from) : `${from}–${seen[s]}`
+    }
+    out.set(r.id, m)
+  }
+  return out
+}

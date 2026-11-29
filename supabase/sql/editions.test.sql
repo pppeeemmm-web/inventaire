@@ -153,6 +153,42 @@ begin
   perform pg_temp.expect_error($q$insert into edition_run (oeuvre_id, run_no, hc) values (990004, 3, 1)$q$, 'edition_run_over_size');
 end $$;
 
+-- Numbering runs across the whole edition, not per run (Pem 2026-11-29: « numbering across the whole edition,
+-- across the runs, across the open editions »). A limited 30 printed 20 then 10 numbers 1–30; an open edition
+-- keeps counting (run 2 of 50 + 50 holds 51–100); proofs too. Rule 2 stays: a number exists only once printed.
+do $$
+declare s uuid; x uuid;
+begin
+  insert into "Oeuvres" ("OeuvreID", "Titre", "statusId", "Catalogué", "NeedsPhotograph", edition_kind, edition_size, edition_ea)
+  values (990005, 'Test numérotation', 2, true, false, 'limited', 30, 5);
+  insert into edition_run (oeuvre_id, run_no, prints, ea) values (990005, 1, 20, 3);
+  insert into work_order (kind, party_id, price_final) values ('sale', 101, 600) returning id into s;
+  -- run 1 only: 25 and EA 4 are not printed yet
+  perform pg_temp.expect_error(format($q$insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (%L, 990005, 'num', 25)$q$, s), 'ord_err_copy_no');
+  perform pg_temp.expect_error(format($q$insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (%L, 990005, 'ea', 4)$q$, s), 'ord_err_copy_no');
+  insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (s, 990005, 'num', 20);
+  -- run 2 (10 + 2 EA) continues the numbers: 21–30, EA 4–5
+  insert into edition_run (oeuvre_id, run_no, prints, ea) values (990005, 2, 10, 2);
+  insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (s, 990005, 'num', 25), (s, 990005, 'num', 30), (s, 990005, 'ea', 5);
+  perform pg_temp.expect_error(format($q$insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (%L, 990005, 'num', 31)$q$, s), 'ord_err_copy_no');
+  -- a number is one copy of the whole edition, whichever run made it
+  insert into work_order (kind, party_id, price_final) values ('sale', 103, 200) returning id into x;
+  perform pg_temp.expect_error(format($q$insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (%L, 990005, 'num', 25)$q$, x), 'ord_err_copy_busy');
+  update work_order set status = 'cancelled' where id = x;
+  -- run 1 cannot go: 25 and 30 would no longer exist (10 printed)
+  perform pg_temp.expect_error($q$delete from edition_run where oeuvre_id = 990005 and run_no = 1$q$, 'edition_run_below_out');
+  if (select studio from public.edition_stock where oeuvre_id = 990005 and copy_set = 'num') <> 27 then
+    raise exception 'numbering: studio after 3 reserved of 30';
+  end if;
+
+  -- open edition 990004 (runs 50 + 50): n° 75 lives in run 2; n° 101 is not printed
+  insert into work_order (kind, party_id, price_final) values ('sale', 101, 100) returning id into x;
+  insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (x, 990004, 'num', 75);
+  perform pg_temp.expect_error(format($q$insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (%L, 990004, 'num', 101)$q$, x), 'ord_err_copy_no');
+  insert into edition_run (oeuvre_id, run_no, prints) values (990004, 3, 10);
+  insert into work_order_work (order_id, oeuvre_id, copy_set, copy_n) values (x, 990004, 'num', 101);
+end $$;
+
 -- As a signed-in admin (the copy's seeded pem.stress account, role authenticated + RLS), not as a superuser:
 -- the doors the app uses. Found 2026-11-28: the work-row guard failed here (« permission denied for function
 -- edition_printed ») — editions_guard_definer.sql.

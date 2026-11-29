@@ -26,12 +26,8 @@ import { saveContactWithConflictCheck } from '@/app/atelier/(portal)/contacts/ac
 import { confirmIfSimilarContact } from '@/lib/contacts/similar-contact-warning'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
-import { fetchEditionSources, fetchEditionStudio, type EditionSource } from '@/app/atelier/works/edition-actions'
-import { editionAnnounced, editionErrorKey, PROOF_SETS, type CopySet } from '@/lib/editions'
-
-/** One copy row of an edition on the form: a number (one copy) or a count (numbers not known). */
-type CopyRow = { set: CopySet; n: string; count: string }
-const COPY_SET_LABEL: Record<CopySet, DictKey> = { num: 'ed_set_num', ea: 'ed_set_ea', hc: 'ed_set_hc', pp: 'ed_set_pp', bat: 'ed_set_bat' }
+import { editionErrorKey } from '@/lib/editions'
+import { EditionCopyRows, EditionSourcePicker, useEditionCopies } from '@/components/atelier/orders/EditionCopyPicker'
 
 export type OrderContact = { ContactID: number; NomInstitution: string | null; Nom: string | null; Prénom: string | null; Ville?: string | null; is_private?: boolean | null; is_team_member?: boolean | null; archived_at?: string | null }
 
@@ -101,11 +97,10 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
   const [addressId, setAddressId] = useState('')
   const [terms, setTerms] = useState<Record<string, string>>(initial?.terms ?? {})
   const [lineValues, setLineValues] = useState<Record<number, string>>({})
-  /** Editions: the copies per work, where they come from (studio or a reseller's deposit), and what the studio holds. */
-  const [copyRows, setCopyRows] = useState<Record<number, CopyRow[]>>({})
-  const [parentId, setParentId] = useState('')
-  const [sources, setSources] = useState<EditionSource[]>([])
-  const [studio, setStudio] = useState<Record<string, number>>({})
+  /** Editions: the copies per work, where they come from (studio or a reseller's deposit) — the shared picker. */
+  const editionWorks = useMemo(() => works.flatMap((w) => (w.edition ? [{ id: w.id, ed: w.edition }] : [])), [works])
+  const copies = useEditionCopies(editionWorks)
+  const parentId = copies.parentId
   const [notes, setNotes] = useState(initial?.notes ?? '')
   /** Sale paid on the spot and taken away (Pem 2026-11-18): « Livrée » follows the full payment. */
   const [takeaway, setTakeaway] = useState(true)
@@ -126,7 +121,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
   const typedTerms = Object.fromEntries(Object.entries(terms).filter(([k]) =>
     !(k === 'price_catalogue' && !catalogueTyped.current) && !(k === 'price_final' && !finalTyped.current)))
   // Copy rows the form added by itself (one empty row per edition) are not a change by the person.
-  const typedCopies = Object.entries(copyRows).filter(([, rows]) => rows.some((r) => r.n || (r.count && r.count !== '1') || r.set !== 'num'))
+  const typedCopies = copies.typed
   const dirty = snap(kind, works.map((w) => w.id), party?.ContactID ?? null, typedTerms, notes, typedCopies.length ? JSON.stringify(typedCopies) : '') !== baseline
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
@@ -159,25 +154,6 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once per prefilled list
   }, [initialWorkKey])
 
-  // Editions in the list: one copy row each to start, the studio's count, the resellers holding copies.
-  const editionKey = works.filter((w) => w.edition).map((w) => w.id).join(',')
-  useEffect(() => {
-    const ids = editionKey ? editionKey.split(',').map(Number) : []
-    setCopyRows((cur) => {
-      const next: Record<number, CopyRow[]> = {}
-      for (const id of ids) next[id] = cur[id] ?? [{ set: 'num', n: '', count: '1' }]
-      return next
-    })
-    if (!ids.length) { setSources([]); setStudio({}); setParentId(''); return }
-    let live = true
-    void Promise.all([fetchEditionSources(ids), fetchEditionStudio(ids)]).then(([src, st]) => {
-      if (!live) return
-      setSources(src)
-      setStudio(Object.fromEntries(st.map((r) => [`${r.oeuvre_id}|${r.copy_set}`, r.studio])))
-    })
-    return () => { live = false }
-  }, [editionKey])
-
   // Work search (debounced).
   useEffect(() => {
     const term = q.trim()
@@ -198,8 +174,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
 
   // Sale prices work themselves out (Pem 2026-11-18: « Calculations in prices not auto »):
   // catalogue = the works' prices added up, final = catalogue − discount; each stops following once typed.
-  const copyCount = (id: number) => (copyRows[id] ?? []).reduce((n, r) => n + (r.n ? 1 : Math.max(0, Math.trunc(Number(r.count) || 0))), 0)
-  const worksTotal = works.reduce((sum, w) => sum + (w.price ?? 0) * (w.edition ? copyCount(w.id) : 1), 0)
+  const worksTotal = works.reduce((sum, w) => sum + (w.price ?? 0) * (w.edition ? copies.count(w.id) : 1), 0)
   useEffect(() => {
     if (kind !== 'sale') return
     setTerms((tm) => {
@@ -266,14 +241,9 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
     if (addressId) fd.append('place_id', addressId)
     for (const [k, v] of Object.entries(terms)) if (v) fd.append(k, v)
     if (LINE_VALUE_LABEL[kind]) for (const w of works) { const v = lineValues[w.id]; if (v) fd.append(`line_value_${w.id}`, v) }
-    const editionWorks = works.filter((w) => w.edition)
     if (editionWorks.length) {
-      const lines = editionWorks.flatMap((w) => (copyRows[w.id] ?? []).map((r) => ({
-        oeuvre_id: w.id, copy_set: r.set, copy_n: r.n.trim() ? Number(r.n) : null, copies: r.n.trim() ? 1 : Number(r.count),
-      })))
-      if (lines.some((l) => (l.copy_n != null && !(Number.isInteger(l.copy_n) && l.copy_n >= 1)) || !(Number.isInteger(l.copies) && l.copies >= 1))) {
-        setErr(t('ord_err_ed_copies')); return false
-      }
+      const lines = copies.lines()
+      if (!lines) { setErr(t('ord_err_ed_copies')); return false }
       fd.append('copy_lines', JSON.stringify(lines))
       if (kind === 'sale' && parentId) fd.append('parent_order_id', parentId)
     }
@@ -313,64 +283,9 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
 
   const sectionLabel = (k: DictKey) => <div className="t-label" style={{ margin: '16px 0 8px' }}>{t(k)}</div>
 
-  const setRow = (id: number, i: number, patch: Partial<CopyRow>) =>
-    setCopyRows((m) => ({ ...m, [id]: (m[id] ?? []).map((r, j) => (j === i ? { ...r, ...patch } : r)) }))
-  const copyEditor = (id: number, ed: NonNullable<OrderWorkHit['edition']>) => {
-    const rows = copyRows[id] ?? []
-    const sets: CopySet[] = ['num', ...PROOF_SETS.filter((s) => (ed[s] ?? 0) > 0)]
-    const small = { minHeight: 44, fontSize: 14, boxSizing: 'border-box' as const }
-    return (
-      <div data-testid="order-edition-copies" style={{ margin: '0 0 8px 12px', paddingLeft: 10, borderLeft: '2px solid var(--bd2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ fontSize: 12, color: 'var(--tx3)' }}>
-          {`${t(ed.kind === 'limited' ? 'ed_kind_limited' : 'ed_kind_open')}${editionAnnounced(ed, t) ? ` · ${editionAnnounced(ed, t)}` : ''}`}
-          {!parentId && studio[`${id}|num`] != null ? ` · ${t('ord_ed_free_fmt').replace('{n}', String(studio[`${id}|num`]))}` : ''}
-        </div>
-        {rows.map((r, i) => (
-          <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-            {sets.length > 1 && (
-              <select className="input" aria-label={t('ord_ed_set')} value={r.set} onChange={(e) => setRow(id, i, { set: e.target.value as CopySet })} style={{ ...small, width: narrow ? 110 : 130 }}>
-                {sets.map((s) => <option key={s} value={s}>{t(COPY_SET_LABEL[s])}</option>)}
-              </select>
-            )}
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
-              {t('ord_ed_number')}
-              <input className="input" type="number" inputMode="numeric" min={1} value={r.n} onChange={(e) => setRow(id, i, { n: e.target.value })} style={{ ...small, width: 80 }} />
-            </label>
-            {!r.n && (
-              <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
-                {t('ord_ed_count')}
-                <input className="input" type="number" inputMode="numeric" min={1} value={r.count} onChange={(e) => setRow(id, i, { count: e.target.value })} style={{ ...small, width: 80 }} />
-              </label>
-            )}
-            {rows.length > 1 && (
-              <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setCopyRows((m) => ({ ...m, [id]: (m[id] ?? []).filter((_, j) => j !== i) }))}>{t('ord_ed_remove_copy')}</button>
-            )}
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setCopyRows((m) => ({ ...m, [id]: [...(m[id] ?? []), { set: 'num', n: '', count: '1' }] }))}>{t('ord_ed_add_copy')}</button>
-          <span style={{ fontSize: 11, color: 'var(--tx3)', flex: 1, minWidth: 180 }}>{t('ord_ed_number_hint')}</span>
-        </div>
-      </div>
-    )
-  }
   // A sale can come out of a reseller's deposit holding these copies (only when every work is an edition).
   const allEditions = works.length > 0 && works.every((w) => w.edition)
-  const sourceOrders = [...new Map(sources.map((s) => [s.order_id, s])).values()]
-  const sourcePicker = kind === 'sale' && allEditions && sourceOrders.length > 0 && (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--tx3)', marginTop: 8 }}>
-      {t('ord_ed_from')}
-      <select className="input" data-testid="order-edition-source" value={parentId} onChange={(e) => setParentId(e.target.value)} style={{ minHeight: 44, fontSize: 15 }}>
-        <option value="">{t('ord_ed_from_studio')}</option>
-        {sourceOrders.map((s) => (
-          <option key={s.order_id} value={s.order_id}>
-            {t('ord_ed_from_fmt').replace('{ref}', s.ref ?? '').replace('{name}', s.party_name)
-              .replace('{n}', String(sources.filter((x) => x.order_id === s.order_id).reduce((n, x) => n + x.held, 0)))}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
+  const sourcePicker = kind === 'sale' && allEditions && <EditionSourcePicker state={copies} />
 
   const body = (
     <>
@@ -403,7 +318,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
               )}
               <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setWorks((l) => l.filter((x) => x.id !== w.id))}>{t('ord_new_remove')}</button>
             </div>
-            {w.edition && copyEditor(w.id, w.edition)}
+            {w.edition && <EditionCopyRows id={w.id} ed={w.edition} state={copies} narrow={narrow} fromDeposit={!!parentId} />}
             </div>
           ))}
           {sourcePicker}

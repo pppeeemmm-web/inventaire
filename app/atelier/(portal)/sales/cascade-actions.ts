@@ -51,7 +51,11 @@ export interface CascadeDemand {
   id: string; line_id: string; oeuvre_id: number; kind: DemandKind; note: string | null
   price: number | null; done_at: string | null; entrusted_order_id: string | null
 }
-export interface CascadeShipmentWork { oeuvre_id: number; title: string | null; order_id: string | null; order_ref: string | null }
+export interface CascadeShipmentWork {
+  oeuvre_id: number; title: string | null; order_id: string | null; order_ref: string | null
+  /** An edition rides as one box row: the copies of its order inside (« 7/30, 8/30 »), with the edition for the label. */
+  copies: CopyFields[]; edition: EditionInfo | null
+}
 export interface CascadeClaim {
   id: string; oeuvre_id: number; insurer: string; claim_ref: string | null; police_report_ref: string | null
   amount_claimed: number | null; amount_paid: number | null; status: string; filed_on: string | null
@@ -116,15 +120,23 @@ async function expandShipments(supabase: Supa, rows: ShipRow[], opts: { liveOnly
   const contactIds = [...new Set(rows.map((r) => r.to_contact_id).filter((x): x is number => x != null))]
   const [linesRes, worksRes, contactsRes, claimsRes] = await Promise.all([
     inChunks(lineIds, (c) => supabase.from('work_order_work').select('id, order_id').in('id', c)),
-    inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre').in('OeuvreID', c)),
+    inChunks(oeuvreIds, (c) => supabase.from('Oeuvres').select('OeuvreID, Titre, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', c)),
     inChunks(contactIds, (c) => supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom"').in('ContactID', c)),
     inChunks(ids, (c) => supabase.from('insurance_claim').select('id, shipment_id, oeuvre_id, insurer, claim_ref, police_report_ref, amount_claimed, amount_paid, status, filed_on').in('shipment_id', c)),
   ])
   const orderIds = [...new Set((linesRes.data ?? []).map((l) => l.order_id))]
-  const [ordersRes, demandsRes] = await Promise.all([
+  const [ordersRes, demandsRes, copyRes] = await Promise.all([
     inChunks(orderIds, (c) => supabase.from('work_order').select('id, ref, status').in('id', c)),
     inChunks(lineIds, (c) => supabase.from('work_order_demand').select('line_id').in('line_id', c).is('done_at', null)),
+    // Edition copies of these orders (one box row per work carries all of that order's copies of it).
+    inChunks(orderIds, (c) => supabase.from('work_order_work').select('order_id, oeuvre_id, copy_set, copy_n, copies')
+      .in('order_id', c).not('copy_set', 'is', null).in('line_status', ['active', 'sold', 'given'])),
   ])
+  const copiesOf = (orderId: string | null, oeuvreId: number): CopyFields[] => (copyRes.data ?? [])
+    .filter((l) => l.order_id === orderId && l.oeuvre_id === oeuvreId)
+    .map((l) => ({ copy_set: l.copy_set, copy_n: l.copy_n, copies: l.copies }))
+    .sort((a, b) => String(a.copy_set).localeCompare(String(b.copy_set)) || (a.copy_n ?? 1e9) - (b.copy_n ?? 1e9))
+  const editionOfWork = new Map((worksRes.data ?? []).map((w) => [w.OeuvreID, editionOf(w)]))
   const orderOfLine = new Map((linesRes.data ?? []).map((l) => [l.id, l.order_id]))
   const refOf = new Map((ordersRes.data ?? []).map((o) => [o.id, o.ref]))
   const titleOf = new Map((worksRes.data ?? []).map((w) => [w.OeuvreID, w.Titre]))
@@ -143,7 +155,10 @@ async function expandShipments(supabase: Supa, rows: ShipRow[], opts: { liveOnly
     if (opts.hideEmptied && notGone(r.status) && all.length > 0 && mine.length === 0) return []
     const works = mine.map((l) => {
       const oid = l.order_line_id ? orderOfLine.get(l.order_line_id) ?? null : null
-      return { oeuvre_id: l.oeuvre_id, title: titleOf.get(l.oeuvre_id) ?? null, order_id: oid, order_ref: oid ? refOf.get(oid) ?? null : null }
+      return {
+        oeuvre_id: l.oeuvre_id, title: titleOf.get(l.oeuvre_id) ?? null, order_id: oid, order_ref: oid ? refOf.get(oid) ?? null : null,
+        copies: copiesOf(oid, l.oeuvre_id), edition: editionOfWork.get(l.oeuvre_id) ?? null,
+      }
     })
     const orders = [...new Map(works.filter((w) => w.order_id).map((w) => [w.order_id!, { id: w.order_id!, ref: w.order_ref }])).values()]
     return [{

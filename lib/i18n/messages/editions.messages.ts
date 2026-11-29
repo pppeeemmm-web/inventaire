@@ -54,6 +54,8 @@ export const editionsMessages = defineMessages({
   ed_runs: { fr: 'Tirages', en: 'Runs' },
   ed_run_add: { fr: '+ Tirage', en: '+ Run' },
   ed_run_no_fmt: { fr: 'n°{n}', en: 'no. {n}' },
+  // Numbers run across the whole edition (all runs): run 2 of « 20 then 10 » holds 21–30.
+  ed_run_range_fmt: { fr: 'n° {range}', en: 'no. {range}' },
   ed_run_date: { fr: 'Date', en: 'Date' },
   ed_run_prints: { fr: 'Numérotées', en: 'Numbered' },
   ed_run_printer: { fr: 'Imprimeur / atelier', en: 'Printer / workshop' },
@@ -85,6 +87,8 @@ export const editionsMessages = defineMessages({
   ord_ed_add_copy: { fr: '+ Une autre épreuve', en: '+ Another copy' },
   ord_ed_remove_copy: { fr: 'Retirer', en: 'Remove' },
   ord_ed_free_fmt: { fr: '{n} au studio', en: '{n} in the studio' },
+  ord_ed_reading: { fr: 'Lecture des éditions en cours — réessayez dans un instant.', en: 'Still reading the editions — try again in a moment.' },
+  ord_ed_free_nums_fmt: { fr: '{set}N° pas encore pris (tous tirages) : {list}', en: '{set}Numbers not yet taken (all runs): {list}' },
   ord_ed_from: { fr: 'Épreuves venant de', en: 'Copies coming from' },
   ord_ed_from_studio: { fr: 'Le studio', en: 'The studio' },
   ord_ed_from_fmt: { fr: '{ref} · {name} ({n} ép.)', en: '{ref} · {name} ({n} cop.)' },

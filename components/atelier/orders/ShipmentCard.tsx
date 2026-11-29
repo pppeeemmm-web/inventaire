@@ -6,6 +6,7 @@
 
 import { useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { copyLabel } from '@/lib/editions'
 import { toast } from '@/lib/ui/toast'
 import { SHIP_STEPS, nextShipStep, stepLabel, type ShipmentStatus } from '@/lib/orders/cascade'
 import {
@@ -166,7 +167,14 @@ export function ShipmentCard({ s, narrow, onChanged, events }: {
         {s.works.map((w) => (
           <li key={w.oeuvre_id} style={{ display: 'flex', gap: 8, padding: '3px 0', borderTop: '1px solid var(--bd)', minWidth: 0 }}>
             <span style={{ flex: 'none' }}>#{w.oeuvre_id}</span>
-            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{w.title ?? '—'}</span>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+              {w.title ?? '—'}
+              {w.copies.length > 0 && (
+                <span data-testid="shipment-work-copies" style={{ color: 'var(--tx2)' }}>
+                  {' · '}{w.copies.map((c) => copyLabel(c, w.edition, t)).filter(Boolean).join(', ')}
+                </span>
+              )}
+            </span>
             {w.order_ref && <span style={{ flex: 'none', color: 'var(--tx3)' }}>{w.order_ref}</span>}
           </li>
         ))}

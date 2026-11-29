@@ -11,6 +11,8 @@ import { useI18n } from '@/lib/i18n/context'
 import { compareContactsByName, contactListLabel, pickableContacts } from '@/lib/contacts/contact-display'
 import { createWorkOrder } from '@/app/atelier/(portal)/sales/orders-actions'
 import { orderErrorText } from '@/app/atelier/(portal)/sales/_components/NewOrderForm'
+import { EditionCopyRows, EditionSourcePicker, useEditionCopies, useEditionsOf, type EditionWork } from '@/components/atelier/orders/EditionCopyPicker'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { insertSuiviReminder } from '@/app/atelier/reminders-actions'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
@@ -32,6 +34,8 @@ import {
   type Responsable,
 } from '@/components/atelier/pipeline/pipeline-shared'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+
+const NO_EDITIONS: EditionWork[] = []
 
 const FIS: React.CSSProperties = {
   padding: '8px 12px', fontSize: 13,
@@ -93,6 +97,11 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
   const [discount,     setDiscount]     = useState<string>('')
   const [prixFinal,    setPrixFinal]    = useState<string>('')
   const [commissionPct, setCommissionPct] = useState<string>('')
+  // Editions among the works: which copies the new sale / deposit carries (the order form's picker, same door).
+  const narrow = useMediaQuery('(max-width: 767px)')
+  const pickedEditions = useEditionsOf(oeuvreIds)
+  const copies = useEditionCopies(pickedEditions ?? NO_EDITIONS)
+  const allEditions = oeuvreIds.length > 0 && copies.editions.length === oeuvreIds.length
 
   const [reminderMsg,  setReminderMsg]  = useState('')
   const [reminderDate, setReminderDate] = useState('')
@@ -205,13 +214,16 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
 
   useEffect(() => {
     if (type === 'vente' && oeuvreIds.length > 0) {
+      // An edition's price is per copy: times the copies on its rows.
+      const isEdition = (id: number) => copies.editions.some((e) => e.id === id)
       const total = oeuvreIds.reduce((sum, id) => {
         const o = oeuvres.find(x => x.OeuvreID === id)
-        return sum + (o?.Prix || 0)
+        return sum + (o?.Prix || 0) * (isEdition(id) ? copies.count(id) : 1)
       }, 0)
       setCatalogPrice(String(total))
     }
-  }, [oeuvreIds, type, oeuvres])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- copies.rows / editions carry what count reads
+  }, [oeuvreIds, type, oeuvres, copies.rows, copies.editions])
 
   useEffect(() => {
     const cat = parseFloat(catalogPrice) || 0
@@ -228,6 +240,9 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
     if (makesOrder && type === 'consignment' && (!debut || !fin)) { setErr(t('ord_err_dates')); return false }
     if (makesOrder && type === 'consignment' && fin < debut) { setErr(t('ord_err_dates_order')); return false }
     if (makesOrder && type === 'vente' && !(parseFloat(prixFinal) > 0)) { setErr(t('ord_err_price')); return false }
+    if (makesOrder && pickedEditions === null) { setErr(t('ord_ed_reading')); return false }
+    const copyLines = makesOrder && copies.editions.length ? copies.lines() : []
+    if (!copyLines) { setErr(t('ord_err_ed_copies')); return false }
     setBusy(true); setErr(null)
     try {
       const sb = createClient()
@@ -291,7 +306,9 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
             fd.append('price_catalogue', catalogPrice)
             fd.append('discount_pct', discount)
             fd.append('price_final', prixFinal)
+            if (allEditions && copies.parentId) fd.append('parent_order_id', copies.parentId)
           }
+          if (copyLines.length) fd.append('copy_lines', JSON.stringify(copyLines))
           const res = await createWorkOrder(fd)
           if ('error' in res) {
             // No order: the process just inserted is taken back (nothing else is written for it yet).
@@ -356,13 +373,13 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
     oeuvreIds: [...oeuvreIds].sort((a, b) => a - b), contactId, exhibitionProcessId,
     insurance, catalogPrice, discount, prixFinal, commissionPct,
     reminderMsg, reminderDate, isNewContact, newContactName, newContactEmail, newContactType,
-    selectedGroup,
+    selectedGroup, copiesTyped: copies.typed,
   }), [
     nom, type, debut, fin, deadlineTime, statut, localisation, url, scope, stakeholders,
     responsables, vaultTags, vaultPath, assetNotes, notes, etapes, oeuvreIds, contactId, exhibitionProcessId,
     insurance, catalogPrice, discount, prixFinal, commissionPct,
     reminderMsg, reminderDate, isNewContact, newContactName, newContactEmail, newContactType,
-    selectedGroup,
+    selectedGroup, copies.typed,
   ])
 
   const processKey = process?.id ?? 'new'
@@ -563,6 +580,21 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
               </select>
             </div>
           </div>
+
+          {isNew && (type === 'vente' || type === 'consignment') && copies.editions.length > 0 && (
+            <div data-testid="pm-edition-copies" style={{ padding: 16, border: '1px solid var(--bd2)', marginBottom: 20 }}>
+              <div className="t-label" style={{ marginBottom: 8 }}>{t('ord_ed_copies_label')}</div>
+              {copies.editions.map((e) => (
+                <div key={e.id}>
+                  <div style={{ fontSize: 12, color: 'var(--tx)', marginBottom: 4 }}>
+                    {'#' + e.id + ' ' + (oeuvres.find((o) => o.OeuvreID === e.id)?.Titre ?? '')}
+                  </div>
+                  <EditionCopyRows id={e.id} ed={e.ed} state={copies} narrow={narrow} fromDeposit={type === 'vente' && allEditions && !!copies.parentId} />
+                </div>
+              ))}
+              {type === 'vente' && allEditions && <EditionSourcePicker state={copies} />}
+            </div>
+          )}
 
           {type === 'vente' && (
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:20, background:'rgba(34,197,94,0.05)', padding:24, border:'1px solid rgba(34,197,94,0.2)', marginBottom: 20 }}>
