@@ -12,7 +12,7 @@ until it says so.
 - [ ] Pem: a recorded voice note with « Test » on, on the iPhone (the browser pane blocks the mic).
 - [ ] Pem, live: stamp one test note, « Supprimer les tests (1) », it leaves the stream.
 
-## Phone outbox — SQL live (Pem « Apply both »), screens not landed
+## Phone outbox — SQL live (Pem « Apply both »), landed `a35e92f` (session archived)
 - [ ] Copy: voice notes and photos held by the switch, then sent once (wired, no automated test: the test can't drive mic or picker).
 - [ ] Copy: the « hold » bar inside the stream view (seen only on the day page).
 - [ ] Pem: the switch on the iPhone, on mobile data, then « Envoyer » on Wi-Fi.
@@ -30,7 +30,7 @@ until it says so.
 
 ## « c. » dates with decades — session working
 
-## Editions — built, no SQL needed, not landed
+## Editions — no SQL needed, landed `6a6ed65`
 - Found: numbers already ran across every printing on live (20 then 10 → 1–30); now shown on the card (« n° 1–20 · n° 21–30 ») and in the copy picker.
 - [ ] Copy: the bon de commande PDF of a numbered copy (certificates and invoice proved).
 - [ ] Copy: one order's copies split across two boxes — each box lists only its own.

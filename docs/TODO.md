@@ -23,6 +23,7 @@ Small fixes
 - [ ] The retired « Commentaires » field: its readers (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, `scripts/archive-export.mjs`) read the work's note lines instead, and nothing writes to it any more (the new-work form's box, batch edit, the session screen, a share made into a new work) — 0 works hold text in it (live, 29/11).
 
 Checks
+- [ ] **Big builds batch (29/11), what is not proven yet** — one list, Pem decides each line (copy / Pem / live) → [ToProve](./design/2026-11-29/ToProve.md): « Test » stamp, phone outbox, active studios, « Commentaires » → note lines, editions, « c. » dates.
 - [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
 - [ ] Drag vs work preview, on the copy (`73b6566`, checked by reading only): queue a broadcast — on the Triage card a hold on the picture opens the preview, a swipe still swipes with no preview; make an exhibition — on its floor plan a chip dragged on the phone opens no preview, hover on the desk does.
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
