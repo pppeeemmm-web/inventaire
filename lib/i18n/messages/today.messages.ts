@@ -46,7 +46,7 @@ export const todayMessages = defineMessages({
   scan_text_gone: { fr: 'Le texte de ce scan n’est pas disponible.', en: 'The text of this scan is not available.' },
   share_to_journal: { fr: 'Journal du jour', en: "Today's Journal" },
   share_to_journal_sub: { fr: 'Le partage va sur la page d’aujourd’hui ; vous le reliez ensuite.', en: "The share goes on today's page; link it afterwards." },
-  share_err_journal: { fr: 'Pas pu mettre le partage dans le Journal — il attend ici. Réessayez « Journal du jour » ou choisissez ci-dessous.', en: "Could not put the share in the Journal — it is waiting here. Try « Today's Journal » again or choose below." },
+  share_err_journal: { fr: 'Pas pu mettre le partage dans le Journal — il attend ici (30 jours). Réessayez « Journal du jour » ou choisissez ci-dessous.', en: "Could not put the share in the Journal — it is waiting here (30 days). Try « Today's Journal » again or choose below." },
   scan_read_by: { fr: 'Lu sur le PC par {model} — non relu.', en: 'Read on the PC by {model} — not proofread.' },
   scan_put: { fr: 'Mettre dans le Journal', en: 'Put in the Journal' },
   scan_put_ok: { fr: 'Texte ajouté au Journal : vous pouvez le lier à une idée, une œuvre, une personne.', en: 'Text added to the Journal: you can link it to an idea, a work, a person.' },

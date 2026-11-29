@@ -196,7 +196,9 @@ async function worksMentioned(
   supabase: Awaited<ReturnType<typeof createClient>>,
   text: string,
 ): Promise<number[]> {
-  const ids = [...new Set([...text.matchAll(/#\s?(\d{1,5})/g)].map((m) => Number(m[1])))]
+  // A `#12` inside a web address (…/page#12) is not a work mention (shared links land here, 29/11).
+  const plain = text.replace(/(?:https?:\/\/|www\.)\S+/gi, ' ')
+  const ids = [...new Set([...plain.matchAll(/#\s?(\d{1,5})/g)].map((m) => Number(m[1])))]
   if (!ids.length) return []
   const { data } = await supabase.from('Oeuvres').select('OeuvreID').in('OeuvreID', ids)
   return (data ?? []).map((r) => r.OeuvreID).sort((a, b) => a - b)

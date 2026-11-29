@@ -10,7 +10,8 @@ export const maxDuration = 60
 
 const MAX_FILE_BYTES = 12 * 1024 * 1024
 const MAX_FILES = 12
-const TTL_MS = 24 * 60 * 60 * 1000
+// Only a share that could not land on today's page stays in the inbox (29/11): kept 30 days, not 24 h.
+const TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 function originFromRequest(request: NextRequest): string {
   const u = request.nextUrl
@@ -207,7 +208,9 @@ export async function POST(request: NextRequest) {
   // The admin's share lands on today's page at once (Pem 2026-11-29, principle 9: no inbox); a team member's share,
   // or one that could not land, stays on the choices screen — nothing is lost, the failure is said.
   // A share sent from the new-work screen (`mode=newWork`) goes back there, as before.
-  if (modeNewWork) return redirectWithSessionRefresh(request, triage(`?inbox=${encodeURIComponent(inserted.id)}`))
+  // The import form on the choices screen (`stay=1`) keeps the choices: there Pem picks the place himself.
+  const stay = String(formData.get('stay') ?? '') === '1'
+  if (modeNewWork || stay) return redirectWithSessionRefresh(request, triage(`?inbox=${encodeURIComponent(inserted.id)}`))
   const landed = await landShareInboxOnJournal(inserted.id)
   if ('ok' in landed && landed.href) {
     return redirectWithSessionRefresh(request, `${originFromRequest(request)}${landed.href}`)

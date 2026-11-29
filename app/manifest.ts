@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { dict } from '@/lib/i18n/dictionary'
 
-/** PWA install metadata — default atelier locale (fr). Web Share Target POSTs to `/atelier/share-receive` (303 → share-triage). */
+/** PWA install metadata — default atelier locale (fr). Web Share Target POSTs to `/atelier/share-receive` (admin: lands on today's Journal page; else 303 → share-triage). */
 export default function manifest(): MetadataRoute.Manifest {
   const m = dict.fr
   return {

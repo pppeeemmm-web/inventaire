@@ -492,7 +492,10 @@ export async function landShareInboxOnJournal(inboxId: string): Promise<ShareAct
   const { payload } = loaded
   const block = formatShareInboxText(payload)
   const day = todayCalendarDayInParis()
-  const images = shareImageFiles(payload)
+  // HEIC: the photo door has no HEIC decoder here (inspiration-actions), so it goes to the Vault with the files
+  // instead of failing the whole share every time.
+  const isHeic = (f: { mime?: string | null; name: string }) => /hei[cf]/i.test(f.mime ?? '') || /\.hei[cf]$/i.test(f.name)
+  const images = shareImageFiles(payload).filter((f) => !isHeic(f))
   const others = payload.files.filter((f) => !images.some((i) => i.r2_key === f.r2_key))
   if (!block && payload.files.length === 0) return { error: 'empty' }
 
@@ -515,7 +518,9 @@ export async function landShareInboxOnJournal(inboxId: string): Promise<ShareAct
     const res = await addInspirationPhoto(fd)
     if ('error' in res) return { error: `photo_${res.error}` }
     if (res.textError) return { error: `photo_text_${res.textError}` }
-    captioned = captioned || Boolean(block && captionFits)
+    // A photo found already saved (a retry) did not take the text this time: the text then goes in the written entry,
+    // never lost.
+    captioned = captioned || Boolean(block && captionFits && !res.already)
   }
 
   const filed: string[] = []

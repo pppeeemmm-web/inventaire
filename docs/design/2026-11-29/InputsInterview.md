@@ -48,7 +48,7 @@ After the scan, the next gap is the stream colours with filter (« as far as I c
 
 ## 9. Not asked yet
 - The word for the hand mark.
-- What « park » does and who sees a parked item.
+- What « park » does and who sees a parked item. — **Answered 29/11:** park = « I don't know yet »; the item stays, shown greyed out (or another visual mark). Who sees it: still open.
 - Whether a team member's own unconfirmed input is visible to its author.
 - Where the small count of what waits is shown.
 - Voice and scan texts: whether a « proofread » mark is wanted.

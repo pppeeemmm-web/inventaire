@@ -241,6 +241,8 @@ export function ShareTriageClient(props: {
           encType="multipart/form-data"
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
         >
+          {/* From this screen the choices stay (share-receive `stay`); the share sheet lands on today's page. */}
+          <input type="hidden" name="stay" value="1" />
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12 }}>
             <span>{t('share_triage_field_title')}</span>
             <input

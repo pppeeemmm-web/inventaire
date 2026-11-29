@@ -8,6 +8,21 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_journal_auto_links_t: { fr: 'Les adresses web, e-mails et numéros de téléphone deviennent des liens', en: 'Web addresses, e-mails and phone numbers become links' },
+  wn_journal_auto_links_d: {
+    fr: 'Dans toutes les cartes du Journal, même sans « https:// » (lequipe.fr) : un toucher ouvre le site, écrit le mail ou appelle. Après « Écrire », le Journal descend jusqu’à la note que vous venez d’enregistrer.',
+    en: 'On every Journal card, even without « https:// » (lequipe.fr): a tap opens the site, writes the e-mail or calls. After « Écrire », the Journal scrolls to the note you just saved.',
+  },
+  wn_share_to_journal_t: { fr: 'Partager vers PEM met la chose sur la page du jour', en: 'Sharing to PEM puts it on today’s page' },
+  wn_share_to_journal_d: {
+    fr: 'Une photo partagée devient une photo d’inspiration du jour (avec le titre et le texte partagés), un lien ou un texte une note, un PDF va au Coffre et est cité dans une note. Rien n’attend ; si le dépôt échoue, le partage reste 30 jours dans Réception partage. Le formulaire de Réception partage, lui, garde les choix (œuvre, contact, Coffre…).',
+    en: 'A shared photo becomes an inspiration photo of the day (with the shared title and text), a link or text a note, a PDF goes to the Vault and is named in a note. Nothing waits; if it cannot land, the share stays 30 days in Share inbox. The form on the Share inbox screen keeps the choices (work, contact, Vault…).',
+  },
+  wn_voice_empty_refused_t: { fr: 'Un vocal sans son est refusé, plus enregistré vide', en: 'A voice note with no sound is refused, no longer saved empty' },
+  wn_voice_empty_refused_d: {
+    fr: 'Le téléphone le dit au lieu de garder une note muette. Et #equipe sans accent montre aussi le vocal à l’équipe.',
+    en: 'The phone says so instead of keeping a silent note. And #equipe without the accent also shows the voice note to the team.',
+  },
   wn_stream_colours_t: { fr: 'Trois flux dans le Journal : Création, Affaires, Opérations', en: 'Three streams in the Journal: Creative, Business, Operations' },
   wn_stream_colours_d: {
     fr: 'Chaque élément d’une journée porte un bord de couleur selon ce qu’il est. Trois interrupteurs en haut du Journal masquent ou montrent un flux ; le choix est gardé sur l’appareil. Les notes écrites, les notes vocales et les scans n’ont pas encore de couleur : ils restent toujours affichés.',
