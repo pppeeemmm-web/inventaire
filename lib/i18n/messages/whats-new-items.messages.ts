@@ -8,6 +8,11 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_move_to_day_t: { fr: 'Placer une note sur un autre jour : on choisit le jour, le Journal y va', en: 'Placing a note on another day: you pick the day, the Journal goes there' },
+  wn_move_to_day_d: {
+    fr: '« Placer sur un autre jour » demande un jour (le champ est vide, plus de mois ni d’année) ; le Journal s’ouvre sur ce jour, entoure la note, et le message reste jusqu’à « OK ». Après un saut dans le passé, remonter recharge les jours plus récents.',
+    en: '« Place on another day » asks for a day (the field is empty, no more month or year); the Journal opens on that day, rings the note, and the message stays until « OK ». After a jump into the past, scrolling up loads the newer days again.',
+  },
   wn_team_inputs_wait_t: { fr: 'Ce que vous ajoutez au Journal attend l’accord de Pem', en: 'What you add to the Journal waits for Pem' },
   wn_team_inputs_wait_d: {
     fr: 'Une note, un vocal, une photo, un scan ou un partage que vous ajoutez au Journal attend que Pem l’accepte ; vous le voyez marqué « En attente de Pem ». Les fichiers d’un partage (PDF…) vont tout de suite au Coffre ; seule l’entrée du Journal attend.',

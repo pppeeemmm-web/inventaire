@@ -14,7 +14,7 @@ it ». One line per input: where it lands, who uses it, its state. Updated by th
 | 6 | Research note | Vault (« recherche »), one line on its day | opened in place / `/atelier/doc/<id>` | works; date on phone heading, buttons above, « Retour » (`af96298`); **open: Vault search beyond the folder (fix D, Pem's GO)** |
 | 7 | ⚑ review (system only) | Kaizen | lead / sessions | **being tested** |
 | 8 | Team member's input | held for Pem: accept / refuse / park (greyed) | the stream once accepted; count on the overview | built (`3f98f70`), spec 8/8 on the copy, SQL `team_inputs.sql` + `team_inputs_ideas.sql` live; **to see on the phone** |
-| 9 | Correcting / moving | correction = its own entry; move = new day only | every reader of the day | **being tested** |
+| 9 | Correcting / moving | correction = its own entry; move = new day only | every reader of the day | correction works (Pem); move fixed — a day only, the stream goes there, the message stays, scrolling up loads newer days (`98d3c1c`), **to see on the phone** |
 | 10 | Finding again | by words (☰ / ⌘K), from the work / idea, by day, by stream | — | words live (`6a24834`, scans `6281802`); stream filter live (`d3fc63f`) |
 
 Links on the desk « Création » card and voice subjects: landed (`6281802`). Still open: the « TEST » photo (87) to remove.
