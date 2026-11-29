@@ -1386,6 +1386,59 @@ export function JournalStream({
     if (refreshDaySignal) void refreshDay(refreshDaySignal.day)
   }, [refreshDaySignal, refreshDay])
 
+  // Back on the page after 20 s or more away (another app, another tab — Pem 2026-11-29: a deletion made elsewhere only
+  // showed after a forced reload): read the days on screen again in one page of 14, put each in place, and drop the
+  // shown days of that stretch that came back empty. Days below the stretch are left to the next scroll; today stays.
+  const daysRef = useRef(days)
+  daysRef.current = days
+  const hiddenAt = useRef<number | null>(null)
+  useEffect(() => {
+    const reread = async () => {
+      const cur = daysRef.current
+      if (!cur.length) return
+      const from = newerFromRef.current
+      const mine = stretch.current
+      try {
+        const res = await fetch(from ? `/api/journal/stream?before=${shiftDay(cur[0].day, 1)}&days=14` : '/api/journal/stream?days=14', { cache: 'no-store' })
+        if (!res.ok) return
+        const page = (await res.json()) as JournalStreamPage
+        if (mine !== stretch.current) return
+        // Fewer than 14 days back = the read went to the very first day; else it covers down to its oldest day.
+        const floor = page.days.length < 14 ? '' : page.days[page.days.length - 1].day
+        const oldestShown = daysRef.current[daysRef.current.length - 1]?.day ?? ''
+        const freshByDay = new Map(page.days.map((d) => [d.day, d]))
+        setDays((now) => {
+          const kept = now.filter((d) => d.day < floor || freshByDay.has(d.day) || d.day === today)
+          // New days only inside what is shown: none below the oldest one (the scroll cursor stays right), none above a past stretch.
+          const fresh = page.days.filter((d) => d.day >= oldestShown && (!from || d.day <= now[0]?.day))
+          return mergeDays(kept, fresh)
+        })
+        // eslint-disable-next-line pem-i18n/no-silent-catch -- nothing was asked: the page keeps what it shows, the next action re-reads
+      } catch {
+        /* the page keeps what it shows */
+      }
+    }
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt.current = Date.now()
+        return
+      }
+      const since = hiddenAt.current
+      hiddenAt.current = null
+      if (since != null && Date.now() - since >= 20_000) void reread()
+    }
+    // iOS can restore the page from its back-forward cache without a visibility change.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) void reread()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pageshow', onShow)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pageshow', onShow)
+    }
+  }, [today])
+
   const thumbsCount = narrow ? 3 : 4
   const toggleFold = (day: string) =>
     setFolded((cur) => {

@@ -9,6 +9,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  wn_stream_reread_on_return_t: { fr: 'Le Journal se remet à jour quand on y revient', en: 'The Journal brings itself up to date when you come back' },
+  wn_stream_reread_on_return_d: {
+    fr: 'Revenu sur le Journal après 20 secondes ailleurs (une autre appli, un autre onglet), les jours affichés sont relus : ce qui a été ajouté, corrigé ou supprimé entre-temps se voit sans recharger la page.',
+    en: 'Back on the Journal after 20 seconds elsewhere (another app, another tab), the days on screen are read again: what was added, corrected or deleted meanwhile shows without reloading the page.',
+  },
   wn_one_link_box_t: { fr: '# et @ partout où l’on écrit, et chaque vignette d’œuvre s’agrandit', en: '# and @ wherever you type, and every work thumbnail enlarges' },
   wn_one_link_box_d: {
     fr: 'Partout où l’on écrit dans le Journal (et l’« Essai » du Laboratoire), # propose une œuvre ou une idée et @ une personne ; le choix devient un vrai lien, affiché de la même façon sur toutes les cartes. Chaque vignette d’œuvre (Journal, recherche ☰, Diffusion, Tri) montre l’œuvre en grand au survol, ou d’un appui long sur le téléphone.',
