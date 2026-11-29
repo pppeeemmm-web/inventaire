@@ -5,7 +5,9 @@ is not proven yet, and who can prove it — **Pem** (on the phone / desk, live),
 or **SQL** (needs Pem's OK to go live first). The lead adds each session's list as it reports; nothing here is landed
 until it says so.
 
-## « Test » stamp — SQL live (`e80c124`), screens in a session, not landed
+## « Test » stamp — SQL live (`e80c124`), screens reviewed; its session is merging them with the outbox, not landed
+- Your call: the old day views (desk day page, phone « Aujourd'hui » on a past day) show a stamped entry without its badge.
+- Know: a purge also deletes links other notes made to a test note, and a test scan's document even if filed on a work or person.
 - [ ] Copy: the photo door with « Test » on (photo saved, entry stamped).
 - [ ] Copy: the desk ⋯ « Supprimer les tests » and the switch in the desk composer.
 - [ ] Copy: a purge that carries a voice file, a photo and a Vault document — the files reach the recycle bins.
@@ -23,11 +25,12 @@ until it says so.
 - [ ] Pem: enter Tooreeney and Waterford with their dates; they fold under « Anciens ateliers ».
 - Know: a studio copies its address once — editing the street later on the contact card does not move the studio (as designed).
 
-## Retired « Commentaires » → note lines — built, not landed
+## Retired « Commentaires » → note lines — landed `e78e033` (session archived)
 - [ ] Copy: reports « notes » column, Export « notes », selection cards and the compare view show the note lines (not opened in a browser).
 - [ ] Copy: the weekly archive script runs once (syntax checked only).
 - [ ] Pem: the new-work page box — text typed there becomes the work's first note line.
-- Gap found (your call): if that first note line fails to save, the work is created and only the System log knows.
+- Now reported: a first note that fails to save shows an error on the work form and in share triage. Still silent: the multi-item session apply and the share split (your call).
+- Checked live: no queued edit carries old « Commentaires » text (0).
 
 ## « c. » dates with decades — session working
 
