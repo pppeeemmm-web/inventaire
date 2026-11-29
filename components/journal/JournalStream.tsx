@@ -30,9 +30,11 @@ import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPa
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { isNothingHeard, isPlaceholderText, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CaptureQueueFlusher, OutboxBar, QueuedCaptureCards } from '@/components/journal/CaptureQueue'
-import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
+import { JOURNAL_DAYS_CHANGED_EVENT, JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { addJournalLabel, addJournalSuite, moveJournalEntry, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
-import { JOURNAL_LABELS } from '@/lib/journal/labels'
+import { JOURNAL_CHIP_LABELS, TEST_LABEL, testLabelOf } from '@/lib/journal/labels'
+import { ConfirmRow } from '@/components/journal/ConfirmRow'
+import { TestBadge } from '@/components/journal/TestSwitch'
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
@@ -177,25 +179,16 @@ function MoreMenu({ items, testId }: { items: MenuItem[]; testId: string }) {
   )
 }
 
-/** A red confirm row under a card (delete). */
-function ConfirmRow({ text, yes, onYes, onNo, pending }: { text: string; yes: string; onYes: () => void; onNo: () => void; pending: boolean }) {
-  const { t } = useI18n()
-  return (
-    <div role="alertdialog" aria-label={yes} style={{ marginTop: 8, padding: 10, border: '1px solid var(--rust)', borderRadius: 8, display: 'grid', gap: 8 }}>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>{text}</p>
-      {/* « Annuler » first, « Oui, supprimer » far right: a second tap where « Supprimer… » was lands on « Annuler »
-          (29/11, entry 89 removed by a tap 8 px away). */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button type="button" className="btn ghost sm" disabled={pending} onClick={onNo} style={{ minHeight: 44 }}>
-          {t('je_voice_delete_no')}
-        </button>
-        <button type="button" className="btn sm" disabled={pending} onClick={onYes} style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
-          {yes}
-        </button>
-      </div>
-    </div>
-  )
+/** A stamp set or removed: the « Supprimer les tests (n) » count reads again (it listens to this event). */
+async function stampToggled<R extends { ok: true } | { error: string }>(p: Promise<R>): Promise<R> {
+  const res = await p
+  if ('ok' in res) window.dispatchEvent(new CustomEvent(JOURNAL_DAYS_CHANGED_EVENT))
+  return res
 }
+
+/** A stamped card (TestStamp.md step 3): greyed, for everyone. */
+// No CSS filter: it would turn the card into the frame of the sheets it opens (position: fixed).
+const TEST_CARD_STYLE: CSSProperties = { opacity: 0.6, borderStyle: 'dashed', background: 'var(--bg1)' }
 
 function Audio({ file }: { file: string | null }) {
   const src = imageUrl(file)
@@ -296,6 +289,7 @@ export function EntryCard({
     return true
   }
   const labelName = (l: string) => t(`js_label_${l}` as never)
+  const stamp = testLabelOf(e.labels)
   const canMove = (e.mine || isAdmin) && !e.hidden
   const correctable = isAdmin && canCorrectEntry(e) && !e.hidden
   // Not checked by a person: the phone's words, an import, or the PC transcript shown as a correction.
@@ -341,6 +335,13 @@ export function EntryCard({
   if (!e.hidden) menu.push({ key: 'suite', label: t('js_menu_suite'), on: () => setPanel('suite') })
   if (canMove) menu.push({ key: 'move', label: t('js_menu_move'), on: () => setPanel('move') })
   if (!e.hidden) menu.push({ key: 'labels', label: t('js_menu_labels'), on: () => setPanel('labels') })
+  // The Test stamp (TestStamp.md step 2): the team stamps and un-stamps through the label door; only the admin purge deletes.
+  if (!e.hidden)
+    menu.push({
+      key: 'test',
+      label: t(stamp ? 'ts_unmark' : 'ts_mark'),
+      on: () => void step(() => stampToggled(stamp ? removeJournalLabel(stamp.id) : addJournalLabel(e.id, TEST_LABEL)), t(stamp ? 'ts_unmarked' : 'ts_marked'), refresh),
+    })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   if (!e.hidden && !nothing && !waiting) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
   if (correctable && !nothing && !waiting && !(unchecked && main)) menu.push({ key: 'fix', label: t('js_menu_fix'), on: () => setFixOpen(true) })
@@ -351,9 +352,10 @@ export function EntryCard({
     menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
 
   return (
-    <article data-testid={`js-entry-${e.id}`} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...reviewCardStyle(e.review) }}>
+    <article data-testid={`js-entry-${e.id}`} data-test-stamp={stamp ? '1' : undefined} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...reviewCardStyle(e.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
       <div style={metaStyle}>
         <span>{time(e.created_at)}</span>
+        {stamp ? <TestBadge testId={`js-test-${e.id}`} /> : null}
         <ReviewMark review={e.review} testId={`js-review-${e.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t(noteId ? 'js_kind_voice' : 'js_kind_note')}</span>
         <span>{originLabel(e, t as never)}</span>
@@ -383,9 +385,9 @@ export function EntryCard({
       <CorrectedOriginal original={e.original} />
       <ChipRow works={e.works} concepts={e.concepts} people={e.people} />
 
-      {e.labels?.length ? (
+      {e.labels?.some((l) => l.label !== TEST_LABEL) ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
-          {e.labels.map((l) => (
+          {e.labels.filter((l) => l.label !== TEST_LABEL).map((l) => (
             <span key={l.id} style={{ ...chipStyle, padding: '2px 9px', borderStyle: 'dashed' }}>
               {labelName(l.label)}
             </span>
@@ -394,7 +396,7 @@ export function EntryCard({
       ) : null}
       {panel === 'labels' ? (
         <div data-testid={`js-labels-${e.id}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-          {JOURNAL_LABELS.map((l) => {
+          {JOURNAL_CHIP_LABELS.map((l) => {
             const on = e.labels?.find((x) => x.label === l)
             return (
               <button
@@ -590,6 +592,12 @@ function PhotoCard({
   const src = imageUrl(p.image_key)
   const menu: MenuItem[] = []
   if (p.oeuvre_id != null) menu.push({ key: 'work', label: t('js_menu_open_work'), on: () => window.location.assign(workHref(p.oeuvre_id as number)) })
+  // The Test stamp sits on the photo's entry (its text); a photo saved with no text has no entry to stamp.
+  const stamp = p.testLabelId != null ? { id: p.testLabelId } : null
+  if (p.entryId != null && !p.hidden) {
+    const entryId = p.entryId
+    menu.push({ key: 'test', label: t(stamp ? 'ts_unmark' : 'ts_mark'), on: () => run(() => stampToggled(stamp ? removeJournalLabel(stamp.id) : addJournalLabel(entryId, TEST_LABEL)), t(stamp ? 'ts_unmarked' : 'ts_marked')) })
+  }
   if (isAdmin && !p.hidden) menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
   // Camera facts from the file: the day it was taken when that is not this day, the time, the phone model.
   const takenIso = typeof p.meta?.taken_at === 'string' ? p.meta.taken_at : null
@@ -603,9 +611,10 @@ function PhotoCard({
     : null
   const metaText = [takenPart, model].filter(Boolean).join(' · ')
   return (
-    <article data-testid={`js-photo-${p.id}`} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1, ...reviewCardStyle(p.review) }}>
+    <article data-testid={`js-photo-${p.id}`} data-test-stamp={stamp ? '1' : undefined} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1, ...reviewCardStyle(p.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
       <div style={metaStyle}>
         <span>{time(p.created_at)}</span>
+        {stamp ? <TestBadge testId={`js-photo-test-${p.id}`} /> : null}
         <ReviewMark review={p.review} testId={`js-photo-review-${p.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t('js_kind_photo')}</span>
         {addedOn && addedOn !== day ? <span data-testid={`js-photo-added-${p.id}`}>· {t('jd_added_on').replace('{day}', shortDay(addedOn))}</span> : null}
@@ -1431,11 +1440,15 @@ export function JournalStream({
     const onShow = (e: PageTransitionEvent) => {
       if (e.persisted) void reread()
     }
+    // Entries left several days at once (the Test purge, TestStamp.md step 4): the same read of the days shown.
+    const onChanged = () => void reread()
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('pageshow', onShow)
+    window.addEventListener(JOURNAL_DAYS_CHANGED_EVENT, onChanged)
     return () => {
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('pageshow', onShow)
+      window.removeEventListener(JOURNAL_DAYS_CHANGED_EVENT, onChanged)
     }
   }, [today])
 

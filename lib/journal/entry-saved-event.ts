@@ -4,3 +4,6 @@
  * (Pem 2026-11-29: « the note doesn't show » — it did, below the fold).
  */
 export const JOURNAL_ENTRY_SAVED_EVENT = 'pem:journal-entry-saved'
+
+/** Sent on `window` when entries left several days at once (the Test purge): the stream reads the days it shows again. */
+export const JOURNAL_DAYS_CHANGED_EVENT = 'pem:journal-days-changed'

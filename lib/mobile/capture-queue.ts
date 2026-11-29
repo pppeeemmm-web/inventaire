@@ -130,7 +130,13 @@ export function takeCaptureTextFailures(): Array<{ id: string; why: string; what
   return textFailures.splice(0)
 }
 
-async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; textError?: string; linkError?: string } | { error: string }> {
+/** Same for the Test stamp (`testError` from a door): the capture is saved, the stamp is not. */
+const testFailures: Array<{ id: string; why: string }> = []
+export function takeCaptureTestFailures(): Array<{ id: string; why: string }> {
+  return testFailures.splice(0)
+}
+
+async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; textError?: string; linkError?: string; testError?: string } | { error: string }> {
   const fd = new FormData()
   for (const [k, v] of Object.entries(c.fields)) fd.set(k, v)
   fd.set('client_id', c.id)
@@ -142,20 +148,21 @@ async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; text
     } catch {
       links = undefined
     }
-    const res = await createJournalEntry({ day: c.fields.day, kind: c.fields.kind, body: c.fields.body, links, clientId: c.id })
+    // `test` (TestStamp.md): a line kept in the outbox keeps its stamp when sent.
+    const res = await createJournalEntry({ day: c.fields.day, kind: c.fields.kind, body: c.fields.body, links, clientId: c.id, test: c.fields.test === '1' })
     // `already`: the other send of this one-time id wrote it — sent.
     if ('error' in res) return res.error === 'already' ? { ok: true, day: c.fields.day } : { error: res.error }
-    return { ok: true, day: c.fields.day, ...(res.linkError ? { linkError: res.linkError } : {}) }
+    return { ok: true, day: c.fields.day, ...(res.linkError ? { linkError: res.linkError } : {}), ...(res.testError ? { testError: res.testError } : {}) }
   }
   if (!c.blob) return { error: 'empty' }
   if (c.kind === 'voice') {
     fd.set('audio', c.blob, c.blobName)
     const res = await createVoiceNote(fd)
-    return 'error' in res ? { error: res.error } : { ok: true }
+    return 'error' in res ? { error: res.error } : { ok: true, ...(res.testError ? { testError: res.testError } : {}) }
   }
   fd.set('photo', c.blob, c.blobName)
   const res = await addInspirationPhoto(fd)
-  return 'error' in res ? { error: res.error } : { ok: true, day: res.day, ...(res.textError ? { textError: res.textError } : {}) }
+  return 'error' in res ? { error: res.error } : { ok: true, day: res.day, ...(res.textError ? { textError: res.textError } : {}), ...(res.testError ? { testError: res.testError } : {}) }
 }
 
 /** The days the photos sent in the last flushes landed on (read once by the screen that re-reads them). */
@@ -191,6 +198,7 @@ export function flushCaptures(opts: { force?: boolean } = {}): Promise<number> {
       if ('ok' in res) {
         if (res.textError) textFailures.push({ id: c.id, why: res.textError, what: 'text' })
         if (res.linkError) textFailures.push({ id: c.id, why: res.linkError, what: 'links' })
+        if (res.testError) testFailures.push({ id: c.id, why: res.testError })
         if (res.day) sentDays.push(res.day)
         await removeCapture(c.id)
         sent++

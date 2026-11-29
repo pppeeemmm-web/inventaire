@@ -10,6 +10,7 @@ import crypto from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
 import { normalizeImageToAvifPair, validateWorkImageBuffer } from '@/lib/image-upload'
 import { r2PutObject, r2SoftDeleteObject } from '@/lib/r2-s3-object'
 import { calendarDayInParisFromIso, todayCalendarDayInParis } from '@/lib/session-calendar-day'
@@ -123,7 +124,7 @@ async function recycle(keys: string[]): Promise<void> {
  * day a queued capture was taken (`taken_at`), else today. A resend of the same one-time id answers
  * `already: true` with the day the photo is on (design 2026-11-23 JournalDesk §3: never a silent « ok »).
  */
-export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; captioned?: boolean; textError?: string; /** A team member's photo: waits for Pem. */ held?: true } | Err> {
+export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; captioned?: boolean; textError?: string; /** The Test stamp could not be set (the photo is saved). */ testError?: string; /** A team member's photo: waits for Pem. */ held?: true } | Err> {
   if (!INSPIRATION_SQL_LIVE) return { error: 'sql_waiting' }
   const supabase = await createClient()
   const who = await teamUser(supabase)
@@ -230,6 +231,9 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
 
   const newId = (data as { id: string }).id
   let textError: string | undefined
+  // The Test stamp (TestStamp.md): set on the photo's entry below, in this call.
+  const test = testAsked(formData.get('test'))
+  let entryId: number | null = null
   const links: PhotoLink[] = [...extraLinks]
   if (oeuvre_id != null) links.push({ kind: 'oeuvre', id: oeuvre_id })
   if (concept_id != null) links.push({ kind: 'concept', id: concept_id })
@@ -251,6 +255,7 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
       else await recycle([mainKey, thumbKey])
       return { error: 'entry' }
     }
+    entryId = (entry as { id: number }).id
     for (const l of links) {
       const target = l.kind === 'oeuvre' ? { oeuvre_id: Number(l.id) } : l.kind === 'contact' ? { contact_id: Number(l.id) } : { concept_id: String(l.id) }
       const { error: linkErr } = await loose.from('journal_entry_link').insert({ entry_id: (entry as { id: number }).id, relation: 'about', created_by: who.user.id, proposed_by: 'team', ...target })
@@ -258,19 +263,25 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
     }
   }
   // No text → no entry (the set_text door refuses an empty one): a picked work / idea stays in the photo's columns.
-  else if (caption) {
-    const { error: textErr } = await (supabase as unknown as Loose).rpc('inspiration_photo_set_text', {
+  // A test photo needs its entry to carry the stamp: with no text it gets « 📷 », as a team member's photo does.
+  else if (caption || test) {
+    const { data: textData, error: textErr } = await (supabase as unknown as Loose).rpc('inspiration_photo_set_text', {
       p_photo: newId,
-      p_text: caption ?? '',
+      p_text: caption ?? '📷',
       p_links: links,
     })
     // The photo stays saved whatever happens to its text.
     if (textErr) textError = mapRpcError(String(textErr.message ?? 'text'))
+    else {
+      const id = (textData as { entry_id?: number | null } | null)?.entry_id
+      entryId = id != null ? Number(id) : null
+    }
   }
+  const testError = test ? await stampEntryAsTest(supabase, entryId, who.user.id, 'inspiration.add') : undefined
 
   revalidatePath('/atelier/journal')
   revalidatePath('/hub')
-  return { ok: true, id: newId, day, ...(textError ? { textError } : {}), ...(who.isAdmin ? {} : { held: true as const }) }
+  return { ok: true, id: newId, day, ...(textError ? { textError } : {}), ...(testError ? { testError } : {}), ...(who.isAdmin ? {} : { held: true as const }) }
 }
 
 /**

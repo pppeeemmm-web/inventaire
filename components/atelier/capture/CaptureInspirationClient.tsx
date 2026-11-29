@@ -16,6 +16,7 @@ import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextF
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { INSPIRATION_MAX_EDGE, INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
+import { TestSwitch, takeTestStamp } from '@/components/journal/TestSwitch'
 import { doorErrorText } from '@/components/journal/DeskImageCapture'
 import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
 import { listNoteRouteTargets } from '@/app/atelier/(portal)/notes/actions'
@@ -36,6 +37,8 @@ export function CaptureInspirationClient() {
   const [caption, setCaption] = useState('')
   // `#` / `@` in the text (principle 13): the photo door writes them as real links (`links`, also kept offline).
   const picker = useLinkPicker(caption, setCaption)
+  // The Test stamp (TestStamp.md): off by default; on when the capture box armed it. Kept with a photo held offline.
+  const [test, setTest] = useState(() => takeTestStamp())
   const [workNo, setWorkNo] = useState('')
   const [conceptId, setConceptId] = useState('')
   const [concepts, setConcepts] = useState<Array<{ id: string; titre: string }>>([])
@@ -81,6 +84,7 @@ export function CaptureInspirationClient() {
         ...(workId != null ? { oeuvre_id: String(workId) } : {}),
         ...(conceptId ? { concept_id: conceptId } : {}),
         ...(picker.links.length ? { links: JSON.stringify(picker.links.map((l) => ({ kind: l.kind, id: l.id }))) } : {}),
+        ...(test ? { test: '1' } : {}),
       }
       // No network: the photo stays on the phone and is sent when the network returns.
       const keepOnPhone = async () => {
@@ -118,7 +122,8 @@ export function CaptureInspirationClient() {
       const textFailed = res.textError ? t('insp_text_failed').replace('{why}', doorErrorText(res.textError, t)) : null
       if (res.already) toast.info(already)
       else if (textFailed) toast.error(textFailed)
-      else toast.success(res.held ? t('ti_sent_to_pem') : t('insp_saved'))
+      else if (!res.testError) toast.success(res.held ? t('ti_sent_to_pem') : t('insp_saved'))
+      if (res.testError && !res.already) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
       // A text that failed stays readable on the button a little longer.
       leave(res.already ? already : textFailed ?? (res.held ? t('ti_sent_to_pem') : t('insp_saved')), `/atelier/journal?day=${res.day}`, textFailed ? 4000 : 1200)
     })
@@ -183,6 +188,9 @@ export function CaptureInspirationClient() {
         </label>
       </div>
 
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
+        <TestSwitch on={test} onChange={setTest} disabled={!!done} testId="capture-inspiration-test" />
+      </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, marginBottom: 12 }}>
         <span>{t('insp_caption')}</span>
         <LinkedTextField multiline picker={picker} value={caption} onValue={setCaption} maxLength={2000} rows={2} style={{ ...field, minHeight: 64 }} />

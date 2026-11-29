@@ -9,6 +9,7 @@ import { logError } from '@/lib/error-reporter/server'
 import { insertPickedLinks, parsePickedLinks } from '@/lib/journal/picked-links'
 import { r2PutObject } from '@/lib/r2-s3-object'
 import type { VoiceNoteRow } from '@/lib/types/database'
+import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
 
 // Voice notes are Journal entries (R1 step 7): nobody picks a kind / project any more. New notes get the
 // old defaults; stored values on older notes are kept, never rewritten.
@@ -45,7 +46,7 @@ async function rpcIsAdmin(supabase: Awaited<ReturnType<typeof createClient>>): P
 }
 
 export type NotesActionErr = { error: string }
-export type CreateVoiceNoteResult = { ok: true; id: string; followUpOk?: boolean; linkError?: string }
+export type CreateVoiceNoteResult = { ok: true; id: string; followUpOk?: boolean; linkError?: string; testError?: string }
 
 /** PC transcript of an audio note: `scripts/transcribe/voice_batch.py` writes it as a Journal entry
  *  (`journal_entry.voice_note_id`) and leaves `voice_note.transcript` empty (TODO B1). */
@@ -227,10 +228,13 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
       : 'no_entry'
     : undefined
 
+  // The Test stamp (TestStamp.md): on the note's Journal entry, in the same call (a queued note carries the field too).
+  const testError = testAsked(formData.get('test')) ? await stampEntryAsTest(supabase, entryId, user.id, 'notes.createVoiceNote') : undefined
+
   revalidatePath('/atelier')
   revalidatePath('/hub')
   revalidatePath('/atelier/field-inbox')
-  return linkError ? { ok: true, id, followUpOk, linkError } : { ok: true, id, followUpOk }
+  return { ok: true, id, followUpOk, ...(linkError ? { linkError } : {}), ...(testError ? { testError } : {}) }
 }
 
 /** The picked links of a voice note's subject, on its Journal entry (the root, not a correction). */

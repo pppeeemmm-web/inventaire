@@ -23,6 +23,7 @@ import { searchInspirationText, searchJournalText, searchScanText, type Inspirat
 import { useWhatsNewDots } from '@/lib/whats-new-dots'
 import { queueAll } from '@/lib/mobile/scan-queue'
 import { OutboxSwitch } from '@/components/journal/CaptureQueue'
+import { TestPurgeRow } from '@/components/journal/TestPurgeMenu'
 
 /** Atelier tab key of a menu link (`/atelier/inventory` → `inventory`) — the key What's new dots use. */
 const tabKeyOf = (href: string) => (href.startsWith('/atelier/') ? href.slice('/atelier/'.length).split(/[?/]/)[0] : null)
@@ -411,6 +412,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
           ) : null}
           {/* « Garder les envois jusqu'au Wi-Fi » (PhoneOutbox.md): this phone's outbox switch. */}
           <OutboxSwitch withHint />
+          {/* The Journal's « Supprimer les tests (n) » (TestStamp.md step 4): admin only, on the Journal. */}
+          {pathname === '/hub' || pathname.startsWith('/atelier/journal') ? <TestPurgeRow isAdmin={isAdmin} style={{ ...row, fontSize: 15 }} /> : null}
         </div>
 
         <details className="pem-fold" data-testid="phone-menu-rest" open style={{ borderTop: '1px solid var(--bd)' }}>

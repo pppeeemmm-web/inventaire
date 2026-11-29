@@ -15,6 +15,7 @@ import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions
 import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
+import { TestSwitch, takeTestStamp } from '@/components/journal/TestSwitch'
 
 const KINDS = [
   { id: 'spark', label: 'je_kind_spark' },
@@ -33,6 +34,8 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
   const picker = useLinkPicker(body, setBody)
   // One-time id for this line: a second tap after a lost answer, or a resend from the outbox, never writes it twice.
   const [clientId] = useState(newCaptureId)
+  // The Test stamp (TestStamp.md): off by default; on when the capture box armed it.
+  const [test, setTest] = useState(() => takeTestStamp())
 
   useEffect(() => {
     // Phone: the keyboard opens with the sheet.
@@ -56,7 +59,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       const links = picker.links.map((l) => ({ kind: l.kind, id: l.id }))
       const keepOnPhone = async () => {
         try {
-          await enqueueCapture({ id: clientId, kind: 'entry', fields: { day, kind, body, ...(links.length ? { links: JSON.stringify(links) } : {}) }, blob: null, blobName: '', createdAt: Date.now() })
+          await enqueueCapture({ id: clientId, kind: 'entry', fields: { day, kind, body, ...(test ? { test: '1' } : {}), ...(links.length ? { links: JSON.stringify(links) } : {}) }, blob: null, blobName: '', createdAt: Date.now() })
         // eslint-disable-next-line pem-i18n/no-silent-catch -- shown: the sheet stays open with the text
         } catch {
           toast.error(t('vc_err_offline'))
@@ -71,7 +74,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       }
       let res: Awaited<ReturnType<typeof createJournalEntry>>
       try {
-        res = await createJournalEntry({ day, kind, body, links, clientId })
+        res = await createJournalEntry({ day, kind, body, links, clientId, test })
       // eslint-disable-next-line pem-i18n/no-silent-catch -- network → kept on the phone; otherwise shown
       } catch (err) {
         if (isNetworkFailure(err)) await keepOnPhone()
@@ -83,7 +86,8 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
         return
       }
       if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
-      else toast.success(t('pn_write_saved'))
+      else if (!res.testError) toast.success(t('pn_write_saved'))
+      if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
       onClose()
       window.dispatchEvent(new CustomEvent(JOURNAL_ENTRY_SAVED_EVENT, { detail: res.id }))
       router.refresh()
@@ -111,6 +115,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       <div data-testid="day-write-sheet" style={{ display: 'grid', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <h2 style={{ fontSize: 16, margin: 0, flex: 1, minWidth: 0 }}>{t('pn_write_title').replace('{date}', date)}</h2>
+          <TestSwitch on={test} onChange={setTest} testId="day-write-test" />
           <button type="button" onClick={onClose} className="btn ghost sm" style={{ minHeight: 44 }}>
             {t('pn_close')}
           </button>

@@ -16,6 +16,7 @@ import { latestCorrectionRows, latestCorrections } from '@/lib/journal-correctio
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import { readScansByDay } from '@/lib/journal/scans'
 import { readResearchByDay } from '@/lib/journal/research'
+import { TEST_LABEL } from '@/lib/journal/labels'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
 import type {
   JournalDayChange,
@@ -577,6 +578,7 @@ export async function readJournalDays(
       conceptTitle: p.concept_id ? conceptTitles.get(p.concept_id) ?? null : null,
       author: names[author_id] || '—',
       entryId,
+      testLabelId: entryId != null ? stepBRes.labels.find((l) => Number(l.entry_id) === entryId && l.label === TEST_LABEL)?.id ?? null : null,
       hidden: !!hidden_at,
       review: photoReview.get(p.id) ?? null,
       meta: (p as { meta?: Record<string, unknown> | null }).meta ?? null,

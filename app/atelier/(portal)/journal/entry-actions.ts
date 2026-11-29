@@ -17,6 +17,7 @@ import type { ChangeAuthor } from '@/lib/journal/authors'
 import type { JournalDayScan } from '@/lib/journal/scans'
 import type { JournalDayResearch } from '@/lib/journal/research'
 import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
+import { stampEntryAsTest } from '@/lib/journal/test-stamp'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
 const KINDS: readonly JournalEntryKind[] = ['spark', 'trigger', 'reflection', 'note']
@@ -319,7 +320,9 @@ export async function createJournalEntry(input: {
   links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>
   /** One-time id made by the phone (outbox, lib/mobile/capture-queue.ts): a resend finds the entry already there. */
   clientId?: string
-}): Promise<{ ok: true; id: number; linkError?: string; already?: true } | Err> {
+  /** The Test stamp (TestStamp.md): the entry gets the « test » label in the same call. */
+  test?: boolean
+}): Promise<{ ok: true; id: number; linkError?: string; testError?: string; already?: true } | Err> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -381,8 +384,9 @@ export async function createJournalEntry(input: {
   }
   // Picked targets (`#` / `@`), shared with the voice note's subject: lib/journal/picked-links.ts.
   const linkError = await insertPickedLinks(supabase, data.id, user.id, input.links, 'journal.createJournalEntry')
+  const testError = input.test ? await stampEntryAsTest(supabase, data.id, user.id, 'journal.createJournalEntry') : undefined
   revalidatePath('/atelier/journal')
-  return linkError ? { ok: true, id: data.id, linkError } : { ok: true, id: data.id }
+  return { ok: true, id: data.id, ...(linkError ? { linkError } : {}), ...(testError ? { testError } : {}) }
 }
 
 /** Admin only (RLS: link update = admin). Validate = the proposal becomes a link; reject = kept, marked rejected. */

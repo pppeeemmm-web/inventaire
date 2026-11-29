@@ -24,6 +24,8 @@ export type InspirationPhoto = {
   /** Journal Step B part 2 (journal_step_b2.sql): the photo's text is a Journal entry — its id and links. */
   entryId?: number | null
   hidden?: boolean
+  /** The Test stamp on its entry (journal_test_stamp.sql): the active « test » label row, if any. */
+  testLabelId?: number | null
   /** Its entry waits for Pem (team input): shown marked to its author, greyed when parked. */
   review?: JournalReview | null
   /** The photo's own data (taken_at, model, lens…); the place is never here (admin-only table). */

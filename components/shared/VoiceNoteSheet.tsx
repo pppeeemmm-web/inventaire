@@ -19,6 +19,7 @@ import {
 import { toast } from '@/lib/ui/toast'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { enqueueCapture, isNetworkFailure, keepCaptureOnPhone, newCaptureId, outboxHolding } from '@/lib/mobile/capture-queue'
+import { TestSwitch, takeTestStamp } from '@/components/journal/TestSwitch'
 import { PEM_Z_INDEX } from '@/components/shared/BottomStack'
 import { LinkedTextField, useLinkPicker, type LinkPickerHandle } from '@/components/journal/LinkedTextField'
 
@@ -279,6 +280,15 @@ export function VoiceNoteSheet({
   const liveInterimRef = useRef('')
   const primaryRef = useRef<HTMLButtonElement>(null)
   const detailsRef = useRef(details)
+  // The Test stamp (TestStamp.md): off by default (on when the capture box armed it), sent with the first save — a note
+  // kept on the phone carries it too. Once saved, ⋯ → « Marquer comme test » on its card changes it.
+  const [test, setTest] = useState(false)
+  const testRef = useRef(test)
+  testRef.current = test
+  // The sheet stays mounted while closed: each opening starts off, or armed by the capture box.
+  useEffect(() => {
+    if (open) setTest(takeTestStamp())
+  }, [open])
   detailsRef.current = details
 
   const dirty = useMemo(() => JSON.stringify(details) !== JSON.stringify(baseline), [details, baseline])
@@ -391,6 +401,7 @@ export function VoiceNoteSheet({
       ...(p.imported ? { imported: '1' } : {}),
       ...(d.oeuvreId.trim() ? { oeuvre_id: d.oeuvreId.trim() } : {}),
       ...(conceptRef.current ? { concept_id: conceptRef.current } : {}),
+      ...(testRef.current ? { test: '1' } : {}),
     }
     // No network: the note stays on the phone and is sent when the network returns (capture queue).
     const keepOnPhone = async () => {
@@ -443,6 +454,7 @@ export function VoiceNoteSheet({
     }
     pendingRef.current = null
     setHasPending(false)
+    if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
     onSaved?.({ day: calendarDayInParisFromIso(p.recordedAt.toISOString()) })
     if (background || gen !== genRef.current) {
       // The sheet is gone: the toast is the only confirmation. Open, the green panel says it.
@@ -805,6 +817,7 @@ export function VoiceNoteSheet({
       const fd = withLinks(detailsFormData(d, t(nextActionLabelKey(d.nextAction))))
       // Typed instead of spoken (mic blocked) inside an idea: the note still goes into the idea.
       if (conceptRef.current) fd.append('concept_id', conceptRef.current)
+      if (testRef.current) fd.append('test', '1')
       const res = await createVoiceNote(fd)
       if ('error' in res) {
         toast.error(res.error === 'auth' ? t('login_restricted') : t('voice_note_save_failed'))
@@ -812,6 +825,7 @@ export function VoiceNoteSheet({
       }
       if (res.followUpOk === false) toast.error(t('voice_follow_up_save_failed'))
       if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
       clearPickedRef.current()
       try {
         window.localStorage.removeItem(DRAFT_KEY)
@@ -998,6 +1012,7 @@ export function VoiceNoteSheet({
           <div id="ring-b-voice-title" className="serif" style={{ fontSize: 18, flex: 1, minWidth: 0 }}>
             {t('vc_title')}
           </div>
+          {!saved && phase !== 'saving' ? <TestSwitch on={test} onChange={setTest} testId="voice-test" /> : null}
           {!recording && phase !== 'saving' && phase !== 'failed' ? (
             <button
               type="button"

@@ -17,6 +17,8 @@ import { thumbUrl } from '@/lib/data'
 import { foregroundSettled } from '@/lib/atelier/foreground-gate'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
+import { TestSwitch } from '@/components/journal/TestSwitch'
+import { JournalDeskMoreMenu } from '@/components/journal/TestPurgeMenu'
 import { JournalScaleSwitch, JournalStream, type JournalSelection } from '@/components/journal/JournalStream'
 import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
@@ -137,11 +139,12 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const picker = useLinkPicker(text, setText)
+  const [test, setTest] = useState(false)
   const send = async () => {
     const body = text.trim()
     if (!body || busy) return
     setBusy(true)
-    const res = await createJournalEntry({ day: today, kind: 'note', body, links: picker.links })
+    const res = await createJournalEntry({ day: today, kind: 'note', body, links: picker.links, test })
     setBusy(false)
     if ('error' in res) {
       toast.error(t('je_err_fmt').replace('{msg}', res.error))
@@ -149,8 +152,10 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
     }
     setText('')
     picker.clear()
+    setTest(false)
     if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
-    else toast.success(t('js_composer_done'))
+    else if (!res.testError) toast.success(t('js_composer_done'))
+    if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
     onAdded()
   }
   return (
@@ -172,6 +177,7 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
         disabled={busy}
         style={{ flex: 1, minHeight: 40 }}
       />
+      <TestSwitch on={test} onChange={setTest} testId="js-composer-test" />
       <button type="button" className="btn sm" disabled={busy || !text.trim()} onClick={() => void send()} style={{ minHeight: 40, ...(text.trim() ? MAIN_ACTION_STYLE : {}) }}>
         {t('js_composer_send')}
       </button>
@@ -297,6 +303,7 @@ export function JournalDesk() {
             if (f) { setImportFile(f); setVoiceOpen(true) }
           }} />
         </label>
+        <JournalDeskMoreMenu isAdmin={!!page?.isAdmin} />
       </div>
       {voiceOpen ? (
         <VoiceNoteSheet
