@@ -13,7 +13,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   the same change that adds a page; research notes filed in the Hub (Pem « excellent go » on scenario and mockup).
 - Any team member reads a scan's text (Pem « They should »).
 - Watch item: ARTERNAL (gallery AI-agent CRM) and InventoZen (catalogue raisonné archive) reviewed; reviews go in
-  the app folder, never left in chat (Pem) → `research/2026-11-29_arternal-inventozen.md`. Proposals only.
+  the app folder, never left in chat (Pem) → `research/2026-11-29_arternal-inventozen.md`. Proposals only. Addendum: InventoZen has no terms of service; ADAGP
+  « Dotation Catalogage » €6,000 needs 1 year of membership. Pem is not an ADAGP member.
+- « Keep this one as a note, in the Hub » (Pem) → `research/2026-11-29_adagp-cataloguing-grant.md` filed in the Vault
+  (`research-file`, document c0084154). Then all 12 research notes filed in the Vault on Pem's word (« Yes, file all », `research:file --all`).
 
 ## 2026-11-29 — phone capture box and document scan (desk)
 - Double tap = a box of input choices, everywhere on the phone, the iPhone's own chooser for documents (Pem) →

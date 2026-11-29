@@ -77,4 +77,69 @@ Websites cost an extra $199 per month. Card payments cost 1.9% + €0.25 in the 
 ## Questions for Pem the research could not answer
 - Is a catalogue raisonné, now or for the estate, part of the plan?
 - Has a gallery you talk to mentioned using ARTERNAL or a similar CRM?
-- Should I read InventoZen's privacy and legal pages and the ADAGP grant conditions next? (Reading only.)
+- ~~Should I read InventoZen's legal pages and the ADAGP grant?~~ Done, see Addendum 1.
+
+---
+
+## Addendum 1 (2026-11-29, later): InventoZen's legal pages and the ADAGP cataloguing grant
+
+### InventoZen's legal pages [R]
+Pages read: the EN privacy policy ("Version posted on 12/02/2023"), the legal notice (undated), the cookie policy ("last updated on 26 June 2025") and the FR mentions légales. The FR privacy policy was not read.
+
+**Who they are.** INVENTOZEN is a SAS with a capital of **€1,000**. Its address is 2 bis rue de Gribeauval, 75007 Paris, and its RCS Paris number is 981 189 608. That number puts the company's registration around 2023 [?]. The publishing director is Diane de Polignac, and the site is hosted by OVHcloud in Roubaix, in the EU.
+
+**No terms of service exist.** The footer links only to the legal notice, the privacy policy and the cookie policy. I found no CGU or CGV. As a result, nothing on the site says:
+- who owns the artist's data, images and catalogue content;
+- what licence InventoZen has over uploaded content;
+- whether images are used for AI or training;
+- how data is exported or deleted when an account ends;
+- where liability stops.
+
+Any contract would have to be read before anyone signs.
+
+**The privacy policy is weak.** It covers the public website only, not the archive software. Several passages are copied from a template that names "Galerie Diane de Polignac" as the data controller. Consent is not listed as a legal basis, yet Google Analytics depends on it. No DPO is named. The cookie policy lists Google AdSense and YouTube cookies that the privacy policy does not mention, and it gives the email address as "contact@ex.cominventozen.com", which is a typo. Retention periods: 3 years for prospect data, 5 years after the end of a commercial relationship, and 13 months for cookies.
+
+**What this means.** The 2024–2025 press coverage contrasts with a very small legal footprint (€1,000 capital, no terms, a template privacy text). A catalogue raisonné is meant to outlive its author. Placing one with a supplier that has no written exit or ownership terms is the opposite of the Hub's "the data stays Pem's" principle. **The conclusion in §3 point 6 stands, now with evidence.**
+
+### The ADAGP "Dotation Catalogage des œuvres" [R]
+Source: https://www.adagp.fr/fr/soutien-la-creation-artistique/aides-directes-aux-artistes/bourses/dotation-catalogage-des-oeuvres (undated, read on 2026-11-29). It is part of ADAGP's Fonds de soutien. ADAGP has no grant called "aide au catalogue raisonné".
+
+**Purpose.** "permettre l'archivage des fonds d'œuvres et d'archives du travail d'un artiste-auteur … au moyen d'un outil numérique". The page calls it the occasion to begin work toward a catalogue raisonné.
+
+**Amount.** **€6,000**, with no co-funding required. The budget must balance, and 100% must be spent within 12 months. One award per artist per year.
+
+**Who can apply.** A living artist or an ayant droit who **has been an ADAGP member for at least 1 year**. Membership costs **€15.24 once** (one social share) and there is no annual fee. Joining needs an ID and a RIB.
+
+**What it pays for:**
+- materials, up to €2,000 (computers, phones, furniture and dehumidifiers excluded);
+- **digitisation and photography of works, up to €2,000**;
+- software purchase or subscription, with installation and set-up;
+- marking the works and an atelier stamp;
+- assistants or documentalists;
+- **the artist's own remuneration**.
+
+**What it does not pay for:** printed or self-published catalogues (including a catalogue raisonné), a website, storage renovation, or any single purchase over €2,000.
+
+**Application.** In French, through the ADAGP members' extranet. The file needs:
+- a CV of no more than 2 pages;
+- a project text of no more than 2 pages;
+- a portfolio of 10 or more images, no more than 20 pages;
+- a balanced budget;
+- the signed funding request.
+
+Preference goes to projects that use a digital collection-management tool. A commission decides "souverainement": decisions give no reasons and cannot be appealed.
+
+**Calendar.** Two sessions a year. The autumn 2026 session closed on 23 Oct 2026, and the spring 2027 date is not published yet [?].
+
+**After the award.** Within 12 months: a report with every invoice and a link to the database (Excel, PDF or CSV export accepted).
+
+**Tax and social.** The grant counts as main artistic income. URSSAF deducts about 16.2% unless an exemption is on file. It can affect CAF benefits.
+
+### What it means for Pem (proposal, decides nothing)
+- **The Hub fits the grant's purpose exactly**: a digital archive of works and documents, with a database link and CSV export at the end. The money could pay for **photographing the works on paper** (up to €2,000), the **time Pem spends cataloguing**, and Hub running costs as "logiciel". No outside archive product is needed.
+- **The 1-year membership rule sets the timing.** If Pem is not yet an ADAGP member, the first session he could apply to is about 1 year after joining, likely autumn 2027 or spring 2028. Membership also brings droit de suite and reproduction-rights collection, which matter separately. **Joining is Pem's own act**: a form, an ID and a RIB. Claude only prepares.
+- Not read yet: ADAGP's other grants listed on the same page ("Dotation prises de vues d'œuvres", "Dotation recherche"), the grant guide PDF, and ADAGP's list of collection-management tools.
+
+### New questions for Pem
+- ~~Are you an ADAGP member already?~~ **Not a member** (Pem, 2026-11-29). If he joined in December 2026, the earliest session he could apply to would be the first one after December 2027, probably spring 2028 [?]. Joining is his own act. Before deciding, read what membership commits him to: the full-rights mandate (reproduction, representation, droit de suite, collective rights) versus the collective-rights-plus-droit-de-suite option, and whether either limits how he publishes his own images on the Hub [?].
+- Should I read the "prises de vues" photography grant next? It may fit the works on paper even better.
