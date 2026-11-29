@@ -5,8 +5,9 @@ is not proven yet, and who can prove it — **Pem** (on the phone / desk, live),
 or **SQL** (needs Pem's OK to go live first). The lead adds each session's list as it reports; nothing here is landed
 until it says so.
 
-## « Test » stamp — SQL live (`e80c124`), screens reviewed; its session is merging them with the outbox, not landed
-- Being added (Pem « Yes »): the badge on the old day views (desk day page, phone « Aujourd'hui » on a past day).
+## « Test » stamp — SQL live (`e80c124`, keep rule `fe7a471`), landed `8dd9c9b` `d416cbe` `b446c77`
+- Done (Pem « Yes »): the badge on the old day views too (`d416cbe`).
+- [ ] Copy: a purge that keeps a note for « document classé » or « corrigée » (only « liée » and Laboratoire are in the spec).
 - Pem « keep them »: the purge keeps a test note a real note links to, or whose document is filed — `journal_purge_keep_linked.sql`, 11 checks pass on the copy, live 29/11 (Pem « Apply it »).
 - [ ] Pem, live: a test note that a real note links to stays, listed « gardée » with its reason.
 - [ ] Copy: the photo door with « Test » on (photo saved, entry stamped).
