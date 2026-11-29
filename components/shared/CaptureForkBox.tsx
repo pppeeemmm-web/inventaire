@@ -13,8 +13,11 @@ const fork: CSSProperties = {
   background: 'color-mix(in srgb, var(--ac) 12%, transparent)', color: 'var(--tx)',
 }
 
-export function CaptureForkBox({ onWrite, onVoice, onDocument, onClose }: {
-  onWrite: () => void; onVoice: () => void; onDocument: () => void; onClose: () => void
+// Photo = the bar's own Photo tap (the inspiration photo), shown to whoever has it on the bar (Pem 2026-11-29:
+// « taking photos for inspiration have disappeared » — the first box had note, voice and document only).
+export function CaptureForkBox({ onWrite, onVoice, onPhoto, onDocument, onClose }: {
+  onWrite: () => void; onVoice: () => void; /** The inspiration photo; absent for who does not have it on the bar. */ onPhoto?: () => void
+  onDocument: () => void; onClose: () => void
 }) {
   const { t } = useI18n()
   // The second tap of the double tap ends in a click that would land on the veil and close the box at once.
@@ -49,6 +52,11 @@ export function CaptureForkBox({ onWrite, onVoice, onDocument, onClose }: {
         <button type="button" data-testid="fork-voice" aria-label={t('fork_voice')} onClick={onVoice} style={fork}>
           <span aria-hidden="true">🎙️</span>
         </button>
+        {onPhoto ? (
+          <button type="button" data-testid="fork-photo" aria-label={t('fork_photo')} onClick={onPhoto} style={fork}>
+            <span aria-hidden="true">📷</span>
+          </button>
+        ) : null}
         <button type="button" data-testid="fork-doc" aria-label={t('fork_doc')} onClick={onDocument} style={fork}>
           <span aria-hidden="true">📄</span>
         </button>

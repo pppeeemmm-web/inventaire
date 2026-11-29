@@ -57,7 +57,9 @@ test.describe('Phone capture box', () => {
     // It stays open after the double tap's own click, fits the width, and each fork is a 44 px target.
     await page.waitForTimeout(700)
     await expect(box).toBeVisible()
-    for (const id of ['fork-write', 'fork-voice', 'fork-doc']) {
+    // The inspiration photo is the bar's Photo tap: in the box for whoever has it on the bar (admins).
+    const hasPhoto = (await page.getByTestId('fork-photo').count()) > 0
+    for (const id of ['fork-write', 'fork-voice', 'fork-doc', ...(hasPhoto ? ['fork-photo'] : [])]) {
       const r = await page.getByTestId(id).boundingBox()
       expect(r && r.height >= 44 && r.width >= 44).toBe(true)
     }
@@ -93,6 +95,14 @@ test.describe('Phone capture box', () => {
     await page.goto('/hub?write=%2312')
     await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 45_000 })
     await expect(page.getByTestId('capture-fork-box')).toHaveCount(0)
+  })
+
+  test('the photo fork opens the inspiration photo, as the Photo button of the bar does', async ({ page }) => {
+    await page.goto('/hub?capture=1')
+    await expect(page.getByTestId('capture-fork-box')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('fork-photo')).toBeVisible()
+    await page.getByTestId('fork-photo').click()
+    await expect(page).toHaveURL(/\/atelier\/capture\?mode=inspiration/, { timeout: 45_000 })
   })
 
   test('the document fork carries the picked picture to the document screen', async ({ page }) => {

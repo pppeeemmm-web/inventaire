@@ -355,6 +355,7 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
           onClose={() => setFork(false)}
           onWrite={() => { setFork(false); setWriting('') }}
           onVoice={() => { setFork(false); onVoice() }}
+          onPhoto={workSheet && INSPIRATION_SQL_LIVE ? () => { setFork(false); router.push(INSPIRATION_CHOICE.href) } : undefined}
           onDocument={() => { docRef.current?.click(); setFork(false) }}
         />
       ) : null}

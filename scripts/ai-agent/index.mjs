@@ -14,6 +14,10 @@
  *   embed    → scripts/embed-worker/index.mjs --drain
  *   card     → card.mjs: the Vault card photo read by gemma3:4b → a contact SUGGESTION in `result` (phase 3)
  *   npm run ai:agent -- --try cards/K_…avif   read one card photo, print the suggestion, write nothing
+ *   scan     → scan.mjs: a Document scan (Vault PDF) read page by page by the installed vision model → its text,
+ *              a SUGGESTION in `result` (kind 'scan' needs supabase/sql/ai_job_scan.sql)
+ *   npm run ai:agent -- --try-scan 2026-…_scan_…pdf   read one scan, print the measures, save the text to a
+ *              temp file on this PC, write nothing to the database
  * Kind 'web' is left waiting until this agent can read it.
  * Every pass, after its jobs, readies the Journal tray (tray.mjs): the iPhone's synced photos, previews made on this PC only.
  *   npm run ai:agent -- --tray   the tray step alone
@@ -28,10 +32,12 @@ import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 import { ensureOllamaRunning } from '../embed-worker/ensure-ollama.mjs'
 import { checkCardKey, readCard } from './card.mjs'
 import { nameEquipmentLines } from './equipment.mjs'
+import { checkScanKey, readScan } from './scan.mjs'
+import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
-const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment']
+const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan']
 const MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b']
 const POLL_MS = 15_000
 const HEARTBEAT_MS = 60_000
@@ -108,8 +114,22 @@ async function runEquipmentJob(job) {
   }
 }
 
+/** Scan job: the key must be a scan the Document screen filed (checkScanKey), then the vision model reads each page. */
+async function runScanJob(job) {
+  const refused = await checkScanKey(sb, job.payload?.key, job.target_id)
+  if (refused) return { code: 1, out: `refused: ${refused}` }
+  await ensureOllamaRunning()
+  try {
+    const r = await readScan(job.payload.key, (p, total) => log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
+    return { code: 0, out: `${r.model}: ${r.pages.length} page(s), ${r.pages.reduce((n, p) => n + p.words, 0)} words`, result: r }
+  } catch (e) {
+    return { code: 1, out: e instanceof Error ? e.message : String(e) }
+  }
+}
+
 async function runJob(job) {
   const kind = job.kind
+  if (kind === 'scan') return runScanJob(job)
   if (kind === 'card') return runCardJob(job)
   if (kind === 'equipment') return runEquipmentJob(job)
   if (kind === 'embed') {
@@ -136,8 +156,13 @@ async function heartbeat() {
   } catch {
     names = null
   }
+  const has = (m) => (names ? names.some((n) => n === m || n === `${m}:latest`) : false)
   const models = [
-    ...MODELS.map((m) => ({ name: m, present: names ? names.some((n) => n === m || n === `${m}:latest`) : false })),
+    // The models the jobs need, present or not…
+    ...MODELS.map((m) => ({ name: m, present: has(m) })),
+    // …then everything else Ollama has on this PC, read each time (Pem 2026-11-29: the list was typed by hand and
+    // missed a reader installed two weeks before).
+    ...(names ?? []).filter((n) => n && !MODELS.some((m) => n === m || n === `${m}:latest`)).sort().map((n) => ({ name: n, present: true })),
     { name: 'whisper', present: existsSync(PYTHON) },
   ]
   const { error } = await sb
@@ -218,6 +243,18 @@ async function main() {
     if (refused) throw new Error(refused)
     await ensureOllamaRunning()
     console.log(JSON.stringify(await readCard(key), null, 1))
+    return
+  }
+  const tryScanAt = process.argv.indexOf('--try-scan')
+  if (tryScanAt > -1) {
+    const key = process.argv[tryScanAt + 1]
+    const refused = await checkScanKey(sb, key, null)
+    if (refused) throw new Error(refused)
+    await ensureOllamaRunning()
+    const r = await readScan(key, (p, total) => console.log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
+    const file = path.join(os.tmpdir(), `pem-scan-${Date.now()}.txt`)
+    writeFileSync(file, r.text)
+    console.log(`${r.model}: ${r.pages.length} page(s), ${r.text.length} characters → ${file}`)
     return
   }
   // A job left « running » belongs to a previous agent that was stopped: mark it failed so it can be queued again.
