@@ -4,6 +4,7 @@ import crypto from 'crypto'
 import { r2PutObject, r2DeleteObject } from '@/lib/r2-s3-object'
 import { validateWorkImageBuffer } from '@/lib/image-upload'
 import type { ShareInboxPayloadV1 } from '@/lib/share-inbox-types'
+import { landShareInboxOnJournal } from '@/app/atelier/share-triage/actions'
 
 export const maxDuration = 60
 
@@ -203,7 +204,16 @@ export async function POST(request: NextRequest) {
     return insertRes
   }
 
-  return redirectWithSessionRefresh(request, triage(`?inbox=${encodeURIComponent(inserted.id)}`))
+  // The admin's share lands on today's page at once (Pem 2026-11-29, principle 9: no inbox); a team member's share,
+  // or one that could not land, stays on the choices screen — nothing is lost, the failure is said.
+  // A share sent from the new-work screen (`mode=newWork`) goes back there, as before.
+  if (modeNewWork) return redirectWithSessionRefresh(request, triage(`?inbox=${encodeURIComponent(inserted.id)}`))
+  const landed = await landShareInboxOnJournal(inserted.id)
+  if ('ok' in landed && landed.href) {
+    return redirectWithSessionRefresh(request, `${originFromRequest(request)}${landed.href}`)
+  }
+  const why = 'error' in landed && landed.error !== 'forbidden' ? '&err=journal' : ''
+  return redirectWithSessionRefresh(request, triage(`?inbox=${encodeURIComponent(inserted.id)}${why}`))
 }
 
 export async function GET(request: NextRequest) {

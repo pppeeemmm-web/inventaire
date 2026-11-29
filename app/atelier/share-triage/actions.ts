@@ -22,6 +22,7 @@ import { resolveVaultFolder } from '@/lib/vault/folder-routing'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { momentLinkedToIdea } from '@/lib/ideas/link-check'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
+import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
 import {
   S3Client,
   PutObjectCommand,
@@ -461,6 +462,111 @@ export async function attachShareInboxToConcept(
   const fin = await finishInbox(inboxId, { target: 'concept', conceptId })
   if (fin) return fin
   return { ok: true, href: `/atelier/concepts?concept=${conceptId}` }
+}
+
+/** A stable one-time id per shared file: a second try finds the photo already saved and saves nothing twice. */
+function shareFileClientId(inboxId: string, index: number): string {
+  const h = crypto.createHash('sha256').update(`${inboxId}:${index}`).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`
+}
+
+/**
+ * Share → today's page (Pem 2026-11-29: « anytime I have an input, it goes into the journal »; principle 9, no inbox).
+ * Admin only (the Journal is Pem's notebook; a team member's share keeps its own triage until team inputs exist).
+ * Through the doors that already exist:
+ * - each shared photo → an inspiration photo of today (`addInspirationPhoto`: validation, AVIF, R2, RLS); the first
+ *   carries the shared title / text / links as its text;
+ * - a PDF or other file → the Vault (like « Coffre »), named in a written entry of today;
+ * - text or links with no photo → a written entry of today (`createJournalEntry`).
+ * A second try after a failure saves no photo twice (one-time id per file); the share leaves the inbox only when all
+ * of it is on the page. Answers the day's address.
+ */
+export async function landShareInboxOnJournal(inboxId: string): Promise<ShareActionOk | ShareActionErr> {
+  const g = await guardTeam()
+  if (g.error || !g.supabase || !g.user) return { error: g.error ?? 'auth' }
+  const { data: isAdmin } = await g.supabase.rpc('is_admin')
+  if (!isAdmin) return { error: 'forbidden' }
+
+  const loaded = await loadInbox(g.supabase, g.user.id, inboxId)
+  if ('error' in loaded) return loaded
+  const { payload } = loaded
+  const block = formatShareInboxText(payload)
+  const day = todayCalendarDayInParis()
+  const images = shareImageFiles(payload)
+  const others = payload.files.filter((f) => !images.some((i) => i.r2_key === f.r2_key))
+  if (!block && payload.files.length === 0) return { error: 'empty' }
+
+  // A photo's text holds 2 000 characters: a longer share goes in a written entry instead (never cut unseen).
+  const captionFits = block.length <= 2000
+  let captioned = false
+  for (const f of images) {
+    let buf: Buffer
+    try {
+      buf = await r2GetObjectBuffer(f.r2_key)
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- returned to the triage screen as the error
+    } catch (e) {
+      return { error: String(e) }
+    }
+    const fd = new FormData()
+    fd.set('photo', new File([new Uint8Array(buf)], f.name || 'share.jpg', { type: f.mime || 'image/jpeg' }))
+    fd.set('client_id', shareFileClientId(inboxId, payload.files.indexOf(f)))
+    fd.set('day', day)
+    if (!captioned && block && captionFits) fd.set('caption', block)
+    const res = await addInspirationPhoto(fd)
+    if ('error' in res) return { error: `photo_${res.error}` }
+    if (res.textError) return { error: `photo_text_${res.textError}` }
+    captioned = captioned || Boolean(block && captionFits)
+  }
+
+  const filed: string[] = []
+  for (const f of others) {
+    let buf: Buffer
+    try {
+      buf = await r2GetObjectBuffer(f.r2_key)
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- returned to the triage screen as the error
+    } catch (e) {
+      return { error: String(e) }
+    }
+    const safe = f.name.replace(/[^a-zA-Z0-9.-]/g, '_').slice(0, 60)
+    const path = `${day}_share_${crypto.createHash('sha256').update(`${inboxId}:${f.r2_key}`).digest('hex').slice(0, 8)}_${safe}`
+    const mime = f.mime || (isPdfBuffer(buf) ? 'application/pdf' : 'application/octet-stream')
+    const name = f.name || payload.title?.trim() || 'Partage'
+    // Already filed by a first try: not twice.
+    const { data: already } = await g.supabase.from('document').select('id').eq('storage_path', path).maybeSingle()
+    if (!already) {
+      try {
+        await vaultR2Upload(path, buf, mime, g.user.id, 'share_inbox_journal')
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- returned to the triage screen as the error
+      } catch (e) {
+        return { error: String(e) }
+      }
+      const { error: docErr } = await g.supabase.from('document').insert({
+        name,
+        kind: 'autre',
+        storage_path: path,
+        file_size: buf.length,
+        mime_type: mime,
+        notes: block || null,
+        folder: resolveVaultFolder({ kind: 'autre', notes: block || null, storage_path: path, name }),
+      })
+      if (docErr) return { error: docErr.message }
+    }
+    filed.push(name)
+  }
+
+  // Text not already beside a photo, and the files sent to the Vault, as one written entry of the day.
+  const entryText = [captioned ? '' : block, filed.length ? `📄 ${filed.join(', ')} (Coffre)` : '']
+    .filter(Boolean)
+    .join('\n\n')
+    .trim()
+  if (entryText) {
+    const entry = await createJournalEntry({ day, kind: 'note', body: entryText })
+    if ('error' in entry) return { error: entry.error }
+  }
+
+  const fin = await finishInbox(inboxId, { target: 'journal', day, photos: images.length, files: filed.length })
+  if (fin) return fin
+  return { ok: true, href: `/atelier/journal?day=${day}` }
 }
 
 export async function attachShareInboxToVoiceNote(inboxId: string): Promise<ShareActionOk | ShareActionErr> {

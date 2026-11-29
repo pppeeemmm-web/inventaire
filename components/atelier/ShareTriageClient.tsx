@@ -13,6 +13,7 @@ import {
   attachShareInboxToWork,
   attachShareInboxToWorkSession,
   createDraftWorkFromShareInbox,
+  landShareInboxOnJournal,
   splitShareInboxIntoDrafts,
   type RecentWorkAttachRow,
 } from '@/app/atelier/share-triage/actions'
@@ -40,6 +41,7 @@ function errLabel(err: string | undefined | null, t: (k: DictKey) => string): st
   if (err === 'empty') return t('share_triage_err_empty')
   if (err === 'schema') return t('share_triage_err_schema')
   if (err === 'save') return t('share_triage_err_save')
+  if (err === 'journal') return t('share_err_journal')
   return t('share_triage_err_save')
 }
 
@@ -49,6 +51,8 @@ export function ShareTriageClient(props: {
   detail: ShareTriageDetail
   recent: ShareInboxListRow[]
   recentWorks?: RecentWorkAttachRow[]
+  /** The share can go to today's Journal (admin: the Journal is Pem's notebook). */
+  isAdmin?: boolean
 }) {
   const { t, lang } = useI18n()
   const router = useRouter()
@@ -191,6 +195,33 @@ export function ShareTriageClient(props: {
           }}
         >
           {errBanner}
+        </div>
+      ) : null}
+
+      {props.isAdmin && props.detail?.id && parsed ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <button
+            type="button"
+            className="btn primary"
+            style={{ minHeight: 44 }}
+            disabled={pending || busyId === props.detail.id}
+            data-testid="share-triage-to-journal"
+            onClick={() => {
+              const id = props.detail!.id
+              setBusyId(id)
+              void landShareInboxOnJournal(id).then((res) => {
+                setBusyId(null)
+                if ('error' in res) {
+                  toast.error(t('share_err_journal'))
+                  return
+                }
+                if (res.href) router.push(res.href)
+              })
+            }}
+          >
+            {t('share_to_journal')}
+          </button>
+          <span className="t-mono-sm" style={{ fontSize: 12, color: 'var(--tx2)' }}>{t('share_to_journal_sub')}</span>
         </div>
       ) : null}
 

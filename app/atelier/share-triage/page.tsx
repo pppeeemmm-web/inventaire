@@ -45,6 +45,7 @@ export default async function ShareTriagePage({
     detail = (data as ShareTriageDetailRow | null) ?? null
   }
 
+  const { data: isAdmin } = await sb.rpc('is_admin')
   const recent = await listShareInboxForUser()
   const recentWorksRes = await listRecentWorksForShareAttach(5)
   const recentWorks = 'works' in recentWorksRes ? recentWorksRes.works : []
@@ -56,6 +57,7 @@ export default async function ShareTriagePage({
       detail={detail}
       recent={recent}
       recentWorks={recentWorks}
+      isAdmin={Boolean(isAdmin)}
     />
   )
 }
