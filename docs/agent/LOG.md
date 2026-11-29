@@ -12,6 +12,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - QR labels for places landed (`a1e9e24`): codes, place page, label sheet, iPhone scanner; SQL `place_code_shape` + `place_works` live (Pem « Yes, apply both »); Pem « Yes, push it » relayed by the QR session.
 
 ## 2026-11-29
+- Pem: `journal_entry_mine_tighten.sql` « Yes, apply it » (applied, checked) · Production on the phone = one column at a time (built `3fcd1d6`) · batch note volume: lead proposes grouping in the readers · « c. » / flow-streams questions to answer in chat.
 - Five SQL files applied live on Pem's « Yes, apply all five » (verified live: functions, grants, merge line, Journal policy); `gen:types`; pushed. Advisor finding on `_journal_entry_author` → `journal_entry_mine_tighten.sql`, not applied (not on the list).
 - Data-safety batch (the lead, main checkout; Pem 28/11 « finish the 5 data safety edge cases… »): built and committed locally (`a3db63a`), not pushed. Five SQL files proved on the stress copy (rolled back), waiting for Pem's OK: `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`, `cancel_work_order`, `merge_contacts_stock_stamp` (built from the live body, md5 guard).
 - Decided (lead, from the code): a share / batch note on a work is a note line — the old « Commentaires » field is retired and hidden since 18/11, so text written there was invisible. Readers still on the old field → a TODO line.

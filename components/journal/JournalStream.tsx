@@ -702,7 +702,7 @@ function DayCards({
       at: r.created_at,
       key: `r${r.id}`,
       sel: sel(`r${r.id}`, r.created_at, 'remark', r.body, {
-        works: r.oeuvreId != null ? [{ id: r.oeuvreId, title: r.workTitle, thumb: r.workThumb }] : [],
+        works: r.batchWorks ?? (r.oeuvreId != null ? [{ id: r.oeuvreId, title: r.workTitle, thumb: r.workThumb }] : []),
         concepts: r.conceptId ? [{ id: r.conceptId, title: r.conceptTitle }] : [],
       }),
       node: (
@@ -711,12 +711,22 @@ function DayCards({
             <span>{time(r.created_at)}</span>
             <span style={{ color: 'var(--ac)' }}>{t('js_kind_remark')}</span>
             <span>{t('js_remark_on')}</span>
-            {r.oeuvreId != null ? <WorkRef id={r.oeuvreId} href={workHref(r.oeuvreId)} style={{ color: 'var(--ac)' }} /> : r.conceptTitle ? <span>✦ {r.conceptTitle}</span> : null}
+            {r.batchWorks && r.batchWorks.length > 1 ? (
+              <span data-testid={`js-remark-batch-${r.id}`}>{t('js_remark_batch_n').replace('{n}', String(r.batchWorks.length))}</span>
+            ) : r.oeuvreId != null ? <WorkRef id={r.oeuvreId} href={workHref(r.oeuvreId)} style={{ color: 'var(--ac)' }} /> : r.conceptTitle ? <span>✦ {r.conceptTitle}</span> : null}
             {r.author !== '—' ? <span>· {r.author}</span> : null}
           </div>
           <div style={textStyle}>
             <WorkRefText text={r.body} />
           </div>
+          {r.batchWorks && r.batchWorks.length > 1 ? (
+            <details style={{ fontSize: 13, color: 'var(--tx2)' }}>
+              <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('js_remark_batch_list')}</summary>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {r.batchWorks.map((w) => <WorkRef key={w.id} id={w.id} href={workHref(w.id)} style={{ color: 'var(--ac)' }} />)}
+              </div>
+            </details>
+          ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {r.imageKey && imageUrl(r.imageKey) ? <img src={imageUrl(r.imageKey) as string} alt="" loading="lazy" style={{ display: 'block', maxWidth: '100%', maxHeight: 260, borderRadius: 8 }} /> : null}
         </article>

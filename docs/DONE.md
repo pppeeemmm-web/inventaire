@@ -22,6 +22,7 @@ Code `a3db63a`; SQL applied live 2026-11-29 on Pem's « Yes, apply all five » (
 - Desk « Santé des données » Dimensions line opens the Inventory on « Dimensions (hauteur et largeur) est vide » — the same set as the count and the « Compléter » pass.
 - 375 px phone guard re-run (`--workers=1`): 17 of 19 tabs pass at 375 px — Rapports, Coffre, Contacts out of PENDING, Audit added (passes); the 44 px / 360 px / filter-sheet checks of Stock, Inventory, Pipeline pass. Production fails (TODO §1), Fiscal still pending. The local dev server died twice after ~10 pages (webpack « RangeError: Invalid string length », Flight action manifest) — the run was finished in three parts on fresh servers.
 - Production on the phone: one stage at a time (stage pills with counts, the column full width), the desk board unchanged (Pem 2026-11-29 « one column at a time on the phone »); 375 px guard passes.
+- Batch note on many works: one line per work (each card shows it), shown once on the Journal day page with its works (« n œuvres », « Voir les œuvres »); the Fil already leaves out the reader's own lines and the batch note is admin-only, so it never floods the Fil. Mois / Années still count each line.
 - Moved out of « Now »: Pem’s order « 1 3 2 » (closed, see 2026-11-23); People CRM extras (birthday reminders, care rules) set aside by Pem 2026-11-28.
 
 ## 2026-11-29 — Works in boxes (Pem « apply works_in_boxes.sql »)

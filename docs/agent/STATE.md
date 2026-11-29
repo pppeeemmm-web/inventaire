@@ -76,8 +76,8 @@ Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / prove
 
 ## Next actions (in order)
 Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
-- **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** Waiting on Pem:
-  `journal_entry_mine_tighten.sql` (advisor: the Journal helper exposes who wrote an entry id to team accounts).
+- **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** `journal_entry_mine_tighten.sql` also live (Pem « Yes, apply it »). Production phone = one stage at a time (`3fcd1d6`).
+  Next: Pem answers the « c. » / provenance questions in chat, then flow streams; Fiscal pivot at 375 px (proposal).
 - **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
   « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
   pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).

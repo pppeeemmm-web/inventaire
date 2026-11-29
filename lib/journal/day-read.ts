@@ -556,7 +556,18 @@ export async function readJournalDays(
     })
   }
 
+  // A batch note (one line per work, same author, same text, same instant — selection batchEdit) is one remark
+  // on the day page, listing its works, not one card per work (Pem 2026-11-29 « group them »).
+  const batchKey = (n: RemarkRow) => (n.oeuvre_id != null ? `${n.author_id ?? ''}|${n.created_at}|${n.body}` : null)
+  const batches = new Map<string, RemarkRow[]>()
   for (const n of remarkRows) {
+    const k = batchKey(n)
+    if (k) batches.set(k, [...(batches.get(k) ?? []), n])
+  }
+  for (const n of remarkRows) {
+    const k = batchKey(n)
+    const group = k ? batches.get(k) ?? [] : []
+    if (group.length > 1 && group[0].id !== n.id) continue
     const remark: JournalDayRemark = {
       id: n.id,
       created_at: n.created_at,
@@ -568,6 +579,9 @@ export async function readJournalDays(
       conceptId: n.concept_id,
       conceptTitle: n.concept_id ? conceptTitles.get(n.concept_id) ?? null : null,
       author: (n.author_id && names[n.author_id]) || '—',
+      ...(group.length > 1
+        ? { batchWorks: group.map((g) => ({ id: g.oeuvre_id as number, title: titles.get(g.oeuvre_id as number) ?? null, thumb: covers.get(g.oeuvre_id as number) ?? null })) }
+        : {}),
     }
     dayOf(calendarDayInParisFromIso(n.created_at)).remarks.push(remark)
   }

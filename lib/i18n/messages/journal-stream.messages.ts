@@ -130,6 +130,8 @@ export const journalStreamMessages = defineMessages({
   cq_kept: { fr: 'Pas de réseau : gardé sur le téléphone, envoyé dès le retour du réseau.', en: 'No network: kept on the phone, sent as soon as the network returns.' },
   cq_waiting: { fr: 'en attente d’envoi', en: 'waiting to be sent' },
   cq_for_day: { fr: 'pour le {day}', en: 'for {day}' },
+  js_remark_batch_n: { fr: '{n} œuvres', en: '{n} works' },
+  js_remark_batch_list: { fr: 'Voir les œuvres', en: 'See the works' },
   cq_refused: { fr: 'refusé : {msg}', en: 'refused: {msg}' },
   cq_send_now: { fr: 'Envoyer maintenant', en: 'Send now' },
   cq_sent: { fr: 'Envoyé', en: 'Sent' },

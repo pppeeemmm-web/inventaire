@@ -132,6 +132,9 @@ export type JournalDayRemark = {
   conceptId: string | null
   conceptTitle: string | null
   author: string
+  /** The same note written on several works at once (Inventory batch « note », one line per work in the same
+   *  instant): shown once, with every work it went to. Absent for a single remark. */
+  batchWorks?: Array<{ id: number; title: string | null; thumb: string | null }>
 }
 
 /** A touch (`moment`, day precision, not replaced) that happened that day — read from its home, never copied (People.md §4). */
