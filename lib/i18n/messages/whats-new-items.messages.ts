@@ -8,6 +8,11 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_notes_by_words_t: { fr: 'Retrouver une note ou un vocal par ses mots', en: 'Find a note or a voice note by its words' },
+  wn_notes_by_words_d: {
+    fr: 'Dans la recherche du menu ☰ (et ⌘K au bureau) : les notes écrites et les vocaux dont le texte contient vos mots, les plus récents d’abord ; un toucher ouvre le jour. Marche même PC éteint. Et après avoir retiré une photo, « Remettre » l’annule pendant 8 secondes.',
+    en: 'In the ☰ menu search (and ⌘K on the desk): written notes and voice notes whose text holds your words, newest first; a tap opens the day. Works with the PC off. And after removing a photo, « Remettre » undoes it for 8 seconds.',
+  },
   wn_journal_auto_links_t: { fr: 'Les adresses web, e-mails et numéros de téléphone deviennent des liens', en: 'Web addresses, e-mails and phone numbers become links' },
   wn_journal_auto_links_d: {
     fr: 'Dans toutes les cartes du Journal, même sans « https:// » (lequipe.fr) : un toucher ouvre le site, écrit le mail ou appelle. Après « Écrire », le Journal descend jusqu’à la note que vous venez d’enregistrer.',
