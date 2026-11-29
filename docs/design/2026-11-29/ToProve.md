@@ -7,7 +7,8 @@ until it says so.
 
 ## « Test » stamp — SQL live (`e80c124`), screens reviewed; its session is merging them with the outbox, not landed
 - Being added (Pem « Yes »): the badge on the old day views (desk day page, phone « Aujourd'hui » on a past day).
-- Pem « keep them »: the purge keeps a test note a real note links to, or whose document is filed — `journal_purge_keep_linked.sql`, 11 checks pass on the copy, **SQL: needs Pem's OK to go live**.
+- Pem « keep them »: the purge keeps a test note a real note links to, or whose document is filed — `journal_purge_keep_linked.sql`, 11 checks pass on the copy, live 29/11 (Pem « Apply it »).
+- [ ] Pem, live: a test note that a real note links to stays, listed « gardée » with its reason.
 - [ ] Copy: the photo door with « Test » on (photo saved, entry stamped).
 - [ ] Copy: the desk ⋯ « Supprimer les tests » and the switch in the desk composer.
 - [ ] Copy: a purge that carries a voice file, a photo and a Vault document — the files reach the recycle bins.

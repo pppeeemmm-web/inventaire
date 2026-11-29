@@ -3,7 +3,8 @@
 --   document_filed  a test note whose document was filed on something (a work, a person, an idea, a certificate,
 --                   an expense, a process, stock, an order) — the filed document stays.
 -- Plus, as before: laboratoire (a Laboratoire grid or fact points to it), and what a kept note corrects (corrected).
--- Replaces only journal_purge_tests (journal_test_stamp.sql, live). NOT live until Pem's OK.
+-- Replaces only journal_purge_tests (journal_test_stamp.sql, live).
+-- Applied on live 2026-11-29 on Pem's « Apply it » (migration journal_purge_keep_linked), after the throwaway test (11 checks).
 
 create or replace function public.journal_purge_tests(p_dry_run boolean default true)
 returns jsonb
