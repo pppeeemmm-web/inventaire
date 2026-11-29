@@ -12,15 +12,13 @@ until it says so.
 - [ ] Pem: a recorded voice note with « Test » on, on the iPhone (the browser pane blocks the mic).
 - [ ] Pem, live: stamp one test note, « Supprimer les tests (1) », it leaves the stream.
 
-## Phone outbox — built, SQL not live, not landed
-- [ ] SQL: `phone_outbox.sql` (one-time id on Journal lines, a resend never doubles). Your OK to apply.
+## Phone outbox — SQL live (Pem « Apply both »), screens not landed
 - [ ] Copy: voice notes and photos held by the switch, then sent once (wired, no automated test: the test can't drive mic or picker).
 - [ ] Copy: the « hold » bar inside the stream view (seen only on the day page).
 - [ ] Pem: the switch on the iPhone, on mobile data, then « Envoyer » on Wi-Fi.
 - Not built (your call): business cards and scans in the outbox (design first); a typed note inside the voice sheet with no network; work text saves ignoring the switch.
 
-## Active studios — built, SQL not live, not landed
-- [ ] SQL: `active_studios.sql` (dates on a place, only Pem makes a studio). Your OK to apply. One choice to confirm: it reuses the place's existing « valid from / to » dates (written earlier, never applied) instead of new columns.
+## Active studios — SQL live (Pem « Apply both »), screens not landed
 - [ ] Pem, desk: « En faire un atelier » on an address in the contact editor (seen only at phone width).
 - [ ] Pem: enter Tooreeney and Waterford with their dates; they fold under « Anciens ateliers ».
 
@@ -32,6 +30,11 @@ until it says so.
 
 ## « c. » dates with decades — session working
 
-## Editions (copies from every order, numbers across) — session working
+## Editions — built, no SQL needed, not landed
+- Found: numbers already ran across every printing on live (20 then 10 → 1–30); now shown on the card (« n° 1–20 · n° 21–30 ») and in the copy picker.
+- [ ] Copy: the bon de commande PDF of a numbered copy (certificates and invoice proved).
+- [ ] Copy: one order's copies split across two boxes — each box lists only its own.
+- [ ] Pem: a Pipeline « Vente » of an edition on the iPhone, picking a copy.
+- Your call: delete the dead `ExhibitionDetail.tsx` (nothing uses it).
 
 ## Laid aside for later sessions (said « build », not started): `@name` lookup, AI desk web addresses.
