@@ -7,6 +7,10 @@ import { defineMessages } from '../message-core'
  * (Vault « Business »). Older labels stay in the legacy dict (`capture_card_*`).
  */
 export const captureCardMessages = defineMessages({
+  // Document scan (CaptureDocClient): a tap on a page turns it a quarter turn.
+  capture_doc_turn_hint: { fr: 'Touchez une page pour la tourner : elle part comme vous la voyez.', en: 'Tap a page to turn it: it is sent as you see it.' },
+  capture_doc_turn_aria: { fr: 'Tourner la page {n} d’un quart de tour', en: 'Turn page {n} a quarter turn' },
+  capture_doc_err_turn: { fr: 'Ce téléphone n’a pas pu tourner la page : remettez-la droite, ou reprenez la photo.', en: 'This phone could not turn the page: set it straight again, or retake the photo.' },
   capture_doc_err_too_big: {
     fr: 'Trop de pages pour un seul envoi : enlevez-en quelques-unes et envoyez le reste en un second scan.',
     en: 'Too many pages for one send: remove a few and send the rest as a second scan.',

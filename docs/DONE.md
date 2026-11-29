@@ -2,6 +2,11 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Document scan: pages straight (Pem: one of two pages of « Article ft 2026 2811 » came out sideways)
+- Cause: the server dropped the photo's orientation (`sharp(…).jpeg()` with no `.rotate()`) and every page was A4 portrait; the phone's shrink step could also lose it on some iPhones.
+- Fix: each page is redrawn on the phone from the same decode as its thumbnail and sent as shown; a tap on a page turns it a quarter turn (104 px target, hint line); the server applies the photo's orientation; a picture wider than tall gets a landscape A4 page. `tests/scan-pages.spec.ts` (`@writes`) on the copy: the stored PDF has the two pages in landscape.
+- Not done, → TODO §2 / §3: the text of a scan (reader to choose), the scan on the day's page, no jump to the Vault. Found: « texte lu plus tard sur le PC » has no reader behind it; Pem's triple back-tap opens Apple's Loupe, not the review sheet (a phone setting).
+
 ## 2026-11-29 — Phone capture box: double tap → note · voix · document (Pem « Yes, design it », then « everywhere », « The iPhone's chooser », « Unchanged », « now »)
 - Why it had not become a task: it was filed inside `FlowStreams.notes.md`, parked whole. Split out: [`DoubleTapCapture.md`](./design/2026-11-29/DoubleTapCapture.md) + mockup.
 - Built, a stated exception to the freeze: a double tap on an empty part of any phone screen (`hooks/usePhoneDoubleTap.ts`), or `?capture=1` on the address, opens `CaptureForkBox` above the bar — nothing chosen, no keyboard, no microphone. The line → the writing sheet; 🎙️ → the recorder; 📄 → the phone's chooser, the pictures carried to the document screen (`lib/pending-capture-files.ts`). No SQL, no new record, the bar's « Écrire » unchanged.

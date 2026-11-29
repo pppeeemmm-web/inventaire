@@ -105,6 +105,9 @@ Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
   sheets (one more card than the mockup). Fault on live: the Back Tap Shortcut opens `?write=1`, which still showed
   the writing card — now a `?write=1` opened from outside shows the box, the Shortcut unchanged. Pem to try on the
   iPhone → TODO §6. Not known: the exact address in Pem's Shortcut (ask if the box still does not come).
+- **Document scan (29/11):** pages straight is built (tap to turn, orientation kept, landscape pages; `scan-pages.spec.ts`).
+  Open, Pem's choice first: which reader gives the text of a scan (TODO §2), then the scan as an entry on the day's
+  page with the PDF kept in the Vault (TODO §3). « Article ft 2026 2811 » (live, Vault root) is the trial piece.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
   `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db

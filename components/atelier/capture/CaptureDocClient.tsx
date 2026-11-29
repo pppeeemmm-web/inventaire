@@ -6,10 +6,34 @@ import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { submitDocScanCapture } from '@/app/atelier/capture/actions'
-import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { takePendingCaptureFiles } from '@/lib/pending-capture-files'
 
-type Shot = { id: string; file: File; preview: string }
+type Shot = { id: string; file: File; preview: string; /** Quarter turns to the right asked by a tap on the page. */ turns: number }
+
+/**
+ * One page as it is sent: decoded the way the thumbnail shows it (an `<img>` applies the photo's own orientation
+ * on every iPhone), turned by the quarter turns asked, long side 1600 px (enough to read a document), JPEG.
+ */
+async function prepareScanPage(shot: Shot): Promise<File> {
+  const img = new Image()
+  img.src = shot.preview
+  await img.decode()
+  const turns = ((shot.turns % 4) + 4) % 4
+  const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight))
+  const w = Math.max(1, Math.round(img.naturalWidth * scale))
+  const h = Math.max(1, Math.round(img.naturalHeight * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = turns % 2 ? h : w
+  canvas.height = turns % 2 ? w : h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('canvas')
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate((turns * Math.PI) / 2)
+  ctx.drawImage(img, -w / 2, -h / 2, w, h)
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+  if (!blob) throw new Error('encode')
+  return new File([blob], `${shot.id}.jpg`, { type: 'image/jpeg' })
+}
 
 export function CaptureDocClient() {
   const { t } = useI18n()
@@ -22,7 +46,7 @@ export function CaptureDocClient() {
     const added: Shot[] = []
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue
-      added.push({ id: crypto.randomUUID(), file: f, preview: URL.createObjectURL(f) })
+      added.push({ id: crypto.randomUUID(), file: f, preview: URL.createObjectURL(f), turns: 0 })
     }
     if (added.length) setShots((prev) => [...prev, ...added].slice(0, 24))
   }, [])
@@ -38,6 +62,8 @@ export function CaptureDocClient() {
   useEffect(() => {
     addFiles(takePendingCaptureFiles())
   }, [addFiles])
+
+  const turnShot = (id: string) => setShots((prev) => prev.map((s) => (s.id === id ? { ...s, turns: (s.turns + 1) % 4 } : s)))
 
   const removeShot = (id: string) => {
     setShots((prev) => {
@@ -55,11 +81,23 @@ export function CaptureDocClient() {
     startBusy(async () => {
       const fd = new FormData()
       fd.set('title', title)
-      // Shrink each page on the phone (1600 px is enough to read a document), then stay under Vercel's 4.5 MB
-      // request limit: too many pages at once → say so instead of a blank error 413 (TODO §0, 2026-11-18).
+      // Each page is shrunk and turned on the phone, exactly as its thumbnail shows it, then stay under Vercel's
+      // 4.5 MB request limit: too many pages at once → say so instead of a blank error 413 (TODO §0, 2026-11-18).
       let total = 0
       for (const s of shots) {
-        const small = await downscaleImageFileForMobileIfNeeded(s.file, true, 1600).catch(() => s.file)
+        // A page the phone cannot redraw goes as it is, unless a turn was asked: then it is refused, not sent sideways.
+        let small: File
+        try {
+          small = await prepareScanPage(s)
+        // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: a turned page is refused with a toast, an unturned one goes as taken (the server still applies the photo's orientation)
+        } catch (e) {
+          if (s.turns % 4) {
+            toast.error(t('capture_doc_err_turn'))
+            return
+          }
+          console.warn('[capture doc] page sent as taken', e)
+          small = s.file
+        }
         total += small.size
         fd.append('files', small)
       }
@@ -133,13 +171,25 @@ export function CaptureDocClient() {
       </label>
 
       {shots.length > 0 ? (
-        <div className="t-eyebrow" style={{ marginBottom: 8 }}>{t('capture_doc_shots_heading')}</div>
+        <>
+          <div className="t-eyebrow" style={{ marginBottom: 4 }}>{t('capture_doc_shots_heading')}</div>
+          <p className="t-mono-sm" style={{ fontSize: 12, color: 'var(--tx2)', margin: '0 0 8px' }}>{t('capture_doc_turn_hint')}</p>
+        </>
       ) : null}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-        {shots.map((s) => (
-          <div key={s.id} style={{ position: 'relative', width: 72, height: 72 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.preview} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 4 }} />
+        {shots.map((s, i) => (
+          <div key={s.id} style={{ position: 'relative', width: 104, height: 104 }}>
+            <button
+              type="button"
+              onClick={() => turnShot(s.id)}
+              aria-label={t('capture_doc_turn_aria').replace('{n}', String(i + 1))}
+              data-testid="capture-doc-page"
+              data-turns={s.turns}
+              style={{ width: 104, height: 104, padding: 0, border: '1px solid var(--bd)', borderRadius: 4, background: 'var(--bg0)', overflow: 'hidden', cursor: 'pointer' }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.preview} alt="" style={{ width: 104, height: 104, objectFit: 'contain', transform: `rotate(${s.turns * 90}deg)`, transition: 'transform .15s' }} />
+            </button>
             <button
               type="button"
               aria-label={t('delete')}

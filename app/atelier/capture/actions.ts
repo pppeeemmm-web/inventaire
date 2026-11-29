@@ -55,7 +55,10 @@ async function vaultR2Upload(
   })
 }
 
-async function buildScanPdf(jpegPages: Buffer[]): Promise<Buffer> {
+type ScanPage = { jpeg: Buffer; landscape: boolean }
+
+/** One A4 page per picture; a picture wider than tall gets a landscape page, so its text is never laid on its side. */
+async function buildScanPdf(pages: ScanPage[]): Promise<Buffer> {
   const PDFDocument = (await import('pdfkit')).default
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 36, autoFirstPage: false })
@@ -63,9 +66,9 @@ async function buildScanPdf(jpegPages: Buffer[]): Promise<Buffer> {
     doc.on('data', (c: Buffer) => chunks.push(c))
     doc.on('end', () => resolve(Buffer.concat(chunks)))
     doc.on('error', reject)
-    for (const pageBuf of jpegPages) {
-      doc.addPage()
-      doc.image(pageBuf, 36, 36, { fit: [523, 770], align: 'center', valign: 'center' })
+    for (const page of pages) {
+      doc.addPage({ size: 'A4', margin: 36, layout: page.landscape ? 'landscape' : 'portrait' })
+      doc.image(page.jpeg, 36, 36, { fit: page.landscape ? [770, 523] : [523, 770], align: 'center', valign: 'center' })
     }
     doc.end()
   })
@@ -80,13 +83,16 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
   if (files.length === 0) return { error: 'empty' }
   if (files.length > MAX_SHOTS) return { error: 'too_many' }
 
-  const jpegPages: Buffer[] = []
+  const jpegPages: ScanPage[] = []
   for (const file of files.slice(0, MAX_SHOTS)) {
     if (file.size > MAX_BYTES) return { error: 'file_too_large' }
     const buf = Buffer.from(await file.arrayBuffer())
     const validated = await validateWorkImageBuffer(buf)
     if ('error' in validated) return { error: validated.error }
-    jpegPages.push(await sharp(buf).jpeg({ quality: 88 }).toBuffer())
+    // `.rotate()` with no angle applies the photo's own orientation (EXIF) before it is dropped: without it a
+    // picture taken with the phone upright came out on its side.
+    const { data, info } = await sharp(buf).rotate().jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true })
+    jpegPages.push({ jpeg: data, landscape: info.width > info.height })
   }
 
   let pdfBuf: Buffer

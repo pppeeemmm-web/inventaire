@@ -6,6 +6,12 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.1.126 (2026-11-29) — document scan: pages straight.
+  wn_scan_pages_straight_t: { fr: 'Scan de document : des pages droites', en: 'Document scan: straight pages' },
+  wn_scan_pages_straight_d: {
+    fr: 'Chaque page part comme sa vignette la montre : touchez une page pour la tourner d’un quart de tour. Une photo plus large que haute reçoit une page en paysage dans le PDF, son texte n’est plus couché.',
+    en: 'Each page is sent as its thumbnail shows it: tap a page to turn it a quarter turn. A picture wider than tall gets a landscape page in the PDF, its text no longer lies on its side.',
+  },
   // 3.1.126 (2026-11-29) — phone capture box (DoubleTapCapture.md).
   wn_capture_fork_box_t: { fr: 'Téléphone : toucher deux fois pour capturer', en: 'Phone: double tap to capture' },
   wn_capture_fork_box_d: {
