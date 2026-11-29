@@ -17,6 +17,7 @@ import { systemMessages } from './system.messages'
 import { workFormMessages } from './work-form.messages'
 import { exhibitionsUiMessages } from './exhibitions-ui.messages'
 import { fiscalUiMessages } from './fiscal-ui.messages'
+import { fiscalReceiptsMessages } from './fiscal-receipts.messages'
 import { salesUiMessages } from './sales-ui.messages'
 import { inventoryUiMessages } from './inventory-ui.messages'
 import { vaultUiMessages } from './vault-ui.messages'
@@ -113,6 +114,7 @@ export const featureMessages = {
   ...systemMessages,
   ...exhibitionsUiMessages,
   ...fiscalUiMessages,
+  ...fiscalReceiptsMessages,
   ...salesUiMessages,
   ...inventoryUiMessages,
   ...vaultUiMessages,

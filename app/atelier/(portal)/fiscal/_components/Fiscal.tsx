@@ -19,6 +19,7 @@ import { fetchSalesIncome } from '@/lib/sales/income'
 import { FiscalSales } from './FiscalSales'
 import { MoneyApart } from './MoneyApart'
 import { FiscalByYear } from './FiscalByYear'
+import { ReceiptsBook } from './ReceiptsBook'
 import { fetchExpenseWorkLinks, setExpenseWorkLinks, type ExpenseWorkLink } from '@/app/atelier/(portal)/fiscal/cost-actions'
 import { ExpenseFiles } from '@/components/atelier/supplies/ExpenseFiles'
 import { SUPPLY_ORDERS_SQL_LIVE } from '@/lib/supply-orders'
@@ -142,7 +143,7 @@ export function Fiscal({ oeuvres, contacts = [], statusLabelMap = {}, cM = {}, t
     }
   }
   const [loading,  setLoading]  = useState(true)
-  const [section,  setSection]  = useState<'dashboard' | 'by_year' | 'sales' | 'expenses' | 'framework'>('dashboard')
+  const [section,  setSection]  = useState<'dashboard' | 'by_year' | 'sales' | 'receipts' | 'expenses' | 'framework'>('dashboard')
   const [editing,  setEditing]  = useState<Expense | 'new' | null>(null)
 
   useEffect(() => {
@@ -329,6 +330,7 @@ export function Fiscal({ oeuvres, contacts = [], statusLabelMap = {}, cM = {}, t
           {navBtn('dashboard', t('dashboard'))}
           {navBtn('by_year', t('fiscal_by_year_tab'))}
           {navBtn('sales', t('fiscal_sales_tab'))}
+          {navBtn('receipts', t('rb_tab'))}
           {navBtn('expenses', `${t('expenses')} (${expenses.length})`)}
           {navBtn('framework', t('framework'))}
         </div>
@@ -338,12 +340,12 @@ export function Fiscal({ oeuvres, contacts = [], statusLabelMap = {}, cM = {}, t
             style={{ ...FIS, width: 'auto', padding: '4px 8px', fontSize: 10, ...(narrow ? { width: '100%', minHeight: 44, fontSize: 16 } : null) }}>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
-          {/* Regime selector */}
-          <select value={regime} onChange={(e) => setRegime(e.target.value as 'micro' | 'reel')}
+          {/* Regime selector (the receipts book does not depend on it) */}
+          {section !== 'receipts' && <select value={regime} onChange={(e) => setRegime(e.target.value as 'micro' | 'reel')}
             style={{ ...FIS, width: 'auto', padding: '4px 8px', fontSize: 10, ...(narrow ? { width: '100%', minHeight: 44, fontSize: 16 } : null) }}>
             <option value="micro">Micro-BNC</option>
             <option value="reel">{t('fiscal_regime_reel')}</option>
-          </select>
+          </select>}
         </div>
       </div>
 
@@ -509,6 +511,8 @@ export function Fiscal({ oeuvres, contacts = [], statusLabelMap = {}, cM = {}, t
       {/* ── Tax framework reference ── */}
       {section === 'by_year' && <FiscalByYear fmtEur={fmtEur} />}
       {section === 'sales' && <FiscalSales oeuvres={oeuvres} statusLabelMap={statusLabelMap} cM={cM} tM={tM} />}
+
+      {section === 'receipts' && <ReceiptsBook year={year} />}
 
       {section === 'framework' && (
         <div style={{ flex: 1, overflow: 'auto', padding: narrow ? '16px' : '28px 32px', maxWidth: 760 }}>

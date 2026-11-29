@@ -24,6 +24,10 @@ export async function generateTablePdf(input: {
   rows: string[][]
   fileStem: string
   lang: Lang
+  /** Relative column widths (default: equal). Receipts book (Fiscal) only. */
+  widths?: number[]
+  /** One line per cell, cut with « … » instead of wrapping over the next row. */
+  oneLine?: boolean
 }): Promise<TablePdfResult> {
   const session = await createClient()
   const {
@@ -59,7 +63,10 @@ export async function generateTablePdf(input: {
 
     const m = doc.page.margins
     const pageW = doc.page.width - m.left - m.right
-    const colW = pageW / Math.max(headers.length, 1)
+    const weights = headers.map((_, i) => Math.max(0.1, Number(input.widths?.[i] ?? 1) || 1))
+    const weightSum = weights.reduce((s, w) => s + w, 0)
+    const colWs = weights.map((w) => (pageW * w) / weightSum)
+    const cellOpts = (w: number) => (input.oneLine ? { width: w - 4, ellipsis: true, lineBreak: false, height: 10 } : { width: w - 4, ellipsis: true })
     const rowH = 14
     const headerH = 18
     let y = m.top
@@ -69,10 +76,10 @@ export async function generateTablePdf(input: {
       doc.fillOpacity(1).fillColor('#000000')
       doc.font('Helvetica-Bold').fontSize(8)
       let x = left0
-      for (const h of headers) {
-        doc.text(h, x + 2, y + 3, { width: colW - 4, ellipsis: true })
-        x += colW
-      }
+      headers.forEach((h, i) => {
+        doc.text(h, x + 2, y + 3, cellOpts(colWs[i]))
+        x += colWs[i]
+      })
       doc.moveTo(left0, y + headerH).lineTo(left0 + pageW, y + headerH).strokeColor('#cccccc').lineWidth(0.5).stroke()
       y += headerH
     }
@@ -92,10 +99,10 @@ export async function generateTablePdf(input: {
         doc.font('Helvetica').fontSize(7)
       }
       let x = left0
-      for (const cell of row) {
-        doc.fillColor('#222222').text(cell, x + 2, y + 2, { width: colW - 4, ellipsis: true })
-        x += colW
-      }
+      row.forEach((cell, i) => {
+        doc.fillColor('#222222').text(cell, x + 2, y + 2, cellOpts(colWs[i]))
+        x += colWs[i]
+      })
       y += rowH
     }
 
