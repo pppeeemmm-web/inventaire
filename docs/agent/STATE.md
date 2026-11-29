@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk — three server doors, phone capture box, document scan read on the PC and shown in the Journal stream).
+Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs, scan reader Tesseract, review of TODO / rules / architecture).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -106,6 +106,12 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
   → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
   Pem's word (29/11, `research:file --all`); from now on, the push that carries a note files it.
+- **Inputs review with Pem, end of 29/11 (live `54a4caf`):** every input lands where it is used →
+  [`InputsChecklist.md`](../design/2026-11-29/InputsChecklist.md). Live today: Tesseract scan reader, share → today's page,
+  search by words (notes, voice, scans), team inputs (accept / refuse / park, both SQL files live), placing a note on a
+  day only (month / year refused), Bureau IA scans + Tesseract. Pem's checks once: TODO §6. In flight: the shared
+  pieces (one `#`/`@` field + one link display + one work thumbnail with preview everywhere, enforced by a check) in
+  the voice-photo side session. Test entries 80–81, 83–93 wait for Pem's final list + SQL to delete (82 deleted).
 - **Inputs review with Pem (29/11, live in `eedc5bd`):** share sheet → today's Journal page at once (admin;
   `landShareInboxOnJournal`; the Réception partage form keeps the choices; unlanded shares kept 30 days); links for
   web addresses / e-mails / phone numbers on Journal cards + scroll to the new note; voice under 1 KB refused,
