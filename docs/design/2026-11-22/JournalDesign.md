@@ -207,3 +207,21 @@ SQL `supabase/sql/journal_step_b2.sql` (proven on the throwaway copy 2026-11-23,
 - A photo's text is a Journal entry (`journal_entry.photo_id`, door `inspiration_photo_set_text`): first text = the entry, later text = a correction; its `#` / `@` are real links. **Removing a photo that has text hides it with its entry; an admin can bring it back** (Pem: « Correct »). A photo with no text is deleted as before.
 - The photo's own data in `inspiration_photo.meta` (team read); **the place (GPS) is kept, admin only**, in `inspiration_photo_place` (Pem: « Keep it »). Never on the public site or in the archive export.
 - Re-suggest corrected entries: nothing to do — checked live, the 3 corrected entries were proposed again after their correction.
+
+## 10. Load time on the live site (measured 2026-11-29, MasterPlan §5 item 5)
+
+Live build `2b9c6eb`, Pem's Chrome on the Windows PC, signed in as admin, read only. Each page loaded in a same-origin
+frame (desk 1400 px, phone 390 px), one warm-up load dropped, then five loads; **median** of the time from the request
+to the first day shown, and the bytes transferred by the page (warm cache: most scripts come from the cache).
+
+| Face | Stream (now the default) | Old day screen (`?stream=0`) |
+|---|---|---|
+| Desk `/atelier/journal` — first day shown | **1.54 s** (1.51–1.80), first entry at the same moment · 42 kB | **2.34 s** (2.15–2.40), the list of days · 63 kB |
+| Phone `/hub` at 390 px — first day shown | **0.92 s** (0.83–1.09), first entry at the same moment · 128 kB | **0.48 s** (0.44–1.58), the today frame · 34 kB |
+
+Markers: stream = the first day divider `js-divider-*` (and `js-entry-*`); old desk = the first row of the day list
+`journal-session-row-*`; old phone = the `hub-today-entries` block. Reading: on the desk the stream shows days 0.8 s
+sooner with a third less sent. On the phone the old frame paints its today block sooner, but that block is the frame of
+one day (filled after), while the stream's first paint already carries today and yesterday's cards — the numbers are not
+the same thing and the old phone figure flatters it. Earlier, rougher figures (23/11, `d213e0d`): desk 2.5–2.7 s vs
+4.1–4.7 s, phone 1.0 s vs 1.3 s. The cookie was left on the stream after the old-screen loads.
