@@ -8,7 +8,9 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
-- **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md).
+- **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
+- Team inputs (a team member's input held for Pem: accept / refuse / park, count on the Overview): built in its side session, SQL live, code not landed (design TeamInputs.md in its worktree until landed).
+- Inputs review, open: scenario 9 (correct / move) with Pem; a document scan in French; whether PEM shows in the iPhone's own share sheet (the Aide and the Réception partage page say it does not).
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -46,19 +48,19 @@ Checks
 - [ ] **Supabase Auth → Redirect URLs, tidy (your dashboard):** delete `https://inventaire-dusky.vercel.app/auth/callback` and `http://localhost:3000` (each covered by its `/**` line); `http://192.168.1.9:3000/` → `/**` if Google login on the phone over home Wi-Fi is used. Keep `https://www.thepemworkshop.com/auth/…` and `https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`.
 - [ ] **Four database rules, each its own SQL file and your OK** → [WHERE_WE_STOPPED](./WHERE_WE_STOPPED.md): TRUNCATE is granted to `authenticated` on 71 tables and to `anon` on 5 — revoke; `inquiry` still accepts a direct insert from a browser — close it, the door `sendEnquiry` then writes with the service role; a Production column with tasks is refused by the door only, the foreign key still cascades — make it refuse; an expense and its work links are saved in two steps — one function, one transaction.
 - [ ] **Triple tap → the review sheet:** on your iPhone it opens Apple's « Loupe » (Réglages › Accessibilité › Toucher › Toucher le dos › Toucher trois fois). A Shortcut on `https://www.thepemworkshop.com/hub?review=1` opens the sheet on the hub's home, never on the screen you were on; the floating ⚑ opens it over the current screen. You are checking whether ⚑ is enough; if not, three taps on the glass open it over the current screen (to build).
-- [ ] **Scan to text, one real try:** one scan from the iPhone, a pass of the PC agent (« Lancer sur ce PC »), the card on the day's page with its text, « Mettre dans le Journal », and the entry linked to an idea.
+- [ ] **Scan to text, the end of the real try:** « Mettre dans le Journal » on the Ganesh scan, and the entry linked to an idea.
 - [ ] **Research notes in the Hub, your steps:** link each note to its idea in the Vault (folder « Recherche »); look once at the pointer preview on the desk.
 - [ ] **Stream colours, step 2 (SQL, your OK):** colours that are set by hand, suggested by the PC and confirmed by you, kept in one small table of marks; the count « à confirmer »; a team member's choice waits for you → `docs/design/2026-11-29/StreamColours.md` §4. Until then written notes, voice notes and scans have no colour.
 - [ ] **Stale tests:** three tests of `tests/hub-today-days.spec.ts` look for the old day header on `/hub` (`hub-today-date`) and fail on the copy with and without the stream colours.
-- [ ] **Research notes, what is left:** search inside their text (with scans and voice); a note's closing questions sent to the ⚑; the line stays on the day the note was written when the note changes.
+- [ ] **Research notes, what is left:** search inside their text (scans and voice notes are found by words); a note's closing questions sent to the ⚑; the line stays on the day the note was written when the note changes.
 - [ ] **Reverse pricing inputs:** the cost items to count, the running-cost share rule (per work, per m², per hour?), the charges rate → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
 - [ ] **« c. » for every date** (works, people, moments, journal, constats, stock, papers): one « c. » mark beside each precision, a `decade` precision (« années 1990 »), one formatter, one input piece, the Overview count « n dates c. à préciser » and its list — answered, ready to build (its own batch, SQL OK first) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §3, §6.
 - [ ] **Provenance box** (after « c. »; rules answered: a step alone sets owner / holder, no order; « noté le » beside the true date; a past gift → public): a work’s past steps as moments (`@` people, « c. » dates); first case #2410–#2412 (Maroselli) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §4, [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
-- [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed for every job (done for `scan`; `card`, `equipment`, `describe` still name `gemma3:4b`); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
-- [ ] **Document scan, what is left:** a page lying on its side is refused by the reader (« non lue ») — a turn of the stored page on the desk, then read again; the shaped text keeps real paragraphs only when the reader gives them (page 1 of the trial came as loose lines, joined by rule); a display quote was left out; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
+- [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed (`card`, `equipment`, `describe` still name `gemma3:4b`; a scan is read by Tesseract); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
+- [ ] **Document scan, what is left:** the end of a page that curves away comes out garbled; a misread letter is scored but not marked on the card; the heading is lost when printed over a picture; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
 - [ ] **`@name` with no match:** kept as text and queued; the PC agent looks it up (handle, website) and proposes a card in « Cartes lues »; Pem accepts → the real `@` link → [NameLookup](./design/2026-11-28/NameLookup.md) (answers in, build = its own batch).
 - [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
 
@@ -147,12 +149,10 @@ On hold
 - [ ] Search after the old « Commentaires » field: run `npm run embed:worker` on the PC once (search now reads note lines).
 - [ ] Speed on the live site as admin: Inventory full catalogue (baseline 22–27 s), 3 work cards + Overview (5.5–10 s), Audit / Logistics first open, a day on the phone.
 - [ ] « Partager » an order paper on the iPhone (share sheet).
-- [ ] Your first real « #équipe » voice note recorded with the microphone.
 - [ ] Constellation: the arrow on the first real « painted on / derived from / answers » link, and undoing a real link delete.
 - [ ] Slideshow: full screen + swipe on an iPhone.
 - [ ] Physical printing: one real labels sheet (L7163 image + QR, L7651 QR) with a QR scanned, and a 300 dpi print.
 - [ ] Live site: an old service worker (`sw.js`) never blocks pages.
-- [ ] The capture box on the iPhone: a double tap on an empty part of the screen opens it; 🎙️ starts recording at once; 📄 shows photo · photothèque · fichier; the « Toucher le dos » shortcut, left as it is, opens the box and not the writing card.
 - [ ] A business card captured on the phone end to end: Bureau IA badge → « Lancer sur ce PC » → « Cartes lues » → Save.
 
 ## Rules (not tasks)

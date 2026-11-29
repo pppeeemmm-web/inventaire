@@ -8,6 +8,11 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_kaizen_app_first_t: { fr: '⚑ : coller une capture sur le téléphone, et le nombre de remarques ouvertes', en: '⚑: paste a screenshot on the phone, and the number of open reports' },
+  wn_kaizen_app_first_d: {
+    fr: 'Sur le téléphone, copiez une capture puis appui long dans le texte › Coller. Kaizen s’ouvre sur « App », et le nombre à côté de « Opérations & Stratégie » est celui des remarques App pas encore vérifiées, sur le téléphone comme au bureau. Le titre du jour montre aussi la date (« Aujourd’hui · 29/11 »).',
+    en: 'On the phone, copy a screenshot then long-press in the text › Paste. Kaizen opens on « App », and the number beside « Opérations & Stratégie » is the open App reports not yet verified, on phone and desk. The day heading also shows the date (« Today · 29/11 »).',
+  },
   wn_scans_by_words_t: { fr: 'Retrouver un document scanné par ses mots', en: 'Find a scanned document by its words' },
   wn_scans_by_words_d: {
     fr: 'Dans la recherche ☰ et ⌘K : un scan par son nom ou par le texte que le PC a lu ; un toucher ouvre son jour. Sur le téléphone, une note de recherche ou un scan montre ses boutons au-dessus du texte, et la page de lecture a « Retour ».',
@@ -15,8 +20,8 @@ export const whatsNewItemMessages = defineMessages({
   },
   wn_notes_by_words_t: { fr: 'Retrouver une note ou un vocal par ses mots', en: 'Find a note or a voice note by its words' },
   wn_notes_by_words_d: {
-    fr: 'Dans la recherche du menu ☰ (et ⌘K au bureau) : les notes écrites et les vocaux dont le texte contient vos mots, les plus récents d’abord ; un toucher ouvre le jour. Marche même PC éteint. Et après avoir retiré une photo, « Remettre » l’annule pendant 8 secondes.',
-    en: 'In the ☰ menu search (and ⌘K on the desk): written notes and voice notes whose text holds your words, newest first; a tap opens the day. Works with the PC off. And after removing a photo, « Remettre » undoes it for 8 seconds.',
+    fr: 'Dans la recherche du menu ☰ (et ⌘K au bureau) : les notes écrites et les vocaux dont le texte contient vos mots, les plus récents d’abord ; un toucher ouvre le jour. Marche même PC éteint. Pour un admin : après avoir retiré une photo, « Remettre » l’annule pendant 8 secondes.',
+    en: 'In the ☰ menu search (and ⌘K on the desk): written notes and voice notes whose text holds your words, newest first; a tap opens the day. Works with the PC off. For an admin: after removing a photo, « Remettre » undoes it for 8 seconds.',
   },
   wn_journal_auto_links_t: { fr: 'Les adresses web, e-mails et numéros de téléphone deviennent des liens', en: 'Web addresses, e-mails and phone numbers become links' },
   wn_journal_auto_links_d: {

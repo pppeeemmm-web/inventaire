@@ -271,7 +271,7 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
   if (authErr || !supabase) return []
   const q = String(query ?? '').replace(/\*/g, ' ').trim().slice(0, 80)
   if (q.length < 2) return []
-  const pattern = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`
+  const pattern = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
   const { data: matched, error } = await supabase
     .from('journal_entry')
     .select('id, corrects_id')
@@ -316,14 +316,14 @@ export async function searchScanText(query: string): Promise<ScanTextHit[]> {
   if (authErr || !supabase) return []
   const q = String(query ?? '').replace(/\*/g, ' ').trim().slice(0, 80)
   if (q.length < 2) return []
-  const pattern = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`
+  const pattern = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
   const svc = createServiceClient() as unknown as { from: (t: string) => any }
   try {
     // Candidates: by name (own rights), by the PC's text (any reading; the latest one is checked below).
     const [byName, byMarkdown, byText] = await Promise.all([
       supabase.from('document').select('id').eq('kind', 'scan').ilike('name', pattern).limit(20),
-      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>markdown', pattern).limit(40),
-      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>text', pattern).limit(40),
+      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>markdown', pattern).order('done_at', { ascending: false }).limit(40),
+      svc.from('ai_job').select('target_id').eq('kind', 'scan').eq('status', 'done').ilike('result->>text', pattern).order('done_at', { ascending: false }).limit(40),
     ])
     const firstErr = byName.error ?? byMarkdown.error ?? byText.error
     if (firstErr) throw firstErr

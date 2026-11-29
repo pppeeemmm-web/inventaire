@@ -41,7 +41,8 @@ export async function getPhoneMenuData(): Promise<PhoneMenuData | { error: strin
     works: works.count ?? 0,
     ideas: ideas.count ?? 0,
     ripe: ripe.count ?? 0,
-    kaizenOps: 'error' in kaizen ? 0 : kaizen.ops,
+    // Open ⚑ App reports, the same number as the desk menu (171c41e) — one meaning on phone and desk.
+    kaizenOps: 'error' in kaizen ? 0 : kaizen.appOpen,
     isAdmin: isAdmin === true,
     name: who.fullName || who.displayName,
   }

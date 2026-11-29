@@ -2,6 +2,15 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Inputs review with Pem, end to end (Pem: « review what works inputs-wise … from beginning to the end »)
+- Checklist, one line per input: `docs/design/2026-11-29/InputsChecklist.md`. Seen working by Pem on the phone: written note with web / mail / phone links, the ring and scroll to the new note, voice notes, inspiration photo, the capture box (📷 after a full reopen), share from Photos.
+- Document scan read by Tesseract on the PC (turns the page, every column, never invents; `4370cbf`) → `ScanReader.md`; the Ganesh scan read for real (job 18). Was TODO §2 « Scan to text, one real try » (all but « Mettre dans le Journal ») and §3 « a page lying on its side is refused ».
+- Share → today's page at once (`3da86d9`, review fixes `eedc5bd`); one shared photo no longer jumps to « new work » (`35cb8ea`).
+- Voice: a recording with no sound refused; `#equipe` without the accent (`1c0c2fb`). Was TODO §6 « your first real #équipe voice note » (recorded 29/11).
+- Search by words: notes and voice notes (`cee77ac`), scans by name or text (`6281802`); « Remettre » 8 s after a photo removal; links on voice subjects and the desk « Création » card.
+- « Oui, supprimer » to the far right of every Journal delete confirmation (`9aaa5bb`); research note / scan buttons above the text, date on the phone heading, « Retour » (`af96298`); ⚑: paste on the phone, Kaizen opens on App, open App count beside « Opérations & Stratégie » (`171c41e`).
+- Was TODO §6 « The capture box on the iPhone »: double tap and Back Tap open the box (Pem 29/11).
+
 ## 2026-11-29 — Stream colours with filter, step 1 (Pem: « Colour + filter », « Yeah, we do it », « Yes, step 1 »)
 - Scenario and mockup checked by Pem: `docs/design/2026-11-29/StreamColours.md`. A stream is a label on an item of the day's page, worked out from its kind when the page is drawn (`lib/journal/streams.ts`): nothing stored, no SQL, no write.
 - Day's page, phone and desk (`JournalStream`): each item has a coloured edge (`StreamEdge`); three switches « Création · Affaires · Opérations » above the days hide or show a stream; an item with no stream (written note, voice note, scan) has a dotted edge and is always shown; a day left with nothing says so; the choice is kept on the device (`localStorage`).
