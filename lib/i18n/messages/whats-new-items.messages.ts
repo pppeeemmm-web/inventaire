@@ -8,6 +8,12 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  wn_one_link_box_t: { fr: '# et @ partout où l’on écrit, et chaque vignette d’œuvre s’agrandit', en: '# and @ wherever you type, and every work thumbnail enlarges' },
+  wn_one_link_box_d: {
+    fr: 'Partout où l’on écrit dans le Journal (et l’« Essai » du Laboratoire), # propose une œuvre ou une idée et @ une personne ; le choix devient un vrai lien, affiché de la même façon sur toutes les cartes. Chaque vignette d’œuvre (Journal, recherche ☰, Diffusion, Tri) montre l’œuvre en grand au survol, ou d’un appui long sur le téléphone.',
+    en: 'Wherever you type in the Journal (and the Laboratory « Trial »), # offers a work or an idea and @ a person; the choice becomes a real link, shown the same way on every card. Every work thumbnail (Journal, ☰ search, Broadcast, Triage) shows the work large on hover, or with a long press on the phone.',
+  },
   wn_move_to_day_t: { fr: 'Placer une note sur un autre jour : on choisit le jour, le Journal y va', en: 'Placing a note on another day: you pick the day, the Journal goes there' },
   wn_move_to_day_d: {
     fr: '« Placer sur un autre jour » demande un jour (le champ est vide, plus de mois ni d’année) ; le Journal s’ouvre sur ce jour, entoure la note, et le message reste jusqu’à « OK ». Après un saut dans le passé, remonter recharge les jours plus récents.',

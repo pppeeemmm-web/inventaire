@@ -106,7 +106,7 @@
 // '3.1.125' (2026-11-29): a Production column that still holds tasks is not deleted (three browser writers moved behind server doors).
 // '3.1.126' (2026-11-29): phone capture box — double tap or ?capture=1, three forks (note · voix · document); scan pages straight (tap to turn, landscape pages).
 // '3.1.127' (2026-11-29): a document scan is an input — on the day's page, read on the PC, its text into the Journal; the capture box offers the inspiration photo.
-export const WHATS_NEW_RELEASE = '3.1.135'
+export const WHATS_NEW_RELEASE = '3.1.136'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -132,6 +132,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'one_link_box', day: '2026-11-29', spot: 'journal' },
   { id: 'move_to_day', day: '2026-11-29', spot: 'journal' },
   { id: 'team_inputs_wait', day: '2026-11-29', spot: 'journal' },
   { id: 'team_inputs_decide', day: '2026-11-29', spot: 'journal', admin: true },

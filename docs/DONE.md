@@ -10,6 +10,7 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 - Search by words: notes and voice notes (`cee77ac`), scans by name or text (`6281802`); « Remettre » 8 s after a photo removal; links on voice subjects and the desk « Création » card.
 - « Oui, supprimer » to the far right of every Journal delete confirmation (`9aaa5bb`); research note / scan buttons above the text, date on the phone heading, « Retour » (`af96298`); ⚑: paste on the phone, Kaizen opens on App, open App count beside « Opérations & Stratégie » (`171c41e`).
 - Was TODO §6 « The capture box on the iPhone »: double tap and Back Tap open the box (Pem 29/11).
+- One shared `#` / `@` text box and link display across the Journal, every work thumbnail opens its preview, enforced by `principles:check` (`8f0c960`); the Laboratoire « Essai » box, Broadcast and Triage thumbnails, ☰ search duplicate-day rows (`73b6566`). Proved on the copy (`ef980f0`). Pem: « it should be the case everywhere … automatically ».
 
 ## 2026-11-29 — Stream colours with filter, step 1 (Pem: « Colour + filter », « Yeah, we do it », « Yes, step 1 »)
 - Scenario and mockup checked by Pem: `docs/design/2026-11-29/StreamColours.md`. A stream is a label on an item of the day's page, worked out from its kind when the page is drawn (`lib/journal/streams.ts`): nothing stored, no SQL, no write.
