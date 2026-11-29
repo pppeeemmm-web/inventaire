@@ -13,8 +13,8 @@ import {
   type ReceiptLine, type ReceiptMonth, type ReceiptOrder, type ReceiptPaymentRow,
 } from '@/lib/fiscal/receipts-book'
 
-
-const MAX_ROWS = 5000
+// PostgREST cuts a read at max_rows (1000) without an error: at the cap, say « too many » rather than a short total.
+const MAX_ROWS = 1000
 
 export type ReceiptsBookResult =
   | { ok: true; year: number; lines: ReceiptLine[]; offset: number; count: number; months: ReceiptMonth[]; total: number }
