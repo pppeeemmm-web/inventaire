@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
-import { createClient } from '@/lib/supabase/client'
+import { sendEnquiry } from '@/app/enquiry/actions'
+import { ENQUIRY_MAX } from '@/lib/enquiry-limits'
 import { instagramProfile } from '@/lib/public-instagram'
 import {
   ENQUIRY_CATEGORIES_SQL_LIVE,
@@ -53,7 +54,6 @@ export default function EnquiryClient({
     landingChromeTextShadowNow(new Date(), { tuning: shadowTuning }),
   )
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const sb = createClient()
 
   useEffect(() => {
     trackPublicView('/enquiry')
@@ -97,26 +97,30 @@ export default function EnquiryClient({
     e.preventDefault()
     if (!form.name || !form.email || !form.message) return
     setLoading(true)
-    const oeuvreId = oeuvreParam && /^\d+$/.test(oeuvreParam) ? Number(oeuvreParam) : null
-    const workOrderId = orderParam && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderParam) ? orderParam : null
     // Buy / commission / show / press: real categories once supabase/sql/enquiry_categories.sql runs;
     // before that, `general` + « Motif : … » first line (lib/enquiry-categories.ts).
     const asGeneral = isProspectReason(category) && !ENQUIRY_CATEGORIES_SQL_LIVE
     const message = asGeneral
       ? `${t('enquiry_reason_message_prefix').replace('{reason}', t(PROSPECT_REASON_KEYS[category]))}\n\n${form.message}`
       : form.message
-    const row: Record<string, unknown> = {
-      name: form.name,
-      email: form.email,
-      message,
-      category: asGeneral ? 'general' : category,
-      status: 'open',
+    // The door checks lengths, the email, the category and both ids (app/enquiry/actions.ts).
+    let ok = false
+    try {
+      const res = await sendEnquiry({
+        name: form.name,
+        email: form.email,
+        message,
+        category: asGeneral ? 'general' : category,
+        oeuvreId: oeuvreParam,
+        orderId: orderParam,
+      })
+      ok = 'ok' in res
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- public page: no Atelier toast; the door logs its own refusals, the form stays open for a retry
+    } catch (e) {
+      console.error('[enquiry] not sent', e)
     }
-    if (oeuvreId != null) row.oeuvre_id = oeuvreId
-    if (workOrderId) row.work_order_id = workOrderId
-    const { error } = await sb.from('inquiry').insert([row])
     setLoading(false)
-    if (!error) setSent(true)
+    if (ok) setSent(true)
   }
 
   return (
@@ -301,17 +305,17 @@ export default function EnquiryClient({
                 <input
                   placeholder={t('pub_name').toUpperCase()}
                   value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
-                  required
+                  required maxLength={ENQUIRY_MAX.name}
                 />
                 <input
                   type="email" placeholder={t('pub_email').toUpperCase()}
                   value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
-                  required
+                  required maxLength={ENQUIRY_MAX.email}
                 />
                 <textarea
                   placeholder={t('pub_message').toUpperCase()}
                   value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
-                  required
+                  required maxLength={ENQUIRY_MAX.message}
                 />
                 <button type="submit" className="btn-submit" disabled={loading}>
                   {loading ? t('pub_sending').toUpperCase() : t('pub_send').toUpperCase()}

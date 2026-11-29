@@ -30,6 +30,11 @@ const OTHER_KEYS: Record<string, DictKey> = {
   other: 'enquiry_category_other',
 }
 
+/** A category the enquiry form may send (the door `sendEnquiry` refuses any other). */
+export function isEnquiryCategory(v: string): boolean {
+  return isProspectReason(v) || Object.prototype.hasOwnProperty.call(OTHER_KEYS, v)
+}
+
 /** Label key of a stored `inquiry.category` (null for an unknown value). */
 export function enquiryCategoryKey(category: string): DictKey | null {
   return isProspectReason(category) ? PROSPECT_REASON_KEYS[category] : OTHER_KEYS[category] ?? null
