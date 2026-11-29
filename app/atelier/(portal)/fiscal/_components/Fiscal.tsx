@@ -21,6 +21,7 @@ import { MoneyApart } from './MoneyApart'
 import { FiscalByYear } from './FiscalByYear'
 import { ReceiptsBook } from './ReceiptsBook'
 import { fetchExpenseWorkLinks, setExpenseWorkLinks, type ExpenseWorkLink } from '@/app/atelier/(portal)/fiscal/cost-actions'
+import { saveExpense, deleteExpense } from '@/app/atelier/(portal)/fiscal/expense-actions'
 import { ExpenseFiles } from '@/components/atelier/supplies/ExpenseFiles'
 import { SUPPLY_ORDERS_SQL_LIVE } from '@/lib/supply-orders'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -667,11 +668,9 @@ function ExpenseModal({
   async function handleSave(): Promise<boolean> {
     setBusy(true); setErr(null)
     try {
-      const sb = createClient()
+      // The door sets fiscal_year from the date (expense-actions.ts).
       const payload = {
         date:        form.date,
-        // The list and the Overview filter on fiscal_year; the table has no default or trigger for it.
-        fiscal_year: Number(form.date.slice(0, 4)) || null,
         libelle:     form.libelle   || null,
         category:    form.category  || null,
         type:        form.type      || 'receipt',
@@ -684,21 +683,11 @@ function ExpenseModal({
       }
       if (isNaN(payload.montant_ttc)) throw new Error('Montant TTC invalide')
 
-      if (isNew) {
-        const { data, error } = await sb.from('expense')
-          .insert(payload).select().single()
-        if (error) throw new Error(error.message)
-        if (!data) throw new Error('Aucune donnée retournée par la base')
-        if (!(await saveLinks((data as Expense).id))) return false
-        onSaved(data as Expense)
-      } else {
-        const { data, error } = await sb.from('expense')
-          .update(payload).eq('id', expense!.id).select().single()
-        if (error) throw new Error(error.message)
-        if (!data) throw new Error('Aucune donnée retournée par la base')
-        if (!(await saveLinks(expense!.id))) return false
-        onSaved(data as Expense)
-      }
+      const res = await saveExpense(isNew ? null : expense!.id, payload)
+      if ('error' in res) throw new Error(res.error === 'db' ? res.message : res.error)
+      const saved: Expense = res.expense
+      if (!(await saveLinks(saved.id))) return false
+      onSaved(saved)
       return true
     } catch (e) { setErr(String(e)); return false }
     finally { setBusy(false) }
@@ -716,9 +705,8 @@ function ExpenseModal({
   async function handleDelete() {
     setBusy(true); setErr(null)
     try {
-      const sb = createClient()
-      const { error } = await sb.from('expense').delete().eq('id', expense!.id)
-      if (error) throw new Error(error.message)
+      const res = await deleteExpense(expense!.id)
+      if ('error' in res) throw new Error(res.error === 'db' ? res.message : res.error)
       onDeleted(expense!.id)
     } catch (e) { setErr(String(e)); setBusy(false) }
   }
