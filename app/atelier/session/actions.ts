@@ -2068,7 +2068,9 @@ export async function linkWorkSessionToOeuvre(
   return { ok: true }
 }
 
-export async function applyWorkSessionToOeuvre(sessionId: string): Promise<SessionActionResult> {
+export async function applyWorkSessionToOeuvre(
+  sessionId: string,
+): Promise<{ ok: true; notesFailed?: number } | { error: string }> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -2089,6 +2091,7 @@ export async function applyWorkSessionToOeuvre(sessionId: string): Promise<Sessi
   if (countWorkSessionShots(payload) === 0) return { error: 'Aucune photo à appliquer' }
 
   let appliedCount = 0
+  let notesFailed = 0
 
   const persistPayload = async (): Promise<string | null> => {
     const topLevelOeuvreId = listWorkSessionLinkedOeuvreIds(payload)[0] ?? row.oeuvre_id ?? null
@@ -2241,6 +2244,7 @@ export async function applyWorkSessionToOeuvre(sessionId: string): Promise<Sessi
           })
           if ('error' in created) return created
           oeuvreId = created.oeuvreId
+          if (created.noteFailed) notesFailed += 1
         }
         item = touchItem({
           ...item,
@@ -2313,7 +2317,7 @@ export async function applyWorkSessionToOeuvre(sessionId: string): Promise<Sessi
     revalidatePath('/atelier')
     revalidatePath('/atelier/session/new')
     revalidatePath('/atelier/audit')
-    return { ok: true }
+    return { ok: true, ...(notesFailed > 0 ? { notesFailed } : {}) }
   }
 
   if (!row.oeuvre_id) return { error: 'Œuvre manquante' }

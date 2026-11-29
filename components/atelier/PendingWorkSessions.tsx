@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { toast } from '@/lib/ui/toast'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import {
   applyWorkSessionToOeuvre,
@@ -34,6 +35,7 @@ export function PendingWorkSessions() {
     startTransition(async () => {
       const r = await applyWorkSessionToOeuvre(id)
       if ('error' in r) alert(r.error)
+      else if (r.notesFailed) toast.error(t('work_notes_save_failed_n').replace('{n}', String(r.notesFailed)))
       reload()
     })
   }

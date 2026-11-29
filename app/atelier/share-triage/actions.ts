@@ -810,7 +810,7 @@ export async function attachShareInboxFilesToWork(
 /** One new œuvre per image file in the inbox. */
 export async function splitShareInboxIntoDrafts(
   inboxId: string,
-): Promise<{ ok: true; hrefs: string[]; pending?: true } | ShareActionErr> {
+): Promise<{ ok: true; hrefs: string[]; pending?: true; notesFailed?: number } | ShareActionErr> {
   const g = await guardTeam()
   if (g.error || !g.supabase || !g.user) return { error: g.error ?? 'auth' }
 
@@ -824,6 +824,7 @@ export async function splitShareInboxIntoDrafts(
 
   const hrefs: string[] = []
   let anyPending = false
+  let notesFailed = 0
   for (const idx of imageIndexes) {
     const res = await createDraftWorkFromShareInbox(inboxId, {
       fileIndex: idx,
@@ -831,19 +832,20 @@ export async function splitShareInboxIntoDrafts(
       finishInbox: false,
     })
     if ('error' in res) return res
+    if (res.noteFailed) notesFailed += 1
     if (res.pending) anyPending = true
     else if (res.href) hrefs.push(res.href)
   }
 
   if (anyPending) {
     revalidatePath('/atelier/audit')
-    return { ok: true, hrefs: [], pending: true }
+    return { ok: true, hrefs: [], pending: true, ...(notesFailed > 0 ? { notesFailed } : {}) }
   }
 
   const fin = await finishInbox(inboxId, { target: 'work', split: imageIndexes.length })
   if (fin) return fin
 
-  return { ok: true, hrefs }
+  return { ok: true, hrefs, ...(notesFailed > 0 ? { notesFailed } : {}) }
 }
 
 /** Import share-inbox images into an open work-session item (Lightroom → Share → return). */

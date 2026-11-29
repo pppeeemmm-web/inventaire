@@ -401,6 +401,7 @@ function ParsedShareDetail(props: {
         toast.error(workSaveErrorToastMessage(res.error, t))
         return
       }
+      if (res.notesFailed) toast.error(t('work_notes_save_failed_n').replace('{n}', String(res.notesFailed)))
       if (res.pending) {
         toast.success(t('wf_save_pending_toast'))
         onAttachDone()

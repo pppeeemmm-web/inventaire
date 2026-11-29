@@ -482,7 +482,7 @@ export function SessionNewClient({ embed }: { embed?: SessionEmbed } = {}) {
   // runs used to race on the same staged photos: the loser read a shot the winner had
   // already consumed and deleted from R2, then aborted the whole session. One at a time.
   const applyInFlight = useRef(false)
-  const runApply = async (sid: string): Promise<{ ok: true } | { error: string } | null> => {
+  const runApply = async (sid: string): Promise<{ ok: true; notesFailed?: number } | { error: string } | null> => {
     if (applyInFlight.current) return null
     applyInFlight.current = true
     setApplying(true)
@@ -503,6 +503,7 @@ export function SessionNewClient({ embed }: { embed?: SessionEmbed } = {}) {
     if ('error' in r) toast.error(r.error)
     else {
       toast.success(t('session_toast_photos_applied'))
+      if (r.notesFailed) toast.error(t('work_notes_save_failed_n').replace('{n}', String(r.notesFailed)))
       refreshPending()
     }
   }

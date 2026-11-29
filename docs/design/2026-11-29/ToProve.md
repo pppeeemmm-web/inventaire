@@ -6,8 +6,8 @@ or **SQL** (needs Pem's OK to go live first). The lead adds each session's list 
 until it says so.
 
 ## « Test » stamp — SQL live (`e80c124`), screens reviewed; its session is merging them with the outbox, not landed
-- Your call: the old day views (desk day page, phone « Aujourd'hui » on a past day) show a stamped entry without its badge.
-- Know: a purge also deletes links other notes made to a test note, and a test scan's document even if filed on a work or person.
+- Being added (Pem « Yes »): the badge on the old day views (desk day page, phone « Aujourd'hui » on a past day).
+- Asked Pem: should the purge keep a test note that a real note links to, or whose document is filed on a work or person (live SQL change)?
 - [ ] Copy: the photo door with « Test » on (photo saved, entry stamped).
 - [ ] Copy: the desk ⋯ « Supprimer les tests » and the switch in the desk composer.
 - [ ] Copy: a purge that carries a voice file, a photo and a Vault document — the files reach the recycle bins.
@@ -23,13 +23,13 @@ until it says so.
 ## Active studios — SQL live (Pem « Apply both »), landed `459c591` (session archived)
 - [ ] Pem, desk: « En faire un atelier » on an address in the contact editor (seen only at phone width).
 - [ ] Pem: enter Tooreeney and Waterford with their dates; they fold under « Anciens ateliers ».
-- Know: a studio copies its address once — editing the street later on the contact card does not move the studio (as designed).
+- Settled (Pem): a studio keeps the address where the work was made, even if the contact's street changes later.
 
 ## Retired « Commentaires » → note lines — landed `e78e033` (session archived)
 - [ ] Copy: reports « notes » column, Export « notes », selection cards and the compare view show the note lines (not opened in a browser).
 - [ ] Copy: the weekly archive script runs once (syntax checked only).
 - [ ] Pem: the new-work page box — text typed there becomes the work's first note line.
-- Now reported: a first note that fails to save shows an error on the work form and in share triage. Still silent: the multi-item session apply and the share split (your call).
+- Now reported: a first note that fails to save shows an error on the work form and in share triage. The multi-item session apply and the share split report it too (Pem « Yes »).
 - Checked live: no queued edit carries old « Commentaires » text (0).
 
 ## « c. » dates with decades — session working
