@@ -209,3 +209,25 @@ export async function saveContact(input: SaveContactInput): Promise<SaveContactR
   }
   return data as unknown as SaveContactResult
 }
+
+/**
+ * The Contacts batch edit: every card through save_contact in ONE transaction (save_contacts_batch.sql).
+ * The first card refused undoes the ones before it; the answer names it (`at`). Phones are not batch-edited,
+ * so no phone normalisation here.
+ */
+export async function saveContactsBatch(
+  inputs: Array<Pick<SaveContactInput, 'id' | 'fields' | 'read'>>,
+): Promise<{ ok: true; saved: number } | (SaveContactResult & { at?: number })> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { refused: 'forbidden' }
+  const items = inputs.map((input) => ({ id: input.id, fields: cleanFields(input.fields) ?? {}, read: rawRead(input.read), lists: {}, read_lists: null }))
+  const { data, error } = await supabase.rpc('save_contacts_batch' as never, { p_items: items } as never)
+  if (error) {
+    await logError('saveContactsBatch failed', error, { source: 'saveContactsBatch', metadata: { n: items.length } })
+    return { error: error.message }
+  }
+  return data as unknown as { ok: true; saved: number } | (SaveContactResult & { at?: number })
+}

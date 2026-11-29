@@ -168,6 +168,11 @@ def main() -> None:
         root = roots.get(n["id"])
         now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         entry_engine = engine
+        if root and args.write and n["id"] not in human_notes:
+            # Read again now: a person may have checked or corrected the note while the batch ran (a long run,
+            # or a second engine started later) — their words must never be covered by a machine text.
+            if sb.select("journal_entry", f"select=id&voice_note_id=eq.{n['id']}&verification=eq.verified&limit=1"):
+                human_notes.add(n["id"])
         if root and n["id"] in human_notes:
             # Pem's words stand: the PC text is kept as a proposal (hidden correction), never shown in place.
             if args.write:

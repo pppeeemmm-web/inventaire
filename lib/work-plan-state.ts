@@ -62,3 +62,25 @@ export function planReadGuard(raw: FormDataEntryValue | null, written: readonly 
     .filter((c) => !PLAN_READ_SKIP.has(c) && c in read)
     .map((c) => [c, read[c] as string | number | boolean | null])
 }
+
+/**
+ * The theme / group lists the plan read (ids), sent with a planned write so saveWork writes the lists as a change
+ * (added / removed) instead of replacing them — a list change landing between plan and write is kept.
+ */
+export const PLAN_READ_LISTS_FIELD = '__plan_read_lists'
+
+export function planReadListsJson(state: Record<string, unknown>): string {
+  const ids = (v: unknown) => String(v ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  return JSON.stringify({ themes: ids(state.themes), groups: ids(state.groups) })
+}
+
+export function planReadLists(raw: FormDataEntryValue | null): { themes: string[]; groups: string[] } | null {
+  if (typeof raw !== 'string' || !raw) return null
+  try {
+    const o = JSON.parse(raw) as { themes?: unknown; groups?: unknown }
+    if (!Array.isArray(o.themes) || !Array.isArray(o.groups)) return null
+    return { themes: o.themes.map(String), groups: o.groups.map(String) }
+  } catch {
+    return null
+  }
+}

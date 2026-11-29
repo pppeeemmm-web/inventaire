@@ -860,7 +860,7 @@ export function Orders({ openWork, contacts }: Props) {
                   <th style={CELL}>{t('ord_col_party')}</th>
                   <th style={CELL}>{t('ord_col_dates')}</th>
                   <th style={CELL}>{t('ord_col_step')}</th>
-                  <th style={CELL}>{t('ord_col_papers')}</th>
+                  <th style={{ ...CELL, whiteSpace: 'nowrap' }}>{t('ord_col_papers')}</th>
                 </tr>
               </thead>
               <tbody>

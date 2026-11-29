@@ -41,7 +41,7 @@ import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { PHONE_SLIDE_UP_CLASS, PhoneSlideUpStyle } from '@/components/shared/phone/PhoneSlideUp'
 import { StockPhoneList } from '@/components/atelier/supplies/StockPhoneList'
 import { phoneMatches, phoneQueryDigits } from '@/lib/contacts/phone-search'
-import { saveStockItem } from '@/app/atelier/(portal)/stock/equipment-actions'
+import { deleteStockItem, saveStockItem } from '@/app/atelier/(portal)/stock/equipment-actions'
 
 const UNCATEGORIZED = '__stock_uc__'
 const SUPPLIERS_OPEN_KEY = 'pem-stock-suppliers-open'
@@ -411,10 +411,10 @@ export function SupplierHub({ contacts }: Props) {
 
   async function handleDelete(id: number) {
     setBusy(true)
-    const sb = createClient()
-    const { error } = await sb.from('stock_item').delete().eq('id', id)
-    if (error) {
-      toast.error(`${t('error_prefix')} ${stringifyError(error)}`)
+    // On the server: the row and its photo pair (R2 recycle bin), never a browser delete.
+    const res = await deleteStockItem(id)
+    if ('error' in res) {
+      toast.error(res.error === 'in_use' ? t('stock_delete_in_use') : `${t('error_prefix')} ${res.error}`)
     } else {
       toast.success(t('stock_toast_deleted'))
       await load()

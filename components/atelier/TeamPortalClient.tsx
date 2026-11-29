@@ -421,11 +421,15 @@ export function TeamPortalClient({
    *  them) — Inventory, the work overlay, Curation dock and Compare read it. Edits arrive whole via onAddressesChange. */
   const onContactsMerged = useCallback((fromId: number, intoId: number) => {
     remapWorkContacts((id) => (id === fromId ? intoId : id))
-    setCurationAddresses((prev) =>
-      prev.some((a) => a.contact_id === fromId)
-        ? prev.map((a) => (a.contact_id === fromId ? { ...a, contact_id: intoId } : a))
-        : prev,
-    )
+    setCurationAddresses((prev) => {
+      if (!prev.some((a) => a.contact_id === fromId)) return prev
+      // Same rule as the server (merge_contacts): a link to a place the kept contact already has is dropped, so
+      // pickers never list that place twice before the Contacts refresh lands.
+      const keptPlaces = new Set(prev.filter((a) => a.contact_id === intoId).map((a) => a.place_id).filter((x) => x != null))
+      return prev
+        .filter((a) => a.contact_id !== fromId || a.place_id == null || !keptPlaces.has(a.place_id))
+        .map((a) => (a.contact_id === fromId ? { ...a, contact_id: intoId } : a))
+    })
   }, [remapWorkContacts])
   const onContactsDeleted = useCallback((ids: number[]) => {
     remapWorkContacts((id) => (ids.includes(id) ? null : id))

@@ -104,6 +104,7 @@ export const inventoryUiMessages = defineMessages({
     fr: 'Photo (couverture)',
     en: 'Photo (cover)',
   },
+  inv_field_dims: { fr: 'Dimensions (hauteur et largeur)', en: 'Dimensions (height and width)' },
   inv_colour_btn: { fr: 'Couleurs', en: 'Colours' },
   inv_colour_btn_active_fmt: { fr: '✓ Couleurs ({n})', en: '✓ Colours ({n})' },
   inv_colour_mode_aria: { fr: 'Avec ou sans ces couleurs', en: 'With or without these colours' },

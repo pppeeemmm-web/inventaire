@@ -22,8 +22,10 @@ export async function getSidebarCounts(): Promise<SidebarCounts | { error: strin
 
   const eventKinds = `(${EVENT_KINDS.join(',')})`
   const [orders, tasks, pipeline, events, shipments] = await Promise.all([
+    // Every open order, reconstituted ones too: the same set as the list's « Toutes » (stress test 2026-11-18,
+    // 179 vs 187; Pem 2026-11-18 « if it's not completed, it has to be shown »).
     supabase.from('work_order').select('id', { count: 'exact', head: true })
-      .eq('reconstituted', false).not('status', 'in', `(${ORDER_FINISHED.join(',')})`),
+      .not('status', 'in', `(${ORDER_FINISHED.join(',')})`),
     // Works in the bin are left out, like on the Production tab (Pem 2026-11-18: « ignore the bin »).
     supabase.from('work_action').select('oeuvre_id, Oeuvres!inner(deleted_at)').eq('done', false).is('paused_at', null)
       .is('Oeuvres.deleted_at', null).limit(5000),

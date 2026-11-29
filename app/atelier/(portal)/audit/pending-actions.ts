@@ -19,7 +19,7 @@ import {
   type PendingChangeKind,
 } from '@/lib/work-pending-keys'
 import { contactListLabel } from '@/lib/contacts/contact-display'
-import { loadWorkPlanState, PLAN_READ_FIELD, planReadGuardJson } from '@/lib/work-plan-state'
+import { loadWorkPlanState, PLAN_READ_FIELD, PLAN_READ_LISTS_FIELD, planReadGuardJson, planReadListsJson } from '@/lib/work-plan-state'
 import { WORK_CHANGED_ERROR, WORK_CONTACT_GONE_ERROR } from '@/lib/work-save-error'
 import { attachShareInboxFilesToWork } from '@/app/atelier/share-triage/actions'
 
@@ -336,6 +336,7 @@ export async function approvePendingChange(
       fd.set('__skip_review', '1')
       if (row.author_id) fd.set('__pending_author_id', row.author_id)
       fd.set(PLAN_READ_FIELD, planReadGuardJson(work.state))
+      fd.set(PLAN_READ_LISTS_FIELD, planReadListsJson(work.state))
       const result = await saveWork(fd)
       if ('error' in result && result.error === WORK_CHANGED_ERROR && attempt === 0) continue
       if ('error' in result) {

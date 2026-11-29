@@ -19,7 +19,6 @@ import {
   type ExportDestination,
   type ExportDpi,
 } from '@/lib/export/image-quality'
-import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { PEM_CONTACT_ID, STATUS_ID_ARCHIVE_ARTISTE } from '@/lib/data'
 import { createHash }   from 'crypto'
@@ -258,21 +257,21 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
     if (Object.keys(update).length === 0) count = placed?.length ?? 0
   }
 
-  // Comments: appended per work, "YYYY-MM-DD — text" on a new line (owner 2026-11-13: never overwrite).
+  // Comments: one note line per work, dated by the line itself (owner 2026-11-13: never overwrite). The old
+  // « Commentaires » field is retired and hidden; one insert for all the works, so nothing is half written.
   if (hasComment) {
     const { data: rows, error: cErr } = await supabase
       .from('Oeuvres')
-      .select('OeuvreID, Commentaires')
+      .select('OeuvreID')
       .in('OeuvreID', ids)
       .is('deleted_at', null)
     if (cErr) return { error: cErr.message }
-    const line = `${calendarDayInParisFromIso(new Date().toISOString())} — ${commentToAdd}`
-    for (const r of rows ?? []) {
-      const before = (r.Commentaires ?? '').replace(/\s+$/, '')
+    const { data: { user: author } } = await supabase.auth.getUser()
+    if (!author) return { error: 'auth' }
+    if ((rows ?? []).length) {
       const { error: upErr } = await supabase
-        .from('Oeuvres')
-        .update({ Commentaires: before ? `${before}\n${line}` : line })
-        .eq('OeuvreID', r.OeuvreID)
+        .from('note_line')
+        .insert((rows ?? []).map((r) => ({ target_kind: 'work', oeuvre_id: r.OeuvreID, body: commentToAdd, author_id: author.id })))
       if (upErr) return { error: upErr.message }
     }
     if (!hasScalarChanges) count = rows?.length ?? ids.length

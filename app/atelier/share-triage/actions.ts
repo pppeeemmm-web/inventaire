@@ -235,11 +235,11 @@ export async function attachShareInboxToWork(
 
   const block = formatShareInboxText(payload)
   if (block) {
-    const { data: w } = await g.supabase.from('Oeuvres').select('Commentaires').eq('OeuvreID', oeuvreId).maybeSingle()
+    // A remark on a work is a note line (the old « Commentaires » field is retired and hidden): one insert, so two
+    // shares at once both land, and the text shows in the card's « Commentaires & notes » and the Fil.
     const { error: upErr } = await g.supabase
-      .from('Oeuvres')
-      .update({ Commentaires: appendBlock(w?.Commentaires as string | null, block) })
-      .eq('OeuvreID', oeuvreId)
+      .from('note_line')
+      .insert({ target_kind: 'work', oeuvre_id: oeuvreId, body: block, author_id: g.user.id })
     if (upErr) return { error: upErr.message }
   }
 
@@ -321,16 +321,11 @@ export async function attachShareInboxToProcess(
   if ('error' in loaded) return loaded
   const block = formatShareInboxText(loaded.payload)
 
-  const { data: p } = await g.supabase.from('suivi_process')
-    .select('notes')
-    .eq('id', processId)
-    .maybeSingle()
-  if (!p) return { error: 'not_found' }
-
-  const { error: upErr } = await g.supabase.from('suivi_process')
-    .update({ notes: appendBlock(p.notes, block) })
-    .eq('id', processId)
+  // One statement in the database (append_process_notes.sql): two shares at once both land.
+  const { data: res, error: upErr } = await g.supabase.rpc('append_process_notes' as never, { p_process: processId, p_block: block } as never)
   if (upErr) return { error: upErr.message }
+  const answer = res as { refused?: string } | null
+  if (answer?.refused) return { error: answer.refused === 'forbidden' ? 'forbidden' : 'not_found' }
 
   const fin = await finishInbox(inboxId, { target: 'process', processId })
   if (fin) return fin

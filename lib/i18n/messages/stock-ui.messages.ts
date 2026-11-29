@@ -177,4 +177,5 @@ export const stockUiMessages = defineMessages({
   restock_order_header_fmt: { fr: 'Commande — {supplier} — {date}', en: 'Order — {supplier} — {date}' },
   restock_total_fmt: { fr: 'Total estimé : {total}', en: 'Estimated total: {total}' },
   restock_min_saved: { fr: 'Minimum enregistré', en: 'Minimum saved' },
+  stock_delete_in_use: { fr: 'Cet article figure sur une commande fournisseur : il ne peut pas être supprimé.', en: 'This item is on a supply order: it cannot be deleted.' },
 })

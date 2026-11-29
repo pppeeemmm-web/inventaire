@@ -27,6 +27,7 @@ import type { InspirationPhoto } from '@/lib/inspiration-photo'
 import { toast } from '@/lib/ui/toast'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
+import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
 import { CaptureQueueFlusher } from '@/components/journal/CaptureQueue'
@@ -280,6 +281,7 @@ export function TodayEntries({
   const router = useRouter()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
+  const addedDay = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })
   const [toolsOpen, setToolsOpen] = useState<string | null>(null)
   const items: DayItem[] = [
     ...entries.map((e) => ({ at: e.created_at, entry: e })),
@@ -314,6 +316,10 @@ export function TodayEntries({
                 <li key={`p-${p.id}`} data-testid={`hub-today-photo-${p.id}`} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
                   <span style={meta}>
                     {time(p.created_at)} · {p.author} · ✦ {t('pn_inspiration')}
+                    {/* Added later to a past day: say when (as the desk Journal does), the clock time alone would mislead. */}
+                    {calendarDayInParisFromIso(p.created_at) !== p.day ? (
+                      <span data-testid={`hub-today-photo-added-${p.id}`}> · {t('jd_added_on').replace('{day}', addedDay(p.created_at))}</span>
+                    ) : null}
                   </span>
                   {/* Hold = the picture large, as on the desk Journal (same piece, Pem 2026-11-21); a tap still opens it in a tab. */}
                   <ImageLoupe file={p.image_key} alt={p.caption ?? ''} caption={p.caption?.trim() || undefined} style={{ display: 'inline-block', maxWidth: '100%', marginTop: 4 }}>

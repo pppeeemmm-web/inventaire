@@ -4,6 +4,7 @@
 // TipTap HTML fields are sanitized server-side before persistence (see lib/portfolio-html-sanitize.ts).
 // Uses service_role to bypass RLS on the document table.
 
+import { withLiveHeroKey } from '@/lib/seo/landing-hero-live'
 import { provenanceTimestamp } from '@/lib/oeuvre-provenance'
 import crypto from 'crypto'
 import sharp from 'sharp'
@@ -88,7 +89,10 @@ export async function loadPortfolioConfig(): Promise<LoadConfigResult> {
     const denied = await siteAccessError('signedIn')
     if (denied) return { error: denied }
     const { config, documents, objectEtag } = await loadPortfolioSectionsFromR2()
-    return { ok: true, config, documents, etag: objectEtag }
+    // The hero's file name as it is now (a retouch renames it), as `/` and the OG image read it: the Site editor
+    // previews what the public page shows; the next save stores the current name.
+    const landing = config.landing ? await withLiveHeroKey(config.landing) : config.landing
+    return { ok: true, config: landing === config.landing ? config : { ...config, landing: landing! }, documents, etag: objectEtag }
   } catch (e: any) {
     console.error('[loadPortfolioConfig]', e)
     return { error: e.message ?? String(e) }

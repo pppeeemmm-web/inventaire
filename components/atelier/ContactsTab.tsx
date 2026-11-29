@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useMemo, useEffect, useCallback, useLayoutEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-import { saveContact } from '@/app/atelier/(portal)/contacts/save-contact'
+import { saveContactsBatch } from '@/app/atelier/(portal)/contacts/save-contact'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
 import { confirmIfSimilarContact } from '@/lib/contacts/similar-contact-warning'
 import {
@@ -522,6 +522,8 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   const privateCount = useMemo(() => contacts.filter((c) => c.is_private).length, [contacts])
   // The list is loaded whole client-side (as for « Privé »), so the count comes from it. Private cards stay out for non-admins.
   const archivedCount = useMemo(() => browsable.filter(isArchivedRow).length, [browsable])
+  // The « n / total » counter: the total is the shelf on screen (archived cards only under the « archivées » chip).
+  const shelfTotal = archivedOnly ? archivedCount : browsable.length - archivedCount
   const handleArchivedChanged = useCallback((archived: boolean) => {
     if (activeId == null) return
     const stamp = archived ? new Date().toISOString() : null
@@ -661,6 +663,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     
     try {
       const updates: Record<number, any> = {}
+      const items: Parameters<typeof saveContactsBatch>[0] = []
       for (const id of ids) {
         const update: any = {}
         if (data.Role !== undefined) update.Role = data.Role === 'Encadreur' ? 'Framer' : data.Role
@@ -674,15 +677,21 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
           }
         }
 
-        // Through the contact door; an append carries the notes it appended to, so notes changed meanwhile are not lost.
-        const res = await saveContact({
+        // An append carries the notes it appended to, so notes changed meanwhile are refused, not lost.
+        items.push({
           id,
           fields: update,
           read: data.Notes !== undefined && data.appendNotes ? { Notes: extra[id]?.Notes || null } : null,
         })
-        const refusal = saveContactRefusalText(res, t)
-        if (refusal) throw new Error(refusal)
         updates[id] = update
+      }
+      // All cards or none, in one transaction (save_contacts_batch.sql): a refused card names itself.
+      const res = await saveContactsBatch(items)
+      if (!('saved' in res)) {
+        const refusal = saveContactRefusalText(res, t)
+        const at = 'at' in res && res.at != null ? contacts.find((c) => c.ContactID === Number(res.at)) : undefined
+        const who = at ? `${[at.Prénom, at.Nom].filter(Boolean).join(' ') || `#${at.ContactID}`} — ` : ''
+        throw new Error(`${who}${refusal ?? ''} ${t('contacts_batch_none_saved')}`.trim())
       }
 
       // Bulk local update
@@ -863,7 +872,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         borderBottom: '1px solid var(--bd)', flexShrink: 0, flexWrap: 'wrap',
       }}>
         <div className="t-mono-sm" style={{ color: 'var(--tx3)', whiteSpace: 'nowrap' }}>
-          {filtered.length}<span style={{ opacity: 0.5 }}>/{browsable.length}</span>
+          {filtered.length}<span style={{ opacity: 0.5 }}>/{shelfTotal}</span>
         </div>
         <input
           value={q}
@@ -1127,7 +1136,11 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
                     })
                     // The server moved them to the kept contact (mergeContacts): re-point here, the refresh below reloads.
                     setAddresses((prev) => {
-                      const moved = (prev[fromId] ?? []).map((a) => ({ ...a, contact_id: mergeKeepId }))
+                      // Same rule as the server (merge_contacts): a link to a place the kept contact already has is dropped.
+                      const keptPlaces = new Set((prev[mergeKeepId] ?? []).map((a) => a.place_id).filter((x) => x != null))
+                      const moved = (prev[fromId] ?? [])
+                        .filter((a) => a.place_id == null || !keptPlaces.has(a.place_id))
+                        .map((a) => ({ ...a, contact_id: mergeKeepId }))
                       const next = { ...prev }
                       delete next[fromId]
                       if (moved.length) next[mergeKeepId] = [...(next[mergeKeepId] ?? []), ...moved]
@@ -1184,7 +1197,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
                 badge: [isAdmin && c.is_private ? t('contacts_private_chip') : '', conflicts.some((conf) => conf.public_contact_id === c.ContactID) ? t('contacts_conflict_badge') : ''].filter(Boolean).join(' · '),
               }
             })}
-            total={browsable.length}
+            total={shelfTotal}
             search={q} onSearch={setQ}
             searchBy={searchBy} onSearchBy={setSearchBy}
             role={role} onRole={setRole}

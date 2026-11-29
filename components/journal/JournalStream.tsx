@@ -1014,13 +1014,26 @@ export function JournalStream({
     }
   }, [])
 
-  // After captures waiting on the phone were sent: read the newest days again (they may land on an earlier day).
-  const reloadTop = useCallback(async () => {
+  // After captures waiting on the phone were sent: read the newest days again, and each day a photo landed on
+  // (dropped on an older day: it shows there, not only after a reload). A day older than the oldest one shown is
+  // left to the scroll, so no gap opens in the stream.
+  const reloadTop = useCallback(async (sentDays: string[] = []) => {
     try {
       const res = await fetch('/api/journal/stream?days=5', { cache: 'no-store' })
       if (!res.ok) return
       const page = (await res.json()) as JournalStreamPage
-      setDays((cur) => mergeDays(cur, page.days))
+      const extra: JournalStreamDay[] = []
+      for (const day of sentDays) {
+        if (page.days.some((d) => d.day === day)) continue
+        const r = await fetch(`/api/journal/stream?day=${day}`, { cache: 'no-store' })
+        if (!r.ok) continue
+        const one = ((await r.json()) as JournalStreamPage).days.find((d) => d.day === day)
+        if (one) extra.push(one)
+      }
+      setDays((cur) => {
+        const oldest = cur.length ? cur[cur.length - 1].day : ''
+        return mergeDays(cur, [...page.days, ...extra.filter((d) => d.day >= oldest)])
+      })
       // eslint-disable-next-line pem-i18n/no-silent-catch -- the captures were sent; the next scroll shows them
     } catch {
       /* shown on the next read */
@@ -1157,7 +1170,7 @@ export function JournalStream({
             </button>
             {isToday && !folded.has(d.day) ? (
               <div style={{ padding: narrow ? '0 12px' : 0 }}>
-                <QueuedCaptureCards onSent={() => void reloadTop()} />
+                <QueuedCaptureCards onSent={(days) => void reloadTop(days)} />
               </div>
             ) : null}
             {dayTop && !folded.has(d.day) ? dayTop(d.day) : null}
@@ -1192,7 +1205,7 @@ export function JournalStream({
 
   return (
     <div ref={rootRef} data-testid="journal-stream" data-scale={scale} style={{ minWidth: 0 }}>
-      <CaptureQueueFlusher onSent={() => void reloadTop()} />
+      <CaptureQueueFlusher onSent={(days) => void reloadTop(days)} />
       {scale === 0 ? (
         <>
           {dayView}

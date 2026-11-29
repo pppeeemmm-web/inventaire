@@ -254,3 +254,24 @@ export async function setStockItemPhoto(id: number, readUpdatedAt: string, formD
 function stockPhotoKeyOf(id: number, key: unknown): boolean {
   return typeof key === 'string' && new RegExp(`^stock/S_${id}_[0-9a-f]{8}_[0-9a-f]{8}\\.avif$`).test(key)
 }
+
+/**
+ * Deletes one Stock item on the server (principle 2: no table write from a browser file; TODO §1 small fixes).
+ * The row goes first (its papers and tasks keep themselves, their link set to null by the database; an item on a
+ * supply order line is refused, `in_use`); then its own photo pair goes to the R2 recycle bin (kept 90 days; the
+ * ledger marks it « recycled »). Nothing deleted → `not_found`, never « ok ».
+ */
+export async function deleteStockItem(id: number): Promise<{ ok: true } | { error: string }> {
+  const g = await guardTeam()
+  if ('error' in g) return g
+  if (!Number.isInteger(id) || id <= 0) return { error: 'not_found' }
+  const { data: gone, error } = await g.sb.from('stock_item').delete().eq('id', id).select('photo_key')
+  if (error) return (error as { code?: string }).code === '23503' ? { error: 'in_use' } : dbError('deleteStockItem', error)
+  const row = (gone as Array<{ photo_key: string | null }> | null)?.[0]
+  if (!row) return { error: 'not_found' }
+  if (row.photo_key && stockPhotoKeyOf(id, row.photo_key)) {
+    await r2SoftDeleteObject(row.photo_key).catch((e) => void logError('equipment: photo recycle on delete', e))
+    await r2SoftDeleteObject(`thumbs/${row.photo_key}`).catch((e) => void logError('equipment: thumb recycle on delete', e))
+  }
+  return { ok: true }
+}

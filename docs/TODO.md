@@ -8,40 +8,26 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
+- Data-safety batch (2026-11-29, main checkout, committed locally, not pushed): five SQL files proved on the stress copy wait for Pem's OK — `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`, `cancel_work_order`, `merge_contacts_stock_stamp`; the code that calls them is pushed only after they are live.
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
-- People: the design is built (timeline, spheres, dates, links, moments, archive, Fil, custody, four-tab editor); open: birthday reminders and the two care rules, journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md).
+- People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
 - Idées: a voice note recorded in an idea whose Journal entry fails, or that is re-sent after a crash, gets no link to the idea — its desk shows it through the note, the idea list's counts leave it out → [IdeasDesign](./design/2026-11-23/IdeasDesign.md).
-- Pem's order « 1 3 2 » is done (see DONE); next if time remains before the pause (Max runs to 17 Dec 2026): the reverse pricing design draft (§3, no build).
-- Tests on the copy, open: the live dev server's auto-login (plan §2B: B2 would also stop the LAN phone's real-account login — Pem decides); `e2e:writes:check` in `ship.ps1` / CI with the first `@writes` spec; the copy's `next dev` can exit mid-run (« exited code=0 », 7 specs then refused) — a rerun passes → [TestsOnDockerCopy](./design/2026-11-23/TestsOnDockerCopy.md).
+- Tests on the copy, open: the live dev server's auto-login (plan §2B: B2 would also stop the LAN phone's real-account login — Pem decides); `e2e:writes:check` in `ship.ps1` / CI with the first `@writes` spec; the copy's `next dev` can exit mid-run (« exited code=0 », 7 specs then refused) — a rerun passes; the copy's `save_contact` / `merge_contacts` are older than live → [TestsOnDockerCopy](./design/2026-11-23/TestsOnDockerCopy.md).
 
 ## 1. Finish first — small, before anything new
 
-Data safety (SQL, Pem's OK given)
-- [ ] Share sheet → a work's « Commentaires » and a Pipeline entry's notes: the same read-then-write the contact notes had (two shares at once can lose one) → the same one-statement append (`append_contact_notes` pattern).
-- [ ] Contacts batch edit stops halfway (the cards before are saved) when one card is refused — e.g. a private card kept on screen for a team member.
-- [ ] Journal corrections, rare cases: a second machine transcription of the same voice note (other engine) shows in Notes over Pem's correction; a correction of a private entry written by a team member stays unreadable to that author; search by meaning still matches the uncorrected words (the semantic index holds the original text).
-- [ ] Order cancel, very unlikely: if a reserved work refuses to be released at the very moment another sale or gift opens a line on the same work, putting the cancelled order back can leave two open lines on that work.
-- [ ] A theme or group list changed in the same split second as a card save that also changes that list is replaced by the card's list (the lists are written apart from the work row, outside the save's guard).
-
-Stress-test leftovers ([`StressTest.notes.md`](./design/2026-11-18/StressTest.notes.md))
-- [ ] Contacts: the « n / total » counter counts archived cards in the total.
-- [ ] « Commandes » badge 179 vs list « Toutes » 187: the badge leaves out 8 reconstituted open orders. Order list at 1280 with the panel open: « Papiers » column cut.
+Data safety — built and proved, waiting on the SQL (see Now)
+- [ ] Share sheet → Pipeline notes in one statement; share → a work, the Inventory batch note and a new work's note become note lines (the retired « Commentaires » field is no longer written).
+- [ ] Contacts batch edit saves all its cards or none, and names the refused card.
+- [ ] Journal: Pem's correction of a team member's private entry shows to its author; the PC transcript script re-checks for a person's words right before it writes.
+- [ ] Order « Annuler » in one transaction: the order never reads « cancelled » while its works are held, a refused move undoes all.
+- [ ] Contact merge marks the moved Stock lines changed (a Stock card open across the merge is refused as stale, no « erreur de la base »).
 
 Small fixes
-- [ ] Stock: deleting an item (SupplierHub, a browser delete) leaves its Équipement photo in R2 (`stock/S_…` + thumb, ledger still « linked »).
-- [ ] Phone pattern: re-run the 375 px guard (`npm run test:e2e:field`, `tests/phone-pattern.spec.ts`) — Coffre, Contacts, Rapports, Fiscal should now pass: take them out of PENDING; add Audit to TABS → [PhonePattern](./design/2026-11-28/PhonePattern.md).
-- [ ] A contact merge rewrites a Stock line's supplier without marking the line changed: a Stock card open across the merge saves the deleted supplier back and fails with « erreur de la base » (admin merge, rare).
-- [ ] Desk Journal: an image dropped offline on a day older than the 5 newest is not reread when it is sent, and waits under today with no sign of its day.
-- [ ] Phone Aujourd'hui and the old day page show the clock time, not « ajouté le … », for a photo added later to a past day.
-- [ ] After a contact merge the desk keeps the merged contact's duplicate address links until a reload (pickers show a place twice; a save there answers « stale »).
-- [ ] Site editor previews (hero picker, Site panel) show the stored hero key: the old picture after a retouch, while `/` shows the new one. OG images refresh within the hour.
-- [ ] Desk check (Pem, at the desk): a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
-- [ ] Supabase Auth → Redirect URLs, tidy: delete `https://inventaire-dusky.vercel.app/auth/callback` and `http://localhost:3000` (each covered by its `/**` line); `http://192.168.1.9:3000/` → `/**` if Google login on the phone over home Wi-Fi is used. Keep `https://www.thepemworkshop.com/auth/…` (live login) and `https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**` (pull request test copies).
-- [ ] « c. » (circa) for every date in the app — works (year, production start / end, fate), people (born / died), moments, orders, papers: a guessed date is recorded and shown as « c. 1999 », never as certain (Pem: « provenance and history is a matter of recording sometimes less than perfect data »). The gap is itself data: counted at the top (« n dates c. à préciser », asked of the database) and opened down to each record to firm it up when the information turns up → design first (one precision value beside day / month / year, every reader that prints a date, the count and its list).
-- [ ] Provenance: a box in the work card to write a work's past steps (gift, succession, sale… with « c. » dates, `@` people) as clean records; parked until Pem clarifies rule 10 for the past, moves between other people, true dates in Historique / « Garde », « c. », public. First case: #2410–#2412 (Maroselli, still read owner Pem, place Marseille) → [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
-- [ ] `@name` typed in a caption or a Journal text with no match: kept as text and queued; the PC agent looks it up (handle, website) and proposes a contact card in « Cartes lues »; Pem accepts → the real `@` link (principle 13) → short design first (queue home, what the agent may look up).
-- [ ] Moments as a way of reading: one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, Pem's GO, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
+- [ ] Readers of the retired « Commentaires » field (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, the weekly archive `comments` field in `scripts/archive-export.mjs`) read the work's note lines instead.
+- [ ] Phone pattern: the 375 px guard (`tests/phone-pattern.spec.ts`) — PHONE_GUARD_LINE
+- [ ] Order list at 1280 with the panel open: check the « Papiers » header now fits (the header no longer wraps).
 
 Checks
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
@@ -59,11 +45,19 @@ Checks
 - [ ] **Your call:** should a new sale tick « Emportée aujourd'hui » by default?
 - [ ] **Vault:** delete the two old guides « Admin guide html » and « Team member Guide html » (type Studio Bible) with the Vault's own delete — the Aide replaces them.
 - [ ] **Aide wording:** read chapter 1 « Le projet et son périmètre » (`lib/aide/team.fr.ts`) — the French of your quote is a translation.
+- [ ] **Desk check (at the desk):** a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
+- [ ] **Supabase Auth → Redirect URLs, tidy (your dashboard):** delete `https://inventaire-dusky.vercel.app/auth/callback` and `http://localhost:3000` (each covered by its `/**` line); `http://192.168.1.9:3000/` → `/**` if Google login on the phone over home Wi-Fi is used. Keep `https://www.thepemworkshop.com/auth/…` and `https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`.
+- [ ] **« c. » dates + provenance:** 12 quick-fire questions → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md).
+- [ ] **Flow streams:** 10 questions on your 28/11 reflection → [FlowStreams](./design/2026-11-29/FlowStreams.notes.md).
 - [ ] **Reverse pricing inputs:** the cost items to count, the running-cost share rule (per work, per m², per hour?), the charges rate → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
-- [ ] Desk « Santé des données » dimensions line opens the Inventory filtered on Hauteur only: it can list fewer works than its count (the pass uses the counted set, `lib/atelier/health-gaps.ts`) — align the desk filter.
+- [ ] **« c. » for every date** (works, people, moments, journal, constats, stock, papers): one « c. » mark beside each precision, one formatter, one input piece, a database count « n dates c. à préciser » and its list → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §3 (Pem's answers first).
+- [ ] **Provenance box:** a work's past steps as moments (`@` people, « c. » dates), the last step sets today's owner / holder; first case #2410–#2412 (Maroselli) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §4, [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
+- [ ] **`@name` with no match:** kept as text and queued; the PC agent looks it up (handle, website) and proposes a card in « Cartes lues »; Pem accepts → the real `@` link → [NameLookup](./design/2026-11-28/NameLookup.md) (answers in, build = its own batch).
+- [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
+- [ ] **Flow streams:** creative / business / operations as filters of the one stream, overlaid; double tap → input with forks; long press → the link tree; « web » links (Instagram / site, Kaizen #36) → [FlowStreams](./design/2026-11-29/FlowStreams.notes.md).
 
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)

@@ -163,7 +163,7 @@ export function OverviewTab({
 
   const gapRows: GapRow[] = [
     { key: 'photo', label: t('ov_health_missing_photos'), count: health?.photo ?? null, go: () => goInventory(t('ov_health_missing_photos'), [{ field: '_hasImage', op: 'est vide' }]) },
-    { key: 'dims', label: t('ov_health_missing_dims'), count: health?.dims ?? null, complete: 'dims' as const, go: () => goInventory(t('ov_health_missing_dims'), [{ field: 'Hauteur', op: 'est vide' }]) },
+    { key: 'dims', label: t('ov_health_missing_dims'), count: health?.dims ?? null, complete: 'dims' as const, go: () => goInventory(t('ov_health_missing_dims'), [{ field: '_dims', op: 'est vide' }]) },
     { key: 'loc', label: t('ov_health_missing_loc'), count: health?.loc ?? null, go: () => goInventory(t('ov_health_missing_loc'), [{ field: 'LocalisationID', op: 'est vide' }]) },
     { key: 'address', label: t('ov_health_missing_address'), count: health?.address ?? null, go: () => goInventory(t('ov_health_missing_address'), [{ field: 'place_id', op: 'est vide' }]) },
     { key: 'tech', label: t('ov_health_missing_tech'), count: health?.tech ?? null, complete: 'tech' as const, go: () => goInventory(t('ov_health_missing_tech'), [{ field: 'Technique', op: 'est vide' }]) },

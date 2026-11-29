@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/types/supabase.generated'
 import { PEM_CONTACT_ID } from '@/lib/data'
+import { logError } from '@/lib/error-reporter/server'
+import { createServiceClient } from '@/lib/supabase/server'
 
 // Single source for Oeuvres creation (new-work insert path).
 // Callers: saveWork (app/atelier/works/actions.ts), session workflow, share-triage.
@@ -51,7 +53,7 @@ export async function insertOeuvreRow(
   oid: number,
   columns: OeuvreCreateColumns,
   provenance: { actorId: string | null; editedAt: string },
-): Promise<{ error: string; code?: string } | { ok: true }> {
+): Promise<{ error: string; code?: string } | { ok: true; noteError?: string }> {
   // Studio rule: the artist is the producer, so a new work is owned by the artist
   // unless the caller names another holder — ownership moves only by explicit transfer.
   // A work then lives wherever its owner is, so location follows ownership; an explicit
@@ -62,9 +64,12 @@ export async function insertOeuvreRow(
   const contactId = columns.ContactID ?? PEM_CONTACT_ID
   const localisationId = columns.LocalisationID ?? contactId
 
+  // The old « Commentaires » field is retired (old_comments_retire.sql, 2026-11-18): the card no longer shows it.
+  // A note given at creation (session, share sheet, an approved proposal) becomes the work's first note line.
+  const { Commentaires: note, ...rest } = columns
   const { error: insertErr } = await svc.from('Oeuvres').insert({
     OeuvreID: oid,
-    ...columns,
+    ...rest,
     ContactID: contactId,
     LocalisationID: localisationId,
     created_by: provenance.actorId,
@@ -73,5 +78,18 @@ export async function insertOeuvreRow(
   })
 
   if (insertErr) return { error: insertErr.message, code: insertErr.code }
+  const body = (note ?? '').trim()
+  if (body) {
+    // Service client: the author is the work's actor — on an approved proposal that is the team member who wrote it,
+    // not the admin calling (note_line RLS wants author = caller). Every caller is a team-checked server door.
+    const { error: lineErr } = await createServiceClient()
+      .from('note_line')
+      .insert({ target_kind: 'work', oeuvre_id: oid, body, author_id: provenance.actorId })
+    // The work exists either way; a lost note goes to the error log (System) and back to the caller as `noteError`.
+    if (lineErr) {
+      await logError('new work note line insert failed', lineErr, { source: 'work-create-core.insertOeuvreRow', metadata: { oid } })
+      return { ok: true, noteError: lineErr.message }
+    }
+  }
   return { ok: true }
 }

@@ -109,6 +109,12 @@ async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; text
   return 'error' in res ? { error: res.error } : { ok: true, day: res.day, ...(res.textError ? { textError: res.textError } : {}) }
 }
 
+/** The days the photos sent in the last flushes landed on (read once by the screen that re-reads them). */
+const sentDays: string[] = []
+export function takeCaptureSentDays(): string[] {
+  return [...new Set(sentDays.splice(0))]
+}
+
 let flushing: Promise<number> | null = null
 
 /**
@@ -132,6 +138,7 @@ export function flushCaptures(): Promise<number> {
         }
         if ('ok' in res) {
           if (res.textError) textFailures.push({ id: c.id, why: res.textError })
+          if (res.day) sentDays.push(res.day)
           await removeCapture(c.id)
           sent++
         } else {

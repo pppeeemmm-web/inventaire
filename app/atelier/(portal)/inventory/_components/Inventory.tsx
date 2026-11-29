@@ -641,6 +641,8 @@ export function Inventory({
     fields.push({ k: '_theme', l: t('theme'), t: 'lookup' })
     fields.push({ k: '_group', l: t('const_viewGroup'), t: 'lookup' })
     fields.push({ k: '_hasImage', l: t('inv_field_has_image'), t: 'lookup' })
+    // Height and width both given (the Overview « Dimensions » gap and the « Compléter » pass count the same set).
+    fields.push({ k: '_dims', l: t('inv_field_dims'), t: 'lookup' })
 
     // Every drop-down A→Z (Pem 2026-11-14).
     return fields.sort((a, b) => a.l.localeCompare(b.l, 'fr', { sensitivity: 'base' }))
@@ -849,6 +851,13 @@ export function Inventory({
         }
         // Cover image: `txtImageNameLink` is excluded from allFields (trigger-managed),
         // so it needs a virtual field to be filterable at all.
+        // Same rule as lib/atelier/health-gaps.ts « dims »: Hauteur or Largeur missing (null or empty text; « 0 » counts).
+        if (c.field === '_dims') {
+          const gap = o.Hauteur == null || o.Hauteur === '' || o.Largeur == null || o.Largeur === ''
+          if (c.op === 'est vide')       return gap
+          if (c.op === "n'est pas vide") return !gap
+          return true
+        }
         if (c.field === '_hasImage') {
           const has = typeof o.txtImageNameLink === 'string' && o.txtImageNameLink.trim() !== ''
           if (c.op === "n'est pas vide") return has

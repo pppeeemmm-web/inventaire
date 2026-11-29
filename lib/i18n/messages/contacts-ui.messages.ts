@@ -160,4 +160,5 @@ export const contactsUiMessages = defineMessages({
   contact_editor_addr_remove: { fr: 'Retirer', en: 'Remove' },
   contact_editor_addr_remove_aria: { fr: 'Retirer cette adresse', en: 'Remove this address' },
   cs_sphere_all: { fr: 'Toutes sphères', en: 'All spheres' },
+  contacts_batch_none_saved: { fr: 'Aucune fiche enregistrée.', en: 'No card saved.' },
 })

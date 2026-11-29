@@ -812,37 +812,13 @@ export async function cancelWorkOrder(orderId: string): Promise<SimpleOrderResul
   const order = o as OrderRow
   if (!CANCEL_FROM[order.kind].includes(order.status)) return { error: 'ord_err_step' }
 
-  // The step first, only from the status read (two tabs: another step landing in between makes this one
-  // write nothing, like advanceWorkOrder); then the works. A refused work move puts the works already released
-  // back on reserve and the step back.
-  const { data: claimed, error } = await supabase.from('work_order').update({ status: 'cancelled' })
-    .eq('id', order.id).eq('status', order.status).select('id')
+  // The step and the works in one transaction (cancel_work_order.sql): from the status read only (a step landing
+  // in between → nothing written); a signed sale's works still reserved for this buyer go back; a refused work
+  // move undoes it all, so the order never reads « cancelled » while its works are still held, nor comes back.
+  const { data: res, error } = await supabase.rpc('cancel_work_order' as never, { p_order: order.id, p_from: order.status } as never)
   if (error) return { error: error.message }
-  if (!claimed?.length) return { error: 'ord_err_step' }
-
-  // A signed sale had reserved its works: those still reserved for this buyer go back.
-  if (order.kind === 'sale' && order.status !== 'draft') {
-    const { data: lineRows } = await supabase.from('work_order_work').select('oeuvre_id').eq('order_id', order.id)
-    const ids = (lineRows ?? []).map((l) => l.oeuvre_id)
-    const { data: reserved } = await supabase.from('Oeuvres').select('OeuvreID, LocalisationID')
-      .in('OeuvreID', ids).eq('statusId', 4).eq('AcheteurID', order.party_id)
-    const released: number[] = []
-    for (const w of reserved ?? []) {
-      // Back to « Disponible » at Pem's, or « Consigné » if it is still at a gallery that holds it.
-      const atGallery = w.LocalisationID != null && w.LocalisationID !== PEM
-      const err = await moveWorks(supabase, [w.OeuvreID], { statusId: atGallery ? 7 : 2, AcheteurID: null, is_paid: false })
-      if (err) {
-        const backErr = await moveWorks(supabase, released, { statusId: 4, AcheteurID: order.party_id, is_paid: false })
-        const { error: undoErr } = await supabase.from('work_order').update({ status: order.status, cancelled_at: null })
-          .eq('id', order.id).eq('status', 'cancelled')
-        if (backErr || undoErr) {
-          await logError('Order cancel: undo after a refused work move failed', backErr ?? undoErr?.message, { source: 'orders.cancelWorkOrder', metadata: { orderId: order.id, released } })
-        }
-        return { error: err }
-      }
-      released.push(w.OeuvreID)
-    }
-  }
+  const answer = res as { ok?: boolean; refused?: string } | null
+  if (!answer?.ok) return { error: answer?.refused === 'forbidden' ? 'forbidden' : 'ord_err_step' }
 
   await logSystemEvent({ eventType: 'STATUS_CHANGE', tableName: 'work_order', rowId: order.id, oldValue: order.status, newValue: 'cancelled', metadata: { ref: order.ref, kind: order.kind } })
   await releaseOrderShipments(supabase, order.id)

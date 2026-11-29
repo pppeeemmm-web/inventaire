@@ -26,7 +26,7 @@ import {
   PENDING_LOADED_BASE_FIELD,
   type PendingChangeKind,
 } from '@/lib/work-pending-keys'
-import { loadWorkPlanState, PLAN_READ_FIELD, planReadGuard, planReadGuardJson } from '@/lib/work-plan-state'
+import { loadWorkPlanState, PLAN_READ_FIELD, PLAN_READ_LISTS_FIELD, planReadGuard, planReadGuardJson, planReadLists, planReadListsJson } from '@/lib/work-plan-state'
 import { historiqueToStore } from '@/lib/historique-merge'
 import { provenanceTimestamp, provenanceUserId } from '@/lib/oeuvre-provenance'
 import { allocateOeuvreId, creationOrigin, insertOeuvreRow } from '@/lib/work-create-core'
@@ -92,6 +92,43 @@ async function replaceOeuvreWorkGroups(
   if (error) {
     await logError('replace_oeuvre_work_groups failed', error, { source: 'works.replaceOeuvreWorkGroups', metadata: { oeuvreId } })
     return { error: junctionRpcErrorMessage(error) }
+  }
+  return { ok: true }
+}
+
+/**
+ * A planned save's theme / group list as a change (TODO §1, the lists are written apart from the work row):
+ * remove what the plan read and the form dropped, add what the form has and the plan did not read. Row by row,
+ * so the graph-edge triggers of each junction table run (as the batch edit does); every step can be repeated.
+ */
+async function applyJunctionDiff(
+  svc: SupabaseClient,
+  table: 'oeuvre_theme' | 'working_group_work',
+  col: 'theme_id' | 'group_id',
+  oid: number,
+  read: Array<number | string>,
+  next: Array<number | string>,
+): Promise<{ ok: true } | { error: string }> {
+  const key = (v: number | string) => String(v)
+  const was = new Set(read.map(key))
+  const now = new Set(next.map(key))
+  const drop = [...was].filter((v) => !now.has(v))
+  const add = [...now].filter((v) => !was.has(v))
+  const val = (v: string) => (col === 'theme_id' ? Number(v) : v)
+  if (drop.length) {
+    const { error } = await svc.from(table).delete().eq('oeuvre_id', oid).in(col, drop.map(val))
+    if (error) {
+      await logError(`${table} diff (remove) failed`, error, { source: 'works.applyJunctionDiff', metadata: { oid } })
+      return { error: junctionRpcErrorMessage(error) }
+    }
+  }
+  if (add.length) {
+    const rows = add.map((v) => ({ oeuvre_id: oid, [col]: val(v) }))
+    const { error } = await svc.from(table).upsert(rows as never, { onConflict: `oeuvre_id,${col}`, ignoreDuplicates: true })
+    if (error) {
+      await logError(`${table} diff (add) failed`, error, { source: 'works.applyJunctionDiff', metadata: { oid } })
+      return { error: junctionRpcErrorMessage(error) }
+    }
   }
   return { ok: true }
 }
@@ -361,6 +398,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
       planned.set('__card_plan', '1')
       planned.set(WORK_BASE_EDITED_AT_FIELD, stamp ?? '')
       planned.set(PLAN_READ_FIELD, planReadGuardJson(work.state))
+      planned.set(PLAN_READ_LISTS_FIELD, planReadListsJson(work.state))
       const res = await saveWork(planned)
       if ('error' in res && res.error === WORK_CHANGED_ERROR && attempt === 0) continue
       return 'error' in res ? res : { ...res, kept: plan.kept, ...storedLists }
@@ -787,13 +825,23 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
 
     // An approval replay (admin only) leaves a list the proposal did not change as it stands
     // (`formDataForPendingEdit`, lib/work-pending-keys.ts).
-    if (!(isAdmin && formData.get('__keep_themes') === '1')) {
+    // A planned save (card, approval) sends the lists its plan read: it then writes only what it changed (added /
+    // removed), so a theme or group changed elsewhere in the split second since the plan is kept, not replaced.
+    const readLists = planReadLists(formData.get(PLAN_READ_LISTS_FIELD))
+    if (readLists && !(isAdmin && formData.get('__keep_themes') === '1')) {
+      const themeRes = await applyJunctionDiff(svc, 'oeuvre_theme', 'theme_id', oid, readLists.themes.map(Number), themeIds)
+      if ('error' in themeRes) return { error: themeRes.error, editedAt }
+    } else if (!(isAdmin && formData.get('__keep_themes') === '1')) {
       const themeRes = await replaceOeuvreThemes(svc, oid, themeIds)
       // The row is already written: hand back its new stamp so the card's next save is not refused.
       if ('error' in themeRes) return { error: themeRes.error, editedAt }
     }
 
-    if (!(isAdmin && formData.get('__keep_groups') === '1')) {
+    if (readLists && !(isAdmin && formData.get('__keep_groups') === '1')) {
+      const groupIds = (formData.getAll('groups') as string[]).filter(Boolean)
+      const groupRes = await applyJunctionDiff(svc, 'working_group_work', 'group_id', oid, readLists.groups, groupIds)
+      if ('error' in groupRes) return { error: groupRes.error, editedAt }
+    } else if (!(isAdmin && formData.get('__keep_groups') === '1')) {
       const groupIds = (formData.getAll('groups') as string[]).filter(Boolean)
       const groupRes = await replaceOeuvreWorkGroups(svc, oid, groupIds)
       if ('error' in groupRes) return { error: groupRes.error, editedAt }
