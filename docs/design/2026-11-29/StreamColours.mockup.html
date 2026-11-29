@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Couleurs de flux — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --cr:#b8860b; --af:#4f8a5b; --op:#4a7a8c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --cr:#d9a62a; --af:#7fbf8c; --op:#7fb3c7; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font: 15px/1.45 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--tx); }
+  main { padding: 0 16px 40px; max-width: 520px; margin: 0 auto; }
+  header { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 12px 0 10px; border-bottom: 1px solid var(--bd); }
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  .sw { display: flex; gap: 6px; align-items: center; }
+  .sw button { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent);
+               color: var(--tx); font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; }
+  .sw button i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+  .sw button.off { background: none; border-color: var(--bd); color: var(--tx3); font-weight: 400; }
+  .sw button.off i { background: none; border: 1.5px solid var(--tx3); }
+  .wait { margin: 8px 0 0; font-size: 12px; color: var(--tx3); }
+  .wait b { color: var(--tx); }
+  .hint { margin: 10px 0 0; color: var(--tx3); font-size: 13px; }
+  .day { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin: 18px 0 8px; }
+  .it { position: relative; background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px 10px 20px; margin-bottom: 8px; overflow: hidden; }
+  .it small { display: block; color: var(--tx3); font-size: 12px; margin-bottom: 2px; }
+  .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; display: flex; flex-direction: column; }
+  .edge span { flex: 1; }
+  .cr { background: var(--cr); } .af { background: var(--af); } .op { background: var(--op); }
+  .it.none .edge { background: repeating-linear-gradient(180deg, var(--bd) 0 5px, transparent 5px 9px); }
+  .sug { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed var(--op);
+         background: none; color: var(--tx); font: inherit; font-size: 13px; }
+  .hide { display: none; }
+  .folded { color: var(--tx3); font-size: 12px; margin: 0 0 8px; display: none; }
+  .note { margin-top: 22px; padding-top: 12px; border-top: 1px dashed var(--bd); color: var(--tx3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Journal</h1>
+    <div class="sw">
+      <button type="button" data-s="cr" style="--c:var(--cr)"><i></i>Création</button>
+      <button type="button" data-s="af" style="--c:var(--af)"><i></i>Affaires</button>
+      <button type="button" data-s="op" style="--c:var(--op)"><i></i>Opérations</button>
+    </div>
+    <p class="wait"><b id="n">2</b> à confirmer <span style="opacity:.7">(étape 2)</span></p>
+  </header>
+  <p class="hint">Maquette. Touchez un interrupteur pour masquer ou montrer un flux. Touchez « ✦ Opérations ? » pour confirmer une couleur proposée.</p>
+
+  <div class="day">Dimanche 29 novembre</div>
+  <div class="it" data-c="cr"><div class="edge"><span class="cr"></span></div><small>09:12 · étincelle</small>Un glacis froid sur la terre d’ombre, comme une vitre.</div>
+  <div class="it" data-c="op"><div class="edge"><span class="op"></span></div><small>🔎 Recherche</small>Prix et discrétion des galeries</div>
+  <div class="it none" data-c="" id="scan"><div class="edge"></div><small>17:40 · 📄 scan · 2 pages · 1 180 mots lus</small>Article ft 2026 2811
+    <div><button type="button" class="sug" onclick="confirmScan()">✦ Opérations ? <span style="color:var(--tx3)">confirmer</span></button></div></div>
+  <div class="it" data-c="af"><div class="edge"><span class="af"></span></div><small>15:00 · moment</small>Appel avec une galerie : envoyer le dossier dessin.</div>
+  <div class="it" data-c="cr af"><div class="edge"><span class="cr"></span><span class="af"></span></div><small>11:30 · note vocale</small>Le grand format part chez l’encadreur jeudi ; revoir le prix avant.</div>
+  <div class="it none" data-c=""><div class="edge"></div><small>08:05 · note</small>Rappeler le fournisseur de papier.
+    <div><button type="button" class="sug" style="border-color:var(--af)" onclick="this.closest('.it').dataset.c='af';this.closest('.it').classList.remove('none');this.closest('.it').querySelector('.edge').innerHTML='<span class=af></span>';this.remove();bump();apply()">✦ Affaires ? <span style="color:var(--tx3)">confirmer</span></button></div></div>
+
+  <div class="day">Samedi 28 novembre</div>
+  <p class="folded">Rien dans les flux choisis ce jour-là.</p>
+  <div class="it" data-c="cr"><div class="edge"><span class="cr"></span></div><small>séance d’atelier · 2 h 10</small>Trois œuvres reprises.</div>
+  <div class="it" data-c="cr"><div class="edge"><span class="cr"></span></div><small>Atlas</small>Photo d’inspiration : façade au couchant.</div>
+
+  <p class="note">Bord en pointillé = pas encore de couleur ; toujours visible. Deux couleurs sur un bord = l’élément compte dans deux flux et reste affiché tant que l’un des deux est allumé. Les propositions « ✦ » et le compteur viennent à l’étape 2.</p>
+</main>
+<script>
+  const on = { cr: true, af: true, op: true };
+  function apply() {
+    document.querySelectorAll('.it').forEach((el) => {
+      const cs = (el.dataset.c || '').split(' ').filter(Boolean);
+      el.classList.toggle('hide', cs.length > 0 && !cs.some((c) => on[c]));
+    });
+    document.querySelectorAll('.day').forEach((d) => {
+      let el = d.nextElementSibling, fold = null, shown = 0;
+      while (el && !el.classList.contains('day') && !el.classList.contains('note')) {
+        if (el.classList.contains('folded')) fold = el;
+        else if (el.classList.contains('it') && !el.classList.contains('hide')) shown++;
+        el = el.nextElementSibling;
+      }
+      if (fold) fold.style.display = shown ? 'none' : 'block';
+    });
+  }
+  function bump() { const n = document.getElementById('n'); n.textContent = String(Math.max(0, Number(n.textContent) - 1)); }
+  function confirmScan() {
+    const el = document.getElementById('scan');
+    el.dataset.c = 'op'; el.classList.remove('none');
+    el.querySelector('.edge').innerHTML = '<span class="op"></span>';
+    el.querySelector('.sug').remove(); bump(); apply();
+  }
+  document.querySelectorAll('.sw button').forEach((b) => b.addEventListener('click', () => {
+    on[b.dataset.s] = !on[b.dataset.s]; b.classList.toggle('off', !on[b.dataset.s]); apply();
+  }));
+</script>
+</body>
+</html>

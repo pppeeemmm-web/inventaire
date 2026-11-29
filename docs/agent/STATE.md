@@ -99,6 +99,9 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) (gallery pricing,
   discretion, exclusivity; Limna / Artfacts / Arthur addenda; several sources unread, marked unverified; not yet
   checked by the lead; ends with questions for Pem).
+- **Stream colours, step 1 (29/11, Pem « Yes, step 1 »):** coloured edge by kind and three switches on the day's page,
+  no SQL → [`StreamColours.md`](../design/2026-11-29/StreamColours.md). Step 2 (colours set, suggested, confirmed; one
+  table) waits for Pem's OK. Nine older research notes are not filed in the Vault (Pem « Not now »).
 - **Research notes are entries in the Hub (29/11, Pem « excellent go »):** `scripts/research-file.mjs` files a note in the
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
   → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on

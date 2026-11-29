@@ -7,6 +7,12 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
+  // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_stream_colours_t: { fr: 'Trois flux dans le Journal : Création, Affaires, Opérations', en: 'Three streams in the Journal: Creative, Business, Operations' },
+  wn_stream_colours_d: {
+    fr: 'Chaque élément d’une journée porte un bord de couleur selon ce qu’il est. Trois interrupteurs en haut du Journal masquent ou montrent un flux ; le choix est gardé sur l’appareil. Les notes écrites, les notes vocales et les scans n’ont pas encore de couleur : ils restent toujours affichés.',
+    en: 'Each item of a day carries a coloured edge by what it is. Three switches at the top of the Journal hide or show a stream; the choice is kept on the device. Written notes, voice notes and scans have no colour yet: they are always shown.',
+  },
   // 3.1.128 (2026-11-29) — research notes in the Journal stream.
   wn_research_in_stream_t: { fr: 'Les notes de recherche dans le Journal', en: 'Research notes in the Journal' },
   wn_research_in_stream_d: {

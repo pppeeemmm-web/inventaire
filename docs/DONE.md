@@ -2,6 +2,12 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Stream colours with filter, step 1 (Pem: « Colour + filter », « Yeah, we do it », « Yes, step 1 »)
+- Scenario and mockup checked by Pem: `docs/design/2026-11-29/StreamColours.md`. A stream is a label on an item of the day's page, worked out from its kind when the page is drawn (`lib/journal/streams.ts`): nothing stored, no SQL, no write.
+- Day's page, phone and desk (`JournalStream`): each item has a coloured edge (`StreamEdge`); three switches « Création · Affaires · Opérations » above the days hide or show a stream; an item with no stream (written note, voice note, scan) has a dotted edge and is always shown; a day left with nothing says so; the choice is kept on the device (`localStorage`).
+- By kind: spark, trigger, reflection, Atlas, inspiration photo, studio session, works added or changed, idea changes → Création; a moment with a person → Affaires; research note, ⚑ remark → Opérations. A research note now carries the « operations » colour.
+- Proved on the copy at 375 px: `tests/stream-colours.spec.ts` (`@writes`: colour by kind, one switch hides one stream, the uncoloured note stays, the choice survives a reload). Not covered by a test: the line of a day left with nothing.
+
 ## 2026-11-29 — Research notes are entries in the Hub (Pem: « streams of research survey done with you, if they end up in MDs, should be included into the hub »)
 - Pem's wants, in his words: « shown in the stream … a very simple notification and the link to it », « a hover is possible for preview, or … open in a new tab », « MDs are difficult to read, so maybe a formatted version »; and « there needs to be a brain beside mine to keep the overview ». Scenario and mockup checked by Pem (« excellent go »): `docs/design/2026-11-29/ResearchEntries.md`.
 - Filing: `scripts/research-file.mjs` (`npm run research:file`) puts a note's `.md` in the Vault under `research/` and keeps one `document` row of kind « recherche » per note, found again by its key; `ship.ps1` runs it after a push that carries a note. No SQL: `document` already has the kind, the day and the idea link.

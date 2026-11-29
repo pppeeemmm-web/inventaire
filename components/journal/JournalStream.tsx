@@ -14,6 +14,7 @@ import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoments'
+import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamShown, streamsOfEntryKind, type Stream } from '@/lib/journal/streams'
 import { JournalDayScans } from '@/components/journal/JournalDayScans'
 import { JournalDayResearch } from '@/components/journal/JournalDayResearch'
 import { WorkRef } from '@/components/atelier/WorkRef'
@@ -626,6 +627,32 @@ function PhotoCard({
 }
 
 /** One day's cards, in the order they were noted. */
+/** One item of the day with its stream edge (StreamColours.md): one colour, several stacked, or dotted when it has none. Hidden when its streams are all switched off. */
+function StreamEdge({ streams, on, children }: { streams: Stream[]; on: ReadonlySet<Stream>; children: ReactNode }) {
+  if (!streamShown(streams, on)) return null
+  return (
+    <div data-testid="js-stream-item" data-stream={streams.join(' ') || 'none'} style={{ display: 'flex', gap: 6, minWidth: 0 }}>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 4,
+          flexShrink: 0,
+          borderRadius: 2,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          background: streams.length ? undefined : 'repeating-linear-gradient(180deg, var(--bd) 0 5px, transparent 5px 9px)',
+        }}
+      >
+        {streams.map((s) => (
+          <span key={s} style={{ flex: 1, background: STREAM_COLOUR[s] }} />
+        ))}
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
+    </div>
+  )
+}
+
 function DayCards({
   d,
   isAdmin,
@@ -638,8 +665,11 @@ function DayCards({
   today,
   reloadTop,
   editPhotoId,
+  streamsOn,
 }: {
   d: JournalStreamDay
+  /** The stream switches left on. */
+  streamsOn: ReadonlySet<Stream>
   isAdmin: boolean
   run: (fn: Act, done?: string) => void
   refresh: (day: string) => Promise<void>
@@ -656,7 +686,7 @@ function DayCards({
   const x = d.extras
   const [allChanges, setAllChanges] = useState(false)
   const rf = () => refresh(d.day)
-  type Item = { at: string; key: string; node: ReactNode; sel?: JournalSelection }
+  type Item = { at: string; key: string; node: ReactNode; sel?: JournalSelection; streams?: Stream[] }
   const items: Item[] = []
   const sel = (key: string, at: string, kind: JournalSelection['kind'], text: string, extra: Partial<JournalSelection> = {}): JournalSelection => ({
     key,
@@ -674,6 +704,7 @@ function DayCards({
       items.push({
         at: e.created_at,
         key: `e${e.id}`,
+        streams: streamsOfEntryKind(e.kind),
         node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} />,
         sel: sel(`e${e.id}`, e.created_at, e.voiceNoteId ? 'voice' : 'entry', isPlaceholderText(e.body) ? '' : e.body, {
           works: e.works.map((w) => ({ id: w.id, title: w.title, thumb: w.thumb ?? null })),
@@ -693,6 +724,7 @@ function DayCards({
     items.push({
       at: p.created_at,
       key: `p${p.id}`,
+      streams: ['creation'],
       node: <PhotoCard p={p} day={d.day} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} editing={editPhotoId === p.id} />,
       sel: sel(`p${p.id}`, p.created_at, 'photo', p.caption ?? '', {
         // The photo's own links (its entry, journal_step_b2.sql); before it, the two columns.
@@ -704,6 +736,7 @@ function DayCards({
     items.push({
       at: r.created_at,
       key: `r${r.id}`,
+      streams: ['operations'],
       sel: sel(`r${r.id}`, r.created_at, 'remark', r.body, {
         works: r.batchWorks ?? (r.oeuvreId != null ? [{ id: r.oeuvreId, title: r.workTitle, thumb: r.workThumb }] : []),
         concepts: r.conceptId ? [{ id: r.conceptId, title: r.conceptTitle }] : [],
@@ -740,6 +773,7 @@ function DayCards({
     items.push({
       at: k.created_at,
       key: `k${k.id}`,
+      streams: ['creation'],
       sel: sel(`k${k.id}`, k.created_at, 'creation', [k.title, k.body].filter(Boolean).join(' — '), { works: k.works.map((id) => ({ id, title: null, thumb: null })) }),
       node: (
         <article data-testid={`js-creation-${k.id}`} style={cardStyle}>
@@ -768,15 +802,33 @@ function DayCards({
   // Ideas planted, moved, reworked or grafted that day: one « Idées » card per session, at its first change
   // (Pem 2026-11-29, JournalIdeaLines.mockup.html).
   for (const sess of ideaSessions(x.ideaChanges ?? [])) {
-    items.push({ at: sess.first, key: sess.key, node: <IdeaSessionCard s={sess} time={time} /> })
+    items.push({ at: sess.first, key: sess.key, streams: ['creation'], node: <IdeaSessionCard s={sess} time={time} /> })
   }
   items.sort((a, b) => a.at.localeCompare(b.at))
 
   // Works photographed in field sessions, and works changed (admin): one card each, after the notes.
   const photographed = d.sessionWorks
+  // Streams by kind (StreamColours.md §3). « Œuvres ajoutées » is creation; a moment with a person is business.
+  const CREATION: Stream[] = ['creation']
+  const momentsAdded = (x.moments ?? []).filter((m) => m.kind === 'work_added')
+  const momentsPeople = (x.moments ?? []).filter((m) => m.kind !== 'work_added')
+  const parts: boolean[] = [
+    ...(photographed.length ? [streamShown(CREATION, streamsOn)] : []),
+    ...items.map((i) => streamShown(i.streams ?? [], streamsOn)),
+    ...(x.changes.length ? [streamShown(CREATION, streamsOn)] : []),
+    ...(x.research?.length ? [streamShown(['operations'], streamsOn)] : []),
+    ...(x.scans?.length ? [true] : []),
+    ...(momentsAdded.length ? [streamShown(CREATION, streamsOn)] : []),
+    ...(momentsPeople.length ? [streamShown(['business'], streamsOn)] : []),
+  ]
+  const allFiltered = parts.length > 0 && !parts.some(Boolean)
   return (
     <div style={{ display: 'grid', gap: 10, padding: '10px 0 22px' }}>
+      {allFiltered ? (
+        <p data-testid={`js-day-filtered-${d.day}`} style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('js_streams_none')}</p>
+      ) : null}
       {photographed.length ? (
+        <StreamEdge streams={CREATION} on={streamsOn}>
         <article
           data-testid={`js-session-${d.day}`}
           onClickCapture={
@@ -805,17 +857,20 @@ function DayCards({
             )}
           </div>
         </article>
+        </StreamEdge>
       ) : null}
       {items.map((i) => (
+        <StreamEdge key={i.key} streams={i.streams ?? []} on={streamsOn}>
         <div
-          key={i.key}
           onClickCapture={onSelect && i.sel ? () => onSelect(i.sel as JournalSelection) : undefined}
           style={selectedKey === i.key ? { borderRadius: 11, boxShadow: '0 0 0 2px var(--ac)' } : undefined}
         >
           {i.node}
         </div>
+        </StreamEdge>
       ))}
       {x.changes.length ? (
+        <StreamEdge streams={CREATION} on={streamsOn}>
         <article data-testid={`js-changes-${d.day}`} style={cardStyle}>
           <div style={metaStyle}>
             <span style={{ color: 'var(--ac)' }}>{t('js_kind_changes')}</span>
@@ -838,10 +893,28 @@ function DayCards({
             <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--tx3)' }}>{t('js_changes_rest').replace('{n}', String((x.changedWorks ?? 0) - x.changes.length))}</p>
           ) : null}
         </article>
+        </StreamEdge>
       ) : null}
-      <JournalDayResearch notes={x.research} />
-      <JournalDayScans scans={x.scans} isAdmin={x.isAdmin} />
-      <JournalDayMoments moments={x.moments} />
+      {x.research?.length ? (
+        <StreamEdge streams={['operations']} on={streamsOn}>
+          <JournalDayResearch notes={x.research} />
+        </StreamEdge>
+      ) : null}
+      {x.scans?.length ? (
+        <StreamEdge streams={[]} on={streamsOn}>
+          <JournalDayScans scans={x.scans} isAdmin={x.isAdmin} />
+        </StreamEdge>
+      ) : null}
+      {momentsAdded.length ? (
+        <StreamEdge streams={CREATION} on={streamsOn}>
+          <JournalDayMoments moments={momentsAdded} />
+        </StreamEdge>
+      ) : null}
+      {momentsPeople.length ? (
+        <StreamEdge streams={['business']} on={streamsOn}>
+          <JournalDayMoments moments={momentsPeople} />
+        </StreamEdge>
+      ) : null}
       {after}
     </div>
   )
@@ -942,6 +1015,17 @@ export function JournalStream({
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
+  // The three stream switches (StreamColours.md): all on at first paint, then what this device kept.
+  const [streamsOn, setStreamsOn] = useState<Set<Stream>>(() => new Set(STREAMS))
+  useEffect(() => setStreamsOn(readStreamsOn()), [])
+  const toggleStream = (s: Stream) =>
+    setStreamsOn((cur) => {
+      const n = new Set(cur)
+      if (n.has(s)) n.delete(s)
+      else n.add(s)
+      keepStreamsOn(n)
+      return n
+    })
   const [ownScale, setOwnScale] = useState<Scale>(0)
   const scale = scaleProp ?? ownScale
   const setScale = useCallback(
@@ -1180,6 +1264,7 @@ export function JournalStream({
                   today={today}
                   reloadTop={reloadTop}
                   editPhotoId={editPhotoId}
+                  streamsOn={streamsOn}
                 />
               </div>
             )}
@@ -1187,7 +1272,7 @@ export function JournalStream({
         )
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop],
+    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop, streamsOn],
   )
 
   return (
@@ -1195,6 +1280,41 @@ export function JournalStream({
       <CaptureQueueFlusher onSent={(days) => void reloadTop(days)} />
       {scale === 0 ? (
         <>
+          <div role="group" aria-label={t('js_streams')} data-testid="js-streams" style={{ display: 'flex', gap: 6, padding: narrow ? '8px 12px' : '8px 0' }}>
+            {STREAMS.map((s) => {
+              const lit = streamsOn.has(s)
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={lit}
+                  data-testid={`js-stream-${s}`}
+                  onClick={() => toggleStream(s)}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    minHeight: 44,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    padding: '0 6px',
+                    borderRadius: 22,
+                    border: `1.5px solid ${lit ? STREAM_COLOUR[s] : 'var(--bd)'}`,
+                    background: lit ? `color-mix(in srgb, ${STREAM_COLOUR[s]} 16%, transparent)` : 'none',
+                    color: lit ? 'var(--tx)' : 'var(--tx3)',
+                    font: 'inherit',
+                    fontSize: 13,
+                    fontWeight: lit ? 600 : 400,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, background: lit ? STREAM_COLOUR[s] : 'none', border: lit ? 0 : '1.5px solid var(--tx3)' }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`js_stream_${s}`)}</span>
+                </button>
+              )
+            })}
+          </div>
           {dayView}
           <div ref={sentinel} style={{ padding: 16, textAlign: 'center', fontSize: 12, color: 'var(--tx3)' }}>
             {failed ? (

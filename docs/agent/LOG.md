@@ -5,6 +5,8 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 
 ## 2026-11-29 — interview, kaizen watch, research notes in the Hub (desk)
+- Stream colours: names « Création · Affaires · Opérations », step 1 first (Pem « Yes, step 1 »); search inside notes « Not yet »;
+  the nine older research notes « Not now ».
 - Interview on inputs (Pem) → `docs/design/2026-11-29/InputsInterview.md`: an input never closes; the ⚑ is for the
   system only; creative and business inputs are decided on the idea's page; colours: the PC suggests, Pem confirms;
   team inputs hidden until accepted, refused or parked.
