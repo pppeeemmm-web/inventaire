@@ -25,5 +25,6 @@ live 29/11: one note in the whole Journal had a month precision (entry 82, Pem's
 - Readers: the stream (phone `/hub/today` via JournalPhone, desk `JournalDesk`, idea desk `IdeaDesk` uses EntryCard and
   keeps its old « read the newest days again » after a move), the old day and the new day are read again.
   `event_precision` readers unchanged (journal_scale, listJournalSourceDays, search, idea pages): nothing new writes
-  month / year. Entry 82 stays on « novembre 2026 » until Pem moves it to a day; the desk day panel still labels it
-  « ce mois ».
+  month / year. Entry 82 (Pem's test, the only month-level note) was deleted on live on Pem's order (29/11, with its 2
+  links, its move record and its graph node; the no-delete guard stepped past for that one transaction): no note on
+  live has a month or year precision any more.
