@@ -345,18 +345,18 @@ export function JournalDayExtras({
           >
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>{t(hasEntry ? 'je_voice_delete_ask_entry' : 'je_voice_delete_ask')}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setDeleteAsk(null)} style={{ minHeight: 44 }}>
+                {t('je_voice_delete_no')}
+              </button>
               <button
                 type="button"
                 className="btn sm"
                 data-testid={`voice-delete-yes-${noteId}`}
                 disabled={pending}
                 onClick={() => removeVoice(noteId)}
-                style={{ minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}
+                style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}
               >
                 {t('je_voice_delete_yes')}
-              </button>
-              <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setDeleteAsk(null)} style={{ minHeight: 44 }}>
-                {t('je_voice_delete_no')}
               </button>
             </div>
           </div>
@@ -499,11 +499,11 @@ export function JournalDayExtras({
                   <div role="alertdialog" aria-label={t('je_voice_delete')} style={{ marginTop: 8, padding: 10, border: '1px solid var(--rust)', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>{p.entryId != null ? t('js_photo_delete_ask_hide') : t('insp_delete_ask')}</p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      <button type="button" className="btn sm" disabled={pending} onClick={() => removePhoto(p.id)} style={{ minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
-                        {t('je_voice_delete_yes')}
-                      </button>
                       <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setDeleteAsk(null)} style={{ minHeight: 44 }}>
                         {t('je_voice_delete_no')}
+                      </button>
+                      <button type="button" className="btn sm" disabled={pending} onClick={() => removePhoto(p.id)} style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
+                        {t('je_voice_delete_yes')}
                       </button>
                     </div>
                   </div>

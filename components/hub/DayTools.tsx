@@ -76,11 +76,11 @@ export function DayEntryTools({ entry, voice, isAdmin }: { entry?: JournalDayEnt
         <div role="alertdialog" aria-label={t('je_voice_delete')} style={{ padding: 10, border: '1px solid var(--rust)', borderRadius: 8, display: 'grid', gap: 8 }}>
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>{t(voice ? 'je_voice_delete_ask' : 'je_voice_delete_ask_entry')}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button type="button" className="btn sm" disabled={pending} onClick={() => run(() => deleteVoiceNote(noteId), t('je_voice_deleted'))} style={{ ...btn, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
-              {t('je_voice_delete_yes')}
-            </button>
             <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setAsking(false)} style={btn}>
               {t('je_voice_delete_no')}
+            </button>
+            <button type="button" className="btn sm" disabled={pending} onClick={() => run(() => deleteVoiceNote(noteId), t('je_voice_deleted'))} style={{ marginLeft: 'auto', ...btn, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
+              {t('je_voice_delete_yes')}
             </button>
           </div>
         </div>

@@ -114,11 +114,11 @@ function QueuedCard({ c, onSent }: { c: QueuedCapture; onSent?: (days: string[])
         <div role="alertdialog" style={{ marginTop: 8, padding: 10, border: '1px solid var(--rust)', borderRadius: 8, display: 'grid', gap: 8 }}>
           <p style={{ margin: 0, fontSize: 13 }}>{t('cq_delete_ask')}</p>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn sm" onClick={() => void removeCapture(c.id)} style={{ minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
-              {t('je_voice_delete_yes')}
-            </button>
             <button type="button" className="btn ghost sm" onClick={() => setAsking(false)} style={{ minHeight: 44 }}>
               {t('je_voice_delete_no')}
+            </button>
+            <button type="button" className="btn sm" onClick={() => void removeCapture(c.id)} style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
+              {t('je_voice_delete_yes')}
             </button>
           </div>
         </div>
