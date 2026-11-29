@@ -32,7 +32,7 @@ import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 import { ensureOllamaRunning } from '../embed-worker/ensure-ollama.mjs'
 import { checkCardKey, readCard } from './card.mjs'
 import { nameEquipmentLines } from './equipment.mjs'
-import { checkScanKey, readScan } from './scan.mjs'
+import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
 
@@ -114,11 +114,11 @@ async function runEquipmentJob(job) {
   }
 }
 
-/** Scan job: the key must be a scan the Document screen filed (checkScanKey), then the vision model reads each page. */
+/** Scan job: the key must be a scan the Document screen filed (checkScanKey), then Tesseract (or, without it, the vision model) reads each page. */
 async function runScanJob(job) {
   const refused = await checkScanKey(sb, job.payload?.key, job.target_id)
   if (refused) return { code: 1, out: `refused: ${refused}` }
-  await ensureOllamaRunning()
+  if (!tesseractInstalled()) await ensureOllamaRunning()
   try {
     const r = await readScan(job.payload.key, (p, total) => log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
     return { code: 0, out: `${r.model}: ${r.pages.length} page(s), ${r.pages.reduce((n, p) => n + p.words, 0)} words`, result: r }
@@ -250,7 +250,7 @@ async function main() {
     const key = process.argv[tryScanAt + 1]
     const refused = await checkScanKey(sb, key, null)
     if (refused) throw new Error(refused)
-    await ensureOllamaRunning()
+    if (!tesseractInstalled()) await ensureOllamaRunning()
     const r = await readScan(key, (p, total) => console.log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
     const file = path.join(os.tmpdir(), `pem-scan-${Date.now()}.txt`)
     writeFileSync(file, r.text)

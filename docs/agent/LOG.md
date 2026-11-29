@@ -5,6 +5,11 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 
 ## 2026-11-29 — interview, kaizen watch, research notes in the Hub (desk)
+- Scan reader: Tesseract (OCR) reads and turns the page, the vision model no longer writes scan text (Pem « It
+  belongs to the machine to rotate it », « Yes, download », « Yes, fix then commit ») → `design/2026-11-29/ScanReader.md`.
+  Tesseract 5.4.0 + French installed on the PC (winget, tesseract-ocr/tessdata). Job 18 re-queued twice on the live
+  queue with Pem watching; read 15:01.
+- Two side sessions follow Pem's input tests (note + double tap; voice + inspiration photo) — Pem « you are the lead ».
 - Stream colours: names « Création · Affaires · Opérations », step 1 first (Pem « Yes, step 1 »); search inside notes « Not yet »;
   the nine older research notes « Not now ».
 - Interview on inputs (Pem) → `docs/design/2026-11-29/InputsInterview.md`: an input never closes; the ⚑ is for the

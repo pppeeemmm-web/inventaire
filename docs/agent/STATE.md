@@ -106,6 +106,9 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
   → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
   Pem's word (29/11, `research:file --all`); from now on, the push that carries a note files it.
+- **Scan reader = Tesseract (29/11):** turns the page itself, reads every column, never invents; the vision model only
+  when Tesseract is missing → [`ScanReader.md`](../design/2026-11-29/ScanReader.md). Ganesh scan (job 18) read for
+  real. Open: a French page, garbled ends of pages that curve away, misread letters not marked on the card.
 - **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
   address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
   queued for the PC (`ai_job` kind `scan`), read there by the local model (`scripts/ai-agent/scan.mjs`, picks an

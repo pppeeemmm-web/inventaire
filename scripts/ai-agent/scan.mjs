@@ -2,7 +2,7 @@
  * Document scan → its text, on the studio PC (Pem 2026-11-29: « I mostly need the text, in the right shape to be
  * used by machines »). Reads the scan PDF the phone's Document screen filed in the Vault, cuts out its pages and
  * asks the local vision model for the text of each, in reading order. Nothing leaves the PC except the Vault read.
- * The result is a SUGGESTION ({ text, pages, model }): it reaches the Journal only when Pem accepts it on the desk.
+ * The result is a SUGGESTION ({ title, markdown, text, pages, model }): it reaches the Journal only when Pem accepts it.
  *
  * Trial on « Article ft 2026 2811 » (2 newspaper pages, 3 columns, 1 600 px), qwen2.5vl:7b, 2026-11-29:
  *   - an upright page comes back complete and in printed order in 50–80 s (only a display quote was left out);
@@ -10,9 +10,18 @@
  *     sends them as shown, a tap turns a page); the model cannot say which way up a page is (asked directly, or by
  *     reading it at each quarter turn: wrong both ways), so nothing here guesses a rotation;
  *   - asked for Markdown it printed « - » between the words; asked for plain text it does not.
+ *
+ * First real scan (Ganesh, FT, 2026-11-29, docs/design/2026-11-29/ScanReader.md): the page came on its side; upright,
+ * the vision model silently left out a whole column. So Tesseract (OCR, installed on the PC) reads first: it finds which
+ * way up the page is, reads every column, never writes a sentence that is not printed, and scores each word. The vision
+ * model is used only when Tesseract is not installed.
  */
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3'
 import sharp from 'sharp'
+import { execFile } from 'node:child_process'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { requireEnv } from '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 
@@ -23,6 +32,121 @@ export const SCAN_MODEL_ORDER = ['qwen2.5vl:7b', 'qwen2.5vl', 'gemma3:12b', 'gem
 const PAGE_TIMEOUT_MS = 6 * 60_000
 const MAX_PAGES = 24
 const MAX_PAGE_CHARS = 30_000
+
+// ── Tesseract ────────────────────────────────────────────────────────────────────────────────────────────────────
+const TESSERACT = process.env.TESSERACT_PATH?.trim() || 'C:/Program Files/Tesseract-OCR/tesseract.exe'
+/** eng + fra + osd live here when Program Files' tessdata lacks French (TESSDATA_DIR overrides). */
+const TESSDATA = process.env.TESSDATA_DIR?.trim() || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'pem-tessdata') : '')
+/** A page full of drawing kept Tesseract busy for minutes (« Article ft 2026 2811 », 29/11): stop and say so. */
+const TESS_PAGE_MS = 90_000
+/** A printed line whose words score under this, on average, is photo noise or a picture's edge: left out. */
+const LINE_MIN_CONF = 45
+
+export function tesseractInstalled() {
+  return existsSync(TESSERACT)
+}
+
+function tess(args, ms) {
+  // The output settings (« tsv ») are looked up in the language folder: one without them gives plain text (29/11).
+  const dataArgs = TESSDATA && existsSync(path.join(TESSDATA, 'configs', 'tsv')) ? ['--tessdata-dir', TESSDATA] : []
+  return new Promise((resolve, reject) => {
+    execFile(TESSERACT, [...dataArgs, ...args], { timeout: ms, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+      if (err) reject(err.killed ? Object.assign(new Error('too long'), { tooLong: true }) : new Error(String(stderr || err.message).slice(0, 200)))
+      // `--psm 0` prints the orientation on stderr, not stdout: both are returned (TSV rows are picked by level).
+      else resolve(`${stdout}\n${stderr}`)
+    })
+  })
+}
+
+/**
+ * Tesseract's TSV → { title, text }. Noisy lines are dropped and column rules (« | ») taken off.
+ * - Title: the lines printed much larger than the body (a headline), in reading order. Scraps of a headline that sits
+ *   over a picture score low and are left out; with nothing large and clear, there is no title (the Ganesh scan gave
+ *   « and y » when the first short line was taken).
+ * - Body: one printed line per line, no blank lines — Tesseract cuts a column into « paragraphs » wherever the paper
+ *   bends, so paragraphs are rebuilt from the sentences (paragraphsOf). A column that ends mid-sentence runs on into
+ *   the next, as the article does.
+ */
+function textFromTsv(tsv) {
+  const lines = new Map()
+  let pageHeight = 0
+  for (const row of tsv.split('\n').slice(1)) {
+    const c = row.split('\t')
+    if (c[0] === '1') pageHeight = Number(c[9]) || 0
+    const word = c[11]?.trim()
+    const conf = Number(c[10])
+    // A column rule read as « | » (or a lone dash) is not a word: it scored low and sank good lines with it.
+    if (c[0] !== '5' || !word || !(conf >= 0) || /^[|!_—–\\-]+$/.test(word)) continue
+    const k = `${c[2]}.${c[3]}.${c[4]}`
+    if (!lines.has(k)) lines.set(k, { words: [], confs: [], height: 0, top: Number(c[7]) || 0 })
+    const l = lines.get(k)
+    l.words.push(word)
+    l.confs.push(conf)
+    l.height = Math.max(l.height, Number(c[9]) || 0)
+  }
+  const kept = []
+  for (const l of lines.values()) {
+    const mean = l.confs.reduce((a, b) => a + b, 0) / l.confs.length
+    const s = l.words.join(' ').replace(/^[|!_—–\\-]+\s*/, '').replace(/\s*[|]+$/, '').trim()
+    const letters = (s.match(/[A-Za-zÀ-ÿ]/g) ?? []).length
+    if (mean < LINE_MIN_CONF || letters < Math.max(2, s.length * 0.5)) continue
+    kept.push({ s, mean, height: l.height, top: l.top, words: l.words.length, low: l.confs.filter((x) => x < 60).length })
+  }
+  const heights = kept.map((l) => l.height).sort((a, b) => a - b)
+  const body = heights[heights.length >> 1] || 0
+  const big = (l) => body > 0 && l.height >= body * 1.8
+  // Headline and byline, as printed: large, clear, in the top third of the page (a large line lower down is a pull
+  // quote or the next article, 29/11 trial); a scrap (« and y », under 8 letters) is left out.
+  const titleLines = kept.filter((l) => big(l) && l.mean >= 80 && (!pageHeight || l.top < pageHeight / 3) && (l.s.match(/[A-Za-zÀ-ÿ]/g) ?? []).length >= 8)
+  const title = titleLines.map((l) => l.s).join(' · ').replace(/\s+/g, ' ').trim()
+  // Only the heading's own lines leave the body; every other line stays in (never cut unseen). readScan puts a later
+  // page's heading back at the top of that page.
+  const rest = kept.filter((l) => !titleLines.includes(l))
+  return {
+    title,
+    text: rest.map((l) => l.s).join('\n'),
+    words: kept.reduce((n, l) => n + l.words, 0),
+    lowWords: rest.reduce((n, l) => n + l.low, 0),
+  }
+}
+
+/** One page with Tesseract → { text, failed, turn, lowWords }. */
+async function tesseractPage(jpeg) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'pem-scan-'))
+  try {
+    const raw = path.join(dir, 'raw.png')
+    await sharp(jpeg).rotate().png().toFile(raw)
+    // Which way up: read at full size (on a small copy its confidence fell to almost nothing).
+    let turn = 0
+    try {
+      turn = Number(/Rotate: (\d+)/.exec(await tess([raw, '-', '--psm', '0'], 30_000))?.[1] ?? 0)
+    } catch (e) {
+      // Read as it is, and said so in the agent's log (a missing osd file must not pass unseen).
+      console.warn(`scan: orientation not found, page read as stored — ${e instanceof Error ? e.message : e}`)
+      turn = 0
+    }
+    // Upright, grey, at least 3 200 px wide, the light evened out (the shadow of a fold divided away).
+    const up = await sharp(jpeg).rotate().rotate(turn).greyscale().png().toBuffer()
+    const w = Math.max((await sharp(up).metadata()).width ?? 0, 3200)
+    const base = await sharp(up).resize({ width: w }).toColourspace('b-w').raw().toBuffer({ resolveWithObject: true })
+    const blur = await sharp(up).resize({ width: w }).blur(40).toColourspace('b-w').raw().toBuffer()
+    const d = base.data
+    const flat = Buffer.alloc(d.length)
+    for (let i = 0; i < d.length; i++) flat[i] = Math.min(255, Math.round((d[i] / Math.max(1, blur[i])) * 230))
+    const clean = path.join(dir, 'clean.png')
+    await sharp(flat, { raw: { width: base.info.width, height: base.info.height, channels: 1 } }).png().toFile(clean)
+    const langs = TESSDATA && existsSync(path.join(TESSDATA, 'fra.traineddata')) && existsSync(path.join(TESSDATA, 'configs', 'tsv')) ? 'eng+fra' : 'eng'
+    try {
+      const r = textFromTsv(await tess([clean, '-', '--psm', '3', '-l', langs, 'tsv'], TESS_PAGE_MS))
+      return { title: r.title, text: r.text.slice(0, MAX_PAGE_CHARS), failed: r.words ? null : 'no text found', turn, lowWords: r.lowWords }
+    } catch (e) {
+      return { title: '', text: '', failed: e?.tooLong ? 'too long' : 'reader error', turn, lowWords: 0 }
+    }
+  } finally {
+    if (process.env.SCAN_KEEP_TMP) console.log('kept', dir)
+    else rmSync(dir, { recursive: true, force: true })
+  }
+}
 
 const PROMPT =
   'Read this page and write out all of its printed text as plain text, in reading order: the headline or title first, then each column from top to bottom, columns from left to right. ' +
@@ -191,7 +315,8 @@ function paragraphsOf(text) {
  * was read; the pages follow each other as paragraphs (an article runs on from page to page); a page that was not
  * read keeps its place as one line saying so.
  */
-export function shapeScan(pageTexts) {
+/** `given` (Tesseract: the headline found by print size, possibly empty) replaces the guess from a first short line. */
+export function shapeScan(pageTexts, given) {
   const notRead = (t) => t.startsWith('[page ')
   // A heading line: short, and not a sentence. Taken off the top of a page before its lines are joined.
   const headOf = (t, max) => {
@@ -202,7 +327,8 @@ export function shapeScan(pageTexts) {
   const texts = [...pageTexts]
   let title = ''
   const firstAt = texts.findIndex((t) => !notRead(t))
-  if (firstAt >= 0) {
+  if (given !== undefined) title = given
+  else if (firstAt >= 0) {
     const h = headOf(texts[firstAt], 90)
     if (h) {
       title = h.line
@@ -229,6 +355,22 @@ export async function readScan(key, onPage = () => {}) {
   const out = await vault().send(new GetObjectCommand({ Bucket: process.env.R2_VAULT_BUCKET?.trim() || 'vault', Key: key }))
   const jpegs = pdfJpegPages(Buffer.from(await out.Body.transformToByteArray()))
   if (!jpegs.length) throw new Error('no page picture found in this PDF')
+  if (tesseractInstalled()) {
+    let title = ''
+    const pages = []
+    const texts = []
+    for (let n = 0; n < jpegs.length; n++) {
+      const t0 = Date.now()
+      const r = await tesseractPage(jpegs[n])
+      if (n === 0) title = r.title
+      else if (r.title && !r.failed) r.text = `${r.title}\n${r.text}`
+      const page = { n: n + 1, words: r.text.split(/\s+/).filter(Boolean).length, seconds: Math.round((Date.now() - t0) / 1000), failed: r.failed, turned: r.turn, lowWords: r.lowWords }
+      pages.push(page)
+      texts.push(r.failed ? `[page ${n + 1}: not read — ${r.failed}]` : r.text)
+      onPage(page, jpegs.length)
+    }
+    return { ...shapeScan(texts, title), text: texts.join('\n\n').trim(), pages, model: 'tesseract' }
+  }
   const model = await pickScanModel()
   const pages = []
   const texts = []

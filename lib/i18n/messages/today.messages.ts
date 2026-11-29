@@ -41,7 +41,7 @@ export const todayMessages = defineMessages({
   scan_state_reading: { fr: 'texte : lecture en cours sur le PC', en: 'text: being read on the PC' },
   scan_state_read: { fr: '{n} mots lus', en: '{n} words read' },
   scan_state_failed: { fr: 'le PC n’a pas pu le lire', en: 'the PC could not read it' },
-  scan_not_read: { fr: 'Page(s) non lue(s) : {pages} — le plus souvent une page couchée. Refaites le scan avec la page droite.', en: 'Page(s) not read: {pages} — most often a page lying on its side. Scan again with the page upright.' },
+  scan_not_read: { fr: 'Page(s) non lue(s) : {pages} — pas de texte trouvé, ou lecture trop longue. Voir la photo.', en: 'Page(s) not read: {pages} — no text found, or reading took too long. See the photo.' },
   scan_text_later: { fr: 'Le texte s’affichera ici quand le PC aura lu ce scan.', en: 'The text will show here once the PC has read this scan.' },
   scan_text_gone: { fr: 'Le texte de ce scan n’est pas disponible.', en: 'The text of this scan is not available.' },
   scan_read_by: { fr: 'Lu sur le PC par {model} — non relu.', en: 'Read on the PC by {model} — not proofread.' },
