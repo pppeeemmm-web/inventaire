@@ -93,6 +93,10 @@ Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
+- **« c. » dates (29/11):** on branch `claude/stoic-meitner-d90e45` (`6868a9a`). Lead: flow review (SQL, public read of two
+  columns), show Pem, his OK → `circa_dates.sql` live → `gen:types` → rebase + land. Its report lists screens still
+  printing a bare year. Then `@name` lookup, then AI desk web addresses (one at a time, batch-speed rule).
+- **Proofs waiting on Pem:** [`ToProve.md`](../design/2026-11-29/ToProve.md).
 - **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
   before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
 - **Watch (kaizen, two ways, 29/11):** Pem feeds art-world practice, Claude watches AI and web practice. First item:

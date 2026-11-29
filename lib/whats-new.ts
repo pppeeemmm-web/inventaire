@@ -109,7 +109,9 @@
 // '3.5' (2026-11-29, Pem: « call this 3.5 … even a 4.0, you choose »): the inputs day — every input lands on the day's page,
 // one # / @ box and one link display everywhere, every work thumbnail enlarges, the Journal re-reads on return.
 // 4.0 is kept for the next change in kind (the public site's one page per work, R8).
-export const WHATS_NEW_RELEASE = '3.5'
+// '3.6' (2026-11-29 evening): the big builds — editions copies in every order, the phone outbox, the « Test » stamp,
+// active studios, a new work's text as its first note line.
+export const WHATS_NEW_RELEASE = '3.6'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -135,6 +137,12 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'test_stamp', day: '2026-11-29', spot: 'journal' },
+  { id: 'test_purge', day: '2026-11-29', spot: 'journal', admin: true },
+  { id: 'phone_outbox', day: '2026-11-29', spot: 'journal' },
+  { id: 'edition_copies', day: '2026-11-29', spot: 'pipeline' },
+  { id: 'first_note_line', day: '2026-11-29', spot: 'inventory' },
+  { id: 'active_studios', day: '2026-11-29', spot: 'stock', admin: true },
   { id: 'inv_select_in_sight', day: '2026-11-29', spot: 'inventory' },
   { id: 'stream_reread_on_return', day: '2026-11-29', spot: 'journal' },
   { id: 'one_link_box', day: '2026-11-29', spot: 'journal' },

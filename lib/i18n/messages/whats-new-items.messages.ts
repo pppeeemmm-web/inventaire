@@ -9,6 +9,37 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.6 (2026-11-29 evening) — the big builds.
+  wn_test_stamp_t: { fr: '« Test » : marquer un essai pour qu’il ne compte pas', en: '« Test »: mark a trial so it does not count' },
+  wn_test_stamp_d: {
+    fr: 'Un interrupteur « Test » sur chaque saisie (note, voix, photo) marque l’entrée ; elle s’affiche grisée avec TEST dans le Journal, aussi sur les anciennes pages du jour. « Marquer comme test » / « Ce n’est pas un test » dans le menu ⋯ d’une entrée.',
+    en: 'A « Test » switch on every capture (note, voice, photo) marks the entry; it shows greyed with TEST in the Journal, on the old day pages too. « Mark as test » / « Not a test » in an entry’s ⋯ menu.',
+  },
+  wn_test_purge_t: { fr: '« Supprimer les tests » : tous les essais partent d’un coup', en: '« Delete tests »: every trial goes at once' },
+  wn_test_purge_d: {
+    fr: 'Dans le menu ⋯ du Journal (☰ sur le téléphone), l’administrateur voit la liste des tests et les supprime ensemble ; leurs fichiers vont à la corbeille. Une note test qu’une vraie note cite, que le Laboratoire utilise ou dont le document est classé reste, avec la raison.',
+    en: 'In the Journal ⋯ menu (☰ on the phone), the admin sees the list of tests and deletes them together; their files go to the recycle bin. A test note a real note cites, the Laboratory uses, or whose document is filed stays, with the reason.',
+  },
+  wn_phone_outbox_t: { fr: 'Téléphone : garder les envois jusqu’au Wi-Fi', en: 'Phone: hold uploads until Wi-Fi' },
+  wn_phone_outbox_d: {
+    fr: 'Dans le menu ☰, « Garder les envois jusqu’au Wi-Fi » garde les lignes écrites, les notes vocales et les photos sur le téléphone ; « Envoyer » les envoie une seule fois, et chaque ligne arrive au jour où elle a été écrite.',
+    en: 'In the ☰ menu, « Hold uploads until Wi-Fi » keeps written lines, voice notes and photos on the phone; « Send » sends them once, and each line lands on the day it was written.',
+  },
+  wn_edition_copies_t: { fr: 'Éditions : choisir l’exemplaire dans une vente ou un dépôt', en: 'Editions: pick the copy in a sale or a deposit' },
+  wn_edition_copies_d: {
+    fr: 'Une vente ou un dépôt du Pipeline porte des exemplaires d’une édition ; la fiche montre les numéros de chaque tirage à travers toute l’édition (n° 1–20 · n° 21–30) et chaque colis liste ses propres exemplaires.',
+    en: 'A Pipeline sale or deposit carries copies of an edition; the card shows each printing’s numbers across the whole edition (no. 1–20 · no. 21–30) and each box lists its own copies.',
+  },
+  wn_first_note_line_t: { fr: 'Nouvelle œuvre : le texte devient sa première note', en: 'New work: the text becomes its first note' },
+  wn_first_note_line_d: {
+    fr: 'Le texte tapé en créant une œuvre devient sa première ligne de notes ; les rapports, l’export, les fiches de sélection et la comparaison lisent les notes. Si la note n’a pas pu être enregistrée, un message le dit.',
+    en: 'The text typed when creating a work becomes its first note line; reports, export, selection cards and compare read the notes. If the note could not be saved, a message says so.',
+  },
+  wn_active_studios_t: { fr: 'Ateliers actifs : une adresse devient un atelier, avec ses dates', en: 'Active studios: an address becomes a studio, with its dates' },
+  wn_active_studios_d: {
+    fr: '« En faire un atelier » sur une adresse d’un contact ; dans Équipement, les dates d’usage d’un atelier ; les anciens se rangent sous « Anciens ateliers », et un lieu n’est proposé qu’aux dates où il servait.',
+    en: '« Make it a studio » on a contact’s address; in Equipment, a studio’s dates in use; former ones fold under « Former studios », and a place is offered only for the dates it was in use.',
+  },
   // 3.5 (2026-11-29) — the inputs day.
   wn_inv_select_in_sight_t: { fr: 'Œuvres sur le téléphone : « Sélectionner » à côté de liste / grille', en: 'Works on the phone: « Select » beside list / grid' },
   wn_inv_select_in_sight_d: {

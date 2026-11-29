@@ -9,8 +9,9 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
+- « c. » dates: built on its branch (`6868a9a`), waits for the lead's review and Pem's SQL OK — see §5 « « c. » for every date ».
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
-- Inputs review, open: the « Test » stamp — Pem's answers in, next the SQL proved on the copy and shown before live → [TestStamp](./design/2026-11-29/TestStamp.md); « Retirer le texte » for a photo's text waits for Pem's word.
+- Inputs review, open: « Retirer le texte » for a photo's text waits for Pem's word.
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -20,7 +21,6 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 ## 1. Finish first — small, before anything new
 
 Small fixes
-- [ ] The retired « Commentaires » field: its readers (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, `scripts/archive-export.mjs`) read the work's note lines instead, and nothing writes to it any more (the new-work form's box, batch edit, the session screen, a share made into a new work) — 0 works hold text in it (live, 29/11).
 
 Checks
 - [ ] **Big builds batch (29/11), what is not proven yet** — one list, Pem decides each line (copy / Pem / live) → [ToProve](./design/2026-11-29/ToProve.md): « Test » stamp, phone outbox, active studios, « Commentaires » → note lines, editions, « c. » dates.
@@ -57,7 +57,7 @@ Checks
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
-- [ ] **« c. » for every date** (works, people, moments, journal, constats, stock, papers): one « c. » mark beside each precision, a `decade` precision (« années 1990 »), one formatter, one input piece, the Overview count « n dates c. à préciser » and its list — answered, ready to build (its own batch, SQL OK first) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §3, §6.
+- [ ] **« c. » for every date** (works, people, moments, journal, constats, stock, papers): one « c. » mark beside each precision, a `decade` precision (« années 1990 »), one formatter, one input piece, the Overview count « n dates c. à préciser » and its list — built on branch `claude/stoic-meitner-d90e45` (`6868a9a`, 90 files); lead review, then Pem's OK for `circa_dates.sql` (visitors read two more columns), then SQL live → `gen:types` → land; screens still printing a bare year are listed in its report → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §3, §6.
 - [ ] **Provenance box** (after « c. »; rules answered: a step alone sets owner / holder, no order; « noté le » beside the true date; a past gift → public): a work’s past steps as moments (`@` people, « c. » dates); first case #2410–#2412 (Maroselli) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §4, [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
 - [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed (`card`, `equipment`, `describe` still name `gemma3:4b`; a scan is read by Tesseract); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
 - [ ] **Document scan, what is left:** the end of a page that curves away comes out garbled; a misread letter is scored but not marked on the card; the heading is lost when printed over a picture; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
@@ -68,13 +68,11 @@ Checks
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
 - [ ] First real « Ranger » / « Sortir » of a work Pem names, with Pem watching (works in boxes is live).
-- [ ] **Active studios:** active from / until, an address becomes a studio for a residency (admin only); Tooreeney / Waterford are former rental studios with past links → [QrLabels §11](./design/2026-11-28/QrLabels.md)
 - [ ] **Offline ramp-up for the hub** — its own design.
 - [ ] **Reverse pricing** (parked by Pem: gallerists' practice and feedback first; avoid raising prices too fast — they cannot come down without looking dated): from the net wanted after discount, commission, taxes and costs back to the list price per channel; the wholesale price falls out of it (needs your inputs, §2) → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
-- [ ] **Phone outbox on mobile data (designed with the Journal capture):** a « hold uploads until Wi-Fi / Tout envoyer » switch (manual — an iPhone can't tell Wi-Fi from mobile data); an outbox for voice notes, photos, journal entries and captures, a one-time id per item so a resend never duplicates, « send » from /hub too, the phone's capture time trusted past 24 h. Today only work text saves are kept and resent.
+- [ ] **Phone outbox, what is left (Pem's call):** business cards and scans in the outbox (design first); a typed note inside the voice sheet with no network; work text saves ignoring the switch.
 - [ ] **R8 public site:** look decisions A big painting vs true-scale wall, B a work's page, C landing, D one name → [`R8_SiteAssessment.notes.md`](./design/2026-11-17/R8_SiteAssessment.notes.md); then one page per work (`/works/[id]-[slug]`), landing, one name, real FR / EN, About / Practice content, daily feed (`/journal` + RSS → weekly letter + Instagram) → [SITE_REVIEW](./SITE_REVIEW_2026-11-16.md)
 - [ ] **Portfolio on the phone (with R8):** the collection slot picker locks the page (no scroll in the body) and reordering uses desk drag, which iOS does not support — only ↑↓ work.
-- [ ] **Editions, what is left:** an order made from Exhibitions or Pipeline cannot carry an edition's copies (refused with a message); copy numbers run across the edition, not per run; certificates and papers of a copy and the card block at 390 px to check on live → [`Editions.md` §7](./design/2026-11-28/Editions.md)
 - [ ] **AI desk, web addresses:** contacts with a web address read by the PC agent and suggested on Bureau IA like the cards — which contacts, how often reread → [`AiDesk.notes.md`](./design/2026-11-18/AiDesk.notes.md)
 
 ## 4. Later — once §1 is clear, each its own GO

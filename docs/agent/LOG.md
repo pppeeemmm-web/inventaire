@@ -4,6 +4,16 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-29 late — batch landed, release 3.6, pushed on Pem's « Push »
+- Landed after flow reviews (fixes applied): editions `6a6ed65`, outbox `a35e92f`, studios `459c591`, Commentaires
+  `e78e033` + `55eca9c`, « Test » stamp `8dd9c9b` `d416cbe` `b446c77`. SQL live on Pem's words: test stamp (« Apply
+  it »), outbox + studios (« Apply both »), purge keep rule `fe7a471` (« Apply it », after « Yes, keep them »).
+- Pem: studio keeps the address where the work was made; old day views get the Test badge (« Yes »); bulk paths report
+  a lost note (« Yes »); delete `ExhibitionDetail.tsx` (« Go ahead », `e7285f8`).
+- Pem « as long as it keeps the same quality output » → batch-speed rule in CLAUDE.md (`8ecde7c`).
+- « c. » dates: saved on `claude/stoic-meitner-d90e45` (`6868a9a`), not landed — code needs `circa_dates.sql` live
+  first; lead review + Pem's SQL OK next (visitors would read `annee_precision` / `annee_circa`).
+
 ## 2026-11-29 evening — big builds batch, release 3.5 (desk)
 - Freeze lifted by Pem's word for this batch: « Test » stamp, « c. » dates, `@name` lookup, phone outbox, editions
   (copies from every order, numbering across the whole edition), active studios, AI desk web addresses (« Let's go,

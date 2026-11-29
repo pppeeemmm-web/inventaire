@@ -2020,8 +2020,10 @@ export type Database = {
           ai_links_at: string | null
           author_id: string | null
           body: string
+          client_id: string | null
           corrects_id: number | null
           created_at: string
+          document_id: string | null
           engine: string | null
           event_on: string
           event_precision: string
@@ -2031,6 +2033,9 @@ export type Database = {
           kind: string
           photo_id: string | null
           provenance: string
+          review: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           source_key: string | null
           verification: string
           visibility: string
@@ -2040,8 +2045,10 @@ export type Database = {
           ai_links_at?: string | null
           author_id?: string | null
           body: string
+          client_id?: string | null
           corrects_id?: number | null
           created_at?: string
+          document_id?: string | null
           engine?: string | null
           event_on?: string
           event_precision?: string
@@ -2051,6 +2058,9 @@ export type Database = {
           kind: string
           photo_id?: string | null
           provenance?: string
+          review?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source_key?: string | null
           verification?: string
           visibility?: string
@@ -2060,8 +2070,10 @@ export type Database = {
           ai_links_at?: string | null
           author_id?: string | null
           body?: string
+          client_id?: string | null
           corrects_id?: number | null
           created_at?: string
+          document_id?: string | null
           engine?: string | null
           event_on?: string
           event_precision?: string
@@ -2071,6 +2083,9 @@ export type Database = {
           kind?: string
           photo_id?: string | null
           provenance?: string
+          review?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source_key?: string | null
           verification?: string
           visibility?: string
@@ -2082,6 +2097,13 @@ export type Database = {
             columns: ["corrects_id"]
             isOneToOne: false
             referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entry_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "document"
             referencedColumns: ["id"]
           },
           {
@@ -3417,6 +3439,8 @@ export type Database = {
           root_id: number | null
           shipping_notes: string | null
           town: string | null
+          valid_from: string | null
+          valid_to: string | null
         }
         Insert: {
           access?: Json | null
@@ -3445,6 +3469,8 @@ export type Database = {
           root_id?: number | null
           shipping_notes?: string | null
           town?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
         }
         Update: {
           access?: Json | null
@@ -3473,6 +3499,8 @@ export type Database = {
           root_id?: number | null
           shipping_notes?: string | null
           town?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
         }
         Relationships: [
           {
@@ -6383,6 +6411,7 @@ export type Database = {
       }
     }
     Functions: {
+      _concept_shown: { Args: { p_concept: string }; Returns: boolean }
       _contact_card: { Args: { p_id: number }; Returns: Json }
       _contact_node: { Args: { p_contact: number }; Returns: string }
       _contact_rows_norm: {
@@ -6402,6 +6431,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      _inspiration_photo_shown: { Args: { p_photo: string }; Returns: boolean }
+      _journal_entry_held: { Args: { p_entry: number }; Returns: boolean }
       _journal_entry_mine: { Args: { p_entry: number }; Returns: boolean }
       _merge_person_links: {
         Args: { p_keep: number; p_lose: number }
@@ -6533,6 +6564,7 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_team: { Args: never; Returns: boolean }
+      journal_entry_is_test: { Args: { p_id: number }; Returns: boolean }
       journal_move_entry: {
         Args: { p_day: string; p_entry: number; p_precision?: string }
         Returns: number
@@ -6546,6 +6578,8 @@ export type Database = {
         }
         Returns: number
       }
+      journal_purge_ids: { Args: never; Returns: number[] }
+      journal_purge_tests: { Args: { p_dry_run?: boolean }; Returns: Json }
       journal_scale: {
         Args: { p_before?: string; p_grain?: string; p_limit?: number }
         Returns: {
@@ -6557,6 +6591,17 @@ export type Database = {
           remarks: number
           voices: number
         }[]
+      }
+      make_studio: {
+        Args: {
+          p_address_id: number
+          p_code?: string
+          p_from?: string
+          p_name: string
+          p_period_name?: string
+          p_until?: string
+        }
+        Returns: Json
       }
       match_nodes: {
         Args: { match_count?: number; query_embedding: string }
@@ -6671,6 +6716,10 @@ export type Database = {
       save_stock_item: { Args: { p: Json }; Returns: Json }
       set_contact_spheres: {
         Args: { p_contact: number; p_keys: string[] }
+        Returns: Json
+      }
+      set_place_active: {
+        Args: { p_from: string; p_id: number; p_until: string }
         Returns: Json
       }
     }
