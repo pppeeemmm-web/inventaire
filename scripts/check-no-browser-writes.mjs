@@ -14,6 +14,7 @@
  */
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const root = process.cwd()
 const debtPath = path.join(root, 'scripts', 'principles-debt.json')
@@ -55,20 +56,24 @@ const isClient = (src) => {
   return s.startsWith("'use client'") || s.startsWith('"use client"')
 }
 
+/** Hits in one file's source: { atelierRevalidate, writes }. */
+function count(raw) {
+  const src = stripComments(raw)
+  const rv = (src.match(/revalidatePath\(\s*['"`]\/atelier['"`]\s*[,)]/g) || []).length
+  if (!isClient(raw)) return { atelierRevalidate: rv, writes: 0 }
+  // .from('x').update(…) and the typed helpers fromX(sb).update(…) (lib/*-client.ts); multi-line chains too
+  let n = (src.match(/(?:\.from\(\s*['"`][^'"`]+['"`]\s*\)|\bfrom[A-Z][A-Za-z0-9_]*\([^()]*\))\s*(?:\.\s*(?:select|eq|match)\([^)]*\)\s*)*\.(insert|update|upsert|delete)\s*\(/g) || []).length
+  for (const m of src.matchAll(/\.rpc\(\s*['"`]([A-Za-z0-9_]+)['"`]/g)) if (!READ_RPC.test(m[1])) n++
+  return { atelierRevalidate: rv, writes: n }
+}
+
 const writes = {}
 const reval = {}
 for (const dir of DIRS) {
   for (const file of await walk(dir)) {
-    const raw = await fs.readFile(path.join(root, file), 'utf8')
-    const src = stripComments(raw)
-    const rv = (src.match(/revalidatePath\(\s*['"`]\/atelier['"`]\s*[,)]/g) || []).length
-    if (rv) reval[file] = rv
-    if (!isClient(raw)) continue
-    let n = (src.match(/\.from\(\s*['"`][^'"`]+['"`]\s*\)\s*\.(insert|update|upsert|delete)\s*\(/g) || []).length
-    // multi-line chains: .from('x')\n  .update(
-    n = Math.max(n, (src.match(/\.from\(\s*['"`][^'"`]+['"`]\s*\)\s*(?:\.\s*(?:select|eq|match)\([^)]*\)\s*)*\.(insert|update|upsert|delete)\s*\(/g) || []).length)
-    for (const m of src.matchAll(/\.rpc\(\s*['"`]([A-Za-z0-9_]+)['"`]/g)) if (!READ_RPC.test(m[1])) n++
-    if (n) writes[file] = n
+    const c = count(await fs.readFile(path.join(root, file), 'utf8'))
+    if (c.atelierRevalidate) reval[file] = c.atelierRevalidate
+    if (c.writes) writes[file] = c.writes
   }
 }
 
@@ -84,6 +89,42 @@ try {
   debt = JSON.parse(await fs.readFile(debtPath, 'utf8'))
 } catch {
   console.error('principles:check — scripts/principles-debt.json missing or invalid')
+  process.exit(1)
+}
+
+// The debt file may only shrink: compare it with origin/main's copy (merge-base). No git base here
+// (shallow clone, no origin) → said in the OK line, never passed silently as compared.
+const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+// A larger entry is allowed only for debt the base source already had (a sharper detector finding old
+// writes): the same file at the base must already count that many hits.
+let base = null
+let baseDebt = null
+let baseNote = ''
+try {
+  base = process.env.PRINCIPLES_BASE || git(['merge-base', 'HEAD', 'origin/main'])
+  baseDebt = JSON.parse(git(['show', `${base}:scripts/principles-debt.json`]))
+} catch {
+  baseNote = '; debt file NOT compared with origin/main (no git base here)'
+}
+const baseCount = (file, key) => {
+  try {
+    return count(git(['show', `${base}:${file}`]))[key]
+  } catch {
+    return 0
+  }
+}
+const grew = []
+if (baseDebt) {
+  for (const key of ['writes', 'atelierRevalidate']) {
+    const before = baseDebt[key] || {}
+    for (const [file, n] of Object.entries(debt[key] || {})) {
+      const was = before[file] ?? 0
+      if (n > was && n > baseCount(file, key)) grew.push(`${file}: ${was} → ${n} in the debt file (${key}), not old debt at origin/main`)
+    }
+  }
+}
+if (grew.length) {
+  console.error('principles:check FAILED — scripts/principles-debt.json grew against origin/main (it may only shrink)\n' + grew.map((g) => '  ' + g).join('\n'))
   process.exit(1)
 }
 
@@ -109,5 +150,5 @@ if (fails.length) {
   process.exit(1)
 }
 const total = (o) => Object.values(o).reduce((a, b) => a + b, 0)
-console.log(`principles:check OK — browser writes ${total(current.writes)} in ${Object.keys(current.writes).length} files, atelier revalidate ${total(current.atelierRevalidate)} in ${Object.keys(current.atelierRevalidate).length} files (debt, may only shrink)`)
+console.log(`principles:check OK — browser writes ${total(current.writes)} in ${Object.keys(current.writes).length} files, atelier revalidate ${total(current.atelierRevalidate)} in ${Object.keys(current.atelierRevalidate).length} files (debt, may only shrink${baseNote})`)
 if (shrink.length) console.log('Debt shrank — run `node scripts/check-no-browser-writes.mjs --update` and commit the smaller list:\n' + shrink.map((s) => '  ' + s).join('\n'))
