@@ -19,6 +19,7 @@ export const drawerOpenKey = {
   sessions: (id: number) => `drawer.sessions:${id}`,
   sessionLocations: (id: number) => `drawer.sessionLocations:${id}`,
   description: (id: number) => `drawer.description:${id}`,
+  posts: (id: number) => `drawer.posts:${id}`,
   cost: (id: number) => `drawer.cost:${id}`,
   returnHint: (id: number) => `drawer.returnHint:${id}`,
 } as const
@@ -27,7 +28,7 @@ export type DrawerOpenOptions = { cost: boolean; returnHint: boolean }
 
 export function drawerOpenKeys(id: number, opts: DrawerOpenOptions): string[] {
   const k = drawerOpenKey
-  const keys = [k.images(id), k.longText(id), k.links(id), k.voiceNotes(id), k.conditionReports(id), k.sessions(id), k.sessionLocations(id), k.description(id)]
+  const keys = [k.images(id), k.longText(id), k.links(id), k.voiceNotes(id), k.conditionReports(id), k.sessions(id), k.sessionLocations(id), k.description(id), k.posts(id)]
   if (opts.cost) keys.push(k.cost(id))
   if (opts.returnHint) keys.push(k.returnHint(id))
   return keys

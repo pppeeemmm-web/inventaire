@@ -57,6 +57,7 @@ import { CardDrawer, Chip, Part, PickChips } from './WorkCardParts'
 import { ShipmentTopChip, WorkLogisticsPart, isShipmentOpen, useWorkShipments } from './WorkCardLogistics'
 import { WorkCardIdentity, emptyIdentityLabels } from './WorkCardIdentity'
 import { WorkCreationHistory } from './WorkCreationHistory'
+import { WorkPostsPart } from './WorkPostsPart'
 import { WorkVersionHistory } from '../WorkVersionHistory'
 import { emitJunctionSaved } from '@/lib/atelier/junction-refresh-bus'
 import { emitWorksRestored } from '@/lib/atelier/works-restored-bus'
@@ -2064,6 +2065,9 @@ export function DrawerContent({
               ))}
             </select>
           </details>
+        </Part>
+        <Part label={t('post_part')} stacked={stacked} testId="work-card-posts-part">
+          <WorkPostsPart oeuvreId={o.OeuvreID} titre={titre || o.Titre} narrow={narrow} />
         </Part>
         <Part label={t('wc_p_confidentiality')} hint={t('wc_p_confidentiality_tt')} stacked={stacked}>
           <ContactConfidentialityPart anonymityLevel={anonymityLevel} setAnonymityLevel={setAnonymityLevel} narrow={narrow} />

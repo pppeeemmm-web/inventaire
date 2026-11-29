@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import Image from 'next/image'
 import { useI18n } from '@/lib/i18n/context'
+import { RecordPostForm } from '@/components/atelier/posts/RecordPostForm'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import {
@@ -37,6 +38,8 @@ export function Broadcast() {
   const [pending, startTransition] = useTransition()
   const [vipOnly, setVipOnly] = useState(true)
   const [platformFilter, setPlatformFilter] = useState<string | null>(null)
+  /** « + Publication »: record a post by hand (FreezeSteps step 9). */
+  const [addingPost, setAddingPost] = useState(false)
 
   function reload() {
     setBusy(true)
@@ -142,6 +145,16 @@ export function Broadcast() {
         <div style={{ flex: 1 }} />
         <button
           type="button"
+          data-testid="broadcast-post-add"
+          title={t('post_add_tt')}
+          onClick={() => setAddingPost(true)}
+          disabled={addingPost}
+          style={{ padding: '8px 12px', fontSize: 11, border: '1px solid var(--bd)', background: 'var(--bg1)', color: 'var(--ac)', cursor: 'pointer', minHeight: 44 }}
+        >
+          {t('post_add')}
+        </button>
+        <button
+          type="button"
           data-testid="broadcast-reload"
           onClick={reload}
           disabled={busy || pending}
@@ -187,6 +200,19 @@ export function Broadcast() {
           ))}
         </div>
       )}
+
+      {addingPost ? (
+        <RecordPostForm
+          initialWorks={[]}
+          testId="broadcast-record-post"
+          onCancel={() => setAddingPost(false)}
+          onDone={() => {
+            setAddingPost(false)
+            setSub('posted')
+            reload()
+          }}
+        />
+      ) : null}
 
       {busy && !data && <div style={{ opacity: 0.6 }}>{t('loading')}</div>}
 
@@ -320,6 +346,7 @@ function PostedView({
             <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 10, color: 'var(--tx3)' }}>
               <PlatformChip p={r.platform} />
               <span>{t('bc_posted_at')} · {broadcastRelTime(r.broadcastAt, t)}</span>
+              {r.source === 'manual' ? <span data-testid="broadcast-posted-by-hand">· {t('post_by_hand')}</span> : null}
             </div>
             {r.captionFinal && (
               <div style={{ marginTop: 6, fontSize: 11, color: 'var(--tx2)', lineHeight: 1.45, whiteSpace: 'pre-wrap', maxHeight: 64, overflow: 'hidden' }}>

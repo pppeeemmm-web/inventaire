@@ -12,6 +12,7 @@ import { listConditionReports } from '@/app/atelier/works/condition-actions'
 import { listWorkSessionsForOeuvre } from '@/app/atelier/session/actions'
 import { fetchWorkSessionLocations } from '@/app/atelier/works/period-source-actions'
 import { getWorkDescription } from '@/app/atelier/works/description-actions'
+import { listWorkPosts } from '@/app/atelier/works/post-actions'
 import { fetchWorkCost } from '@/app/atelier/(portal)/fiscal/cost-actions'
 import { getReturnWindowHintForOeuvre } from '@/app/atelier/(portal)/sales/cooling-off-actions'
 import { drawerOpenKey as k, type DrawerOpenOptions, type OpenReadBundle } from '@/lib/atelier/open-read-keys'
@@ -29,6 +30,7 @@ export async function loadWorkDrawerOpen(oeuvreId: number, opts: DrawerOpenOptio
     [k.sessions(id), () => listWorkSessionsForOeuvre(id)],
     [k.sessionLocations(id), () => fetchWorkSessionLocations(id)],
     [k.description(id), () => getWorkDescription(id)],
+    [k.posts(id), () => listWorkPosts(id)],
   ]
   // Only what the card will show: cost is admin-only, the return-window banner only on sold works.
   if (opts.cost) jobs.push([k.cost(id), () => fetchWorkCost(id)])

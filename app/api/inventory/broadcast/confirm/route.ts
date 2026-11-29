@@ -169,12 +169,26 @@ export async function POST(req: NextRequest) {
       .from('oeuvre_broadcasts')
       .update(postedFields)
       .eq('id', existing.id)
+      // Only a row still queued: a post recorded by hand (`record_post`) in between is kept, Make gets 409.
+      .eq('status', 'queued')
       .select('id, oeuvre_id, platform, broadcast_at, external_url')
-      .single()
+      .maybeSingle()
 
     if (upErr) {
+      if (upErr.code === '23505' || /duplicate key|unique constraint/i.test(upErr.message ?? '')) {
+        return NextResponse.json(
+          { error: 'Already confirmed for this work (same link)', oeuvreId, platform },
+          { status: 409 },
+        )
+      }
       console.error('[broadcast-confirm] update', upErr.message)
       return NextResponse.json({ error: upErr.message }, { status: 500 })
+    }
+    if (!updated) {
+      return NextResponse.json(
+        { error: 'Already confirmed for this platform', oeuvreId, platform },
+        { status: 409 },
+      )
     }
     return NextResponse.json({ ok: true, record: updated, transition: 'queued_to_posted' })
   }

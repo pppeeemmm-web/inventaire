@@ -38,6 +38,8 @@ export type BroadcastPostedRow = {
   broadcastAt: string
   externalUrl: string | null
   captionFinal: string | null
+  /** 'manual' = recorded by hand through `record_post`; null = Make. */
+  source: string | null
 }
 
 export type BroadcastEventRow = {
@@ -94,7 +96,7 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
         .limit(100),
       sb
         .from('oeuvre_broadcasts')
-        .select('id, oeuvre_id, platform, broadcast_at, external_url, caption_final')
+        .select('id, oeuvre_id, platform, broadcast_at, external_url, caption_final, metadata')
         .eq('status', 'posted')
         .order('broadcast_at', { ascending: false })
         .limit(50),
@@ -163,7 +165,7 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
   const posted: BroadcastPostedRow[] = (postedRows ?? []).map((r: unknown) => {
     const row = r as {
       id: string; oeuvre_id: number; platform: string; broadcast_at: string;
-      external_url: string | null; caption_final: string | null
+      external_url: string | null; caption_final: string | null; metadata: { source?: unknown } | null
     }
     const w = workMap.get(row.oeuvre_id)
     return {
@@ -175,6 +177,7 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
       broadcastAt: row.broadcast_at,
       externalUrl: row.external_url,
       captionFinal: row.caption_final,
+      source: typeof row.metadata?.source === 'string' ? row.metadata.source : null,
     }
   })
 
