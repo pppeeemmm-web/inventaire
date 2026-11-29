@@ -2,6 +2,21 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Data-safety batch, small fixes (Pem « finish the 5 data safety edge cases… », the lead)
+
+All in `a3db63a`, **committed locally, not pushed** (its SQL is not live yet; the five data-safety lines stay in TODO §1 until it is).
+- Journal: « search by meaning still matches the uncorrected words » — already fixed live on 2026-11-23 (`journal_suggest_from_shown_text.sql`, trigger `trg_journal_correction_resuggest`, checked live 2026-11-29); « a second machine transcription shows in Notes over Pem's correction » — fixed by the « proposition » rule of 23/11, its last gap (a person's check during a long run) closed in `voice_batch.py`.
+- Contacts « n / total »: the total is the shelf on screen (archived cards only under « archivées »).
+- « Commandes » badge counts the reconstituted open orders too (= the list's « Toutes », stress test 179 vs 187).
+- Stock: deleting an item is a server door (`deleteStockItem`): the row, then its photo pair to the R2 recycle bin; an item on a supply order line is refused « in use ».
+- Contact merge: the desk drops the merged contact's address links to a place the kept one already has (Contacts + the shell's list), as the server does.
+- Desk Journal: a photo queued offline shows « pour le <jour> » and, once sent, its day is read again (no longer only the 5 newest).
+- Phone Aujourd'hui / old day page: « ajouté le … » beside a photo added later to a past day.
+- Site editor previews read the hero's current file name (as `/` does), so a retouch shows at once.
+- Desk « Santé des données » Dimensions line opens the Inventory on « Dimensions (hauteur et largeur) est vide » — the same set as the count and the « Compléter » pass.
+- 375 px phone guard re-run (`--workers=1`): 17 of 19 tabs pass at 375 px — Rapports, Coffre, Contacts out of PENDING, Audit added (passes); the 44 px / 360 px / filter-sheet checks of Stock, Inventory, Pipeline pass. Production fails (TODO §1), Fiscal still pending. The local dev server died twice after ~10 pages (webpack « RangeError: Invalid string length », Flight action manifest) — the run was finished in three parts on fresh servers.
+- Moved out of « Now »: Pem’s order « 1 3 2 » (closed, see 2026-11-23); People CRM extras (birthday reminders, care rules) set aside by Pem 2026-11-28.
+
 ## 2026-11-29 — Works in boxes (Pem « apply works_in_boxes.sql »)
 
 - One « where is it » read for a work stored in a studio box (`3f5e82e`): work card (+ « sorti de … »), « Lieu » picker, Œuvres list column / sort / export, reports, Carte; Équipement « Sorties »; ☰ « ⏳ n en attente » for scans held on the phone; place moves in version history and the Journal; « Ranger » / « Sortir » switched on. SQL live: `works_in_boxes.sql` (the stage rule keeps a box; « sorti de » cleared by every other writer). Rebase conflicts with editions (two column lists) resolved by the lead.

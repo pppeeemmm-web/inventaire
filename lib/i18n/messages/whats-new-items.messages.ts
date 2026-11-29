@@ -7,6 +7,11 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.115 (2026-11-28 night) — Œuvres and Suivi on the phone (PhonePattern.md).
+  wn_safer_saves_t: { fr: 'Enregistrements plus sûrs', en: 'Safer saves' },
+  wn_safer_saves_d: {
+    fr: "La modification groupée des contacts enregistre toutes les fiches ou aucune, et nomme celle qui est refusée. Un texte partagé vers une œuvre (ou une note de modification groupée) devient une ligne de « Commentaires & notes ». Annuler une commande se fait d'un seul coup. Le compteur des contacts ne compte plus les fiches archivées ; le badge Commandes compte toutes les commandes ouvertes. Une photo ajoutée plus tard à un jour passé affiche « ajouté le … » sur le téléphone, et une photo en attente montre le jour où elle ira.",
+    en: "The Contacts batch edit saves all its cards or none, and names the one refused. Text shared to a work (or a batch-edit note) becomes a line in « Commentaires & notes ». Cancelling an order happens in one go. The Contacts counter no longer counts archived cards; the Orders badge counts every open order. A photo added later to a past day shows « added on … » on the phone, and a photo waiting to be sent shows the day it will go to.",
+  },
   wn_works_in_boxes_t: { fr: 'Œuvres rangées', en: 'Works in boxes' },
   wn_works_in_boxes_d: {
     fr: 'Une œuvre rangée dans une boîte de l’atelier dit où elle est partout : fiche (avec « sorti de … »), liste des œuvres, rapports, carte. Le Scanner range et sort les œuvres ; l’Équipement montre les sorties ; le menu ☰ montre les scans en attente sur le téléphone.',

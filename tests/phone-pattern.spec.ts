@@ -13,12 +13,12 @@ import { test, expect, type Page } from '@playwright/test'
  */
 const TABS = [
   'overview', 'inventory', 'reports', 'themes', 'chronologie', 'production', 'logistics', 'sales', 'exhibitions',
-  'vault', 'contacts', 'pipeline', 'fiscal', 'concepts', 'stock', 'journal', 'kaizen-ops', 'aide',
+  'vault', 'contacts', 'pipeline', 'fiscal', 'concepts', 'stock', 'journal', 'kaizen-ops', 'aide', 'audit',
 ] as const
 
 /** PhonePattern.md group A still on their desk layout. */
 /** Fiscal: its expenses table is framed, but « par année » is still a desk layout. */
-const PENDING = new Set<string>(['reports', 'vault', 'contacts', 'fiscal'])
+const PENDING = new Set<string>(['fiscal'])
 
 async function phoneProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {

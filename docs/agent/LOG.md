@@ -11,6 +11,12 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   added as copy sets on Pem's « yes » — `editions_pp_bat.sql` live, landed `f7df613`.
 - QR labels for places landed (`a1e9e24`): codes, place page, label sheet, iPhone scanner; SQL `place_code_shape` + `place_works` live (Pem « Yes, apply both »); Pem « Yes, push it » relayed by the QR session.
 
+## 2026-11-29
+- Data-safety batch (the lead, main checkout; Pem 28/11 « finish the 5 data safety edge cases… »): built and committed locally (`a3db63a`), not pushed. Five SQL files proved on the stress copy (rolled back), waiting for Pem's OK: `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`, `cancel_work_order`, `merge_contacts_stock_stamp` (built from the live body, md5 guard).
+- Decided (lead, from the code): a share / batch note on a work is a note line — the old « Commentaires » field is retired and hidden since 18/11, so text written there was invisible. Readers still on the old field → a TODO line.
+- People CRM extras (birthday reminders, care rules) set aside by Pem (28/11) — off « Now ».
+- Designs for Pem: `design/2026-11-29/CircaAndProvenance.md` (12 questions), `FlowStreams.notes.md` (10 questions). Nothing built.
+
 ## 2026-11-28 (night) — Œuvres + Suivi phone faces
 - Editions built (Pem « Build now »): one entry per edition, copies numbered when known, counted per reseller
   (Pem: « if we can know, we track. If we don't, we go by the reseller ») → `docs/design/2026-11-28/Editions.md`;

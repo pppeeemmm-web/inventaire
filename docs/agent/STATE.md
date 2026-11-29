@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 (desk, the lead — after Œuvres + Suivi, editions, QR labels, Compléter).
+Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / provenance and flow-streams designs).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -48,9 +48,8 @@ Last updated: 2026-11-29 (desk, the lead — after Œuvres + Suivi, editions, QR
 - `nodes.created_at` holds real creation days for works (usable for « added on »).
 
 ## Open threads (detail in `docs/TODO.md` and the design notes)
-- « Œuvres ajoutées » SQL (not applied; throwaway copy first) — `docs/design/2026-11-26/WorksAddedMoments.md`.
 - Provenance box (parked on 5 rules; Maroselli #2410–#2412 wait here) — `docs/design/2026-11-27/ProvenanceInput.md`.
-- « c. » everywhere + its tracking count · virtual moments view · `@name` → proposed card · (recorder pause / Voice Memos: built).
+- « c. » everywhere + its count, provenance box → `design/2026-11-29/CircaAndProvenance.md` · virtual moments view · `@name` → proposed card.
 - Waiting on Pem: Supabase redirect tidy · one Lightroom export (darker image).
 
 ## How we work (learned 2026-11-26/27)
@@ -76,24 +75,21 @@ Last updated: 2026-11-29 (desk, the lead — after Œuvres + Suivi, editions, QR
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
-Rewritten by the lead 2026-11-29 from `origin/main` (all of 28–29/11 is pushed except the « Compléter » landing below).
-- **Live since 28/11, Pem to try on the phone / desk:** phone Journal (pinned ☰ + « ✦ n », ☰ → Journal = stream, links on
-  the day page) · ⚑ paste / drop / tab picker (Pem: works) · Bureau IA « Lancer » / « Faire maintenant » (proven: job 17) ·
-  « Œuvres ajoutées » card (SQL live) · Œuvres + Suivi phone faces (try: long press → selection, Corbeille undo, a step
-  tick, a statut change) · Editions incl. EA / HC / EI / BAT (try: mark a real edition, a run, sell one copy) · QR labels
-  for places (print a sheet, scan a box).
-- **« Compléter » pass:** landed `d3466ec` + docs, **committed locally, not pushed** — first real save not tried.
-- **Works in boxes:** landed `3f5e82e` (SQL live), **committed locally, not pushed**. Pem: the first real « Ranger » / « Sortir » on a work he names.
-- **Designs waiting on Pem:** Laboratoire → private network of nodes (`TechniqueBook.md` in worktree
-  laboratoire-book, 10 questions) · unknown `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own
-  batch) · flow streams (Pem 28/11: creative / business / operations as parallel timelines; double tap → input with
-  forks, long press → sliding cards; link grammar) — to write up as a design note.
+Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
+- **Data-safety batch — committed locally `a3db63a` + docs, NOT pushed.** Waits for Pem's OK on five SQL files (proved
+  on the stress copy): `append_process_notes`, `save_contacts_batch`, `journal_correction_author_read`,
+  `cancel_work_order`, `merge_contacts_stock_stamp`. Order: apply the five live (rebuild from live bodies, md5 guards
+  in the files) → `npm run gen:types` → push. The code calls the new functions: **never push before they are live.**
+- **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
+  « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
+  pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
+- **Phone 375 px guard (29/11):** 17 / 19 tabs pass; Production (sideways kanban) waits on Pem's call, Fiscal pending. The dev server dies after ~10 compiled pages (webpack « Invalid string length »): run the guard in parts.
+- **Designs waiting on Pem:** « c. » dates + provenance (`design/2026-11-29/CircaAndProvenance.md`, 12 questions) ·
+  flow streams (`FlowStreams.notes.md`, 10 questions) · Laboratoire → private network of nodes (worktree
+  laboratoire-book, 10 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db
 esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
   Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.
-- **Next batch (Pem 28/11, fresh session):** the 5 data-safety edge cases, stress-test leftovers, small fixes, 375 px
-  guard, « c. » dates + provenance (design first), TODO / MasterPlan / README / CLAUDE.md tidy. People CRM extras
-  (birthday reminders, care rules) set aside by Pem.
 - **Waiting on Pem:** « Emportée aujourd'hui » by default on a new sale? · R4 / R6 desk look · restore drill + R2 key
   rotation · lawyer / accountant pages.
 - Doerner's own rye-flour recipe: not found online yet (his tempera chapter, 1934 English edition).

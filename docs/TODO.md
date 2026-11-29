@@ -26,7 +26,7 @@ Data safety — built and proved, waiting on the SQL (see Now)
 
 Small fixes
 - [ ] Readers of the retired « Commentaires » field (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, the weekly archive `comments` field in `scripts/archive-export.mjs`) read the work's note lines instead.
-- [ ] Phone pattern: the 375 px guard (`tests/phone-pattern.spec.ts`) — PHONE_GUARD_LINE
+- [ ] Phone pattern, Production at 375 px: its board is a sideways kanban (1 686 px in 343, `Production.tsx` « max-content »), which the guard counts as a bug — Pem: keep the kanban (frame marked `data-phone-scroll-x`) or one column at a time? Fiscal « par année » still on its desk layout (PENDING) → [PhonePattern](./design/2026-11-28/PhonePattern.md).
 - [ ] Order list at 1280 with the panel open: check the « Papiers » header now fits (the header no longer wraps).
 
 Checks
