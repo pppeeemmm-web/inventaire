@@ -16,7 +16,10 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: here, encoding: 'utf8' }).stdout.trim();
+// The main checkout, wherever this runs from (a side worktree made a second stress-live under app-worktrees/ on 29/11):
+// the folder that holds the shared .git directory.
+const commonDir = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: here, encoding: 'utf8' }).stdout.trim();
+const root = path.dirname(commonDir);
 const wt = path.join(path.dirname(root), 'app-worktrees', 'stress-live');
 const wtDump = path.join(wt, 'scripts', 'stress', 'dump');
 const PORT = Number(process.env.STRESS_PORT) || 3077;

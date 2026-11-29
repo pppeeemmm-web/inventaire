@@ -55,6 +55,14 @@ async function main() {
   const t0 = Date.now();
   const log = (m) => console.log(`[seed +${((Date.now() - t0) / 1000).toFixed(1)}s] ${m}`);
 
+  // 1. wipe — a public sequence made by another role (supabase_admin, e.g. edition_run_id_seq on 29/11) blocks
+  // « restart identity »: hand them to postgres first, as supabase_admin (the copy only).
+  const r0 = spawnSync('docker', ['exec', '-i', 'supabase_db_stress', 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-tA'], {
+    input: `do $$ declare r record; begin for r in select c.relname from pg_class c where c.relkind = 'S' and c.relnamespace = 'public'::regnamespace and pg_get_userbyid(c.relowner) <> 'postgres' loop execute format('alter sequence public.%I owner to postgres', r.relname); end loop; end $$;`,
+    encoding: 'utf8',
+    env: { ...process.env, MSYS_NO_PATHCONV: '1' },
+  })
+  if (r0.status !== 0) throw new Error(`sequence owners: ${r0.stderr}`)
   // 1. wipe
   const tables = psql(`select string_agg(format('public.%I', relname), ', ') from pg_class where relnamespace='public'::regnamespace and relkind='r'
     and relname not in ('OeuvreStatus','Format','Support','Technique','tblRole','tblPresentation','work_action_type')`);
