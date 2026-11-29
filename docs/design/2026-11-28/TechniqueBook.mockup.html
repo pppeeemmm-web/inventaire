@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratoire network — mockup</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx2:#4a463f; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; --ok:#3d7a3d; --ko:#a33a2a; --mid:#b07a12; --ai:#6a5acd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx2:#cfc9be; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --ok:#6fb26f; --ko:#e0735f; --mid:#e0b04a; --ai:#a99cf0; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.5 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  header { padding: 10px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--bd); background:var(--bg1); }
+  header b { font-size: 16px; } .note { font-size: 12px; color: var(--tx3); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  .seg button { border:1px solid var(--bd); background:var(--bg1); color:var(--tx); border-radius:20px; padding:6px 12px; min-height:40px; font:inherit; cursor:pointer; }
+  .seg button[aria-pressed="true"] { border-color:var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--bg1)); }
+  .view { display:none; } .view.on { display:block; }
+  .k { display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; border:1px solid var(--bd); color:var(--tx2); background:var(--bg1); }
+  .k.goal { border-color: var(--ok); color: var(--ok); } .k.mat { border-color: var(--ac); color: var(--ac); }
+  .k.mix { border-color: var(--mid); color: var(--mid); } .k.eff { border-color: #8a5a9a; color: #8a5a9a; }
+  .k.q { border-style: dashed; } .k.src { color: var(--tx3); }
+  a.n { color: var(--tx); text-decoration:none; border-bottom: 1px dotted var(--tx3); }
+  .ok { color: var(--ok); font-weight:600; } .ko { color: var(--ko); font-weight:600; } .mid { color: var(--mid); font-weight:600; } .q { color: var(--tx3); }
+  .btn { border:1px solid var(--bd); background:var(--bg1); color:var(--tx); border-radius:6px; padding:5px 10px; font:inherit; font-size:13px; cursor:pointer; min-height:36px; }
+  .btn.p { border-color: var(--ac); } .btn.ai { border-color: var(--ai); color: var(--ai); }
+  .search { width:100%; min-height:44px; border:1px solid var(--bd); border-radius:8px; padding:8px 12px; font:inherit; font-size:15px; background:var(--bg1); color:var(--tx); }
+  .card { background:var(--bg1); border:1px solid var(--bd); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .card.ai { border-color: var(--ai); border-style: dashed; }
+  h1 { font-size: 22px; margin: 4px 0 6px; } h2 { font-size: 13px; font-weight:600; color:var(--tx3); text-transform:uppercase; letter-spacing:.04em; margin: 18px 0 6px; }
+  ul.links { list-style:none; margin:0; padding:0; } ul.links li { padding:6px 0; border-bottom:1px solid var(--bd); display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  ul.links li:last-child { border-bottom:none; } .lnote { font-size:12px; color:var(--tx3); }
+  table { width:100%; border-collapse: collapse; font-size:13px; background:var(--bg1); }
+  th, td { border:1px solid var(--bd); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background: color-mix(in srgb, var(--bd) 35%, var(--bg1)); font-weight:600; }
+  /* desk */
+  .desk { display:grid; grid-template-columns: 260px minmax(0,1fr) 320px; min-height: calc(100vh - 62px); }
+  .col { padding:14px; min-width:0; border-right:1px solid var(--bd); overflow:auto; }
+  .col:last-child { border-right:none; background: color-mix(in srgb, var(--bd) 20%, var(--bg)); }
+  .side a { display:flex; gap:8px; align-items:center; padding:6px 6px; border-radius:6px; color:var(--tx); text-decoration:none; }
+  .side a.sel { background: color-mix(in srgb, var(--ac) 16%, transparent); }
+  svg.map { width:100%; height:auto; background:var(--bg1); border:1px solid var(--bd); border-radius:10px; }
+  svg.map text { fill: var(--tx); font: 11px -apple-system, system-ui, sans-serif; }
+  svg.map line { stroke: var(--tx3); stroke-width: 1; } svg.map .lk { fill: var(--tx3); font-size: 9px; }
+  /* phone */
+  .phones { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; padding: 20px 16px 60px; }
+  .phone { width: 375px; max-width:100%; height: 700px; border:10px solid #222; border-radius: 36px; background: var(--bg); overflow:hidden; display:flex; flex-direction:column; position:relative; }
+  .ph-top { padding: 10px 16px; border-bottom:1px solid var(--bd); background: var(--bg1); display:flex; align-items:center; gap:10px; min-height:52px; }
+  .ph-top b { font-size: 16px; }
+  .ph-body { flex:1; overflow:auto; padding: 12px 16px 24px; }
+  .ph-foot { padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-top:1px solid var(--bd); background:var(--bg1); display:flex; gap:8px; }
+  .ph-foot button { flex:1; min-height:48px; border-radius:24px; border:1px solid var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--bg1)); color:var(--tx); font:inherit; font-weight:600; }
+  .cap { text-align:center; font-size:12px; color:var(--tx3); margin-top:8px; max-width:375px; }
+  .ing { font-size:16px; } .ing li { padding:6px 0; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; gap:10px; }
+  .ing .amt { font-weight:600; text-align:right; } .ing .bind { background: color-mix(in srgb, var(--mid) 16%, transparent); border-radius:4px; padding:0 4px; }
+  /* cook mode */
+  .cook { background:#111; color:#f5f1e8; }
+  .cook .ph-body { padding: 14px 18px; display:flex; flex-direction:column; gap:12px; }
+  .cook .amts { font-size:15px; line-height:1.45; border-bottom:1px solid #333; padding-bottom:10px; color:#d6d0c3; }
+  .cook .amts b { color:#fff; }
+  .cook .stepn { font-size:13px; color:#a59f92; letter-spacing:.05em; text-transform:uppercase; }
+  .cook .step { font-size:30px; line-height:1.25; font-weight:600; }
+  .cook .warn { font-size:16px; color:#f0b860; }
+  .cook .timer { font-size:44px; font-variant-numeric: tabular-nums; font-weight:700; color:#9fd29f; }
+  .cook .next { font-size:15px; color:#8f897c; margin-top:auto; border-top:1px solid #333; padding-top:10px; }
+  .cook .status { position:absolute; top:0; left:0; right:0; display:flex; gap:12px; justify-content:center; font-size:11px; color:#9f9a8e; padding:4px; background:#000; }
+  .tapzone { position:absolute; inset: 70px 0 0 0; border:2px dashed rgba(255,255,255,.08); border-radius: 0 0 26px 26px; pointer-events:none; }
+  @media (max-width: 1050px) { .desk { grid-template-columns: 1fr; } .col { border-right:none; border-bottom:1px solid var(--bd); } }
+</style>
+</head>
+<body>
+<header>
+  <b>Laboratoire — mockup</b>
+  <span class="note">Redraw 29/11 (TechniqueBook.md §4–5). Nothing is saved. Amounts and numbers are placeholders unless Pem said them.</span>
+  <span class="seg" role="group" aria-label="Views" style="margin-left:auto">
+    <button type="button" data-v="node" aria-pressed="true">Desk — a node</button>
+    <button type="button" data-v="home" aria-pressed="false">Desk — way in + ✦</button>
+    <button type="button" data-v="phone" aria-pressed="false">Phone — recipe + Faire</button>
+  </span>
+</header>
+
+<!-- DESK: a node -->
+<section class="view on" id="node">
+  <div class="desk">
+    <aside class="col side" aria-label="Laboratoire">
+      <input class="search" placeholder="Search any node…" aria-label="Search">
+      <h2>Goals</h2>
+      <a href="#"><span class="k goal">goal</span>Glass-like transparency</a>
+      <a href="#"><span class="k goal">goal</span>Keep chroma in the lights</a>
+      <a href="#"><span class="k goal">goal</span>Thin highlights that catch the light</a>
+      <h2>Recent</h2>
+      <a href="#" class="sel"><span class="k mat">material</span>Chalk (calcite)</a>
+      <a href="#"><span class="k mix">medium</span>Velázquez medium</a>
+      <a href="#"><span class="k">recipe</span>Glass-powder medium · v2</a>
+      <a href="#"><span class="k eff">effect</span>Rembrandt — thin highlights</a>
+      <a href="#"><span class="k q">question</span>Temperone — Tintoretto's way?</a>
+      <h2>✦ To review</h2>
+      <a href="#"><span class="k" style="border-color:var(--ai);color:var(--ai)">✦ 4</span>proposed links</a>
+    </aside>
+
+    <main class="col" aria-label="Node">
+      <span class="k mat">material</span> <span class="note">· filler / extender · last touched 29/11</span>
+      <h1>Chalk (calcite)</h1>
+      <p>Calcium carbonate. Inert? In oil it nearly disappears — close to the oil's refractive index — in water binders it stays white and opaque. Starting point of the transparency search.</p>
+
+      <h2>Facts</h2>
+      <table>
+        <tr><th>Fact</th><th>Value</th><th>Source</th></tr>
+        <tr><td>Refractive index</td><td>≈ 1.49–1.66 (birefringent)</td><td>oil doc 28/11</td></tr>
+        <tr><td>Oil for the best paint</td><td class="q">to fill</td><td class="q">Natural Pigments?</td></tr>
+        <tr><td>In oil</td><td>transparent, body, matte</td><td>trials</td></tr>
+        <tr><td>Toxicity</td><td>low (dust)</td><td class="q">—</td></tr>
+      </table>
+
+      <h2>Linked</h2>
+      <div class="card">
+        <div class="note" style="font-weight:600">contained in</div>
+        <ul class="links">
+          <li><span class="k mix">medium</span><a class="n" href="#">Velázquez medium</a></li>
+          <li><span class="k">recipe</span><a class="n" href="#">Glass-powder medium v2</a><span class="lnote">— « a pinch »</span></li>
+          <li><span class="k">ground</span><a class="n" href="#">Chalk–glue gesso on paper</a></li>
+        </ul>
+        <div class="note" style="font-weight:600;margin-top:10px">serves</div>
+        <ul class="links"><li><span class="k goal">goal</span><a class="n" href="#">Glass-like transparency</a><span class="lnote">— body without opacity</span></li></ul>
+        <div class="note" style="font-weight:600;margin-top:10px">explains (maybe)</div>
+        <ul class="links"><li><span class="k eff">effect</span><a class="n" href="#">Rembrandt — thin highlights</a><span class="lnote">— egg-oil emulsion + chalk + Venice turpentine?</span></li></ul>
+        <div class="note" style="font-weight:600;margin-top:10px">comes from · sold by</div>
+        <ul class="links"><li><span class="k src">source</span><a class="n" href="#">Natural Pigments — calcite</a></li><li><span class="k src">supplier</span><a class="n" href="#">Kremer</a></li></ul>
+        <div class="bar" style="margin-top:8px"><button class="btn">+ Link (# picker)</button></div>
+      </div>
+
+      <h2>Moments (Journal)</h2>
+      <ul class="links">
+        <li><span class="note">28/11 · essai</span> Glass-powder medium v2 — darkens if not stirred; keeps its gloss</li>
+        <li><span class="note">26/11 · visit</span> Thyssen, Tintoretto — matte and gloss side by side</li>
+      </ul>
+    </main>
+
+    <aside class="col" aria-label="Neighbours">
+      <h2 style="margin-top:0">Around this node</h2>
+      <svg class="map" viewBox="0 0 300 260" role="img" aria-label="Neighbours of Chalk">
+        <line x1="150" y1="130" x2="60" y2="50"/><line x1="150" y1="130" x2="245" y2="50"/>
+        <line x1="150" y1="130" x2="40" y2="160"/><line x1="150" y1="130" x2="260" y2="165"/>
+        <line x1="150" y1="130" x2="95" y2="230"/><line x1="150" y1="130" x2="215" y2="232"/>
+        <text class="lk" x="88" y="84">in</text><text class="lk" x="196" y="84">serves</text><text class="lk" x="80" y="142">in</text>
+        <text class="lk" x="200" y="140">explains?</text><text class="lk" x="110" y="190">in</text><text class="lk" x="185" y="190">from</text>
+        <circle cx="150" cy="130" r="26" fill="var(--ac)" opacity=".25"/><text x="150" y="134" text-anchor="middle" style="font-weight:600">Chalk</text>
+        <circle cx="60" cy="50" r="5" fill="var(--mid)"/><text x="60" y="38" text-anchor="middle">Velázquez medium</text>
+        <circle cx="245" cy="50" r="5" fill="var(--ok)"/><text x="245" y="38" text-anchor="middle">Transparency</text>
+        <circle cx="40" cy="160" r="5" fill="var(--tx3)"/><text x="40" y="178" text-anchor="middle">Glass medium</text>
+        <circle cx="260" cy="165" r="5" fill="#8a5a9a"/><text x="258" y="183" text-anchor="middle">Rembrandt</text>
+        <circle cx="95" cy="230" r="5" fill="var(--tx3)"/><text x="95" y="250" text-anchor="middle">Gesso on paper</text>
+        <circle cx="215" cy="232" r="5" fill="var(--tx3)"/><text x="215" y="252" text-anchor="middle">Natural Pigments</text>
+      </svg>
+      <p class="note">One step out. Click a node to walk there. The whole-network map: later.</p>
+      <h2>✦ Proposed for this node</h2>
+      <div class="card ai"><b>Chalk</b> <span class="note">contained in</span> <b>Rembrandt highlight paste</b><div class="note">From your note of 27/11 « mayonnaise with chalk… »</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn ai">Accept</button><button class="btn">Refuse</button></div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- DESK: way in + proposals -->
+<section class="view" id="home">
+  <div style="max-width:880px;margin:0 auto;padding:16px">
+    <input class="search" placeholder="Search any node: chalk, embu, Velázquez, transparency…" aria-label="Search">
+    <h2>Goals — the main way in</h2>
+    <div class="card"><span class="k goal">goal</span> <b>Glass-like transparency</b> <span class="note">· 2 materials · 1 medium · 1 recipe · 3 trials · 1 open question</span>
+      <div class="note" style="margin-top:4px">Last: 28/11 — glass-powder medium v2 keeps its gloss, darkens if not stirred.</div></div>
+    <div class="card"><span class="k goal">goal</span> <b>Keep chroma in the lights</b> <span class="note">· white budget recipe · refractive index question</span></div>
+    <div class="card"><span class="k goal">goal</span> <b>Thin highlights that catch the light</b> <span class="note">· Rembrandt effect · emulsion question</span></div>
+
+    <h2>✦ Proposed by Claude — test</h2>
+    <p class="note">From your dictated notes and the pages you named. Nothing is written until you accept.</p>
+    <div class="card ai"><b>New node</b> <span class="k mat">material</span> Venice turpentine (larch balsam) <div class="note">Named in 3 of your notes; ≠ turpentine spirit (Lexique)</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn ai">Accept</button><button class="btn">Edit</button><button class="btn">Refuse</button></div></div>
+    <div class="card ai"><b>Link</b> Glass-powder medium <span class="note">— serves →</span> Glass-like transparency<div style="display:flex;gap:6px;margin-top:6px"><button class="btn ai">Accept</button><button class="btn">Refuse</button></div></div>
+    <div class="card ai"><b>Fact</b> on Chalk: oil absorption « … g / 100 g » <div class="note">From the Natural Pigments page you named — check the number on the page</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn ai">Accept</button><button class="btn">Refuse</button></div></div>
+  </div>
+</section>
+
+<!-- PHONE -->
+<section class="view" id="phone">
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="ph-top"><span>‹</span><b>Glass-powder medium</b><span class="k" style="margin-left:auto">v2</span></div>
+        <div class="ph-body">
+          <div class="note">For: transparency with body and gloss. Last trial 28/11: <span class="mid">darkens if not stirred</span>, <span class="ok">keeps gloss</span>.</div>
+          <h2>Ingredients · as known</h2>
+          <ul class="ing" style="list-style:none;margin:0;padding:0">
+            <li><span>Powdered glass</span><span class="amt">≈ ⅓ volume<br><span class="note">reconstructed</span></span></li>
+            <li><span>Linseed oil, cold-pressed</span><span class="amt bind">« enough to wet »</span></li>
+            <li><span>Venice turpentine</span><span class="amt">a few drops</span></li>
+            <li><span>Chalk (calcite)</span><span class="amt">a pinch</span></li>
+          </ul>
+          <h2>Steps</h2>
+          <ol style="font-size:16px;padding-left:22px;margin:0">
+            <li>Grind the glass with a little oil on the slab, 10 min <span class="note">· muller</span></li>
+            <li>Add the Venice turpentine, mix</li>
+            <li>Add chalk until it holds a peak</li>
+            <li>Tube it; stir before use <span class="ko">⚠ darkens if left</span></li>
+          </ol>
+          <h2>Versions</h2>
+          <div class="note">v2 — 28/11 · chalk added (body) · 1 trial<br>v1 — rebuilt from memory (tube label smudged) · 2 trials</div>
+        </div>
+        <div class="ph-foot"><button type="button">▶ Faire (hands-free)</button></div>
+      </div>
+      <div class="cap">The recipe — cookbook order; amounts as known, the binder highlighted; versions never overwritten</div>
+    </div>
+    <div>
+      <div class="phone cook">
+        <div class="status">☀ screen stays on · 🔊 reading aloud · 🎙 « suivant » (test)</div>
+        <div class="ph-body" style="padding-top:30px">
+          <div class="amts"><b>Glass</b> ≈⅓ · <b>Oil</b> enough to wet · <b>Venice turp.</b> few drops · <b>Chalk</b> a pinch</div>
+          <div class="stepn">Step 1 of 4</div>
+          <div class="step">Grind the glass with a little oil on the slab.</div>
+          <div class="warn">Muller · glass dust: mask</div>
+          <div class="timer">09:42</div>
+          <div class="next">Next: add the Venice turpentine, mix</div>
+        </div>
+        <div class="tapzone"></div>
+      </div>
+      <div class="cap">« Faire »: tap anywhere (knuckle, gloved finger) = next · long press = back · timed steps move on by themselves and are spoken</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+  }));
+</script>
+</body>
+</html>

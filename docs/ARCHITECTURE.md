@@ -189,6 +189,8 @@ Every `public` function is reachable through PostgREST `/rest/v1/rpc/…` by any
 | `_person_custody_rows(p_contact)`, `_person_custody_allowed(p_contact)` | no | no | no | Helpers of the two reads above (EXECUTE revoked from `authenticated`) |
 | `_moment_visible(p_moment, p_private)` | no | yes | yes | Used by the `moment` read policy ([`moment_private_person_rls.sql`](../supabase/sql/moment_private_person_rls.sql)): team reads; admin sees all; a non-admin never sees a private moment or one naming a private person |
 | `private_link_count_open`, `private_link_count_pdf` | no | no | yes | Collector share kit counters (`/c/[token]`, server side) |
+| `save_lab_link(p)`, `delete_lab_link(p_id)`, `save_recipe(p)`, `note_trial_version(p_entry, p_recipe)` | no | yes (admin checked inside; definer) | yes | Laboratoire network doors — the only writers of `lab_link`, `lab_fact`, `recipe_version`, `recipe_trial` (team reads by RLS); `save_recipe` makes a version instead of overwriting ([`laboratoire_network.sql`](../supabase/sql/laboratoire_network.sql), [`laboratoire_versions.sql`](../supabase/sql/laboratoire_versions.sql), both live 2026-11-29; [TechniqueBook](design/2026-11-28/TechniqueBook.md)). No screen calls them yet (build step 3) |
+| `_recipe_lines(p_recipe)` | no | no | no | Helper of `save_recipe` (EXECUTE revoked) |
 | `record_post(p_url, p_platform, p_posted_on, p_works, p_caption)` | no | yes (team checked inside; definer) | yes | Post recorded by hand, one `oeuvre_broadcasts` row per work, all or nothing ([`record_post.sql`](../supabase/sql/record_post.sql), live 2026-11-29) |
 
 Source: [`security_definer_revoke_anon.sql`](../supabase/sql/security_definer_revoke_anon.sql) (2026-11-12). Trigger functions are not callable through the API.

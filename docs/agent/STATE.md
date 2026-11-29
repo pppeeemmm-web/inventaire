@@ -88,8 +88,9 @@ Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (loca
   « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
   pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
 - **Phone 375 px guard (29/11):** 17 / 19 tabs pass; Production (sideways kanban) waits on Pem's call, Fiscal pending. The dev server dies after ~10 compiled pages (webpack « Invalid string length »): run the guard in parts.
-- **Laboratoire network:** design + SQL on branch claude/laboratoire-book-d704b4 (21be6f3), to land into main
-  (laboratoire_versions.sql is live, the repo must carry it); screens are build step 2. The Laboratoire session is archived.
+- **Laboratoire network:** design + both SQL files landed on main 29/11 (`TechniqueBook.md`; `laboratoire_network.sql`
+  and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
+  checks the list), then the screens. Branch claude/laboratoire-book-d704b4 kept until the push.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
   Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db

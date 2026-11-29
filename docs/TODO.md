@@ -52,6 +52,7 @@ Checks
 - [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
 - [ ] **Journal idea changes:** one « Idées » card per session (one line per idea, tags plantée / renommée / texte ×n, Pem's own name dropped, a tap opens the idea's timeline in place, with a link there to open the idea's card — Pem 2026-11-29) instead of one boxed row per idea and kind — draft, 4 questions for Pem (card per session or per day; name rule; what else stands out; card at its first change or at day's end) → [mockup](./design/2026-11-29/JournalIdeaLines.mockup.html)
 
+- [ ] **Laboratoire network:** the SQL of steps 1–2 is live (`lab_link`, `lab_fact`, recipe versions); next step 3 — move the two conjectures and the recipe cards into the new kinds (Pem checks the list first), then the screens → [TechniqueBook](./design/2026-11-28/TechniqueBook.md) §6
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
 - [ ] First real « Ranger » / « Sortir » of a work Pem names, with Pem watching (works in boxes is live).

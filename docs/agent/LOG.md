@@ -11,6 +11,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - `location_by_stage_definer.sql` (live hotfix, Pem « Yes, apply it », by the main session) committed `f626df3`.
 - Landed: inline titles `ff98bc0`, « + Publication » `078b381`, receipts book `44b114c` (+ cap fix `f20d79f`). Nothing pushed.
 - Journal load time measured on live (read only, Pem's Chrome): desk 1.54 s stream vs 2.34 s old.
+- Batch pushed by Pem (`fe9bb63`). Pem « Land the Laboratoire branch »: TechniqueBook + both lab SQL files on main (both live, objects checked).
 
 ## 2026-11-29
 - Works in boxes landed (`3f5e82e`); `works_in_boxes.sql` live on Pem's « apply works_in_boxes.sql » (checked live by the lead: trigger enabled, rule A in the stage function).
