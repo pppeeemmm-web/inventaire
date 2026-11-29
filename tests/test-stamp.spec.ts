@@ -92,6 +92,7 @@ test.describe('Test stamp @writes', () => {
   const REAL_TEXT = `Note réelle ${stamp}`
   const FIX_TEXT = `Note de test corrigée ${stamp}`
   const LAB_TEXT = `Essai gardé par le Laboratoire ${stamp}`
+  const LINKED_TEXT = `Essai cité par une vraie note ${stamp}`
 
   test('stamp, correction, team, purge', async ({ page, browser, baseURL }) => {
     const pem = await adminPage(browser, baseURL)
@@ -126,6 +127,21 @@ test.describe('Test stamp @writes', () => {
     expect(labId).toBeGreaterThan(0)
     copySql(`insert into journal_entry_label (entry_id, label, created_by) values (${labId}, 'test', '${PEM_UID}');`, PEM_UID)
     copySql(`insert into lab_fact (journal_entry_id) values (${labId});`)
+
+    // A stamped note a real note links to (journal_purge_keep_linked.sql): kept, « une vraie note y renvoie ».
+    const linkedId = Number(
+      copySql(
+        `insert into journal_entry (kind, body, event_on, event_precision, author_id, provenance, verification)
+         values ('note', '${LINKED_TEXT}', current_date, 'day', '${PEM_UID}', 'typed', 'verified') returning id;`,
+        PEM_UID,
+      ),
+    )
+    copySql(`insert into journal_entry_label (entry_id, label, created_by) values (${linkedId}, 'test', '${PEM_UID}');`, PEM_UID)
+    copySql(
+      `insert into journal_entry_link (entry_id, target_entry_id, relation, created_by, proposed_by, validated_at)
+       values (${realId}, ${linkedId}, 'suite', '${PEM_UID}', 'pem', now());`,
+      PEM_UID,
+    )
 
     // 3. In the stream: the stamped card greyed with its TEST badge (it shows the corrected text), the real one plain.
     await pem.goto('/hub', { waitUntil: 'networkidle' })
@@ -171,6 +187,10 @@ test.describe('Test stamp @writes', () => {
     await expect(pem.getByTestId(`test-purge-item-${realId}`)).toHaveCount(0)
     await expect(pem.getByTestId(`test-purge-item-${labId}`)).toHaveCount(0)
     await expect(pem.getByTestId(`test-purge-kept-${labId}`)).toContainText(LAB_TEXT)
+    await expect(pem.getByTestId(`test-purge-kept-${labId}`)).toContainText(/le Laboratoire s’y réfère|the Laboratoire points to it/)
+    await expect(pem.getByTestId(`test-purge-item-${linkedId}`)).toHaveCount(0)
+    await expect(pem.getByTestId(`test-purge-kept-${linkedId}`)).toContainText(LINKED_TEXT)
+    await expect(pem.getByTestId(`test-purge-kept-${linkedId}`)).toContainText(/une vraie note y renvoie|a real note links to it/)
     // « Annuler » first, « Oui, supprimer » far right.
     const buttons = sheet.getByRole('alertdialog').getByRole('button')
     await expect(buttons.first()).toHaveText(/Annuler|Cancel/)
@@ -181,9 +201,11 @@ test.describe('Test stamp @writes', () => {
     expect(copySql(`select count(*) from journal_entry where id in (${testId}, ${fixId});`)).toBe('0')
     expect(copySql(`select count(*) from journal_entry where id = ${realId};`)).toBe('1')
     expect(copySql(`select count(*) from journal_entry where id = ${labId};`)).toBe('1')
+    expect(copySql(`select count(*) from journal_entry where id = ${linkedId};`)).toBe('1')
+    expect(copySql(`select count(*) from journal_entry_link where entry_id = ${realId} and target_entry_id = ${linkedId};`)).toBe('1')
     expect(copySql(`select (journal_purge_tests(true)->>'count')::int;`, PEM_UID)).toBe('0')
     // Leave the copy clean for the next run: the kept test note loses its Laboratoire pointer and its stamp.
-    copySql(`delete from lab_fact where journal_entry_id = ${labId}; update journal_entry_label set removed_at = now(), removed_by = '${PEM_UID}' where entry_id = ${labId} and removed_at is null;`)
+    copySql(`delete from lab_fact where journal_entry_id = ${labId}; update journal_entry_label set removed_at = now(), removed_by = '${PEM_UID}' where entry_id in (${labId}, ${linkedId}) and removed_at is null;`)
     // The stream read its days again: the stamped card is gone, the real one stays.
     await pem.keyboard.press('Escape')
     await expect(pem.getByTestId(`js-entry-${testId}`)).toHaveCount(0, { timeout: 30_000 })

@@ -13,6 +13,14 @@ import { ConfirmRow } from '@/components/journal/ConfirmRow'
 import { purgeJournalTests, readJournalTests, type JournalTestList } from '@/app/atelier/(portal)/journal/test-purge-actions'
 import { JOURNAL_DAYS_CHANGED_EVENT } from '@/lib/journal/entry-saved-event'
 
+/** Why the purge keeps a stamped note (journal_purge_tests `kept[].reason`); an unknown reason reads « gardée ». */
+const KEPT_REASON: Record<string, 'ts_purge_kept_laboratoire' | 'ts_purge_kept_linked' | 'ts_purge_kept_document_filed' | 'ts_purge_kept_corrected'> = {
+  laboratoire: 'ts_purge_kept_laboratoire',
+  linked: 'ts_purge_kept_linked',
+  document_filed: 'ts_purge_kept_document_filed',
+  corrected: 'ts_purge_kept_corrected',
+}
+
 export function TestPurgeSheet({ onClose }: { onClose: () => void }) {
   const { t, lang } = useI18n()
   const [list, setList] = useState<JournalTestList | null>(null)
@@ -100,7 +108,7 @@ export function TestPurgeSheet({ onClose }: { onClose: () => void }) {
                   {list.kept.map((k) => (
                     <li key={k.id} data-testid={`test-purge-kept-${k.id}`} style={{ border: '1px solid var(--bd)', borderRadius: 8, padding: '8px 10px', minWidth: 0 }}>
                       <div style={{ fontSize: 11, color: 'var(--tx3)' }}>
-                        {k.day ? dayText(k.day) : t('ts_purge_entry').replace('{id}', String(k.id))} · {k.reason === 'laboratoire' ? t('ts_purge_kept') : k.reason}
+                        {k.day ? dayText(k.day) : t('ts_purge_entry').replace('{id}', String(k.id))} · {t(KEPT_REASON[k.reason] ?? 'ts_purge_kept')}
                       </div>
                       <div style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{k.first_line || '—'}</div>
                     </li>
