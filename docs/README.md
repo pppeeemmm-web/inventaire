@@ -14,22 +14,22 @@
 | [`POLICY_NOTES.md`](./POLICY_NOTES.md) | Running list of small policy points to settle (delivery, returns, insurance, fate, COA, files) — each says where it will be written and who confirms | 2026-11-18 |
 | [`COMMERCIAL_GUIDELINES.md`](./COMMERCIAL_GUIDELINES.md) | Prices, discounts, collectors' circle, commissions, editions, galleries — first draft, `[[…]]` = Pem's choices | 2026-11-18 (draft) |
 | [`ENVIRONMENTAL_POLICY.md`](./ENVIRONMENTAL_POLICY.md) | Materials, packing, sending, digital, yearly measures — first draft, `[[…]]` = Pem's facts | 2026-11-18 (draft) |
-| [`agent/STATE.md`](./agent/STATE.md) | **Continuity for Claude's roles** — read first, updated last each session; with `agent/ROLE.md` (roles + rule on reaching outside), `agent/LOG.md` (decisions, sends), `agent/SERIES.md` (series meanings → applications), `agent/cases/`, `agent/leads/` | 2026-11-27 |
+| [`agent/STATE.md`](./agent/STATE.md) | **Continuity for Claude's roles** — read first, updated last each session; with `agent/ROLE.md` (roles + rule on reaching outside), `agent/LOG.md` (decisions, sends), `agent/SERIES.md` (series meanings → applications), `agent/cases/`, `agent/leads/` | 2026-11-29 |
 | [`STRATEGY.md`](./STRATEGY.md) | Owner intent and order of aims — the filter for new work | 2026-11-15 |
 | [`WHERE_WE_STOPPED.md`](./WHERE_WE_STOPPED.md) | **Read first after the pause** (17 Dec 2026): the calendar, progress per aim, the code debt held by `principles:check`, what waits on Pem, what comes first — the progress dashboard, rewritten again at the end of the test week | 2026-11-29 |
 | [`SITE_REVIEW_2026-11-16.md`](./SITE_REVIEW_2026-11-16.md) | Public site review (landing → works, references, daily-feed idea) — TODO R8, parked for Pem | 2026-11-16 |
 | [`DESIGN_DRAWER.md`](./DESIGN_DRAWER.md) | Work drawer (TODO R3) — today's blocks, live emptiness, Pem's agreed structure; next = mockups | 2026-11-16 |
-| [`TODO.md`](./TODO.md) | Live checklist — one line per open item: bugs to fix now / waiting on Pem / rethink leftovers / to build / to check once / parked | 2026-11-28 |
-| [`DONE.md`](./DONE.md) | Closed items, newest first (moved out of TODO) | 2026-11-28 |
+| [`TODO.md`](./TODO.md) | Live checklist — one line per open item: bugs to fix now / waiting on Pem / rethink leftovers / to build / to check once / parked | 2026-11-29 |
+| [`DONE.md`](./DONE.md) | Closed items, newest first (moved out of TODO) | 2026-11-29 |
 | [`design/2026-11-17/Rethink_Board.html`](./design/2026-11-17/Rethink_Board.html) | **Rethink board** — every R step by step, what waits on Pem | 2026-11-18 |
 | [`design/2026-11-21/BuildingPrinciples.md`](./design/2026-11-21/BuildingPrinciples.md) | **Building principles** — the thirteen rules, the map of homes, phone and desk; read before any plan. Surveys beside it (`Survey_*.md`: museum standards, Journal capture, legacy, contacts, links, Delacroix) | 2026-11-21 |
-| [`design/2026-11-20/MasterPlan.md`](./design/2026-11-20/MasterPlan.md) | **Master plan** — scenario, target structure, the marching order (§5) to the pause; brief, scope interview and system map draft beside it | 2026-11-29 (§5 progress marked: 1 waiting on SQL, 2–3, 5, 6 done; 4, 7–9 open) |
+| [`design/2026-11-20/MasterPlan.md`](./design/2026-11-20/MasterPlan.md) | **Master plan** — scenario, target structure, the marching order (§5) to the pause; brief, scope interview and system map draft beside it | 2026-11-29 (§5 steps 1–9 built and live; the browser-write debt at 24 in 3 files) |
 | [`design/2026-11-19/CatalogueGaps.notes.md`](./design/2026-11-19/CatalogueGaps.notes.md) | Catalogue gaps, steps 1–8 (MasterPlan §4) | 2026-11-19 |
 | [`design/2026-11-29/`](./design/2026-11-29/) | « c. » dates + the provenance box (design, 12 questions), flow streams (Pem's 28/11 reflection, notes, 10 questions) | 2026-11-29 |
 | [`design/2026-11-28/`](./design/2026-11-28/) | This week's designs: review tool, Laboratoire, Équipement, one phone pattern (each note opens with a verified « Now » line) | 2026-11-28 |
 | [`agent/reports/`](./agent/reports/) | Claude's reports for Pem — week-1 system overview + data-quality report (`2026-11-28_system-overview.md`) | 2026-11-28 |
 | [`design/2026-11-18/`](./design/2026-11-18/) | This week's designs: R7b order chain, supply orders, collector share kit (Pem's answers), human What's new, Kaizen Création → Idées, products engine | 2026-11-18 |
-| [`LEGAL_POLICY.md`](./LEGAL_POLICY.md) + [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md) | Legal policy (France / EU) and the site's legal pages — drafts for a lawyer / accountant | 2026-11-17 (draft) |
+| [`LEGAL_POLICY.md`](./LEGAL_POLICY.md) + [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md) | Legal policy (France / EU) and the site's legal pages — drafts for a lawyer / accountant | 2026-11-17 (draft; enquiry row of the data map 2026-11-29) |
 | [`TODO_NOTES.md`](./TODO_NOTES.md) | Details behind each open TODO line (reference, not a list) | 2026-11-16 |
 | [`TODO_REFUSED.md`](./TODO_REFUSED.md) | Items dropped on purpose, with the reason | 2026-11-13 |
 | [`TRANSCRIPTION_BATCHES.md`](./TRANSCRIPTION_BATCHES.md) | Voice / handwriting / image-description scripts (`scripts/transcribe/`), local GPU | 2026-11-13 |

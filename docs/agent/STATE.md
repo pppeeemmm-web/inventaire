@@ -77,10 +77,11 @@ Last updated: 2026-11-29 (desk — three browser writers moved behind server doo
 ## Next actions (in order)
 - **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
   through server actions; a column that still holds tasks is refused. Checks pass; real saves proved on the Docker
-  copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3). Left in the tree, not part of this batch: the « API credits » lines in
-  `TODO.md` and `MasterPlan.md` (edited before this session). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
+  copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3, `d332f91`). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
   `Themes` 12, and 69 whole-Atelier refreshes. Pem to decide (SQL): revoke TRUNCATE (71 tables `authenticated`,
-  5 `anon`), close the direct `inquiry` insert, the column rule in the database → `WHERE_WE_STOPPED.md`.
+  5 `anon`), close the direct `inquiry` insert, the column rule in the database, expense + links in one transaction
+  → `TODO.md` §2, `WHERE_WE_STOPPED.md`. This desk session was opened in the parent folder `Art db`, so the pinned
+  agents and hooks of `app\.claude\` were not loaded (no `flow-reviewer`, no commit guard): open sessions in `app`.
 - **Before the freeze (29/11): MasterPlan §5 steps 1–9 and the design-only line done, pushed to origin/main**
   (`fe9bb63`; Laboratoire landing `a759229`). `tab_use.sql`, `record_post.sql`, `location_by_stage_definer.sql` live.
   Now the freeze: no new feature until the 10 → 17 Dec test week (mock year, restore drill, R2 rotation, runbook).

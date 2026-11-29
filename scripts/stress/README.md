@@ -41,6 +41,7 @@ Stop: `& .\scripts\stress\up.ps1 -Down` (closes both windows, stops the database
   result (`E2E_RESULT_FILE`, default `scripts/stress/dump/e2e-result.md`): commit + draft hash, pass / fail per spec,
   live `oeuvre_versions` / `work_order` counts before and after (read only). A spec that saves for real is tagged
   `@writes` in its `describe` title: skipped on live, run only here (`docs/design/2026-11-23/TestsOnDockerCopy.md`).
+  The first one: `tests/three-doors.spec.ts` (public enquiry, Production columns, Fiscal expense).
 - `node scripts/stress/run-chains.mjs [sale|races|…]` — the order / payment / shipment chains.
 - `node scripts/stress/races-plus.mjs 3` — two clicks at once (double sale, double payment), 3 rounds.
 - `node scripts/stress/security.mjs [rest|actions|admin]`, `integrity.mjs`, `ui.mjs`.

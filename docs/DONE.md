@@ -2,6 +2,15 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Three browser writers behind server doors (Pem « GO, build all three », then « Yes, test on copy »)
+- Public enquiry form: `sendEnquiry` (`app/enquiry/actions.ts`) — lengths (name 200, email 320, message 4 000), email shape, known category and both ids checked on the server; same role and policy; the inputs carry the same limits — `bae2fb7`.
+- Production columns: `addActionType` / `deleteActionType` (`app/atelier/works/production-type-actions.ts`), team; a new column goes after the highest position; a column that still holds tasks is refused with their number (the foreign key cascades: live « Cataloguer » 451 rows, « Photographier » 356) — `2df5f44`.
+- Fiscal expenses: `saveExpense` / `deleteExpense` (`app/atelier/(portal)/fiscal/expense-actions.ts`), team; the year always from the date; the saved row comes back, no whole-Atelier refresh — `95c01be`.
+- `principles:check` debt 30 writes in 6 files → 24 in 3; ARCHITECTURE writers; What's new 3.1.125; `WHERE_WE_STOPPED.md` rewritten from live state (it dated from 19/11) — `26b11d5`.
+- The first `@writes` spec, `tests/three-doors.spec.ts`: 3 of 3 on the Docker copy, rows read back in the copy's database, live counts unchanged — `d332f91`. Not exercised: the server length limits and the unknown-category refusal. `flow-reviewer` did not run (session opened in the parent folder; the lead read the diff against the trace).
+- Opened by this batch → TODO §1 (the enquiry form says nothing on a refusal), §2 (four database rules), §4 (the three files left).
+- The « API credits » lines (TODO §2, MasterPlan test week), written before this batch, go out with it.
+
 ## 2026-11-29 — Journal idea changes as one card per session
 - One « Idées » card per session (changes < 1 h apart), at its first change among the notes; one line per idea with its kinds (« plantée » in colour, renommée / texte quiet, ×n); the reader's own name left off, a team member's kept; tap the line → its changes hour by hour + « Ouvrir l'idée », tap the name → the idea. Desk and phone stream; the old `?stream=0` day screen keeps its rows. Pem's answers 29/11: session (lead's pick), name rule OK, nothing else stands out, at the first change (lead's pick) → [mockup](./design/2026-11-29/JournalIdeaLines.mockup.html). Commit: see git log « feat(journal): idea changes ».
 

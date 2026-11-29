@@ -13,12 +13,13 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
 - Idées: a voice note recorded in an idea whose Journal entry fails, or that is re-sent after a crash, gets no link to the idea — its desk shows it through the note, the idea list's counts leave it out → [IdeasDesign](./design/2026-11-23/IdeasDesign.md).
-- Tests on the copy, open: the live dev server's auto-login (plan §2B: B2 would also stop the LAN phone's real-account login — Pem decides); `e2e:writes:check` in `ship.ps1` / CI with the first `@writes` spec; the copy's `next dev` can exit mid-run (« exited code=0 », 7 specs then refused) — a rerun passes; the copy's `save_contact` / `merge_contacts` are older than live → [TestsOnDockerCopy](./design/2026-11-23/TestsOnDockerCopy.md).
+- Tests on the copy, open: the live dev server's auto-login (plan §2B: B2 would also stop the LAN phone's real-account login — Pem decides); `e2e:writes:check` in `ship.ps1` / CI (the first `@writes` spec is `tests/three-doors.spec.ts`); the copy's `next dev` can exit mid-run (« exited code=0 », 7 specs then refused) — a rerun passes; the copy's `save_contact` / `merge_contacts` are older than live → [TestsOnDockerCopy](./design/2026-11-23/TestsOnDockerCopy.md).
 
 ## 1. Finish first — small, before anything new
 
 Small fixes
 - [ ] Readers of the retired « Commentaires » field (reports « notes » column, Export « notes », selection PDF notes, the team portal's long text, the weekly archive `comments` field in `scripts/archive-export.mjs`) read the work's note lines instead.
+- [ ] Public enquiry form: a message that is refused or fails shows nothing to the visitor (the form stays open, no line says why) — one line under the button, FR + EN.
 - [ ] Order list at 1280 with the panel open: check the « Papiers » header now fits (the header no longer wraps).
 
 Checks
@@ -36,12 +37,14 @@ Checks
 - [ ] **Restore drill (O4):** run it once ([`BACKUP_RECOVERY.md`](./BACKUP_RECOVERY.md)) — 20 minutes together.
 - [ ] **Delacroix's notebooks:** read Hannoosh's article, or allow one page fetch → [survey §3](./design/2026-11-21/Survey_DelacroixJournal.md).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.
+- [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`AI_ENGINES.md`](./AI_ENGINES.md)); nothing permanent, no guessing of year or dimensions.
 - [ ] **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.
 - [ ] **Your call:** should a new sale tick « Emportée aujourd'hui » by default?
 - [ ] **Vault:** delete the two old guides « Admin guide html » and « Team member Guide html » (type Studio Bible) with the Vault's own delete — the Aide replaces them.
 - [ ] **Aide wording:** read chapter 1 « Le projet et son périmètre » (`lib/aide/team.fr.ts`) — the French of your quote is a translation.
 - [ ] **Desk check (at the desk):** a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
 - [ ] **Supabase Auth → Redirect URLs, tidy (your dashboard):** delete `https://inventaire-dusky.vercel.app/auth/callback` and `http://localhost:3000` (each covered by its `/**` line); `http://192.168.1.9:3000/` → `/**` if Google login on the phone over home Wi-Fi is used. Keep `https://www.thepemworkshop.com/auth/…` and `https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`.
+- [ ] **Four database rules, each its own SQL file and your OK** → [WHERE_WE_STOPPED](./WHERE_WE_STOPPED.md): TRUNCATE is granted to `authenticated` on 71 tables and to `anon` on 5 — revoke; `inquiry` still accepts a direct insert from a browser — close it, the door `sendEnquiry` then writes with the service role; a Production column with tasks is refused by the door only, the foreign key still cascades — make it refuse; an expense and its work links are saved in two steps — one function, one transaction.
 - [ ] **Reverse pricing inputs:** the cost items to count, the running-cost share rule (per work, per m², per hour?), the charges rate → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
@@ -99,6 +102,7 @@ Storage and Vault
 Speed and code health
 - [ ] 17. Session flow: a « photo 3 of 12 » counter while applying session photos → [measurements, 17–19](./TODO_NOTES.md#speed)
 - [ ] 18. Reports on keyset totals · one status-label layer · the voice-note sheet's work picker lists only the loaded works.
+- [ ] Table writes from a browser file, what is left (`principles:check`: 24 in 3 files): `SystemTab` 4, `PipelineProcessModal` 8, `Themes` 12 — one file per batch, a server door each, a `@writes` spec on the copy; then the 69 whole-Atelier refreshes, starting with the screens Pem finds slow.
 - [ ] `saveContact`: the server writers still outside the door — team access, signature → [People.md §3](./design/2026-11-22/People.md).
 - [ ] Eight kinds of record the museum standards expect (inscriptions, moves with « seen on », valuations, treatments, licences / reproductions, literature, objects coming in, details of each showing): place each on the map of homes, with the catalogue-gaps steps → [survey](./design/2026-11-21/Survey_MuseumStandards.md).
 - [ ] 19. Fewer silent catches (lint warns) · one combined badge action on tab switch.

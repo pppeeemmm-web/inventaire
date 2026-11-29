@@ -183,7 +183,8 @@ Set after the architecture review of 2026-11-21 ([`BuildingPrinciples.md`](../20
 1 — the stale save landed 2026-11-22; the five data-safety items live 2026-11-29 · 2–3 — the Journal design written
 (`JournalDesign.md`) and built · 4 — `principles:check` (no table write from a browser file, no new whole-Atelier
 refresh; debt 30 writes in 6 files / 69 refreshes in 20 files, may only shrink against `origin/main`) blocks in
-`ship.ps1` and CI (`28009b8`) · 5 — the stream is the default; load time measured on live (desk 1.54 s vs 2.34 s,
+`ship.ps1` and CI (`28009b8`); the debt is 24 writes in 3 files since the three doors of 2026-11-29 (`bae2fb7`,
+`2df5f44`, `95c01be` — public enquiry, Production columns, expenses) · 5 — the stream is the default; load time measured on live (desk 1.54 s vs 2.34 s,
 `26bcadb`) · 6 — AI desk « Lancer » proven on Pem's PC (job 17, 2026-11-28) · 7 — usage count per tab, Overview card
 « Onglets — 30 jours » (`f080159`) · 8 — receipts book in Fiscal, proved on the stress copy (`44b114c`) · 9 — « +
 Publication » by hand (`078b381`). Next: the freeze — no new feature until the 10 → 17 Dec test week is done.
@@ -206,6 +207,7 @@ Design only, before the freeze: People on one page (after `saveContact` is desig
 - **Restore drill** (O4, 20 min with Pem) and **R2 key rotation** (O2) — both on Pem's list since before this plan; the runbook is worth little without them.
 - **Runbook « without Claude »** (§6).
 - **Subtraction list**: tabs and buttons to hide in January, from the usage count and Pem's « infuriates me » list.
+- **API credits, one-off uses (Pem's GO per use; credits end 2026-12-17):** (a) handwriting test on the ~10 notebook pages with Claude vision; (b) business-card benchmark, Claude vision vs local `gemma3:4b`, to decide if the Bureau IA card reader needs a stronger model; (c) strongest-model review of the freeze SQL (`tab_use`, `record_post`, RLS) and the test-week findings; (d) optional, small sample first: stronger image descriptions, themes proposed for the works without one (confirmed one by one). Each sends photos or works off the PC — a stated exception to « local only » (`AI_ENGINES.md`), no permanent API dependency, no guessed year or dimensions. Freeze unchanged: this is checking, not a feature.
 
 ### After the pause (when building resumes — Pem learning, or a short subscription)
 
