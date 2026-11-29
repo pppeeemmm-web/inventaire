@@ -33,6 +33,7 @@ export const todayMessages = defineMessages({
   research_label: { fr: 'Recherche', en: 'Research' },
   research_open_tab: { fr: 'Ouvrir dans un onglet', en: 'Open in a tab' },
   research_gone: { fr: 'Cette note n’est pas disponible.', en: 'This note is not available.' },
+  research_back: { fr: '‹ Retour', en: '‹ Back' },
   research_err_read: { fr: 'La note n’a pas pu être lue.', en: 'The note could not be read.' },
   scan_heading: { fr: 'Documents scannés', en: 'Scanned documents' },
   scan_untitled: { fr: 'Scan sans titre', en: 'Untitled scan' },

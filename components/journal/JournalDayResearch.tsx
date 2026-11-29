@@ -85,16 +85,22 @@ function ResearchLine({ note }: { note: Research }) {
         <div data-testid="journal-research-body" style={{ padding: '4px 12px 12px', display: 'grid', gap: 10, minWidth: 0 }}>
           {busy && !markdown ? <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('loading')}</p> : null}
           {missing ? <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('research_gone')}</p> : null}
-          {markdown ? (
-            <div style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 0 }}>
-              <MarkdownDoc markdown={markdown} testId="journal-research-text" />
-            </div>
-          ) : null}
+          {/* Actions above the text: the text scrolls in its own frame, so a row under it was out of sight (Pem 2026-11-29). */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             <button type="button" className="btn primary sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
             <a className="btn ghost sm" style={{ ...btn, display: 'inline-flex', alignItems: 'center' }} href={`/atelier/doc/${note.id}`} target="_blank" rel="noopener" data-testid="journal-research-tab">{t('research_open_tab')}</a>
             {markdown ? <button type="button" className="btn ghost sm" style={btn} onClick={() => void copy()}>{t('scan_copy')}</button> : null}
           </div>
+          {markdown ? (
+            <>
+              <div style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 0 }}>
+                <MarkdownDoc markdown={markdown} testId="journal-research-text" />
+              </div>
+              <div>
+                <button type="button" className="btn ghost sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
+              </div>
+            </>
+          ) : null}
         </div>
       ) : null}
     </article>

@@ -1264,7 +1264,8 @@ export function JournalStream({
           <section key={d.day} id={`js-day-${d.day}`} data-testid={`js-day-${d.day}`} style={{ scrollMarginTop: 0 }}>
             <button type="button" aria-expanded={!folded.has(d.day)} aria-label={t('js_fold')} onClick={() => toggleFold(d.day)} style={dividerStyle(narrow)} data-testid={`js-divider-${d.day}`}>
               <span style={{ fontWeight: 600, whiteSpace: 'nowrap', color: isToday ? 'var(--ac)' : 'var(--tx)' }}>
-                {isToday ? (narrow ? t('js_today') : `${t('js_today')} · ${dayLong(d.day, today)}`) : dayLong(d.day, today)}
+                {/* Phone: the date in numbers, short enough for the heading (Pem 2026-11-29: « so that I know today is the 29th »). */}
+                {isToday ? `${t('js_today')} · ${narrow ? `${d.day.slice(8, 10)}/${d.day.slice(5, 7)}` : dayLong(d.day, today)}` : dayLong(d.day, today)}
               </span>
               <span style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
                 {works.slice(0, thumbsCount).map((w) => (

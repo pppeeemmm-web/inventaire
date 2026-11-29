@@ -118,18 +118,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
           {busy && !text ? <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('loading')}</p> : null}
           {missing ? <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('scan_text_gone')}</p> : null}
           {!text && !busy && !missing && scan.state !== 'read' && state ? <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('scan_text_later')}</p> : null}
-          {text ? (
-            <div data-testid="journal-scan-text" style={{ maxHeight: '60vh', overflowY: 'auto', fontSize: 15, lineHeight: 1.55, overflowWrap: 'anywhere' }}>
-              {blocks.map((b, i) =>
-                b.startsWith('# ') ? (
-                  <h3 key={i} className="serif" style={{ fontSize: 19, margin: '0 0 8px' }}>{b.slice(2)}</h3>
-                ) : (
-                  <p key={i} style={{ margin: '0 0 10px' }}>{b}</p>
-                ),
-              )}
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('scan_read_by').replace('{model}', text.model ?? '—')}</p>
-            </div>
-          ) : null}
+          {/* Actions above the text: the text scrolls in its own frame, so a row under it was out of sight (Pem 2026-11-29). */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {text && isAdmin ? (
               <button type="button" className="btn primary sm" style={btn} disabled={busy || inJournal} onClick={() => void toJournal()} data-testid="journal-scan-put">
@@ -140,6 +129,23 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
             {scan.storagePath ? <button type="button" className="btn ghost sm" style={btn} onClick={() => void openPdf()} data-testid="journal-scan-pdf">{t('scan_open_pdf')}</button> : null}
             <button type="button" className="btn ghost sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
           </div>
+          {text ? (
+            <>
+              <div data-testid="journal-scan-text" style={{ maxHeight: '60vh', overflowY: 'auto', fontSize: 15, lineHeight: 1.55, overflowWrap: 'anywhere' }}>
+                {blocks.map((b, i) =>
+                  b.startsWith('# ') ? (
+                    <h3 key={i} className="serif" style={{ fontSize: 19, margin: '0 0 8px' }}>{b.slice(2)}</h3>
+                  ) : (
+                    <p key={i} style={{ margin: '0 0 10px' }}>{b}</p>
+                  ),
+                )}
+                <p style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('scan_read_by').replace('{model}', text.model ?? '—')}</p>
+              </div>
+              <div>
+                <button type="button" className="btn ghost sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
+              </div>
+            </>
+          ) : null}
         </div>
       ) : null}
     </article>
