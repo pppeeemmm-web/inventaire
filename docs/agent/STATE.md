@@ -75,6 +75,12 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## Next actions (in order)
+- **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
+  before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
+- **Watch (kaizen, two ways, 29/11):** Pem feeds art-world practice, Claude watches AI and web practice. First item:
+  [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) (gallery pricing,
+  discretion, exclusivity; Limna / Artfacts / Arthur addenda; several sources unread, marked unverified; not yet
+  checked by the lead; ends with questions for Pem). Not linked from the Hub: no Journal entry or idea points to it.
 - **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
   address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
   queued for the PC (`ai_job` kind `scan`), read there by the local model (`scripts/ai-agent/scan.mjs`, picks an
