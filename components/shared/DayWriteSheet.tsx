@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { PemModalOverlay } from '@/components/shared/PemModalOverlay'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
+import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { useLinkPicker } from '@/components/journal/LinkPicker'
 
 const KINDS = [
@@ -55,6 +56,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
       else toast.success(t('pn_write_saved'))
       onClose()
+      window.dispatchEvent(new CustomEvent(JOURNAL_ENTRY_SAVED_EVENT, { detail: res.id }))
       router.refresh()
     })
   }

@@ -28,6 +28,7 @@ import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPa
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { isNothingHeard, isPlaceholderText, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CaptureQueueFlusher, QueuedCaptureCards } from '@/components/journal/CaptureQueue'
+import { JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { addJournalLabel, addJournalSuite, moveJournalEntry, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
 import { JOURNAL_LABELS } from '@/lib/journal/labels'
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
@@ -1012,6 +1013,29 @@ export function JournalStream({
     shownInitial.current = initial
     setDays((cur) => mergeDays(cur, initial.days))
   }, [initial])
+  // A note just written lands at the bottom of its day (oldest first): once its card shows, bring it into view and
+  // mark it a moment. Given up after 15 s (a day folded, a stream switched off).
+  const [savedId, setSavedId] = useState<{ id: number; at: number } | null>(null)
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const id = Number((ev as CustomEvent<number>).detail)
+      if (Number.isFinite(id)) setSavedId({ id, at: Date.now() })
+    }
+    window.addEventListener(JOURNAL_ENTRY_SAVED_EVENT, on)
+    return () => window.removeEventListener(JOURNAL_ENTRY_SAVED_EVENT, on)
+  }, [])
+  useEffect(() => {
+    if (!savedId) return
+    if (Date.now() - savedId.at > 15000) {
+      setSavedId(null)
+      return
+    }
+    const el = document.querySelector<HTMLElement>(`[data-testid="js-entry-${savedId.id}"]`)
+    if (!el) return
+    setSavedId(null)
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.animate?.([{ boxShadow: '0 0 0 3px var(--ac)' }, { boxShadow: '0 0 0 3px var(--ac)', offset: 0.7 }, { boxShadow: '0 0 0 0 transparent' }], { duration: 2200 })
+  }, [savedId, days])
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
