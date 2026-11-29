@@ -18,9 +18,10 @@ until it says so.
 - [ ] Pem: the switch on the iPhone, on mobile data, then « Envoyer » on Wi-Fi.
 - Not built (your call): business cards and scans in the outbox (design first); a typed note inside the voice sheet with no network; work text saves ignoring the switch.
 
-## Active studios — SQL live (Pem « Apply both »), screens not landed
+## Active studios — SQL live (Pem « Apply both »), landed `459c591` (session archived)
 - [ ] Pem, desk: « En faire un atelier » on an address in the contact editor (seen only at phone width).
 - [ ] Pem: enter Tooreeney and Waterford with their dates; they fold under « Anciens ateliers ».
+- Know: a studio copies its address once — editing the street later on the contact card does not move the studio (as designed).
 
 ## Retired « Commentaires » → note lines — built, not landed
 - [ ] Copy: reports « notes » column, Export « notes », selection cards and the compare view show the note lines (not opened in a browser).
