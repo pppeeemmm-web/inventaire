@@ -74,13 +74,35 @@ Last updated: 2026-11-29 (desk — three server doors, phone capture box, docume
   answer), `www.museodelprado.es` (blocked by Cloudflare). Supabase Auth accepts preview logins
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
+## What can be called upon (update in the same change that adds a page)
+- **Research and surveys (filed in the Hub as « recherche »):** gallery pricing, discretion, exclusivity
+  [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) · oil, refractive
+  index [`research/2026-11-28_oil-refractive-index.md`](./research/2026-11-28_oil-refractive-index.md) · price by kind
+  of work [`PriceSurvey.md`](../design/2026-11-23/PriceSurvey.md) · reverse pricing
+  [`ReversePricing.md`](../design/2026-11-23/ReversePricing.md) · six surveys of 21/11 in
+  [`design/2026-11-21/`](../design/2026-11-21/): museum standards, journal and capture, legacy archive, contacts and
+  care, links and digests, Delacroix's Journal.
+- **What Pem needs:** inputs interview [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) · flow streams
+  [`FlowStreams.notes.md`](../design/2026-11-29/FlowStreams.notes.md) · strategy [`STRATEGY.md`](../STRATEGY.md).
+- **Rules:** [`CLAUDE.md`](../../CLAUDE.md) · [`BuildingPrinciples.md`](../design/2026-11-21/BuildingPrinciples.md) ·
+  [`ROLE.md`](./ROLE.md).
+- **System:** [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`SITE_MAP.md`](../../SITE_MAP.md) ·
+  [`MasterPlan.md`](../design/2026-11-20/MasterPlan.md) · [`WHERE_WE_STOPPED.md`](../WHERE_WE_STOPPED.md).
+- **Business:** cases [`cases/`](./cases/) · leads [`leads/`](./leads/) · deadlines [`CALENDAR.md`](./CALENDAR.md) ·
+  series [`SERIES.md`](./SERIES.md).
+- **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
+
 ## Next actions (in order)
 - **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
   before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
 - **Watch (kaizen, two ways, 29/11):** Pem feeds art-world practice, Claude watches AI and web practice. First item:
   [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) (gallery pricing,
   discretion, exclusivity; Limna / Artfacts / Arthur addenda; several sources unread, marked unverified; not yet
-  checked by the lead; ends with questions for Pem). Not linked from the Hub: no Journal entry or idea points to it.
+  checked by the lead; ends with questions for Pem).
+- **Research notes are entries in the Hub (29/11, Pem « excellent go »):** `scripts/research-file.mjs` files a note in the
+  Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
+  → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. The ten existing notes are
+  filed on Pem's word (`npm run research:file -- --all`); after that, the push that carries a note files it.
 - **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
   address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
   queued for the PC (`ai_job` kind `scan`), read there by the local model (`scripts/ai-agent/scan.mjs`, picks an

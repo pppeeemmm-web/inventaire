@@ -2,6 +2,15 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-29 — Research notes are entries in the Hub (Pem: « streams of research survey done with you, if they end up in MDs, should be included into the hub »)
+- Pem's wants, in his words: « shown in the stream … a very simple notification and the link to it », « a hover is possible for preview, or … open in a new tab », « MDs are difficult to read, so maybe a formatted version »; and « there needs to be a brain beside mine to keep the overview ». Scenario and mockup checked by Pem (« excellent go »): `docs/design/2026-11-29/ResearchEntries.md`.
+- Filing: `scripts/research-file.mjs` (`npm run research:file`) puts a note's `.md` in the Vault under `research/` and keeps one `document` row of kind « recherche » per note, found again by its key; `ship.ps1` runs it after a push that carries a note. No SQL: `document` already has the kind, the day and the idea link.
+- Journal stream, phone and desk: `lib/journal/research.ts` reads the day's notes, `JournalDayResearch` draws one line per note; a tap opens it in place, « Replier » folds it, « Ouvrir dans un onglet » is `/atelier/doc/<id>`; on a desk the pointer on the line shows its first lines. A day whose only trace is a note is in the stream.
+- Formatted reading: `components/shared/MarkdownDoc.tsx` cuts the text with `marked`'s lexer and draws React elements (titles, lists, tables in their own scrolling frame, http links in a new tab); no HTML is injected, a tag typed in a note shows as text.
+- Any team member reads a note (`readResearchNote`: team check, the document with the reader's rights, the file on the server).
+- Proved on the copy at 375 px: `tests/research-entry.spec.ts` (`@writes`: filed twice → one document, the line on its day, opened formatted, folded, the reading page, a note with tables, an unknown id).
+- Also closed here: `ai_job_scan.sql` is live (Pem « Yes, both », 29/11) and any team member reads a scan's text (`046d37f`).
+
 ## 2026-11-29 — A document scan is an input: day's page → PC reading → Journal entry (Pem: « I need that scan function to be working seamlessly »)
 - Pem's wants, in his words: the text « in the right shape to be used by machines »; « a scan must be mentioned in the journal stream … linked to opening and reading the document, even on the phone … then collapse »; « the scanned document must carry a linking ability to an idea, to create an idea, to submit for review ».
 - Phone: `submitDocScanCapture` files the PDF, queues an `ai_job` of kind `scan` (target = the Vault document, payload = its key) and goes back to the day, not to the Vault; the message says whether the reading was requested.

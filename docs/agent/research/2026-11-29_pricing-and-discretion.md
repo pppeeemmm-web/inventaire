@@ -199,3 +199,18 @@ Read-only: the public page https://www.arthuranalytics.com/termsofservice was op
 - **Third-party content (section 8):** Arthur displays content from third-party sites and does not verify its accuracy, currency or completeness. Consistent with Artfacts and "The Art Marketplace" labels on the screens: prices and exhibition records shown are not checked by Arthur.
 - **Materials (section 3):** all data and its selection and arrangement are Arthur's or its licensors'; copying or reuse is prohibited without permission. So its numbers cannot be reused in Pem's own documents beyond personal use without checking the terms further. Feedback given to Arthur becomes Arthur's exclusively.
 - **Artists:** nothing in what I read gives an artist a way to claim, correct or remove a profile; section 10 is the copyright-complaint route (body not read). The route to correct data is therefore probably Artfacts, not Arthur [?].
+
+---
+
+## Addendum 5 (2026-11-29, 14:37) — Artfacts read directly
+
+Read-only, in Claude's own Chrome tab after Pem had passed Cloudflare's check in his normal tab (no check bypassed by Claude). Pages: https://artfacts.net/ (Pem's screenshot), https://artfacts.net/pricing , https://artfacts.net/artist/charlie-stein-1996-de . Nothing clicked, no signup, no form. Dates: pages undated; read 2026-11-29.
+- **Scale (homepage, Pem's screenshot):** 1,364,895 exhibitions; 1,279,576 artists; 24,848 galleries; 7,429 museums. "Collects, verifies and connects records from exhibitions, galleries, museums, biennials and art fairs." (Limna and Arthur quote smaller figures; the sources differ.)
+- **Pricing page (stated by Artfacts):**
+  - **Free (0 €/month):** map "Near Me Now", profile teaser, Heat Index, curated lists, follow profiles. **Free with a claimed profile: Claim a Profile, Update Basic Info, Add Artworks & Catalogues, Correct Errors.** So an artist can claim and correct a profile at no cost, as the search summary said.
+  - **Discover (15 €/month, 180 € billed annually, read only):** adds Artist Ranking, Gallery Ranking, **Price Orientation**, Full Analytics, Peer Group Comparison, full profiles, watchlist alerts.
+  - **Basic (20 €/month, 240 € a year; "emerging artists, emerging galleries"):** everything above plus 20 exhibition uploads, claim one profile, "Magic Link", art-fair uploads, profile views, get listed on the map, "Book a Studio Visit".
+  - **Pro (45 €/month, 540 € a year; for galleries and museums only):** 250 exhibition uploads, multiple profiles, featured exhibitions, artist alerts, priority uploads.
+  - The "Price Orientation" feature is a paid collector-side tool; what it computes was not visible to me.
+- **Artist page (Charlie Stein, b. 1996, Germany; public view):** media, period ("Ultra-Contemporary"), **global rank 2,832, Germany rank 360**, verified-exhibition count (149 shown, the split by solo, group, biennial, fair looks inconsistent in the text I read, so I do not quote it), most exhibitions by country (Germany 107, US 7, Switzerland 5), notable venues, current show at a Cologne gallery, most-shown-at galleries, an Analytics tab and Artworks (4). Lists such as "Top 50 Ultra Contemporary Artists". No prices on the public page.
+- **Reading for Pem:** the score that drives these tools is a count and quality of **verified exhibitions** (who, where, with whom). A claimed profile is free and lets you add works, catalogues and basic info; adding exhibitions beyond a quota needs a paid tier (Basic, 20 € a month). Whether Pem's past exhibitions would be verified, and which of the 20 uploads they would take, is not known. It is an outside action (account, claim, upload): **not done, needs Pem's written OK**.

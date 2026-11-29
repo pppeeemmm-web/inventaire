@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recherche dans le flux — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; --op:#4a7a8c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --op:#7fb3c7; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font: 15px/1.5 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--tx); }
+  main { padding: 16px; max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  .hint { margin: 0 0 14px; color: var(--tx3); font-size: 13px; }
+  .day { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin: 18px 0 8px; }
+  .card { background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .card small { display: block; color: var(--tx3); font-size: 12px; margin-bottom: 2px; }
+  .line { position: relative; background: var(--bg1); border: 1px solid var(--bd); border-left: 3px solid var(--op); border-radius: 12px; margin-bottom: 10px; }
+  .line > button { all: unset; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 14px; cursor: pointer; box-sizing: border-box; }
+  .line .k { color: var(--tx3); font-size: 13px; flex: none; }
+  .line .t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .line .c { color: var(--tx3); flex: none; transition: transform .15s; }
+  .line.open .c { transform: rotate(90deg); }
+  .peek { display: none; position: absolute; left: 14px; right: 14px; top: 52px; z-index: 2; background: var(--bg1); border: 1px solid var(--bd);
+          border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--tx3); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  @media (hover: hover) { .line:not(.open):hover .peek { display: block; } }
+  .body { display: none; padding: 0 14px 12px; border-top: 1px solid var(--bd); }
+  .line.open .body { display: block; }
+  .meta { color: var(--tx3); font-size: 12px; margin: 10px 0; }
+  .doc h3 { font-size: 16px; margin: 14px 0 6px; }
+  .doc h4 { font-size: 14px; margin: 14px 0 4px; }
+  .doc p { margin: 0 0 10px; }
+  .doc ul { margin: 0 0 10px; padding-left: 20px; }
+  .doc a { color: var(--ac); }
+  .scroll { overflow-x: auto; margin: 0 0 10px; border: 1px solid var(--bd); border-radius: 8px; }
+  table { border-collapse: collapse; font-size: 13px; min-width: 460px; width: 100%; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bd); vertical-align: top; }
+  th { color: var(--tx3); font-weight: 600; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .acts button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--bd); background: none; color: var(--tx); font: inherit; }
+  .acts .p { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 600; }
+  .note { margin-top: 22px; padding-top: 12px; border-top: 1px dashed var(--bd); color: var(--tx3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Journal</h1>
+  <p class="hint">Maquette. Touchez la ligne « Recherche » pour l’ouvrir, « Replier » pour revenir au flux. Sur ordinateur, laissez le pointeur dessus pour l’aperçu.</p>
+
+  <div class="day">Dimanche 29 novembre</div>
+
+  <div class="card"><small>09:12 · note</small>Reprendre les glacis du grand format, sécher deux jours.</div>
+
+  <div class="line" id="r">
+    <button type="button" onclick="document.getElementById('r').classList.toggle('open')" aria-label="Ouvrir la recherche">
+      <span>🔎</span><span class="k">Recherche</span><span class="t">Prix et discrétion des galeries</span><span class="c">›</span>
+    </button>
+    <div class="peek">Comment se fixe un prix sur le premier marché, comment la discrétion sert les galeries et les artistes, ce qui change avec les outils de transparence… <em>(premières lignes de la note)</em></div>
+    <div class="body">
+      <div class="meta">Note de recherche · 29 nov. 2026 · sources citées dans la note · non relue par Pem</div>
+      <div class="doc">
+        <h3>Prix et discrétion des galeries</h3>
+        <p>Texte d’exemple. La note s’affiche ici mise en forme : titres, paragraphes, listes, tableaux et liens, comme ci-dessous.</p>
+        <h4>1. Comment un prix se fixe</h4>
+        <ul>
+          <li>Une grille par format et par technique.</li>
+          <li>Un coefficient qui suit le parcours de l’artiste.</li>
+          <li>Des hausses par paliers, rarement une baisse.</li>
+        </ul>
+        <h4>2. Termes galerie et artiste</h4>
+        <div class="scroll">
+          <table>
+            <tr><th>Sujet</th><th>Usage courant</th><th>À vérifier</th></tr>
+            <tr><td>Commission</td><td>Exemple</td><td>Source à relire</td></tr>
+            <tr><td>Exclusivité</td><td>Exemple</td><td>Par territoire ou par technique</td></tr>
+            <tr><td>Ventes d’atelier</td><td>Exemple</td><td>Ce que la galerie attend</td></tr>
+          </table>
+        </div>
+        <p>Un tableau large défile dans son cadre ; la page ne s’élargit pas. <a href="#" onclick="return false">Un lien vers la source</a>.</p>
+        <h4>Questions pour Pem</h4>
+        <ul><li>Exemple de question laissée ouverte par la recherche.</li></ul>
+      </div>
+      <div class="acts">
+        <button type="button" class="p" onclick="document.getElementById('r').classList.remove('open')">Replier</button>
+        <button type="button">Ouvrir dans un onglet</button>
+        <button type="button">Copier le texte</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><small>17:40 · 📄 scan · 2 pages · 1 180 mots lus</small>Article ft 2026 2811</div>
+
+  <p class="note">Le trait de couleur à gauche de la ligne figure le flux « opérations » ; il viendra avec les couleurs de flux, pas avec cette étape. Le lien à une idée se fait dans le Coffre, dossier « Recherche ».</p>
+</main>
+</body>
+</html>

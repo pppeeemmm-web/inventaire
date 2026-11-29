@@ -4,6 +4,15 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-29 — interview, kaizen watch, research notes in the Hub (desk)
+- Interview on inputs (Pem) → `docs/design/2026-11-29/InputsInterview.md`: an input never closes; the ⚑ is for the
+  system only; creative and business inputs are decided on the idea's page; colours: the PC suggests, Pem confirms;
+  team inputs hidden until accepted, refused or parked.
+- The watch runs both ways, « in other words: kaizen » (Pem). First item: the pricing and discretion survey.
+- « There needs to be a brain beside mine to keep the overview » (Pem) → STATE « What can be called upon », kept in
+  the same change that adds a page; research notes filed in the Hub (Pem « excellent go » on scenario and mockup).
+- Any team member reads a scan's text (Pem « They should »).
+
 ## 2026-11-29 — phone capture box and document scan (desk)
 - Double tap = a box of input choices, everywhere on the phone, the iPhone's own chooser for documents (Pem) →
   `docs/design/2026-11-29/DoubleTapCapture.md`. The Back Tap shortcut's old `?write=1` address opens the box too.

@@ -7,6 +7,12 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
+  // 3.1.128 (2026-11-29) — research notes in the Journal stream.
+  wn_research_in_stream_t: { fr: 'Les notes de recherche dans le Journal', en: 'Research notes in the Journal' },
+  wn_research_in_stream_d: {
+    fr: 'Une note de recherche apparaît sur sa journée, en une ligne. Touchez-la pour la lire sur place, mise en forme ; « Replier » revient au flux, « Ouvrir dans un onglet » l’affiche seule. Elle est aussi dans le Coffre, dossier « Recherche ».',
+    en: 'A research note shows on its day, as one line. Tap it to read it in place, formatted; « Replier » goes back to the stream, « Ouvrir dans un onglet » shows it alone. It is also in the Vault, folder « Recherche ».',
+  },
   wn_scan_to_journal_t: { fr: 'Un scan devient un texte dans le Journal', en: 'A scan becomes text in the Journal' },
   wn_scan_to_journal_d: {
     fr: 'Après « Générer le PDF », le téléphone revient à la journée : le scan y apparaît tout de suite. Le PC lit son texte à son prochain passage ; touchez le scan pour le lire sur place, puis « Mettre dans le Journal » pour en faire une entrée à lier à une idée, une œuvre ou une personne. Une page couchée est signalée « non lue ». Le PDF reste dans le coffre.',

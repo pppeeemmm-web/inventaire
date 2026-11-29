@@ -98,7 +98,16 @@ if ($NoPush) { Write-Host "committed locally $head"; exit 0 }
 $ahead = G rev-list --count origin/main..HEAD
 if ($ahead -eq "0") { Write-Host "Nothing to push: HEAD $head == origin/main"; exit 0 }
 
+$before = G rev-parse origin/main
 G push -q origin main | Out-Null
 $remote = G rev-parse --short origin/main
 if ($remote -ne $head) { throw "Push ran but origin/main ($remote) != HEAD ($head)." }
 Write-Host "pushed to origin/main $head ($ahead commit(s)); working tree clean"
+
+# Research notes carried by this push are filed in the Hub's Vault (Pem 2026-11-29, docs/design/2026-11-29/ResearchEntries.md):
+# one Vault document per note, shown on its day in the Journal stream. A failed filing says so and never fails the push.
+$notes = @((G diff --name-only $before HEAD) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^docs/agent/research/.+\.md$' -or $_ -match '^docs/design/\d{4}-\d{2}-\d{2}/(Survey_.+|PriceSurvey|ReversePricing)\.md$' } | Where-Object { Test-Path $_ })
+if ($notes.Count) {
+  try { & node scripts/research-file.mjs @notes; if ($LASTEXITCODE -ne 0) { Write-Host "RESEARCH NOTES NOT ALL FILED - run: node scripts/research-file.mjs $($notes -join ' ')" } }
+  catch { Write-Host "RESEARCH NOTES NOT FILED ($_) - run: node scripts/research-file.mjs $($notes -join ' ')" }
+}

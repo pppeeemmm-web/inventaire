@@ -14,6 +14,7 @@ import { readJournalDays } from '@/lib/journal/day-read'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import type { ChangeAuthor } from '@/lib/journal/authors'
 import type { JournalDayScan } from '@/lib/journal/scans'
+import type { JournalDayResearch } from '@/lib/journal/research'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
 const KINDS: readonly JournalEntryKind[] = ['spark', 'trigger', 'reflection', 'note']
@@ -156,6 +157,8 @@ export type JournalDayExtras = {
   moments?: JournalDayMoment[]
   /** Document scans made that day (lib/journal/scans.ts); absent on older callers. */
   scans?: JournalDayScan[]
+  /** Research notes dated that day (lib/journal/research.ts); absent on older callers. */
+  research?: JournalDayResearch[]
   /** Remarks on works / ideas written that day (empty when entries are not read). */
   remarks: JournalDayRemark[]
   entries: JournalDayEntry[]

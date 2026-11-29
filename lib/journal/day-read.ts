@@ -15,6 +15,7 @@ import { contactListLabel } from '@/lib/contacts/contact-display'
 import { latestCorrectionRows, latestCorrections } from '@/lib/journal-corrections'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import { readScansByDay } from '@/lib/journal/scans'
+import { readResearchByDay } from '@/lib/journal/research'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
 import type {
   JournalDayChange,
@@ -666,6 +667,11 @@ export async function readJournalDays(
     for (const [day, scans] of await readScansByDay(supabase, win.from, win.to)) {
       if (!inRange(day)) continue
       dayOf(day).scans = scans
+    }
+    // Research notes dated in the run (lib/journal/research.ts), read only.
+    for (const [day, notes] of await readResearchByDay(supabase, from, to)) {
+      if (!inRange(day)) continue
+      dayOf(day).research = notes
     }
   }
 

@@ -1,0 +1,63 @@
+// Research notes on the day they were written (Pem 2026-11-29: « streams of research survey done with you, if they end
+// up in MDs, should be included into the hub … a very simple notification and the link to it »). Read only, no new
+// store: the note is a Vault `document` of kind « recherche » (its `.md` under `research/` in the Vault bucket), filed
+// from the repository by `scripts/research-file.mjs`. Design: docs/design/2026-11-29/ResearchEntries.md.
+import type { createClient } from '@/lib/supabase/server'
+
+type Supabase = Awaited<ReturnType<typeof createClient>>
+
+export const RESEARCH_KIND = 'recherche'
+/** Only keys the filing script writes are ever read as a note. */
+export const RESEARCH_KEY_RE = /^research\/[A-Za-z0-9._-]{1,120}\.md$/
+
+export type JournalDayResearch = {
+  /** The Vault document id. */
+  id: string
+  name: string
+  /** The day of the note (`document.doc_date`). */
+  day: string
+  /** Its first lines, for the line's preview (kept in `document.notes` by the filing script). */
+  excerpt: string
+}
+
+/** Notes dated in [fromDay, toDay], by day. Never throws: a failed read is an empty map (the stream goes on). */
+export async function readResearchByDay(supabase: Supabase, fromDay: string, toDay: string): Promise<Map<string, JournalDayResearch[]>> {
+  const out = new Map<string, JournalDayResearch[]>()
+  const { data, error } = await supabase
+    .from('document')
+    .select('id, name, doc_date, notes')
+    .eq('kind', RESEARCH_KIND)
+    .gte('doc_date', fromDay)
+    .lte('doc_date', toDay)
+    .order('name', { ascending: true })
+    .limit(200)
+  if (error || !data?.length) return out
+  for (const d of data) {
+    const day = String(d.doc_date ?? '')
+    if (!day) continue
+    const list = out.get(day) ?? []
+    list.push({ id: String(d.id), name: String(d.name ?? ''), day, excerpt: String(d.notes ?? '') })
+    out.set(day, list)
+  }
+  return out
+}
+
+/** Days (before `upper`, newest first) that carry a research note. */
+export async function researchDays(supabase: Supabase, upper: string, n: number): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('document')
+    .select('doc_date')
+    .eq('kind', RESEARCH_KIND)
+    .lt('doc_date', upper)
+    .order('doc_date', { ascending: false })
+    .limit(200)
+  if (error) return []
+  const days: string[] = []
+  for (const r of data ?? []) {
+    const day = String(r.doc_date ?? '')
+    if (!day || days.includes(day)) continue
+    days.push(day)
+    if (days.length >= n) break
+  }
+  return days
+}
