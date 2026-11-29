@@ -14,6 +14,8 @@ export type ToastItem = {
   action?: ToastAction
 }
 
+type ToastOpts = { ttlMs?: number; action?: ToastAction; sticky?: boolean }
+
 type Subscriber = (items: ToastItem[]) => void
 
 let items: ToastItem[] = []
@@ -40,9 +42,10 @@ function clearTimer(id: string) {
 function push(
   kind: ToastKind,
   message: string,
-  opts?: { ttlMs?: number; action?: ToastAction },
+  opts?: ToastOpts,
 ): string {
-  const ttlMs = Math.max(1200, Math.min(12_000, opts?.ttlMs ?? 4000))
+  // `sticky`: stays until its action is tapped (Pem 2026-11-29: a move's « where it went » must not vanish in a second).
+  const ttlMs = opts?.sticky ? Number.POSITIVE_INFINITY : Math.max(1200, Math.min(12_000, opts?.ttlMs ?? 4000))
   const t: ToastItem = {
     id: uid(),
     kind,
@@ -54,6 +57,7 @@ function push(
   items = [t, ...items].slice(0, 4)
   emit()
   const id = t.id
+  if (opts?.sticky) return id
   const timer = window.setTimeout(() => {
     timers.delete(id)
     const next = items.filter((x) => x.id !== id)
@@ -75,11 +79,11 @@ export function dismissToast(id: string) {
 }
 
 export const toast = {
-  success: (message: string, opts?: { ttlMs?: number; action?: ToastAction }) =>
+  success: (message: string, opts?: ToastOpts) =>
     push('success', message, opts),
-  error: (message: string, opts?: { ttlMs?: number; action?: ToastAction }) =>
+  error: (message: string, opts?: ToastOpts) =>
     push('error', message, opts),
-  info: (message: string, opts?: { ttlMs?: number; action?: ToastAction }) =>
+  info: (message: string, opts?: ToastOpts) =>
     push('info', message, opts),
 }
 

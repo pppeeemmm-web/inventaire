@@ -28,3 +28,7 @@ Reason: not done in four months, the field workflow moved on (the Journal day is
 - **F4** Saved searches in Inventory — already exists (Inventory "Filtres & vues").
 - **F9** Field OCR on its own — folded into one plan for all local reading AIs (TODO "To build" 1b).
 - **« + œuvre » inside a work session** (TODO 22, R3 leftover) — dropped 2026-11-18 (Pem « drop it »): a note left by a build session, no need behind it; the phone recording screen and work sessions stay separate.
+
+## 2026-11-29 — month / year bands in the Journal stream (owner)
+
+- **Notes placed on « un mois » / « une année », shown in their own band** (« Novembre 2026 — sans jour précis ») — refused 2026-11-29 (Pem « Yes, days only »): the stream is by day; what runs across days is an idea. The move panel and the desk composer offer a day only (docs/design/2026-11-29/StreamTiers.md).

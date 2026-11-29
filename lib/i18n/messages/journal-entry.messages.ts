@@ -18,10 +18,6 @@ export const journalEntryMessages = defineMessages({
     fr: 'Votre texte, tel quel. « #2399 » relie une œuvre.',
     en: 'Your text, as is. "#2399" links a work.',
   },
-  je_precision_label: { fr: 'Quand', en: 'When' },
-  je_precision_day: { fr: 'Ce jour', en: 'This day' },
-  je_precision_month: { fr: 'Ce mois (à peu près)', en: 'This month (roughly)' },
-  je_precision_year: { fr: 'Cette année (à peu près)', en: 'This year (roughly)' },
   je_save: { fr: 'Ajouter', en: 'Add' },
   je_saving: { fr: 'Enregistrement…', en: 'Saving…' },
   je_append_only_hint: {

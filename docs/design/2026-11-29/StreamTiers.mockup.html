@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Placer une note — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --tx:#1d1b18; --tx3:#8a857c; --bd:#e2ddd4; --ac:#b8860b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --tx:#f1ede6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font: 15px/1.45 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--tx); }
+  main { padding: 0 16px 120px; max-width: 520px; margin: 0 auto; }
+  h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); margin: 22px 0 8px; }
+  .it { background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+  .it small { display: block; color: var(--tx3); font-size: 12px; margin-bottom: 2px; }
+  .ring { box-shadow: 0 0 0 3px var(--ac); }
+  .seg { display: flex; gap: 6px; margin: 8px 0; }
+  .seg button { flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid var(--bd); background: none; color: var(--tx); font: inherit; font-size: 14px; }
+  .seg button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, transparent); font-weight: 600; }
+  .pick { display: grid; gap: 4px; font-size: 12px; color: var(--tx3); margin: 6px 0; }
+  .pick input, .pick select { min-height: 44px; font: inherit; font-size: 16px; padding: 0 10px; border: 1px solid var(--bd); border-radius: 8px; background: var(--bg1); color: var(--tx); }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--bd); background: none; color: var(--tx); font: inherit; }
+  .btn.go { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .4; }
+  .div { position: sticky; top: 0; background: var(--bg); padding: 10px 0 8px; border-bottom: 1px solid var(--bd); font-weight: 600; display: flex; }
+  .div span { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--tx3); }
+  .band { padding: 10px 0 8px; border-bottom: 1px dashed var(--bd); font-weight: 600; color: var(--tx3); font-style: italic; }
+  .gap { height: 6px; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); max-width: 488px; margin: 0 auto; background: var(--tx); color: var(--bg);
+           border-radius: 12px; padding: 12px 14px; display: none; align-items: center; gap: 10px; }
+  .toast b { flex: 1; font-weight: 600; }
+  .toast button { min-height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: var(--ac); color: #fff; font: inherit; font-weight: 600; }
+  .note { margin-top: 22px; padding-top: 12px; border-top: 1px dashed var(--bd); color: var(--tx3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>1 · Placer sur un autre jour</h2>
+  <div class="it">
+    <small>14:02 · note · entrée 82</small>Revoir le dessin de la série « Fenêtres ».
+    <label class="pick">Quel jour ?<input type="date" id="vDay" max="2026-11-29"></label>
+    <div class="row">
+      <button type="button" class="btn go" id="go" disabled>Placer</button>
+      <button type="button" class="btn">Annuler</button>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--tx3);margin:0">Rien n’est rempli d’avance : « Placer » reste gris tant que le jour n’est pas choisi. Jours seulement (Pem 29/11) : ce qui court sur plusieurs jours devient une idée.</p>
+
+  <h2>2 · Le flux, après « Placer »</h2>
+  <div class="div">Jeudi 29 octobre <span>2 notes</span></div>
+  <div class="gap"></div>
+  <div class="it"><small>09:00 · note</small>…</div>
+  <div class="it" id="moved"><small>14:02 · note</small>Revoir le dessin de la série « Fenêtres ».</div>
+  <div class="div">Mercredi 28 octobre <span>1 note</span></div>
+  <div class="gap"></div>
+  <div class="it"><small>18:40 · note vocale</small>Visite atelier, lumière du soir.</div>
+
+  <div class="note">
+    <b>3 · Défilement continu.</b> Après « aller au 29 octobre », remonter le doigt recharge les jours plus récents (30 oct., 31 oct., novembre…) jusqu’à aujourd’hui — plus besoin de pincer.
+  </div>
+</main>
+<div class="toast" id="toast"><b id="tx"></b><button type="button" onclick="this.parentNode.style.display='none'">OK</button></div>
+<script>
+  const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  vDay.oninput = vDay.onchange = () => { go.disabled = !vDay.value }
+  go.onclick = () => { const v = vDay.value
+    tx.textContent = `Placée le ${+v.slice(8)} ${months[+v.slice(5,7)-1]} ${v.slice(0,4)}`
+    toast.style.display = 'flex'; moved.scrollIntoView({ block: 'center', behavior: 'smooth' }); moved.classList.add('ring'); setTimeout(() => moved.classList.remove('ring'), 2200) }
+</script>
+</body>
+</html>

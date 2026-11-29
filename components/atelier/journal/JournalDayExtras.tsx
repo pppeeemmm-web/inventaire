@@ -103,7 +103,6 @@ export function JournalDayExtras({
   const [data, setData] = useState<Extras | null>(null)
   const [kind, setKind] = useState<Kind>('spark')
   const [body, setBody] = useState('')
-  const [precision, setPrecision] = useState<'day' | 'month' | 'year'>('day')
   const [conceptId, setConceptId] = useState('')
   /** Voice note whose « Relier » panel is open. */
   const [linkOpen, setLinkOpen] = useState<string | null>(null)
@@ -132,13 +131,12 @@ export function JournalDayExtras({
     }
     startTransition(async () => {
       stopDictation()
-      const res = await createJournalEntry({ day, kind, body, precision, dictated, conceptIds: conceptId ? [conceptId] : [] })
+      const res = await createJournalEntry({ day, kind, body, dictated, conceptIds: conceptId ? [conceptId] : [] })
       if ('error' in res) {
         toast.error(t('je_err_fmt').replace('{msg}', res.error))
         return
       }
       setBody('')
-      setPrecision('day')
       setDictated(false)
       setConceptId('')
       await load()
@@ -674,19 +672,6 @@ export function JournalDayExtras({
                     {t(KIND_KEY[k])}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, flex: '1 1 140px' }}>
-              {t('je_precision_label')}
-              <select
-                className="input"
-                value={precision}
-                onChange={(ev) => setPrecision(ev.target.value as 'day' | 'month' | 'year')}
-                style={{ minHeight: 44 }}
-              >
-                <option value="day">{t('je_precision_day')}</option>
-                <option value="month">{t('je_precision_month')}</option>
-                <option value="year">{t('je_precision_year')}</option>
               </select>
             </label>
           </div>

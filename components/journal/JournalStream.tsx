@@ -7,10 +7,11 @@
 // line per month (« Années »): two-finger pinch on the phone, a switch on the desk. Each card shows one
 // main action — the thing it needs now — and the rest under « ⋯ » (§7 of the design).
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
-import { toast } from '@/lib/ui/toast'
+import { dismissToast, toast } from '@/lib/ui/toast'
+import { formatPartialDate } from '@/lib/partial-date'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
@@ -248,6 +249,7 @@ export function EntryCard({
   pending,
   today,
   reloadTop,
+  onMoved,
 }: {
   e: JournalDayEntry
   isAdmin: boolean
@@ -257,15 +259,18 @@ export function EntryCard({
   today: string
   /** Reads the newest days again (a suite lands on today, a move on another day). */
   reloadTop: () => Promise<void>
+  /** The stream: after a move, go to the day the entry went to and ring it. Elsewhere the newest days are read again. */
+  onMoved?: (id: number, day: string) => void
 }) {
-  const { t, time, shortDay } = useFormat()
+  const { t, time, shortDay, locale } = useFormat()
   const [linkOpen, setLinkOpen] = useState(false)
   const [fixOpen, setFixOpen] = useState(false)
   const [asking, setAsking] = useState(false)
   const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | null>(null)
   const [suiteText, setSuiteText] = useState('')
-  const [moveDay, setMoveDay] = useState(e.event_on)
-  const [movePrecision, setMovePrecision] = useState<'day' | 'month' | 'year'>((e.event_precision as 'day' | 'month' | 'year') || 'day')
+  // Empty until Pem picks a day (29/11: a field pre-filled with today was taken for the choice). Days only: the stream is
+  // by day; what runs across days is an idea (StreamTiers.md).
+  const [moveDay, setMoveDay] = useState('')
   const [busy, setBusy] = useState(false)
   const errText = (code: string) =>
     code === 'not_allowed'
@@ -437,32 +442,34 @@ export function EntryCard({
       {panel === 'move' ? (
         <div data-testid={`js-move-${e.id}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8, marginTop: 8 }}>
           <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
-            {t('js_move_day')}
-            <input type="date" className="input" value={moveDay} max={today} onChange={(ev) => setMoveDay(ev.target.value)} style={{ minHeight: 44 }} />
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
-            {t('js_move_precision')}
-            <select className="input" value={movePrecision} onChange={(ev) => setMovePrecision(ev.target.value as 'day' | 'month' | 'year')} style={{ minHeight: 44 }}>
-              <option value="day">{t('je_precision_day')}</option>
-              <option value="month">{t('je_precision_month')}</option>
-              <option value="year">{t('je_precision_year')}</option>
-            </select>
+            {t('js_move_which_day')}
+            <input type="date" className="input" data-testid={`js-move-day-${e.id}`} value={moveDay} max={today} onChange={(ev) => setMoveDay(ev.target.value)} style={{ minHeight: 44, fontSize: 16 }} />
           </label>
           <button
             type="button"
             className="btn sm"
+            data-testid={`js-move-go-${e.id}`}
             disabled={busy || !moveDay}
-            onClick={() =>
-              void step(() => moveJournalEntry(e.id, moveDay, movePrecision), t('js_move_done').replace('{day}', shortDay(moveDay)), async () => {
+            onClick={() => {
+              const day = moveDay
+              void step(() => moveJournalEntry(e.id, day, 'day'), null, async () => {
                 setPanel(null)
-                await Promise.all([refresh(), reloadTop()])
+                setMoveDay('')
+                // Names the real place and stays until OK (29/11: « Déplacée au 29 nov. » vanished in a second).
+                const id: string = toast.success(t('js_move_placed').replace('{day}', formatPartialDate(day, 'day', locale)), {
+                  sticky: true,
+                  action: { label: t('js_ok'), onClick: () => dismissToast(id) },
+                })
+                await refresh()
+                if (onMoved) onMoved(e.id, day)
+                else await reloadTop()
               })
-            }
-            style={{ minHeight: 44, ...MAIN_ACTION_STYLE }}
+            }}
+            style={{ minHeight: 44, ...(moveDay ? MAIN_ACTION_STYLE : {}) }}
           >
             {t('js_move_go')}
           </button>
-          <button type="button" className="btn ghost sm" onClick={() => setPanel(null)} style={{ minHeight: 44 }}>
+          <button type="button" className="btn ghost sm" onClick={() => { setPanel(null); setMoveDay('') }} style={{ minHeight: 44 }}>
             {t('js_cancel')}
           </button>
         </div>
@@ -692,6 +699,7 @@ function DayCards({
   reloadTop,
   editPhotoId,
   streamsOn,
+  onMoved,
 }: {
   d: JournalStreamDay
   /** The stream switches left on. */
@@ -707,6 +715,7 @@ function DayCards({
   today: string
   reloadTop: () => Promise<void>
   editPhotoId?: string | null
+  onMoved?: (id: number, day: string) => void
 }) {
   const { t, time } = useFormat()
   const x = d.extras
@@ -731,7 +740,7 @@ function DayCards({
         at: e.created_at,
         key: `e${e.id}`,
         streams: streamsOfEntryKind(e.kind),
-        node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} />,
+        node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} onMoved={onMoved} />,
         sel: sel(`e${e.id}`, e.created_at, e.voiceNoteId ? 'voice' : 'entry', isPlaceholderText(e.body) ? '' : e.body, {
           works: e.works.map((w) => ({ id: w.id, title: w.title, thumb: w.thumb ?? null })),
           concepts: e.concepts,
@@ -985,6 +994,19 @@ const lineStyle = (narrow: boolean): CSSProperties => ({
   minHeight: 44,
 })
 
+function shiftDay(day: string, n: number): string {
+  return new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** The element that scrolls the stream: the window on the phone, a pane on the desk. */
+function scrollerOf(el: HTMLElement | null): HTMLElement | null {
+  for (let p = el?.parentElement ?? null; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY
+    if ((y === 'auto' || y === 'scroll') && p.scrollHeight > p.clientHeight) return p
+  }
+  return null
+}
+
 /** Fresh copies of days replace the shown ones; days not shown yet are added; newest first. */
 function mergeDays(cur: JournalStreamDay[], fresh: JournalStreamDay[]): JournalStreamDay[] {
   const byDay = new Map(fresh.map((d) => [d.day, d]))
@@ -1031,12 +1053,42 @@ export function JournalStream({
   const { t, dayLong, month } = useFormat()
   const [days, setDays] = useState<JournalStreamDay[]>(initial.days)
   const [next, setNext] = useState<string | null>(initial.next)
+  // After a jump to a past day the stream no longer starts at today: `newerFrom` is the newest day read, and scrolling up
+  // reads the days after it again (Pem 2026-11-29: from 29/10 he could not scroll forward into November). null = at today.
+  const [newerFrom, setNewerFrom] = useState<string | null>(null)
+  const newerFromRef = useRef<string | null>(null)
+  newerFromRef.current = newerFrom
+  const [loadingNewer, setLoadingNewer] = useState(false)
+  const [newerFailed, setNewerFailed] = useState(false)
+  // Bumped by each jump: a newer-days read started before it is dropped when it lands.
+  const stretch = useRef(0)
+  const topSentinel = useRef<HTMLDivElement>(null)
+  // Days added above the reader keep what is on screen in place. Where the browser anchors by itself (Chrome) the day
+  // has not moved once measured and nothing is done; Safari does not, and this does it.
+  const anchor = useRef<{ id: string; top: number } | null>(null)
+  const keepAnchor = (day: string | undefined) => {
+    const el = day ? document.getElementById(`js-day-${day}`) : null
+    anchor.current = el ? { id: el.id, top: el.getBoundingClientRect().top } : null
+  }
+  useLayoutEffect(() => {
+    const a = anchor.current
+    if (!a) return
+    anchor.current = null
+    const el = document.getElementById(a.id)
+    if (!el) return
+    const delta = el.getBoundingClientRect().top - a.top
+    if (!delta) return
+    const box = scrollerOf(el)
+    if (box) box.scrollTop += delta
+    else window.scrollBy(0, delta)
+  }, [days])
   // The page's fresh copy (a write or a voice note saved on the phone re-reads the page): merged in, never ignored.
   const shownInitial = useRef(initial)
   useEffect(() => {
     if (shownInitial.current === initial) return
     shownInitial.current = initial
-    setDays((cur) => mergeDays(cur, initial.days))
+    // Reading a past stretch: only the days shown are replaced (the newest come back as Pem scrolls up, without a gap).
+    setDays((cur) => mergeDays(cur, newerFromRef.current ? initial.days.filter((d) => cur.some((c) => c.day === d.day)) : initial.days))
   }, [initial])
   // A note just written lands at the bottom of its day (oldest first): once its card shows, bring it into view and
   // mark it a moment. Given up after 15 s (a day folded, a stream switched off).
@@ -1152,7 +1204,9 @@ export function JournalStream({
       }
       setDays((cur) => {
         const oldest = cur.length ? cur[cur.length - 1].day : ''
-        return mergeDays(cur, [...page.days, ...extra.filter((d) => d.day >= oldest)])
+        const fresh = [...page.days, ...extra.filter((d) => d.day >= oldest)]
+        // Reading a past stretch: replace the days shown, add none (the newer ones come back as Pem scrolls up, without a gap).
+        return mergeDays(cur, newerFromRef.current ? fresh.filter((d) => cur.some((c) => c.day === d.day)) : fresh)
       })
       // eslint-disable-next-line pem-i18n/no-silent-catch -- the captures were sent; the next scroll shows them
     } catch {
@@ -1241,11 +1295,78 @@ export function JournalStream({
       const res = await fetch(`/api/journal/stream?before=${after}&days=5`, { cache: 'no-store' }).catch(() => null)
       if (!res?.ok) return
       const page = (await res.json()) as JournalStreamPage
+      stretch.current += 1
       setDays(page.days)
       setNext(page.next)
-      window.scrollTo({ top: 0 })
+      const top = page.days[0]?.day ?? day
+      setNewerFrom(top < today ? top : null)
+      setNewerFailed(false)
+      // The desk scrolls its own pane, the phone the window.
+      const box = scrollerOf(rootRef.current)
+      if (box) box.scrollTop = 0
+      else window.scrollTo({ top: 0 })
     },
-    [days, setScale],
+    [days, setScale, today],
+  )
+
+  // Scrolling up from a past stretch: the next 13 days after the newest one read (a window of 13 days holds at most 13
+  // days, so one page of 14 leaves no gap); an empty window moves the mark on and the observer asks again.
+  const loadNewer = useCallback(async () => {
+    const from = newerFrom
+    if (!from || loadingNewer) return
+    setLoadingNewer(true)
+    setNewerFailed(false)
+    const mine = stretch.current
+    try {
+      const upper = shiftDay(from, 14)
+      const atTop = upper > today
+      const res = await fetch(atTop ? '/api/journal/stream?days=14' : `/api/journal/stream?before=${upper}&days=14`, { cache: 'no-store' })
+      if (!res.ok) throw new Error(String(res.status))
+      const page = (await res.json()) as JournalStreamPage
+      if (mine !== stretch.current) return
+      const fresh = page.days.filter((d) => d.day > from)
+      if (fresh.length) {
+        setDays((cur) => {
+          keepAnchor(cur[0]?.day)
+          return mergeDays(cur, fresh)
+        })
+      }
+      setNewerFrom(atTop ? null : shiftDay(from, 13))
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- shown: the top button says so and asks again
+    } catch {
+      setNewerFailed(true)
+    } finally {
+      setLoadingNewer(false)
+    }
+  }, [newerFrom, loadingNewer, today])
+
+  useEffect(() => {
+    // Not while a ring waits (a move just landed): the newer days come once the entry is in view.
+    if (scale !== 0 || !newerFrom || savedId || newerFailed) return
+    const el = topSentinel.current
+    if (!el) return
+    const io = new IntersectionObserver((ents) => {
+      if (ents.some((e) => e.isIntersecting)) void loadNewer()
+    }, { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [loadNewer, scale, newerFrom, savedId, newerFailed])
+
+  // After « Placer sur un autre jour »: the stream goes to that day and rings the entry (the same scroll and ring as a
+  // note just written). A day not shown is opened like a jump; a folded one is unfolded.
+  const goToEntry = useCallback(
+    async (id: number, day: string) => {
+      setFolded((cur) => {
+        if (!cur.has(day)) return cur
+        const n = new Set(cur)
+        n.delete(day)
+        return n
+      })
+      if (days.some((d) => d.day === day)) await refreshDay(day)
+      else await openDay(day)
+      setSavedId({ id, at: Date.now() })
+    },
+    [days, refreshDay, openDay],
   )
 
   useEffect(() => {
@@ -1315,6 +1436,7 @@ export function JournalStream({
                   reloadTop={reloadTop}
                   editPhotoId={editPhotoId}
                   streamsOn={streamsOn}
+                  onMoved={(id, day) => void goToEntry(id, day)}
                 />
               </div>
             )}
@@ -1322,7 +1444,7 @@ export function JournalStream({
         )
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop, streamsOn],
+    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop, streamsOn, goToEntry],
   )
 
   return (
@@ -1365,6 +1487,13 @@ export function JournalStream({
               )
             })}
           </div>
+          {newerFrom ? (
+            <div ref={topSentinel} data-testid="js-newer" style={{ padding: 12, textAlign: 'center', fontSize: 12, color: 'var(--tx3)' }}>
+              <button type="button" className="btn ghost sm" disabled={loadingNewer} onClick={() => void loadNewer()} style={{ minHeight: 44 }}>
+                {loadingNewer ? t('js_loading') : newerFailed ? t('js_load_error') : t('js_newer_days')}
+              </button>
+            </div>
+          ) : null}
           {dayView}
           <div ref={sentinel} style={{ padding: 16, textAlign: 'center', fontSize: 12, color: 'var(--tx3)' }}>
             {failed ? (
