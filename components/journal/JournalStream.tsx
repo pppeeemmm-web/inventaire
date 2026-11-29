@@ -619,7 +619,16 @@ function PhotoCard({
             // The answer says which way it went: gone for good, or hidden (an admin can bring it back).
             run(async () => {
               const r = await removeInspirationPhoto(p.id)
-              if ('ok' in r) toast.success(t(r.result === 'hidden' ? 'js_photo_hidden' : 'insp_deleted'))
+              if ('ok' in r) {
+                const entryId = p.entryId
+                // Hidden (not gone): « Remettre » right in the toast undoes a wrong tap at once (Pem 2026-11-29).
+                if (r.result === 'hidden' && entryId != null) {
+                  toast.success(t('js_photo_hidden'), {
+                    ttlMs: 8000,
+                    action: { label: t('js_photo_restore'), onClick: () => run(() => setJournalEntryHidden(entryId, false), t('js_photo_restored')) },
+                  })
+                } else toast.success(t(r.result === 'hidden' ? 'js_photo_hidden' : 'insp_deleted'))
+              }
               return r
             })
           }}

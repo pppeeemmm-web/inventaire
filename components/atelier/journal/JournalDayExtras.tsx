@@ -255,7 +255,7 @@ export function JournalDayExtras({
     ...(data?.inspirations ?? []).filter((p) => !p.hidden).map((p) => ({ at: p.created_at, photo: p })),
   ].sort((a, b) => a.at.localeCompare(b.at))
 
-  function removePhoto(id: string) {
+  function removePhoto(id: string, entryId: number | null) {
     startTransition(async () => {
       const res = await removeInspirationPhoto(id)
       if ('error' in res) {
@@ -263,7 +263,13 @@ export function JournalDayExtras({
         return
       }
       setDeleteAsk(null)
-      toast.success(t(res.result === 'hidden' ? 'js_photo_hidden' : 'insp_deleted'))
+      // Hidden (not gone): « Remettre » right in the toast undoes a wrong click at once (Pem 2026-11-29).
+      if (res.result === 'hidden' && entryId != null) {
+        toast.success(t('js_photo_hidden'), {
+          ttlMs: 8000,
+          action: { label: t('js_photo_restore'), onClick: () => toggleHidden(entryId, false) },
+        })
+      } else toast.success(t(res.result === 'hidden' ? 'js_photo_hidden' : 'insp_deleted'))
       await load()
     })
   }
@@ -502,7 +508,7 @@ export function JournalDayExtras({
                       <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setDeleteAsk(null)} style={{ minHeight: 44 }}>
                         {t('je_voice_delete_no')}
                       </button>
-                      <button type="button" className="btn sm" disabled={pending} onClick={() => removePhoto(p.id)} style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
+                      <button type="button" className="btn sm" disabled={pending} onClick={() => removePhoto(p.id, p.entryId ?? null)} style={{ marginLeft: 'auto', minHeight: 44, color: 'var(--rust)', borderColor: 'var(--rust)' }}>
                         {t('je_voice_delete_yes')}
                       </button>
                     </div>

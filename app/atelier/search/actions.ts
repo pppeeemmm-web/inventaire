@@ -255,3 +255,48 @@ export async function searchInspirationText(query: string): Promise<InspirationT
   }
   return (data ?? []).flatMap((r) => (r.caption ? [{ id: String(r.id), day: String(r.day), caption: r.caption }] : []))
 }
+
+export type JournalTextHit = { id: number; day: string; kind: string; text: string }
+
+/**
+ * Journal entries whose words contain what was typed (plain text match, no AI, works with the PC off):
+ * written notes and voice notes — « find an input again by words » (InputsInterview 2026-11-29 §5). A voice
+ * note matches on any of its versions (the phone's live words or the PC transcript) and shows its latest one,
+ * like every Journal reader (lib/journal-corrections.ts). Read with the caller's rights: a team member finds
+ * what the stream shows them. Hidden entries and placeholders are never listed. At most 6, newest day first.
+ */
+export async function searchJournalText(query: string): Promise<JournalTextHit[]> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return []
+  const q = String(query ?? '').replace(/\*/g, ' ').trim().slice(0, 80)
+  if (q.length < 2) return []
+  const pattern = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`
+  const { data: matched, error } = await supabase
+    .from('journal_entry')
+    .select('id, corrects_id')
+    .ilike('body', pattern)
+    .is('hidden_at', null)
+    .order('event_on', { ascending: false })
+    .limit(40)
+  if (error) {
+    await logError('Journal text search failed', error, { source: 'search.searchJournalText' })
+    return []
+  }
+  const roots = [...new Set((matched ?? []).map((r) => Number(r.corrects_id ?? r.id)))]
+  if (!roots.length) return []
+  const [{ data: rootRows, error: rootErr }, { data: fixes, error: fixErr }] = await Promise.all([
+    supabase.from('journal_entry').select('id, event_on, kind, body, hidden_at').in('id', roots),
+    supabase.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
+  ])
+  if (rootErr || fixErr) {
+    await logError('Journal text search failed', rootErr ?? fixErr, { source: 'search.searchJournalText' })
+    return []
+  }
+  const latest = latestCorrections(fixes ?? [])
+  return (rootRows ?? [])
+    .filter((r) => !r.hidden_at)
+    .map((r) => ({ id: Number(r.id), day: String(r.event_on), kind: String(r.kind), text: (latest.get(Number(r.id)) ?? r.body ?? '').replace(/\s+/g, ' ').trim() }))
+    .filter((h) => h.text && !isPlaceholderText(h.text))
+    .sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
+    .slice(0, 6)
+}
