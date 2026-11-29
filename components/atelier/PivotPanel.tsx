@@ -387,6 +387,9 @@ export function PivotPanel<R>({
       ) : (
         <div
           data-testid="pivot-scroll"
+          // A table of figures kept as a table on the phone (Pem 2026-11-29 « framed table »): it scrolls sideways inside
+          // this frame, the line names pinned on the left (labelCell) — the 375 px guard accepts this frame.
+          data-phone-scroll-x=""
           style={{ overflow: 'auto', maxHeight: 'min(70vh, 640px)', WebkitOverflowScrolling: 'touch', border: '1px solid var(--bd)' }}
         >
           <table

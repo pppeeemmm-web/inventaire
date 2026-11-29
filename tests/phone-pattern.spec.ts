@@ -18,7 +18,7 @@ const TABS = [
 
 /** PhonePattern.md group A still on their desk layout. */
 /** Fiscal: its expenses table is framed, but « par année » is still a desk layout. */
-const PENDING = new Set<string>(['fiscal'])
+const PENDING = new Set<string>([])
 
 async function phoneProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
