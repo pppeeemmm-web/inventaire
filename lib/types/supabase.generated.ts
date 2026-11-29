@@ -4861,6 +4861,27 @@ export type Database = {
         }
         Relationships: []
       }
+      tab_use: {
+        Row: {
+          day: string
+          n: number
+          tab: string
+          user_id: string
+        }
+        Insert: {
+          day?: string
+          n?: number
+          tab: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          n?: number
+          tab?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tblImage: {
         Row: {
           capture_meta: Json | null
@@ -6381,7 +6402,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      _journal_entry_author: { Args: { p_entry: number }; Returns: string }
+      _journal_entry_mine: { Args: { p_entry: number }; Returns: boolean }
       _merge_person_links: {
         Args: { p_keep: number; p_lose: number }
         Returns: undefined
@@ -6425,6 +6446,7 @@ export type Database = {
           deleted_system_log: number
         }[]
       }
+      bump_tab_use: { Args: { p_tab: string }; Returns: number }
       cancel_work_order: {
         Args: { p_from: string; p_order: string }
         Returns: Json
@@ -6610,6 +6632,16 @@ export type Database = {
       receive_supply_order: {
         Args: { p_lines: Json; p_order_id: number }
         Returns: undefined
+      }
+      record_post: {
+        Args: {
+          p_caption?: string
+          p_platform: string
+          p_posted_on: string
+          p_url: string
+          p_works: number[]
+        }
+        Returns: Json
       }
       replace_oeuvre_themes: {
         Args: { p_oeuvre_id: number; p_theme_ids: number[] }

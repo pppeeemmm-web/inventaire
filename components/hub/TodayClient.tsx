@@ -25,6 +25,7 @@ import {
 } from '@/app/atelier/(portal)/journal/entry-actions'
 import type { InspirationPhoto } from '@/lib/inspiration-photo'
 import { toast } from '@/lib/ui/toast'
+import { bumpTabUse } from '@/app/atelier/tab-use-actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
@@ -106,6 +107,16 @@ export function TodayFrame({ day, today, children, stream = false }: { day: stri
     setMounted(true)
     // The voice sheet's code, fetched in the background so the tap never waits on it.
     void import('@/components/shared/VoiceNoteSheet')
+  }, [])
+  // Usage count per tab (MasterPlan §5.7): the phone /hub counts as « journal », once per opening, after the
+  // first sections (2 s); never awaited, a failure is only logged.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void bumpTabUse('journal')
+        .then((r) => { if ('error' in r) console.warn('[tab use]', r.error) })
+        .catch((e: unknown) => console.warn('[tab use]', e))
+    }, 2000)
+    return () => window.clearTimeout(timer)
   }, [])
   // Phone page: a desktop-wide window goes on to Overview (as the old /hub launcher did).
   useEffect(() => {

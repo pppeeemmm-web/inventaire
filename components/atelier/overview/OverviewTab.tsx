@@ -25,6 +25,7 @@ import { useLocalJobs, LocalJobsControls, ARCHIVE_STALE_DAYS } from '@/component
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { OverviewFil } from '@/components/atelier/overview/OverviewFil'
 import { OverviewMine } from '@/components/atelier/overview/OverviewMine'
+import { TabUseCard } from '@/components/atelier/overview/TabUseCard'
 import { FitList } from '@/components/atelier/overview/FitList'
 import { OverviewCalendar, buildCalItems, calStatus, effKey, localKey, type CalItem } from '@/components/atelier/overview/OverviewCalendar'
 import { SignalMark, SIGNAL_COLOR, type SignalKind } from '@/components/atelier/SignalMark'
@@ -511,7 +512,7 @@ export function OverviewTab({
   // With the calendar widened the grid is narrow: thinner cards, and Dernières œuvres is one cell, so it still fits one screen.
   const cols = Math.max(1, Math.floor(gridW / (calBig ? MIN_CARD_W_WIDE_CAL : MIN_CARD_W)))
   // Cells: one per card, Dernières œuvres 2 × 2, À revoir, Idées; an opened card takes 2 × 3 (one at a time).
-  const cellsNeeded = cards.length + (calBig ? 3 : 6) + (openCard ? 5 : 0)
+  const cellsNeeded = cards.length + (calBig ? 3 : 6) + (openCard ? 5 : 0) + (isAdmin ? 1 : 0)
   const rows = Math.max(2, Math.ceil(cellsNeeded / cols))
   // One screen and nothing scrolls inside it — or, when the rows would be too thin, the page scrolls and nothing inside does.
   const oneScreen = !narrow && !stacked && box.w > 0 && rows * MIN_ROW_H <= mainH
@@ -618,6 +619,12 @@ export function OverviewTab({
         {!isAdmin && (
           <div style={{ marginTop: 12, borderTop: '1px solid var(--bd)' }}>
             <OverviewMine onGoIdeas={() => onGoTab('concepts')} narrow />
+          </div>
+        )}
+        {isAdmin && (
+          <div data-testid="overview-card-tabuse" style={{ marginTop: 12 }}>
+            <div style={{ ...SECTION, height: 28, padding: '0 16px', background: 'var(--bg1)' }}>{t('tu_title')}</div>
+            <TabUseCard rowHeight={44} />
           </div>
         )}
         <div style={{ marginTop: 12 }}>
@@ -735,6 +742,7 @@ export function OverviewTab({
             ideasRows.length
               ? <FitList items={ideasRows} enabled={oneScreen} style={{ flex: oneScreen ? '1 1 0' : 'none' }} />
               : <Empty h={28}>{t('od_no_idea')}</Empty>)}
+          {isAdmin ? contentCard('tabuse', t('tu_title'), null, {}, <TabUseCard fit={oneScreen} />) : null}
         </div>
       </main>
 

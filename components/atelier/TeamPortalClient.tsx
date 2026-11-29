@@ -6,6 +6,7 @@
 // Heavy tab panels load on demand (next/dynamic). SystemTab + ContactsTab eager-loaded to avoid dev ChunkLoadError on those chunks.
 
 import { afterForeground, holdBackground } from '@/lib/atelier/foreground-gate'
+import { bumpTabUse } from '@/app/atelier/tab-use-actions'
 import { hasOpenRead, openReadOr, primeAtelierShellOpen } from '@/lib/atelier/open-reads'
 import { shellOpenKey } from '@/lib/atelier/open-read-keys'
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
@@ -1233,6 +1234,23 @@ export function TeamPortalClient({
   // ── Environment Check ──────────────────────────────────────────
   const isConfigured = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
   
+  // Usage count per tab (MasterPlan §5.7, supabase/sql/tab_use.sql): once per tab opened. Sent after the
+  // tab's own reads (afterForeground + 2 s: Server Actions run one at a time), never awaited by the screen;
+  // a failed bump is only logged. A tab left within 2 s is not counted; the ref is set when the bump goes.
+  const openTab = effectiveRouteTab ?? tab
+  const lastBumpedTabRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (lastBumpedTabRef.current === openTab) return
+    const timer = window.setTimeout(() => {
+      lastBumpedTabRef.current = openTab
+      void afterForeground()
+        .then(() => bumpTabUse(openTab))
+        .then((r) => { if ('error' in r) console.warn('[tab use]', r.error) })
+        .catch((e: unknown) => console.warn('[tab use]', e))
+    }, 2000)
+    return () => window.clearTimeout(timer)
+  }, [openTab])
+
   if (!isConfigured) {
     return (
       <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg0)', color: 'var(--tx)', textAlign: 'center', padding: 40 }}>
