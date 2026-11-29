@@ -12,6 +12,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - QR labels for places landed (`a1e9e24`): codes, place page, label sheet, iPhone scanner; SQL `place_code_shape` + `place_works` live (Pem « Yes, apply both »); Pem « Yes, push it » relayed by the QR session.
 
 ## 2026-11-29
+- Flow streams → TODO §4 « Later » (Pem: « later in todo because there seems to be confusion »); the 10 questions not asked further.
 - Pem answered the « c. » / provenance questions: « defaults except 3 » → decades yes (`decade` precision); rule 10 for the past: a provenance step alone sets owner / holder (no order); build « c. » first, then the box (CircaAndProvenance.md §6).
 - Pem: `journal_entry_mine_tighten.sql` « Yes, apply it » (applied, checked) · Production on the phone = one column at a time (built `3fcd1d6`) · batch note volume: lead proposes grouping in the readers · « c. » / flow-streams questions to answer in chat.
 - Five SQL files applied live on Pem's « Yes, apply all five » (verified live: functions, grants, merge line, Journal policy); `gen:types`; pushed. Advisor finding on `_journal_entry_author` → `journal_entry_mine_tighten.sql`, not applied (not on the list).

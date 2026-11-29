@@ -39,7 +39,6 @@ Checks
 - [ ] **Aide wording:** read chapter 1 « Le projet et son périmètre » (`lib/aide/team.fr.ts`) — the French of your quote is a translation.
 - [ ] **Desk check (at the desk):** a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
 - [ ] **Supabase Auth → Redirect URLs, tidy (your dashboard):** delete `https://inventaire-dusky.vercel.app/auth/callback` and `http://localhost:3000` (each covered by its `/**` line); `http://192.168.1.9:3000/` → `/**` if Google login on the phone over home Wi-Fi is used. Keep `https://www.thepemworkshop.com/auth/…` and `https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`.
-- [ ] **Flow streams:** 10 questions on your 28/11 reflection → [FlowStreams](./design/2026-11-29/FlowStreams.notes.md).
 - [ ] **Reverse pricing inputs:** the cost items to count, the running-cost share rule (per work, per m², per hour?), the charges rate → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
@@ -49,7 +48,6 @@ Checks
 - [ ] **`@name` with no match:** kept as text and queued; the PC agent looks it up (handle, website) and proposes a card in « Cartes lues »; Pem accepts → the real `@` link → [NameLookup](./design/2026-11-28/NameLookup.md) (answers in, build = its own batch).
 - [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
 - [ ] **Journal idea changes:** one « Idées » card per session (one line per idea, tags plantée / renommée / texte ×n, Pem's own name dropped, a tap opens the idea's timeline in place, with a link there to open the idea's card — Pem 2026-11-29) instead of one boxed row per idea and kind — draft, 4 questions for Pem (card per session or per day; name rule; what else stands out; card at its first change or at day's end) → [mockup](./design/2026-11-29/JournalIdeaLines.mockup.html)
-- [ ] **Flow streams:** creative / business / operations as filters of the one stream, overlaid; double tap → input with forks; long press → the link tree; « web » links (Instagram / site, Kaizen #36) → [FlowStreams](./design/2026-11-29/FlowStreams.notes.md).
 
 - [ ] **Laboratoire:** open — the book as PDF, the material (Pem's content: Temperone, the white-budget recipe, « Transparence »), « Ce qui n'a pas marché » (a data state for a failed idea), Lexique and material pages → [Laboratoire](./design/2026-11-28/Laboratoire.md)
 - [ ] **Studio equipment:** open — papers and tasks linked to an item, photo → proposed lines → [Equipment](./design/2026-11-28/Equipment.md)
@@ -73,6 +71,9 @@ Catalogue gaps, in build order ([draft with Pem's answers](./design/2026-11-19/C
 - [ ] Step 6: kit display switches (three presets: collector, gallery / curator, insurer) · studio documents + a CV generated from events, calls, press and collections · video links on a work · press section (bibliography).
 - [ ] Step 7: insights — production / sales / money received over time, a map of where the works are.
 - [ ] Step 8: « Volée » as its own status 12 (admin constat → insurance claim with police report).
+
+Flow streams (Pem 2026-11-29: « later », the idea is not clear yet — rethink with Pem before any question or build)
+- [ ] Creative / business / operations timelines overlaid, capture by double tap with forks, the link tree, « web » links → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md).
 
 Public site
 - [ ] Website legal pages, A.2 part 2 ([`LegalPages_A2.notes.md`](./design/2026-11-18/LegalPages_A2.notes.md)): the four pages + footer, needs the C.1 facts (§2). `ANALYTICS_EXCLUDE_VISITOR_IDS` lists browser IDs that all renew on 2027-06-14 — the team should use « Ne pas être compté·e » instead. `CRON_SECRET` must be set on Vercel for the monthly retention cron.

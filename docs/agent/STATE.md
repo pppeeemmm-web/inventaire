@@ -77,7 +77,7 @@ Last updated: 2026-11-29 (desk, the lead — data-safety batch, « c. » / prove
 ## Next actions (in order)
 Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (local).
 - **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** `journal_entry_mine_tighten.sql` also live (Pem « Yes, apply it »). Production phone = one stage at a time (`3fcd1d6`).
-  Next: Pem answers the « c. » / provenance questions in chat, then flow streams; Fiscal pivot at 375 px (proposal).
+  Next: the « c. » build (card proposed, its own session), then the provenance box. Flow streams: later (Pem).
 - **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
   « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
   pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
@@ -85,7 +85,7 @@ Rewritten by the lead 2026-11-29 from `origin/main` (34283dd) + this batch (loca
 - **Laboratoire network:** design + SQL on branch claude/laboratoire-book-d704b4 (21be6f3), to land into main
   (laboratoire_versions.sql is live, the repo must carry it); screens are build step 2. The Laboratoire session is archived.
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
-  flow streams (`FlowStreams.notes.md`, 10 questions) · Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
+  Journal idea lines (`JournalIdeaLines.mockup.html`, 4 questions) · `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db
 esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
   Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.

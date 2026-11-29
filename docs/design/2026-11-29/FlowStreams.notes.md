@@ -1,6 +1,7 @@
 # Flow streams — Pem's reflection of 2026-11-28 (notes, nothing built)
 
-Status: **notes for Pem, 2026-11-29.** Pem: « it needs to be thought about ». Nothing built, no SQL.
+Status: **later (Pem 2026-11-29: « later in todo because there seems to be confusion »).** The reading below did not
+match Pem's idea well enough; rethink it with Pem before asking the questions. Nothing built, no SQL.
 
 ## 1. Pem's words (as relayed by the lead session on 2026-11-29; the 28/11 original is not in the repository)
 - Three parallel timelines: **creative** (the work, reflection, notes, connections, the book), **business**, and
