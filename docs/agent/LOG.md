@@ -12,6 +12,8 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - « There needs to be a brain beside mine to keep the overview » (Pem) → STATE « What can be called upon », kept in
   the same change that adds a page; research notes filed in the Hub (Pem « excellent go » on scenario and mockup).
 - Any team member reads a scan's text (Pem « They should »).
+- Watch item: ARTERNAL (gallery AI-agent CRM) and InventoZen (catalogue raisonné archive) reviewed; reviews go in
+  the app folder, never left in chat (Pem) → `research/2026-11-29_arternal-inventozen.md`. Proposals only.
 
 ## 2026-11-29 — phone capture box and document scan (desk)
 - Double tap = a box of input choices, everywhere on the phone, the iPhone's own chooser for documents (Pem) →
