@@ -144,7 +144,7 @@ On hold
 - [ ] Slideshow: full screen + swipe on an iPhone.
 - [ ] Physical printing: one real labels sheet (L7163 image + QR, L7651 QR) with a QR scanned, and a 300 dpi print.
 - [ ] Live site: an old service worker (`sw.js`) never blocks pages.
-- [ ] The capture box on the iPhone: a double tap on an empty part of the screen opens it; 🎙️ starts recording at once; 📄 shows photo · photothèque · fichier; the « Toucher le dos » shortcut pointed at the hub address with `?capture=1` opens it.
+- [ ] The capture box on the iPhone: a double tap on an empty part of the screen opens it; 🎙️ starts recording at once; 📄 shows photo · photothèque · fichier; the « Toucher le dos » shortcut, left as it is, opens the box and not the writing card.
 - [ ] A business card captured on the phone end to end: Bureau IA badge → « Lancer sur ce PC » → « Cartes lues » → Save.
 
 ## Rules (not tasks)

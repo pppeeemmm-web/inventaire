@@ -76,6 +76,25 @@ test.describe('Phone capture box', () => {
     await expect(page.getByTestId('day-write-sheet')).toHaveCount(0)
   })
 
+  test('the old « write » address opened from outside opens the box; « Écrire » on the bar still writes', async ({ page }) => {
+    await page.goto('/hub?write=1')
+    await expect(page.getByTestId('capture-fork-box')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('day-write-sheet')).toHaveCount(0)
+    await expect(page).not.toHaveURL(/write=/)
+    // A tap beside the box closes it (not within the first 400 ms: the double tap's own click lands there).
+    await page.waitForTimeout(600)
+    await page.touchscreen.tap(180, 200)
+    await expect(page.getByTestId('capture-fork-box')).toHaveCount(0)
+    await page.getByTestId('phone-bar-write').click()
+    await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 15_000 })
+  })
+
+  test('a mention on the address (`?write=#12`) still opens the writing sheet', async ({ page }) => {
+    await page.goto('/hub?write=%2312')
+    await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('capture-fork-box')).toHaveCount(0)
+  })
+
   test('the document fork carries the picked picture to the document screen', async ({ page }) => {
     await page.goto('/hub?capture=1')
     await expect(page.getByTestId('capture-fork-box')).toBeVisible({ timeout: 45_000 })

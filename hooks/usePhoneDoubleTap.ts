@@ -8,10 +8,11 @@ import { useEffect, useRef } from 'react'
 // that opens something (cursor: pointer), nor anything while a dialog is open. A scroll or a hold is not a tap.
 
 const INTERACTIVE = 'a, button, input, textarea, select, label, summary, img, video, canvas, svg, [role="button"], [role="radio"], [role="tab"], [role="dialog"], [contenteditable=""], [contenteditable="true"], [data-no-double-tap]'
-const TAP_MS = 250
-const TAP_MOVE = 10
-const PAIR_MS = 350
-const PAIR_MOVE = 24
+// A finger, not a test: a tap may last 300 ms and drift 14 px; the two taps may be half a second and 44 px apart.
+const TAP_MS = 300
+const TAP_MOVE = 14
+const PAIR_MS = 500
+const PAIR_MOVE = 44
 
 function emptySpot(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false

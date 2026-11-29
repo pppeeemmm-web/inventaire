@@ -7,6 +7,7 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 - Built, a stated exception to the freeze: a double tap on an empty part of any phone screen (`hooks/usePhoneDoubleTap.ts`), or `?capture=1` on the address, opens `CaptureForkBox` above the bar — nothing chosen, no keyboard, no microphone. The line → the writing sheet; 🎙️ → the recorder; 📄 → the phone's chooser, the pictures carried to the document screen (`lib/pending-capture-files.ts`). No SQL, no new record, the bar's « Écrire » unchanged.
 - Proved on the throwaway copy at 375 px: `tests/capture-fork-box.spec.ts`, 4 of 4. Not provable there → TODO §6: the microphone start, the iPhone chooser, the Back Tap.
 - What's new 3.1.126; Aide (team FR + EN); `app/hub/CLAUDE.md`.
+- Fault on live the same day (`cf93271`): Pem's double tap is the Back Tap, whose Shortcut opens `?write=1` → the writing card still opened. Fix: a `?write=1` the page is opened with from outside opens the box; the app's own « Écrire » and a `?write=#…` mention keep the sheet; the in-app double tap accepts a slower, wider finger. The first spec had only opened `?capture=1`; it now opens the old address too.
 
 ## 2026-11-29 — Three browser writers behind server doors (Pem « GO, build all three », then « Yes, test on copy »)
 - Public enquiry form: `sendEnquiry` (`app/enquiry/actions.ts`) — lengths (name 200, email 320, message 4 000), email shape, known category and both ids checked on the server; same role and policy; the inputs carry the same limits — `bae2fb7`.

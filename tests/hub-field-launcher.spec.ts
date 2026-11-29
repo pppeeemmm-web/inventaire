@@ -68,10 +68,14 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
     await expect(page).toHaveURL(/\/hub/)
   })
 
-  test('the phone Journal day opens in the day screen, with ?write= kept', async ({ page }) => {
+  test('the phone Journal day opens in the day screen, with ?write= kept: from outside it opens the capture box', async ({ page }) => {
+    // An address with `?write=1` opened from outside (the Back Tap Shortcut) is not the app's « Écrire »: the box with
+    // three forks opens, not the writing sheet (docs/design/2026-11-29/DoubleTapCapture.md).
     await page.goto('/atelier/journal?today=1&write=1')
     await expect(page).toHaveURL(/\/hub/, { timeout: 45_000 })
-    await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('capture-fork-box')).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByTestId('day-write-sheet')).toHaveCount(0)
+    await expect(page).not.toHaveURL(/write=/)
   })
 
   test('☰ opens the menu sheet at once, with the tiles and the search', async ({ page }) => {

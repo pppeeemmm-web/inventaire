@@ -102,8 +102,9 @@ Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
   phone bar, note · voix · document, nothing chosen on opening; in-app double tap on the Journal and `?capture=1` for
   the Back Tap. Built on Pem's answers (« everywhere », the iPhone's chooser, « Écrire » unchanged, « now » — a stated
   freeze exception), 4 of 4 on the copy (`tests/capture-fork-box.spec.ts`). As built the line and 🎙️ open the existing
-  sheets (one more card than the mockup). Pem to try on the iPhone → TODO §6; the Back Tap shortcut needs the address
-  ending in `?capture=1`.
+  sheets (one more card than the mockup). Fault on live: the Back Tap Shortcut opens `?write=1`, which still showed
+  the writing card — now a `?write=1` opened from outside shows the box, the Shortcut unchanged. Pem to try on the
+  iPhone → TODO §6. Not known: the exact address in Pem's Shortcut (ask if the box still does not come).
 - **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
   `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
 - **Research (outside the app):** Thyssen 53 works → `Art db

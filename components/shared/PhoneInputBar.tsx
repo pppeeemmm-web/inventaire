@@ -7,7 +7,8 @@
 // straight away; a hold stacks the others above the button — slide onto one and release, it opens; released, the
 // stack goes. Every choice opens exactly what it opened before. « Tous les choix » (screen reader) opens the old sheet.
 // Écrire opens a writing sheet over the page, saved on the day shown (PhoneNav.notes.md, option A):
-// `?write=1` (empty) or `?write=#1234` (a mention) on the URL, or the PHONE_WRITE_EVENT, open it too.
+// `?write=1` (empty) or `?write=#1234` (a mention) on the URL, or the PHONE_WRITE_EVENT, open it too — except a
+// `?write=1` the page was opened with from outside (the Back Tap Shortcut), which opens the capture box below.
 // Double tap on an empty part of any phone screen, or `?capture=1` (the Back Tap Shortcut): the capture box with
 // three forks — note · voix · document — nothing chosen when it opens (docs/design/2026-11-29/DoubleTapCapture.md).
 import Link from 'next/link'
@@ -28,6 +29,27 @@ const DayWriteSheet = dynamic(() => import('@/components/shared/DayWriteSheet').
 const CaptureForkBox = dynamic(() => import('@/components/shared/CaptureForkBox').then((m) => m.CaptureForkBox), { ssr: false })
 
 const DOC_CAPTURE_HREF = '/atelier/capture?mode=doc'
+
+/**
+ * The page was opened from outside on an address with `?write=1` — the Back Tap Shortcut, a home-screen link — and
+ * not by the app's own « Écrire » (an in-app move): it opens the capture box, not the writing sheet (Pem 2026-11-29:
+ * the double tap on the back kept opening « the usual writing card »). Read from the document's own first address,
+ * so the phone Journal's redirect to the day screen keeps it; used once.
+ */
+let entryAskedToWrite: boolean | null = null
+function takeEntryAskedToWrite(): boolean {
+  if (entryAskedToWrite == null) {
+    try {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+      entryAskedToWrite = !!nav && new URL(nav.name).searchParams.get('write') === '1'
+    } catch {
+      entryAskedToWrite = false
+    }
+  }
+  const asked = entryAskedToWrite
+  entryAskedToWrite = false
+  return asked
+}
 
 const DOC_CHOICES = [
   { href: DOC_CAPTURE_HREF, icon: '📄', label: 'today_doc_document', sub: 'today_doc_document_sub' },
@@ -224,7 +246,8 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
     const w = url.searchParams.get('write')
     // On the Journal the phone goes on to the day screen, which opens the sheet (`?write=` is carried over).
     if (w && !url.pathname.startsWith('/atelier/journal')) {
-      setWriting(w === '1' ? '' : /^(#\d+ ?)+$/.test(`${w.trim()} `) ? w : '')
+      if (w === '1' && takeEntryAskedToWrite()) setFork(true)
+      else setWriting(w === '1' ? '' : /^(#\d+ ?)+$/.test(`${w.trim()} `) ? w : '')
       url.searchParams.delete('write')
       window.history.replaceState(window.history.state, '', url.toString())
     }

@@ -8,6 +8,14 @@ one more card on screen, each door kept whole; so no typed text is kept by the b
 refuses to close on a started text). 📄 opens the phone's chooser at once and carries the pictures to the document
 screen. The double tap works on every phone screen that shows the bar. The status line below is the original.
 
+**Fault found on the live site the same day (Pem: « nor is the double tap working … the usual writing card that's
+open »):** Pem's double tap is the iPhone's Back Tap, whose Shortcut still opens the old address with `?write=1`; the
+first build only answered the new `?capture=1` and left the old address on the writing sheet, and its test never
+opened the old address. Fixed: an address with `?write=1` the page is **opened with from outside** now opens the box
+(the Shortcut needs no change); the app's own « Écrire » moves and a mention (`?write=#1234`) keep the writing
+sheet. The in-app double tap also accepts a slower, wider finger (two taps within ½ s and 44 px). Lesson kept in the
+test: the spec opens the address Pem's phone really opens.
+
 Status: **design, nothing built** (Pem 2026-11-29: « opening a writing note is stupid, do input box choice as described
 before », then « Yes, design it »). Split out of [`FlowStreams.notes.md`](./FlowStreams.notes.md), where it was
 parked with the three timelines; this note stands alone and needs none of them. Mockup:

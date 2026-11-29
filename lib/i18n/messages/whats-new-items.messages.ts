@@ -9,8 +9,8 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.126 (2026-11-29) — phone capture box (DoubleTapCapture.md).
   wn_capture_fork_box_t: { fr: 'Téléphone : toucher deux fois pour capturer', en: 'Phone: double tap to capture' },
   wn_capture_fork_box_d: {
-    fr: 'Touchez deux fois une partie vide de l’écran : une petite boîte s’ouvre au-dessus de la barre, sans clavier ni micro. Touchez la ligne pour écrire, 🎙️ pour une note vocale, 📄 pour un document (photo, photothèque ou fichier). L’adresse du hub terminée par « ?capture=1 » ouvre la même boîte : c’est celle à donner au raccourci « Toucher le dos ».',
-    en: 'Double tap an empty part of the screen: a small box opens above the bar, with no keyboard and no microphone. Touch the line to write, 🎙️ for a voice note, 📄 for a document (photo, library or file). The hub address ending in « ?capture=1 » opens the same box: it is the one to give to the « Back Tap » shortcut.',
+    fr: 'Touchez deux fois une partie vide de l’écran : une petite boîte s’ouvre au-dessus de la barre, sans clavier ni micro. Touchez la ligne pour écrire, 🎙️ pour une note vocale, 📄 pour un document (photo, photothèque ou fichier). Le raccourci « Toucher le dos » ouvre la même boîte au lieu de la carte d’écriture, sans rien changer au raccourci.',
+    en: 'Double tap an empty part of the screen: a small box opens above the bar, with no keyboard and no microphone. Touch the line to write, 🎙️ for a voice note, 📄 for a document (photo, library or file). The « Back Tap » shortcut opens the same box instead of the writing card, with no change to the shortcut.',
   },
   // 3.1.125 (2026-11-29) — Production column manager behind a server door.
   wn_prod_column_keep_t: { fr: 'Production : une colonne garde ses tâches', en: 'Production: a column keeps its tasks' },
