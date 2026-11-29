@@ -9,7 +9,7 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
-- Team inputs (a team member's input held for Pem: accept / refuse / park, count on the Overview): built in its side session, SQL live, code not landed (design TeamInputs.md in its worktree until landed).
+- Team inputs, open: a team member's planted idea waits with its moment, and their own waiting entry on a past day shows in their stream index — `supabase/sql/team_inputs_ideas.sql` waits for Pem's OK (proven on the copy); the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Inputs review, open: scenario 9 (correct / move) with Pem; a document scan in French; whether PEM shows in the iPhone's own share sheet (the Aide and the Réception partage page say it does not).
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)

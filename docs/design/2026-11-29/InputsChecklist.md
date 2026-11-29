@@ -13,7 +13,7 @@ it ». One line per input: where it lands, who uses it, its state. Updated by th
 | 5 | Share sheet | today's page at once (photo → inspiration photo, link / text → note, PDF → Vault + note) | same as 1 / 3 | works — shared from Photos by Pem (29/11); Réception partage form keeps the choices |
 | 6 | Research note | Vault (« recherche »), one line on its day | opened in place / `/atelier/doc/<id>` | works; date on phone heading, buttons above, « Retour » (`af96298`); **open: Vault search beyond the folder (fix D, Pem's GO)** |
 | 7 | ⚑ review (system only) | Kaizen | lead / sessions | **being tested** |
-| 8 | Team member's input | held for Pem: accept / refuse / park (greyed) | the stream once accepted; count on the overview | **not built** — design + SQL S1–S6 wait for Pem's OK (`TeamInputs.md`); today a team note goes straight in |
+| 8 | Team member's input | held for Pem: accept / refuse / park (greyed) | the stream once accepted; count on the overview | built (`3f98f70`), spec 8/8 on the copy, SQL `team_inputs.sql` live; **to see on the phone**; idea hold SQL waits for Pem |
 | 9 | Correcting / moving | correction = its own entry; move = new day only | every reader of the day | **being tested** |
 | 10 | Finding again | by words (☰ / ⌘K), from the work / idea, by day, by stream | — | words live (`6a24834`, scans `6281802`); stream filter live (`d3fc63f`) |
 

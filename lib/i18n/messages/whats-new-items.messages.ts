@@ -8,6 +8,21 @@ import { defineMessages } from '../message-core'
 export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
+  wn_team_inputs_wait_t: { fr: 'Ce que vous ajoutez au Journal attend l’accord de Pem', en: 'What you add to the Journal waits for Pem' },
+  wn_team_inputs_wait_d: {
+    fr: 'Une note, un vocal, une photo, un scan ou un partage que vous ajoutez au Journal attend que Pem l’accepte ; vous le voyez marqué « En attente de Pem ». Les fichiers d’un partage (PDF…) vont tout de suite au Coffre ; seule l’entrée du Journal attend.',
+    en: 'A note, voice note, photo, scan or share you add to the Journal waits for Pem to accept it; you see it marked « Waiting for Pem ». A share’s files (PDF…) go to the Vault at once; only the Journal entry waits.',
+  },
+  wn_team_inputs_decide_t: { fr: '« N à décider » : accepter, plus tard, refuser', en: '« N to decide »: accept, later, refuse' },
+  wn_team_inputs_decide_d: {
+    fr: '« N à décider » dans l’en-tête du Journal, le Fil et la Vue d’ensemble : Accepter, Plus tard (grisé pour l’auteur), Refuser. Accepter garde la suite et l’idée née de ce moment.',
+    en: '« N to decide » in the Journal header, the Fil and the Overview: Accept, Later (greyed for the author), Refuse. Accepting keeps the suite and the idea born from that moment.',
+  },
+  wn_voice_subject_shown_t: { fr: 'Le sujet d’un vocal se voit dans le Journal', en: 'A voice note’s subject shows in the Journal' },
+  wn_voice_subject_shown_d: {
+    fr: 'Le sujet tapé s’affiche en gras au-dessus du son, avec ses liens (#œuvre, site, mail, téléphone).',
+    en: 'The typed subject shows in bold above the sound, with its links (#work, site, e-mail, phone).',
+  },
   wn_kaizen_app_first_t: { fr: '⚑ : coller une capture sur le téléphone, et le nombre de remarques ouvertes', en: '⚑: paste a screenshot on the phone, and the number of open reports' },
   wn_kaizen_app_first_d: {
     fr: 'Sur le téléphone, copiez une capture puis appui long dans le texte › Coller. Kaizen s’ouvre sur « App », et le nombre à côté de « Opérations & Stratégie » est celui des remarques App pas encore vérifiées, sur le téléphone comme au bureau. Le titre du jour montre aussi la date (« Aujourd’hui · 29/11 »).',
