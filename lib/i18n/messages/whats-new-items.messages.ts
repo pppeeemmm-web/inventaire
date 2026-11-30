@@ -30,6 +30,11 @@ export const whatsNewItemMessages = defineMessages({
     fr: 'La description proposée pour une fiche est en français ou en anglais. Une autre langue est traduite une fois, sinon laissée vide. En acceptant, elle remplit les notes vides de la fiche ; un point sur « À propos » le signale.',
     en: 'The description proposed for a card is in French or English. Another language is translated once, otherwise left empty. On accepting, it fills the card’s empty notes; a dot on « About » shows it.',
   },
+  wn_map_work_pins_t: { fr: 'Carte : chaque œuvre a son numéro', en: 'Map: every work shows its number' },
+  wn_map_work_pins_d: {
+    fr: 'En mode Œuvres, une œuvre montre son numéro, son propriétaire et son dépositaire, et sa vignette ouvre sa fiche sur la carte. Les filtres Thème et Technique se replient sur une ligne.',
+    en: 'In Works mode, a work shows its number, its owner and its custodian, and its thumbnail opens its card over the map. The Theme and Technique filters fold to one line.',
+  },
   // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
   wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
   wn_kaizen_sticky_d: {
