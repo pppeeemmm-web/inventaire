@@ -145,6 +145,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'contact_spheres_identity', day: '2026-11-30', spot: 'contacts' },
   { id: 'scan_pages_images', day: '2026-11-30', spot: 'journal' },
   { id: 'vault_image_preview', day: '2026-11-30', spot: 'vault', admin: true },
   { id: 'stream_guess_seen', day: '2026-11-30', spot: 'ai', admin: true },

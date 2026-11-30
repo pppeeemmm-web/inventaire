@@ -12,7 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
-  // 3.20 (2026-11-30) — a scan's pages as images.
+  // 3.20 (2026-11-30) — a scan's pages as images; spheres under the role.
+  wn_contact_spheres_identity_t: { fr: 'Fiche contact : plusieurs sphères', en: 'Contact card: several spheres' },
+  wn_contact_spheres_identity_d: {
+    fr: 'Fiche contact : les sphères se choisissent sous le rôle, dans Identité — une fiche peut en avoir plusieurs (une galerie qui est aussi un atelier d’artiste).',
+    en: 'Contact card: spheres are picked under the role, on Identity — a card can have several (a gallery that is also an artist’s workshop).',
+  },
   wn_scan_pages_images_t: { fr: 'Scans : les pages en images', en: 'Scans: pages as images' },
   wn_scan_pages_images_d: {
     fr: 'Un scan garde ses pages en images (plus léger) ; « Ouvrir » les montre, « PDF » le fait sur demande.',
