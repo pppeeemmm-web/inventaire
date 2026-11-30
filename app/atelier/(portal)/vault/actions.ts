@@ -160,6 +160,37 @@ async function guardTeam() {
   return { error: null, supabase, user }
 }
 
+
+// ── Book papers (Bibliothèque) ────────────────────────────────────────────
+// A book is a Vault paper with `reading_status`; its one door is `save_reading` (app/atelier/(portal)/library). The Vault
+// never edits, moves or deletes one (principle 2: one door per record) and the « Bibliothèque » folder stays put.
+const BOOK_REFUSAL = 'Un livre se modifie depuis la Bibliothèque.'
+const BOOK_FOLDER = 'Bibliothèque'
+
+type Sb = NonNullable<Awaited<ReturnType<typeof guardTeam>>['supabase']>
+
+/** True when any of these papers is a book (reading_status set). */
+async function anyBook(supabase: Sb, ids: string[]): Promise<boolean> {
+  if (!ids.length) return false
+  const { data } = await fromDocument(supabase).select('id').in('id', ids.map(documentId)).not('reading_status', 'is', null).limit(1)
+  return (data?.length ?? 0) > 0
+}
+
+/** True when this folder (or one inside it) is the Bibliothèque folder or holds a book. */
+async function folderHoldsBook(supabase: Sb, path: string): Promise<boolean> {
+  const p = path.trim()
+  if (p === BOOK_FOLDER || p.startsWith(`${BOOK_FOLDER}/`)) return true
+  const { data } = await fromDocument(supabase)
+    .select('id')
+    .or(`folder.eq.${p},folder.ilike.${p}/%`)
+    .not('reading_status', 'is', null)
+    .limit(1)
+  return (data?.length ?? 0) > 0
+}
+
+/** Moving papers into the Bibliothèque folder is refused too (only the book door files a book there). */
+const intoBookFolder = (target: string | null) => !!target && (target === BOOK_FOLDER || target.startsWith(`${BOOK_FOLDER}/`))
+
 /**
  * R2 key for a vault file: `{date}_{type}_{desc}_{uploader}_{serial}_{original}` — one scheme
  * for the Server Action upload and the direct upload, so the Vault reads them the same way.
@@ -252,6 +283,7 @@ export async function uploadDocument(formData: FormData): Promise<UploadResult> 
 export async function updateDocument(id: string, formData: FormData): Promise<UploadResult> {
   const { error: authErr, supabase, user } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  if (await anyBook(supabase, [id])) return { error: BOOK_REFUSAL }
 
   const name        = (formData.get('name') as string | null)?.trim()      || null
   const kind        = (formData.get('kind') as string | null)?.trim()      || null
@@ -305,6 +337,8 @@ export async function updateDocument(id: string, formData: FormData): Promise<Up
 export async function deleteDocument(id: string, storagePath: string | null): Promise<VaultResult> {
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  // A book is deleted from its book page only: the Vault says so instead of a raw foreign-key error.
+  if (await anyBook(supabase, [id])) return { error: BOOK_REFUSAL }
 
   // The row first, its files after (flow review 2026-11-30): a row the database keeps — a Journal entry still points at
   // it (`journal_entry.document_id`, ON DELETE RESTRICT), or the rules refuse — keeps its files too. A page-scan
@@ -332,6 +366,7 @@ export async function deleteDocument(id: string, storagePath: string | null): Pr
 export async function renameFolder(oldPath: string, newPath: string): Promise<VaultResult> {
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  if ((await folderHoldsBook(supabase, oldPath)) || intoBookFolder(newPath)) return { error: BOOK_REFUSAL }
 
   // 1. Fetch all docs in the old path (and its subfolders)
   const { data: docs, error: fetchErr } = await fromDocument(supabase)
@@ -399,6 +434,7 @@ export async function moveDocuments(docIds: string[], targetFolder: string | nul
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
 
   if (!docIds.length) return { ok: true }
+  if (intoBookFolder(targetFolder) || (await anyBook(supabase, docIds))) return { error: BOOK_REFUSAL }
 
   const { error } = await fromDocument(supabase)
     .update({ folder: targetFolder })
@@ -439,6 +475,7 @@ export async function deleteFolder(folderPath: string): Promise<VaultResult & { 
 
   const trimmed = folderPath.trim()
   if (!trimmed) return { error: 'Chemin invalide' }
+  if (await folderHoldsBook(supabase, trimmed)) return { error: BOOK_REFUSAL }
 
   const { data: docs, error: fetchErr } = await fromDocument(supabase)
     .select('id, storage_path, name')
@@ -467,7 +504,7 @@ export async function reconcileVaultFolders(): Promise<VaultResult & { updated?:
   }
 
   const { data: docs, error: fetchErr } = await fromDocument(supabase)
-    .select('id, kind, folder, notes, storage_path, name')
+    .select('id, kind, folder, notes, storage_path, name, reading_status')
 
   if (fetchErr) return { error: fetchErr.message }
   if (!docs?.length) return { ok: true, updated: 0 }
@@ -489,6 +526,7 @@ export async function reconcileVaultFolders(): Promise<VaultResult & { updated?:
 export async function renameDocument(id: string, newName: string): Promise<VaultResult> {
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  if (await anyBook(supabase, [id])) return { error: BOOK_REFUSAL }
 
   const { error } = await fromDocument(supabase)
     .update({ name: newName })

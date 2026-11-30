@@ -6,6 +6,7 @@
 // « Dans le Journal » keeps its own read (`journal-mentions.ts`).
 
 import { createClient } from '@/lib/supabase/server'
+import { boughtBookIds } from '@/lib/contacts/bought-books'
 
 export type PersonWorkRel = 'owns' | 'holds' | 'bought'
 const REL_COLUMN: Record<PersonWorkRel, 'ContactID' | 'LocalisationID' | 'AcheteurID'> = {
@@ -28,7 +29,9 @@ export type PersonOrder = {
   currency: string
 }
 /** `date`: the paper's own date (with its precision and « c. ») else the day it was filed (a day, firm). */
-export type PersonPaper = { id: string; name: string; kind: string | null; date: string | null; precision: string | null; circa: boolean }
+export type PersonPaper = { id: string; name: string; kind: string | null; date: string | null; precision: string | null; circa: boolean
+  /** A Bibliothèque book (reading_status set): shown « 📖 title », opens its book page. */
+  book: boolean }
 
 type Page<T> = { ok: true; count: number; items: T[] } | { error: string }
 
@@ -142,10 +145,14 @@ export async function readPersonPapers(contactId: number, offset = 0): Promise<P
   const supabase = await teamClient()
   if (!supabase) return { error: 'auth' }
   const from = validOffset(offset)
-  const { data, error, count } = await supabase
+  // A book bought from this person is covered by its purchase row (the timeline): left out here too.
+  const covered = await boughtBookIds(supabase as never, contactId)
+  let papers = supabase
     .from('document')
-    .select('id, name, kind, doc_date, doc_date_precision, doc_date_circa, created_at', { count: 'exact' })
+    .select('id, name, kind, doc_date, doc_date_precision, doc_date_circa, created_at, reading_status', { count: 'exact' })
     .eq('contact_id', contactId)
+  if (covered.length) papers = papers.not('id', 'in', `(${covered.join(',')})`)
+  const { data, error, count } = await papers
     .order('created_at', { ascending: false })
     .range(from, from + PERSON_LIST_PAGE - 1)
   if (error) return { error: error.message }
@@ -159,6 +166,7 @@ export async function readPersonPapers(contactId: number, offset = 0): Promise<P
       date: d.doc_date ?? String(d.created_at).slice(0, 10),
       precision: d.doc_date ? d.doc_date_precision ?? 'day' : 'day',
       circa: !!d.doc_date && !!d.doc_date_circa,
+      book: !!d.reading_status,
     })),
   }
 }

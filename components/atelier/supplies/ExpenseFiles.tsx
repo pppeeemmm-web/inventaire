@@ -65,7 +65,12 @@ export function ExpenseFiles({ expenseId, label, date }: { expenseId: number; la
           <a href={`/atelier/stock?view=orders&order=${orders[0].id}`} style={{ color: 'var(--ac)' }}>{t('so_open_order')}</a>
         </div>
       ) : null}
-      {files.map((f) => (
+      {files.map((f) => f.reading_status ? (
+        <a key={f.id} href={`/atelier/library?book=${f.id}`} data-testid="expense-book"
+          style={{ display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', minHeight: 36, padding: '6px 8px', marginBottom: 4, border: '1px solid var(--bd)', borderRadius: 3, color: 'var(--tx)', fontSize: 12, textDecoration: 'none' }}>
+          {t('bk_paper_fmt').replace('{title}', f.name)}
+        </a>
+      ) : (
         <button key={f.id} type="button" onClick={() => void open(f.storage_path)}
           style={{ display: 'block', width: '100%', textAlign: 'left', minHeight: 36, padding: '6px 8px', marginBottom: 4, border: '1px solid var(--bd)', borderRadius: 3, background: 'none', color: 'var(--tx)', cursor: 'pointer', fontSize: 12 }}>
           {f.name}

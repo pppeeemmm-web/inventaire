@@ -198,6 +198,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
       key: 'ideas', icon: '💡', label: 'today_nav_ideas', href: '/atelier/concepts',
       sub: (d) => ({ text: d ? (d.ripe ? `${d.ideas} · ${t('pn_sub_ripe').replace('{n}', String(d.ripe))}` : String(d.ideas)) : '', n: n(d?.ideas) }),
     },
+    // Bibliothèque next to Idées (docs/design/2026-11-30/ReadingList.md §5.4): other people's books by status.
+    { key: 'library', icon: '📖', label: 'bk_tab', href: '/atelier/library', sub: () => ({ text: '', n: null }) },
     ...(isAdmin
       ? [{ key: 'fil', icon: '🧵', label: 'pn_tile_fil' as DictKey, href: '/hub/fil', sub: (_d: PhoneMenuData | null, f: number | null) => ({ text: f == null ? '' : t('pn_sub_to_sort').replace('{n}', String(f)), n: f }) }]
       : []),

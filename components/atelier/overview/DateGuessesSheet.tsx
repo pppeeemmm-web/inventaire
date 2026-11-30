@@ -33,7 +33,8 @@ function hrefOf(r: DateGuess): string {
     case 'stock':
       return '/atelier/stock?view=equipment'
     case 'paper':
-      return '/atelier/vault'
+      // A book's read date is changed on its book page (the Vault edits no book).
+      return r.field === 'read_on' ? `/atelier/library?book=${r.recordId}` : '/atelier/vault'
   }
 }
 

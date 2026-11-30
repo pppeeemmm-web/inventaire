@@ -11,6 +11,7 @@ import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import { createClient } from '@/lib/supabase/server'
+import { nonBusinessOnlyContactIds } from '@/lib/contacts/non-business-read'
 import { thumbUrl, yearOf } from '@/lib/data'
 import { logError } from '@/lib/error-reporter/server'
 import { recordStorageObject } from '@/lib/storage-object-ledger'
@@ -138,7 +139,10 @@ export async function searchKitContacts(q: string): Promise<KitContactHit[]> {
   // « Privé » contacts are not searchable by the team (Pem 2026-11-19); an admin finds them.
   const { data: isAdmin } = await g.supabase.rpc('is_admin')
   if (!isAdmin) query = query.not('is_private', 'is', true)
-  const { data } = await query.limit(12)
+  const { data: found } = await query.limit(30)
+  // « Auteur »-only cards are not kit recipients (lib/contacts/non-business-spheres.ts).
+  const authorsOnly = await nonBusinessOnlyContactIds(g.supabase)
+  const data = (found ?? []).filter((c) => !authorsOnly.has(c.ContactID)).slice(0, 12)
   // Picker: `DUPONT Marie` (institution in the hint), sorted by family name.
   return [...(data ?? [])]
     .sort(compareContactsByName())

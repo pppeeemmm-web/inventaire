@@ -7,6 +7,7 @@ import 'server-only'
 
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { readingDays } from '@/lib/journal/readings'
 import { listWorkSessionJournal } from '@/app/atelier/session/actions'
 import type { JournalDayExtras } from '@/app/atelier/(portal)/journal/entry-actions'
 import { JOURNAL_DAY_RE, readJournalDays } from '@/lib/journal/day-read'
@@ -112,7 +113,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
   const today = todayCalendarDayInParis()
   const upper = before ?? shiftDay(today, 1)
 
-  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays, doneDays] = await Promise.all([
+  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays, doneDays, bookDays] = await Promise.all([
     scale(supabase, upper, n, 'day'),
     sessionWorksByDay(),
     // An admin also sees hidden entries (dimmed, to unhide them): their days are paged too (`journal_scale` counts visible cards only).
@@ -129,6 +130,8 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     researchDays(supabase, upper, n),
     // Days whose only trace is an « À faire » reminder ticked (« ✓ Fait »): ticking writes no Journal line.
     todoDoneDays(supabase, upper, n),
+    // Days on which a book was read (« Lu · title », Bibliothèque): a read, like other changes.
+    readingDays(supabase, upper, n),
   ])
   const byDay = new Map<string, JournalScaleRow>()
   if (rows) for (const r of rows) byDay.set(r.bucket, r)
@@ -138,7 +141,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     r.sessionWorks = works.filter((w) => w.id != null).length || works.length
     byDay.set(day, r)
   }
-  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays, ...scanDays, ...noteDays, ...doneDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
+  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays, ...scanDays, ...noteDays, ...doneDays, ...bookDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
   if (!before && !byDay.has(today)) byDay.set(today, zero(today))
   let days = [...byDay.keys()].sort((a, b) => b.localeCompare(a)).slice(0, n)
   // The count read failed: fall back to the 30 days before `upper`. No loop: when they hold nothing
@@ -148,7 +151,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     const extras = await readJournalDays(supabase, { userId: user.id, isAdmin }, from, shiftDay(upper, -1), { folds: true })
     if ('error' in extras) return extras
     const found = [...extras]
-      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || sessions.has(day))
+      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.readings?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || sessions.has(day))
       .map(([day]) => day)
       .sort((a, b) => b.localeCompare(a))
       .slice(0, n)
@@ -179,7 +182,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     .filter((d) => {
       if (d.day === today) return true
       const x = d.extras
-      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
+      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.readings?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
     })
   return { isAdmin, today, days: shown, next: days.length < n ? null : from }
 }

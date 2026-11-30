@@ -224,7 +224,7 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
   const picked = parsePickedLinks(formData.get('links'))
   const linkError = picked.length
     ? entryId != null
-      ? await insertPickedLinks(supabase, entryId, user.id, picked, 'notes.createVoiceNote')
+      ? await insertPickedLinks(supabase, entryId, user.id, picked, 'notes.createVoiceNote', { documents: true })
       : 'no_entry'
     : undefined
 
@@ -256,7 +256,7 @@ async function linkVoiceNoteEntry(
     .maybeSingle()
   if (error) return error.message
   if (!root) return 'no_entry'
-  return insertPickedLinks(supabase, Number(root.id), userId, picked, 'notes.updateVoiceNoteDetails')
+  return insertPickedLinks(supabase, Number(root.id), userId, picked, 'notes.updateVoiceNoteDetails', { documents: true })
 }
 
 async function correctVoiceNoteEntry(

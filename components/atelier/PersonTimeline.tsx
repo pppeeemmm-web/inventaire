@@ -25,6 +25,7 @@ const KIND_COLOUR: Record<TimelineKind, string> = {
   event: 'var(--magenta)',
   kit: 'var(--yellow)',
   paper: 'var(--dust)',
+  purchase: 'var(--yellow)',
   enquiry: 'var(--cyan)',
   custody: 'var(--sage)',
   life: 'var(--mt)',
@@ -117,7 +118,11 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
           side: it.status === 'revoked' ? t('pp_tl_kit_revoked') : it.status === 'opened' ? t('pp_tl_kit_opened_fmt').replace('{n}', it.detail ?? '0') : t('pp_tl_kit_unopened'),
         }
       case 'paper':
-        return { main: it.title, side: it.detail ?? '' }
+        return it.status === 'book'
+          ? { main: t('bk_paper_fmt').replace('{title}', it.title), side: it.detail ? t(`bk_kind_${it.detail}` as DictKey) : '' }
+          : { main: it.title, side: it.detail ?? '' }
+      case 'purchase':
+        return { main: it.status === 'book' ? `${it.title ? `${it.title} · ` : ''}${t('bk_paper_fmt').replace('{title}', it.detail ?? '')}` : it.title, side: '' }
       case 'custody': {
         const [role, dir] = it.title.split('_')
         const work = it.detail ?? ''

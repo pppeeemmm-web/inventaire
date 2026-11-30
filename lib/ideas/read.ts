@@ -147,7 +147,7 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
   const [linksRes, historyRes, docsRes, branchRes] = await Promise.all([
     supabase.from('journal_entry_link').select('entry_id').eq('concept_id', id).not('validated_at', 'is', null).is('rejected_at', null).limit(1000),
     supabase.from('concept_change').select('id, what, from_value, to_value, changed_at, changed_by').eq('concept_id', id).order('changed_at', { ascending: false }).limit(200),
-    supabase.from('document').select('id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at').eq('concept_id', id).order('created_at', { ascending: false }).limit(200),
+    supabase.from('document').select('id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at, reading_status').eq('concept_id', id).order('created_at', { ascending: false }).limit(200),
     supabase.from('concept').select('id').eq('parent_id', id).limit(500),
   ])
 

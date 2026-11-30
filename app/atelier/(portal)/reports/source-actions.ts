@@ -4,6 +4,7 @@
 // Kaizen and Ventes reuse their own loaders (`listKaizen`, `fetchOrders`).
 
 import { createClient } from '@/lib/supabase/server'
+import { nonBusinessOnlyContactIds } from '@/lib/contacts/non-business-read'
 
 export type ReportContactRow = {
   ContactID: number
@@ -31,8 +32,10 @@ export async function listReportContacts(): Promise<{ rows: ReportContactRow[] }
   // `select('*')`: the typed select parser rejects the accented column names.
   const { data, error } = await supabase.from('Contact').select('*').order('ContactID').limit(5000)
   if (error) return { error: error.message }
+  // « Auteur »-only cards are not business contacts (lib/contacts/non-business-spheres.ts).
+  const authorsOnly = await nonBusinessOnlyContactIds(supabase)
   return {
-    rows: ((data ?? []) as ReportContactRow[]).map((c) => ({
+    rows: ((data ?? []) as ReportContactRow[]).filter((c) => !authorsOnly.has(c.ContactID)).map((c) => ({
       ContactID: c.ContactID,
       Nom: c.Nom,
       Prénom: c.Prénom,

@@ -28,6 +28,8 @@ export interface SupplyOrderFile {
   id: string
   name: string
   storage_path: string | null
+  /** A Bibliothèque book carrying this expense (its purchase): shown « 📖 title », opens the book page, no file. */
+  reading_status?: string | null
 }
 
 export interface SupplyOrderExpense {

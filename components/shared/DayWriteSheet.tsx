@@ -32,7 +32,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
   const [body, setBody] = useState(initialText ? `${initialText.trim()} ` : '')
   const [pending, startTransition] = useTransition()
   const box = useRef<HTMLTextAreaElement>(null)
-  const picker = useLinkPicker(body, setBody)
+  const picker = useLinkPicker(body, setBody, { books: true })
   // One-time id for this line: a second tap after a lost answer, or a resend from the outbox, never writes it twice.
   const [clientId] = useState(newCaptureId)
   // The Test stamp (TestStamp.md): off by default; on when the capture box armed it.

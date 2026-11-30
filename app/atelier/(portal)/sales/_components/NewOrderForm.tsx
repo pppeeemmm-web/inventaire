@@ -228,7 +228,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
     const term = partyQ.trim().toLowerCase()
     if (!term) return []
     // « Privé » contacts are not found by the team (Pem 2026-11-19); a prefilled party (initial) is still picked above.
-    return pickableContacts(contacts, { isAdmin })
+    return pickableContacts(contacts, { isAdmin, businessOnly: true })
       // A team account never buys: createWorkOrder refuses it for a sale (ord_err_party_team), so it is not offered.
       .filter((c) => c.ContactID !== PEM && !(kind === 'sale' && c.is_team_member) && contactSearchText(c).includes(term))
       .sort(compareContactsByName(lang))

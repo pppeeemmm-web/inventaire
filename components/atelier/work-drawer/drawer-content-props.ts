@@ -12,6 +12,8 @@ export type DrawerContactRow = {
   Pays?: string | null
   /** « Privé »: hidden from the team's pickers (pickableContacts); names still shown. */
   is_private?: boolean | null
+  /** Only non-business spheres (an « Auteur »): left out of business pickers (pickableContacts `businessOnly`). */
+  non_business?: boolean | null
 }
 
 export type WorkImageRow = {

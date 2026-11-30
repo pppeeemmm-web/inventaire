@@ -142,7 +142,7 @@ function Composer({ today, onAdded, test, setTest }: { today: string; onAdded: (
   const { t } = useI18n()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const picker = useLinkPicker(text, setText)
+  const picker = useLinkPicker(text, setText, { books: true })
   const send = async () => {
     const body = text.trim()
     if (!body || busy) return

@@ -215,6 +215,8 @@ async function main() {
   // A suggestion (the PC's ✦ or a team member's link, team_inputs.sql) counts once Pem confirmed it.
   const linksBy = group(db.journal_entry_link.filter((l) => !l.rejected_at && (l.proposed_by === 'pem' || l.validated_at)), 'entry_id')
   const conceptName = label(db.concept, 'id', 'titre')
+  // A Bibliothèque book named by a line (a document link): « Livre : title » (bibliotheque.sql).
+  const bookName = new Map((db.document ?? []).filter((d) => d.reading_status).map((d) => [d.id, d.name]))
   // Labels (live ones) and day moves beside each entry (journal_step_b.sql); the tables are also in data/json.
   const labelsBy = group(db.journal_entry_label.filter((l) => !l.removed_at), 'entry_id')
   // Stream colours (stream_mark.sql): the live colour shown — set by hand, or guessed by the PC (said so). A voice line's
@@ -262,7 +264,7 @@ async function main() {
     const photoText = (photosByYear.get(y) ?? []).map((p) => `### ${p.day} — photo\n\n${p.line}\n`).join('\n')
     const text = list.map((e) => {
       const links = (linksBy.get(e.id) ?? [])
-        .map((l) => (l.oeuvre_id ? `#${l.oeuvre_id}` : l.contact_id ? (contactName.get(l.contact_id) ? `@${contactName.get(l.contact_id)}` : null) : l.target_entry_id ? `${l.relation === 'suite' ? 'suite of' : 'cites'} entry ${l.target_entry_id}` : conceptName.get(l.concept_id)))
+        .map((l) => (l.oeuvre_id ? `#${l.oeuvre_id}` : l.contact_id ? (contactName.get(l.contact_id) ? `@${contactName.get(l.contact_id)}` : null) : l.target_entry_id ? `${l.relation === 'suite' ? 'suite of' : 'cites'} entry ${l.target_entry_id}` : l.document_id ? (bookName.get(l.document_id) ? `Livre : ${bookName.get(l.document_id)}` : null) : conceptName.get(l.concept_id)))
         .filter(Boolean)
       const labels = (labelsBy.get(e.id) ?? []).map((l) => l.label)
       const moved = (movesBy.get(e.id) ?? []).map((m) => `moved from ${dated(m.from_day, m.from_precision, m.from_circa)} on ${String(m.changed_at).slice(0, 10)}`)

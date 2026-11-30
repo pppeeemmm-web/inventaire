@@ -5,8 +5,10 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { contactListLabel } from '@/lib/contacts/contact-display'
+import { searchBooks } from '@/lib/library/read'
 
-export type LinkTarget = { kind: 'oeuvre' | 'concept' | 'contact'; id: number | string; label: string; thumb?: string | null }
+/** `document`: a Bibliothèque book (id = the paper's uuid, label = its title, `sub` = its author). */
+export type LinkTarget = { kind: 'oeuvre' | 'concept' | 'contact' | 'document'; id: number | string; label: string; thumb?: string | null; sub?: string | null }
 
 const MAX_RESULTS = 8
 const byLabel = (a: LinkTarget, b: LinkTarget) => a.label.localeCompare(b.label, 'fr', { sensitivity: 'base' })
@@ -16,7 +18,8 @@ function clean(q: string): string {
   return q.replace(/[%_,()\\*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
 }
 
-export async function searchLinkTargets(kind: 'hash' | 'at', q: string): Promise<LinkTarget[]> {
+/** `books`: a third `#` group « Livres » (title or author) — only where the field saves a Journal link (useLinkPicker `books`). */
+export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { books?: boolean } = {}): Promise<LinkTarget[]> {
   const term = clean(String(q ?? ''))
   if (kind !== 'hash' && kind !== 'at') return []
   const digits = kind === 'hash' && /^\d{1,9}$/.test(term)
@@ -67,5 +70,11 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string): Promise
     const found: LinkTarget[] = (ideas.data ?? []).map((c) => ({ kind: 'concept' as const, id: c.id, label: c.titre }))
     out.push(...found.sort(byLabel))
   }
-  return out.slice(0, MAX_RESULTS)
+  // Books by title or author, three at most so works and ideas keep their room.
+  const withBooks = opts.books === true && !digits
+  if (withBooks) {
+    const books = await searchBooks(term)
+    out.push(...books.slice(0, 3).map((b) => ({ kind: 'document' as const, id: b.id, label: b.title, sub: b.author })))
+  }
+  return out.slice(0, MAX_RESULTS + (withBooks ? 3 : 0))
 }

@@ -16,7 +16,7 @@
 // queues one lookup for the studio PC (lib/journal/picked-links.ts → queue_name_lookup). « + Personne » stays offered.
 // A record that cannot carry a lookup (a moment, a post) passes `{ lookups: false }`.
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { searchLinkTargets, type LinkTarget } from '@/app/atelier/(portal)/journal/link-targets'
 import { saveContact } from '@/app/atelier/(portal)/contacts/save-contact'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
@@ -72,9 +72,11 @@ function hasAtWord(value: string, word: string): boolean {
   return false
 }
 
-export function useLinkPicker(value: string, setValue: (v: string) => void, opts: { lookups?: boolean } = {}) {
+/** `books: true` adds the « Livres » group to `#` — pass it only where the field saves a Journal link (a note, a correction, a day write, a voice note); the Todo, Moment, provenance and idea fields leave it off. */
+export function useLinkPicker(value: string, setValue: (v: string) => void, opts: { lookups?: boolean; books?: boolean } = {}) {
   const { t } = useI18n()
   const lookups = opts.lookups !== false
+  const books = opts.books === true
   const [allLinks, setLinks] = useState<PickerLink[]>([])
   const [token, setToken] = useState<Token | null>(null)
   const [results, setResults] = useState<LinkTarget[]>([])
@@ -105,7 +107,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
     const mine = ++seq.current
     const kind = token.trigger === '#' ? 'hash' : 'at'
     const id = window.setTimeout(() => {
-      void searchLinkTargets(kind, token.word).then((r) => {
+      void searchLinkTargets(kind, token.word, { books }).then((r) => {
         if (mine !== seq.current) return
         lastAnswer.current = { word: token.word, count: r.length }
         setResults(r)
@@ -113,7 +115,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
       })
     }, 200)
     return () => window.clearTimeout(id)
-  }, [token])
+  }, [token, books])
 
   /** An `@word` the writer moved away from without choosing: kept as a lookup when the search found nothing at all. */
   const leftWord = useCallback(
@@ -246,7 +248,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
     return false
   }
 
-  const kindLabel = (k: LinkTarget['kind']) => t(k === 'oeuvre' ? 'lp_kind_oeuvre' : k === 'concept' ? 'lp_kind_concept' : 'lp_kind_contact')
+  const kindLabel = (k: LinkTarget['kind']) => t(k === 'oeuvre' ? 'lp_kind_oeuvre' : k === 'concept' ? 'lp_kind_concept' : k === 'document' ? 'lp_kind_document' : 'lp_kind_contact')
 
   const popover: ReactNode =
     token && rowCount > 0 ? (
@@ -257,20 +259,29 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
         style={{ width: '100%', boxSizing: 'border-box', maxHeight: 8 * 44, overflowY: 'auto', border: '1px solid var(--bd2, var(--bd))', background: 'var(--bg0)' }}
       >
         {results.map((r, i) => (
-          <button
-            key={`${r.kind}-${r.id}`}
-            type="button"
-            role="option"
-            aria-selected={i === active}
-            data-testid="link-picker-row"
-            // Keep the caret in the field: a tap must not blur it before the choice lands.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => pickRow(i)}
-            style={rowStyle(i === active)}
-          >
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label}</span>
-            <span style={{ flex: 'none', fontSize: 12, color: 'var(--tx3)' }}>{r.kind === 'oeuvre' ? `#${r.id} · ` : ''}{kindLabel(r.kind)}</span>
-          </button>
+          <Fragment key={`${r.kind}-${r.id}`}>
+            {r.kind === 'document' && results[i - 1]?.kind !== 'document' ? (
+              <div data-testid="link-picker-group-books" style={{ padding: '4px 10px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--tx3)', background: 'var(--bg1)', borderBottom: '1px solid var(--bd)' }}>
+                {t('bk_picker_group')}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              role="option"
+              aria-selected={i === active}
+              data-testid="link-picker-row"
+              // Keep the caret in the field: a tap must not blur it before the choice lands.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pickRow(i)}
+              style={rowStyle(i === active)}
+            >
+              <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {r.label}
+                {r.kind === 'document' && r.sub ? <span style={{ color: 'var(--tx3)' }}>{` · ${r.sub}`}</span> : null}
+              </span>
+              <span style={{ flex: 'none', fontSize: 12, color: 'var(--tx3)' }}>{r.kind === 'oeuvre' ? `#${r.id} · ` : ''}{kindLabel(r.kind)}</span>
+            </button>
+          </Fragment>
         ))}
         {canCreate ? (
           <button

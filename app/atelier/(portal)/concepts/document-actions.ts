@@ -22,12 +22,14 @@ export interface ConceptDocument {
   mime_type:      string | null
   notes:          string | null
   created_at:     string
+  /** Set on a Bibliothèque book: the papers list marks it 📖 and opens the book page. */
+  reading_status?: string | null
 }
 
 type Result<T = object> = { error: string } | ({ ok: true } & T)
 
 const COLUMNS =
-  'id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at'
+  'id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at, reading_status'
 
 async function guardTeam() {
   const supabase = await createClient()

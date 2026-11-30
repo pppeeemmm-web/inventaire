@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useRef, useTransition, useCallback, useMemo } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { VaultPhoneList } from './VaultPhoneList'
@@ -26,6 +27,8 @@ import { isPageScanKey } from '@/lib/vault/scan-pages'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
 import { DatedFormField } from '@/components/shared/DatedInput'
 import { asPrecision, formatAnnee, formatDated } from '@/lib/dated'
+import { isReadingKind } from '@/lib/library/books'
+import type { DictKey } from '@/lib/i18n/dictionary'
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
@@ -62,9 +65,18 @@ export function Vault({ oeuvres, tM }: Props) {
   const [search,   setSearch]   = useState('')
   const [sortKey,  setSortKey]  = useState<string>('date')
   const [sortDir,  setSortDir]  = useState<'asc' | 'desc'>('desc')
-  const [selected, setSelected] = useState<VaultDoc | null>(null)
+  const [selected, setSelectedRaw] = useState<VaultDoc | null>(null)
   // A page-scan (ScanAvif.scope.md) opens its pages; « Télécharger » gives its PDF, made once on request.
   const scanOpener = useScanOpener()
+  // A book is a Vault paper with a reading status: it opens its book page, never the Vault's rail (the Vault edits no book).
+  const router = useRouter()
+  const setSelected = useCallback((d: VaultDoc | null) => {
+    if (d && (d as { reading_status?: string | null }).reading_status) {
+      router.push(`/atelier/library?book=${d.id}`)
+      return
+    }
+    setSelectedRaw(d)
+  }, [router])
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [showUpload, setShowUpload] = useState(false)
   const [showEdit,   setShowEdit]   = useState(false)
@@ -195,9 +207,9 @@ export function Vault({ oeuvres, tM }: Props) {
     const builtIn = new Set(DOC_KINDS.map((k) => k.value))
     const custom = Array.from(new Set(realDocs.map((d) => d.kind).filter((k): k is string => !!k && !builtIn.has(k) && k !== 'system')))
       .sort((a, b) => a.localeCompare(b, 'fr'))
-      .map((k) => ({ value: k, label: k }))
+      .map((k) => ({ value: k, label: kindLabel(k, t) }))
     return [...DOC_KINDS, ...custom]
-  }, [realDocs])
+  }, [realDocs, t])
 
   // Derived folders and documents for the current view
   const { visibleFolders, visibleDocs } = useMemo(() => {
@@ -378,7 +390,7 @@ export function Vault({ oeuvres, tM }: Props) {
           currentPath={currentPath}
           onGoToPath={setCurrentPath}
           kindFilter={kindFilter}
-          kindLabel={kindFilter ? kindLabel(kindFilter) : ''}
+          kindLabel={kindFilter ? kindLabel(kindFilter, t) : ''}
           onClearKind={() => setKindFilter(null)}
           mimeIcon={mimeIcon}
           formatSize={formatSize}
@@ -561,11 +573,16 @@ export function Vault({ oeuvres, tM }: Props) {
                 onClick={() => {
                   if (!confirm(t('vault_confirm_delete_n').replace('{n}', String(selectedIds.length)))) return
                   startDel(async () => {
+                    const gone: string[] = []
                     for (const id of selectedIds) {
                       const d = docs.find(x => x.id === id)
-                      if (d) await deleteDocument(id, d.storage_path)
+                      if (!d) continue
+                      const r = await deleteDocument(id, d.storage_path)
+                      // A refusal (a book: « se modifie depuis la Bibliothèque ») is said, and the paper stays.
+                      if ('error' in r) alert(`${t('error_prefix')} ${stringifyError(r.error)}`)
+                      else gone.push(id)
                     }
-                    setDocs(prev => prev.filter(d => !selectedIds.includes(d.id)))
+                    setDocs(prev => prev.filter(d => !gone.includes(d.id)))
                     setSelectedIds([])
                   })
                 }}
@@ -766,7 +783,7 @@ export function Vault({ oeuvres, tM }: Props) {
                               textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600,
                               border: `1px solid ${kindColor(doc.kind).tx}33`
                             }}>
-                              {kindLabel(doc.kind)}
+                              {kindLabel(doc.kind, t)}
                             </span>
                           )}
                           <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{formatSize(doc.file_size ?? 0)}</span>
@@ -889,7 +906,7 @@ export function Vault({ oeuvres, tM }: Props) {
           {/* Metadata */}
           <div style={{ padding: '16px 20px', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {selected.kind && (
-              <Row label="Type" value={kindLabel(selected.kind)} />
+              <Row label="Type" value={kindLabel(selected.kind, t)} />
             )}
             {selected.oeuvre_ids && selected.oeuvre_ids.length > 0 ? (
               <Row 
@@ -1439,7 +1456,7 @@ function VaultGrid({
                   background: 'var(--bg1)', color: 'var(--tx3)',
                   border: '1px solid var(--bd)', textTransform: 'uppercase', letterSpacing: 0.5
                 }}>
-                  {kindLabel(doc.kind)}
+                  {kindLabel(doc.kind, t)}
                 </div>
               )}
             </div>
@@ -2032,7 +2049,9 @@ function formatSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`
 }
 
-function kindLabel(kind: string) {
+/** A reading kind (livre, magazine…) has FR + EN words (library.messages); the older kinds keep their labels. */
+function kindLabel(kind: string, t?: (key: DictKey) => string) {
+  if (t && isReadingKind(kind)) return t(`bk_kind_${kind}` as DictKey)
   return DOC_KINDS.find((k) => k.value === kind)?.label ?? kind
 }
 

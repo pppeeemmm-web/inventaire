@@ -16,6 +16,7 @@ import { readJournalDays } from '@/lib/journal/day-read'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import type { ChangeAuthor } from '@/lib/journal/authors'
 import type { JournalDayScan } from '@/lib/journal/scans'
+import type { JournalDayReading } from '@/lib/journal/readings'
 import type { JournalDayResearch } from '@/lib/journal/research'
 import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
 import type { NameLookupChip } from '@/lib/inspiration-photo'
@@ -69,6 +70,8 @@ export type JournalDayEntry = {
   concepts: Array<{ id: string; title: string | null }>
   /** People named with `@` (journal_step_b2.sql); a « Privé » contact is left out for the team (RLS). */
   people?: Array<{ id: number; name: string }>
+  /** Bibliothèque books named with `#` (a document link): chip « 📖 title · author », opens the book page. */
+  books?: Array<{ id: string; title: string; author: string | null }>
   /** `@name` written with no matching card, looked up by the studio PC and not yet decided on Bureau IA (ai_job_web.sql).
    *  `ready`: the PC has answered, the proposal waits for Pem on Bureau IA. */
   lookups?: NameLookupChip[]
@@ -182,6 +185,8 @@ export type JournalDayExtras = {
   moments?: JournalDayMoment[]
   /** Document scans made that day (lib/journal/scans.ts); absent on older callers. */
   scans?: JournalDayScan[]
+  /** Books read that day (« Lu · title », lib/journal/readings.ts); absent on older callers. */
+  readings?: JournalDayReading[]
   /** Research notes dated that day (lib/journal/research.ts); absent on older callers. */
   research?: JournalDayResearch[]
   /** Remarks on works / ideas written that day (empty when entries are not read). */
@@ -327,7 +332,7 @@ export async function createJournalEntry(input: {
   /** Concepts (Recherche) picked in the form. */
   conceptIds?: string[]
   /** Targets picked with `#` / `@` (one shared picker, principle 13): each becomes a link row on the entry. */
-  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }>
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name' | 'document'; id: number | string }>
   /** One-time id made by the phone (outbox, lib/mobile/capture-queue.ts): a resend finds the entry already there. */
   clientId?: string
   /** The Test stamp (TestStamp.md): the entry gets the « test » label in the same call. */
@@ -396,7 +401,7 @@ export async function createJournalEntry(input: {
     if (linkErr) await logError('journal entry links failed', linkErr, { source: 'journal.createJournalEntry', metadata: { id: data.id } })
   }
   // Picked targets (`#` / `@`), shared with the voice note's subject: lib/journal/picked-links.ts.
-  const linkError = await insertPickedLinks(supabase, data.id, user.id, input.links, 'journal.createJournalEntry')
+  const linkError = await insertPickedLinks(supabase, data.id, user.id, input.links, 'journal.createJournalEntry', { documents: true })
   const testError = input.test ? await stampEntryAsTest(supabase, data.id, user.id, 'journal.createJournalEntry') : undefined
   revalidatePath('/atelier/journal')
   return { ok: true, id: data.id, ...(linkError ? { linkError } : {}), ...(testError ? { testError } : {}) }
@@ -508,13 +513,13 @@ export async function decideTeamInput(
     const author = (data[0] as { author_id: string | null }).author_id
     const { data: open, error: openErr } = await loose
       .from('journal_entry_link')
-      .select('id, target_entry_id, concept_id, created_at')
+      .select('id, target_entry_id, concept_id, document_id, created_at')
       .eq('entry_id', entryId)
       .eq('proposed_by', 'team')
       .is('validated_at', null)
       .is('rejected_at', null)
     if (openErr) cascadeError = openErr.message
-    type OpenLink = { id: number; target_entry_id: number | null; concept_id: string | null; created_at: string }
+    type OpenLink = { id: number; target_entry_id: number | null; concept_id: string | null; document_id: string | null; created_at: string }
     const links = (open ?? []) as OpenLink[]
     const targetIds = [...new Set(links.map((l) => l.target_entry_id).filter((x): x is number => x != null))]
     const ideaIds = [...new Set(links.map((l) => l.concept_id).filter((x): x is string => !!x))]
@@ -525,8 +530,9 @@ export async function decideTeamInput(
     // A suite / cite follows only to a note in the stream (accepted, or Pem's): never to one waiting, parked or refused.
     const inStream = new Set(((targets.data ?? []) as Array<{ id: number; review: string | null }>).filter((t) => t.review == null).map((t) => t.id))
     const ideaOf = new Map(((ideas.data ?? []) as Array<{ id: string; created_by: string | null; created_at: string }>).map((c) => [c.id, c]))
+    // A book the author linked (« 📖 Livre ») follows too: it is their own link to their own line (Bibliothèque).
     const follow = links
-      .filter((l) => (l.target_entry_id != null && inStream.has(l.target_entry_id)) || (l.concept_id != null && plantedFromLink(l, ideaOf.get(l.concept_id), author)))
+      .filter((l) => l.document_id != null || (l.target_entry_id != null && inStream.has(l.target_entry_id)) || (l.concept_id != null && plantedFromLink(l, ideaOf.get(l.concept_id), author)))
       .map((l) => l.id)
     if (follow.length) {
       const { data: done, error: linkErr } = await loose.from('journal_entry_link').update({ validated_at: now }).in('id', follow).is('validated_at', null).select('id')
@@ -683,7 +689,7 @@ export async function correctJournalEntry(
     )
     if (linkErr) await logError('journal correction links failed', linkErr, { source: 'journal.correctJournalEntry', metadata: { id: root.id } })
   }
-  const linkError = await insertPickedLinks(supabase, root.id, user.id, links, 'journal.correctJournalEntry')
+  const linkError = await insertPickedLinks(supabase, root.id, user.id, links, 'journal.correctJournalEntry', { documents: true })
   revalidatePath('/atelier/journal')
   return linkError ? { ok: true, id: data.id, linkError } : { ok: true, id: data.id }
 }

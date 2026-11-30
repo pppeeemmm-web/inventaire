@@ -15,7 +15,7 @@ import { FitList } from '@/components/atelier/overview/FitList'
 const TAB_LABEL_KEY: Record<string, DictKey> = {
   overview: 'overview', inventory: 'inventory', reports: 'tab_reports', constellation: 'constellation',
   chronologie: 'chrono_tab', production: 'production', logistics: 'logistics', sales: 'nav_tab_orders',
-  exhibitions: 'exhibitions', vault: 'vault', contacts: 'contacts', pipeline: 'pipeline', map: 'map',
+  exhibitions: 'exhibitions', vault: 'vault', library: 'bk_tab', contacts: 'contacts', pipeline: 'pipeline', map: 'map',
   fiscal: 'fiscal', concepts: 'concepts', themes: 'themes', slideshows: 'ss_tab', site: 'portfolio_subtab_website',
   portfolio: 'portfolio_subtab_portfolio', analytics: 'portfolio_subtab_analytics', broadcast: 'tab_broadcast',
   stock: 'tab_stock', notes: 'tab_notes', journal: 'tab_journal', 'kaizen-ops': 'kaizen_group_ops',

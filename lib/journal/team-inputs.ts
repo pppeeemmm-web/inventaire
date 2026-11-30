@@ -33,7 +33,8 @@ export type WaitingColour = {
 
 export type WaitingLink = {
   linkId: number
-  kind: 'oeuvre' | 'concept' | 'contact'
+  /** `document`: a Bibliothèque book (« 📖 title »); the link is decided like the others (decideJournalLink). */
+  kind: 'oeuvre' | 'concept' | 'contact' | 'document'
   targetId: string
   title: string | null
   /** An idea the author planted from this moment: confirmed with « Accepter » (decideTeamInput), not on its own. */
@@ -144,11 +145,11 @@ export async function readWaitingInputs(): Promise<WaitingList | { error: string
       ? loose.from('journal_entry').select('id, corrects_id, body, created_at, hidden_at').in('corrects_id', ids)
       : Promise.resolve({ data: [] }),
     ids.length
-      ? loose.from('journal_entry_link').select('id, entry_id, oeuvre_id, concept_id, contact_id, created_at').in('entry_id', ids).eq('proposed_by', 'team').is('target_entry_id', null).is('validated_at', null).is('rejected_at', null)
+      ? loose.from('journal_entry_link').select('id, entry_id, oeuvre_id, concept_id, contact_id, document_id, created_at').in('entry_id', ids).eq('proposed_by', 'team').is('target_entry_id', null).is('validated_at', null).is('rejected_at', null)
       : Promise.resolve({ data: [] }),
     loose
       .from('journal_entry_link')
-      .select('id, entry_id, oeuvre_id, concept_id, contact_id, journal_entry!journal_entry_link_entry_id_fkey!inner(event_on, body, author_id, review, hidden_at)')
+      .select('id, entry_id, oeuvre_id, concept_id, contact_id, document_id, journal_entry!journal_entry_link_entry_id_fkey!inner(event_on, body, author_id, review, hidden_at)')
       .eq('proposed_by', 'team')
       // A suite / cite (entry → entry) is not a link to a work, an idea or a person.
       .is('target_entry_id', null)
@@ -159,7 +160,7 @@ export async function readWaitingInputs(): Promise<WaitingList | { error: string
       .order('created_at', { ascending: true })
       .limit(100),
   ])
-  type LinkRow = { id: number; entry_id: number; oeuvre_id: number | null; concept_id: string | null; contact_id: number | null; created_at?: string }
+  type LinkRow = { id: number; entry_id: number; oeuvre_id: number | null; concept_id: string | null; contact_id: number | null; document_id?: string | null; created_at?: string }
   type OpenLinkRow = LinkRow & { journal_entry: { event_on: string; body: string; author_id: string | null } }
   const links = (linkRes.data ?? []) as LinkRow[]
   const openLinks = (openLinkRes.data ?? []) as OpenLinkRow[]
@@ -170,7 +171,8 @@ export async function readWaitingInputs(): Promise<WaitingList | { error: string
   const contactIds = [...new Set(allLinks.map((l) => l.contact_id).filter((x): x is number => x != null))]
   const photoIds = rows.map((r) => r.photo_id).filter((x): x is string => !!x)
   const voiceIds = rows.map((r) => r.voice_note_id).filter((x): x is string => !!x)
-  const docIds = rows.map((r) => r.document_id).filter((x): x is string => !!x)
+  // A scan's own paper, and the books the suggested links name.
+  const docIds = [...new Set([...rows.map((r) => r.document_id), ...allLinks.map((l) => l.document_id)].filter((x): x is string => !!x))]
   const authorIds = [...new Set([...rows.map((r) => r.author_id), ...openLinks.map((l) => l.journal_entry.author_id)].filter((x): x is string => !!x))]
 
   const [works, concepts, contacts, photos, voices, docs, authors] = await Promise.all([
@@ -201,7 +203,9 @@ export async function readWaitingInputs(): Promise<WaitingList | { error: string
       ? { linkId: l.id, kind: 'oeuvre', targetId: String(l.oeuvre_id), title: workTitle.get(l.oeuvre_id) ?? null }
       : l.contact_id != null
         ? { linkId: l.id, kind: 'contact', targetId: String(l.contact_id), title: contactName.get(l.contact_id) ?? null }
-        : { linkId: l.id, kind: 'concept', targetId: String(l.concept_id), title: conceptTitle.get(String(l.concept_id)) ?? null }
+        : l.document_id
+          ? { linkId: l.id, kind: 'document', targetId: l.document_id, title: docOf.get(l.document_id)?.name ?? null }
+          : { linkId: l.id, kind: 'concept', targetId: String(l.concept_id), title: conceptTitle.get(String(l.concept_id)) ?? null }
 
   const fixed = latestCorrections((fixRes.data ?? []) as Array<{ corrects_id: number | null; body: string; created_at: string; hidden_at: string | null }>)
   const items: WaitingInput[] = rows.map((r) => {

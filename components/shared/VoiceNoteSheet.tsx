@@ -236,9 +236,9 @@ export function VoiceNoteSheet({
   const [details, setDetails] = useState<Details>(() => emptyDetails(defaultWork))
   const [baseline, setBaseline] = useState<Details>(() => emptyDetails(defaultWork))
   // `#` a work or an idea, `@` a person in the subject (principle 13, Pem 2026-11-29: « a little preview will show it »).
-  const subjectPicker = useLinkPicker(details.subject, (v) => setDetails((d) => ({ ...d, subject: v })))
+  const subjectPicker = useLinkPicker(details.subject, (v) => setDetails((d) => ({ ...d, subject: v })), { books: true })
   // The words box too (typed corrections of what was heard): its picks go to the same Journal entry.
-  const textPicker = useLinkPicker(details.transcript, (v) => setDetails((d) => ({ ...d, transcript: v })))
+  const textPicker = useLinkPicker(details.transcript, (v) => setDetails((d) => ({ ...d, transcript: v })), { books: true })
   const pickedRef = useRef([...subjectPicker.links, ...textPicker.links])
   pickedRef.current = [...subjectPicker.links, ...textPicker.links]
   const clearPickedRef = useRef(() => {})

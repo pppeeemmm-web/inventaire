@@ -119,7 +119,7 @@ export async function listProvenancePapers(oeuvreId: number, contactIds: number[
   const db = supabase as unknown as Loose
   const people = contactIds.filter((n) => Number.isInteger(n) && n > 0).slice(0, 4)
   const or = [`oeuvre_id.eq.${oeuvreId}`, `oeuvre_ids.cs.{${oeuvreId}}`, ...people.map((c) => `contact_id.eq.${c}`)].join(',')
-  const res = await db.from('document').select('id, name, doc_date').or(or).order('doc_date', { ascending: false, nullsFirst: false }).limit(50)
+  const res = await db.from('document').select('id, name, doc_date').or(or).is('reading_status', null).order('doc_date', { ascending: false, nullsFirst: false }).limit(50)
   if (res.error) return { error: res.error.message }
   return { ok: true, papers: ((res.data ?? []) as { id: string; name: string; doc_date: string | null }[]).map((d) => ({ id: d.id, name: d.name, date: d.doc_date })) }
 }

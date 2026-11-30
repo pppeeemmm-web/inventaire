@@ -491,10 +491,10 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
         pageKey={`${id}-papers`}
         empty={t('pp_papers_none')}
         row={(p) => (
-          <Link key={p.id} href="/atelier/vault" style={ROW}>
+          <Link key={p.id} href={p.book ? `/atelier/library?book=${p.id}` : '/atelier/vault'} style={ROW}>
             <span className="t-mono-sm" style={{ color: 'var(--tx3)', minWidth: 78, flexShrink: 0 }}>{p.date ? formatDated(p.date, p.precision, p.circa, locale, { monthStyle: 'short' }) : ''}</span>
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-            {p.kind ? <span style={{ color: 'var(--tx3)', flexShrink: 0 }}>{p.kind}</span> : null}
+            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.book ? t('bk_paper_fmt').replace('{title}', p.name) : p.name}</span>
+            {p.kind ? <span style={{ color: 'var(--tx3)', flexShrink: 0 }}>{p.book ? t(`bk_kind_${p.kind}` as DictKey) : p.kind}</span> : null}
           </Link>
         )}
       />

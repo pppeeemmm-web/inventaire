@@ -10,6 +10,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { TIMELINE_KINDS, type TimelineKind } from '@/lib/contacts/person-timeline-kinds'
 import { contactListLabel } from '@/lib/contacts/contact-display'
+import { boughtBookIds } from '@/lib/contacts/bought-books'
 
 
 export type TimelineItem = {
@@ -29,8 +30,8 @@ export type TimelineItem = {
   notedAt?: string
 }
 
-type Source = 'moment' | 'order' | 'payment' | 'shipment' | 'event' | 'process' | 'kit' | 'paper' | 'enquiry' | 'custody' | 'life'
-const SOURCES: Source[] = ['moment', 'order','payment', 'shipment', 'custody', 'event', 'process', 'kit', 'paper', 'enquiry', 'life']
+type Source = 'moment' | 'order' | 'payment' | 'shipment' | 'event' | 'process' | 'kit' | 'paper' | 'expense' | 'enquiry' | 'custody' | 'life'
+const SOURCES: Source[] = ['moment', 'order','payment', 'shipment', 'custody', 'event', 'process', 'kit', 'paper', 'expense', 'enquiry', 'life']
 const KIND_OF: Record<Source, TimelineKind> = {
   moment: 'moment',
   order: 'order',
@@ -40,6 +41,7 @@ const KIND_OF: Record<Source, TimelineKind> = {
   process: 'event',
   kit: 'kit',
   paper: 'paper',
+  expense: 'purchase',
   enquiry: 'enquiry',
   custody: 'custody',
   life: 'life',
@@ -214,13 +216,54 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
         },
       }))
     case 'paper':
-      res = await after(db.from('document').select('id, name, kind, created_at').eq('contact_id', contactId), 'created_at', 'id', cur).limit(limit)
+      {
+        const covered = await boughtBookIds(db, contactId)
+        let papers = db.from('document').select('id, name, kind, created_at, reading_status').eq('contact_id', contactId)
+        if (covered.length) papers = papers.not('id', 'in', `(${covered.join(',')})`)
+        res = await after(papers, 'created_at', 'id', cur).limit(limit)
+      }
       if (res.error) return { error: res.error.message }
-      return (res.data as { id: string; name: string; kind: string | null; created_at: string }[]).map((d) => ({
+      return (res.data as { id: string; name: string; kind: string | null; created_at: string; reading_status: string | null }[]).map((d) => ({
         source: src,
         key: { at: d.created_at, id: d.id },
-        item: { kind: 'paper', id: d.id, at: d.created_at, title: d.name, detail: d.kind, status: null, amount: null, href: '/atelier/vault' },
+        // A book (« Auteur » card, or a book bought from this person) opens its book page: `status: 'book'` tells the row.
+        item: { kind: 'paper', id: d.id, at: d.created_at, title: d.name, detail: d.kind, status: d.reading_status ? 'book' : null, amount: null, href: d.reading_status ? `/atelier/library?book=${d.id}` : '/atelier/vault' },
       }))
+    case 'expense': {
+      // A purchase = an expense paid to this person (the Fiscal expense is the record; no second one): « Achat · 38 € »,
+      // the book it bought named and linked when a book paper carries the expense.
+      res = await after(db.from('expense').select('id, date, libelle, montant_ttc').eq('contact_id', contactId), 'date', 'id', cur).limit(limit)
+      if (res.error) return { error: res.error.message }
+      const exp = res.data as { id: number; date: string; libelle: string | null; montant_ttc: number | null }[]
+      const books = new Map<number, { id: string; name: string }>()
+      if (exp.length) {
+        const b = await db.from('document').select('id, name, expense_id').in('expense_id', exp.map((e) => e.id)).not('reading_status', 'is', null)
+        if (b.error) return { error: b.error.message }
+        // Two books on one expense: both named, the row opens the first.
+        for (const d of (b.data ?? []) as { id: string; name: string; expense_id: number }[]) {
+          const cur = books.get(d.expense_id)
+          books.set(d.expense_id, cur ? { id: cur.id, name: `${cur.name} · ${d.name}` } : { id: d.id, name: d.name })
+        }
+      }
+      return exp.map((e) => {
+        const book = books.get(e.id)
+        return {
+          source: src,
+          key: { at: day(e.date), id: String(e.id) },
+          item: {
+            kind: 'purchase',
+            id: String(e.id),
+            at: day(e.date),
+            title: e.libelle ?? '',
+            detail: book?.name ?? null,
+            // `book` tells the row to draw « 📖 title » and to open the book page, else the Fiscal tab.
+            status: book ? 'book' : null,
+            amount: e.montant_ttc,
+            href: book ? `/atelier/library?book=${book.id}` : '/atelier/fiscal',
+          },
+        }
+      })
+    }
     case 'custody': {
       const [vid, role] = (cur?.id ?? '').split('|')
       const rpc = (await db.rpc('person_custody', {
@@ -367,7 +410,7 @@ export async function readPersonTimelineCounts(contactId: number): Promise<{ ok:
   const db = team.supabase as unknown as Loose
   const emails = await personEmails(db, contactId)
   const head = { count: 'exact', head: true }
-  const [moment, order, payment, shipment, event, process, kit, paper, enquiry, custody, life] = await Promise.all([
+  const [moment, order, payment, shipment, event, process, kit, paper, expense, enquiry, custody, life] = await Promise.all([
     db.from('moment').select('id, moment_person!inner(contact_id)', head).eq('moment_person.contact_id', contactId).is('replaced_by', null).not('happened_on', 'is', null),
     db.from('work_order').select('id', head).eq('party_id', contactId).not('created_at', 'is', null),
     db.from('payments').select('id, work_order!inner(party_id)', head).eq('work_order.party_id', contactId).not('payment_date', 'is', null),
@@ -375,7 +418,13 @@ export async function readPersonTimelineCounts(contactId: number): Promise<{ ok:
     db.from('suivi_process').select('id, event_contact!inner(contact_id)', head).eq('event_contact.contact_id', contactId).not('date_debut', 'is', null),
     db.from('suivi_process').select('id, event_contact!left(contact_id)', head).eq('contact_id', contactId).eq('event_contact.contact_id', contactId).is('event_contact', null).not('date_debut', 'is', null),
     db.from('private_link').select('token', head).eq('contact_id', contactId).not('created_at', 'is', null),
-    db.from('document').select('id', head).eq('contact_id', contactId).not('created_at', 'is', null),
+    (async () => {
+      const covered = await boughtBookIds(db, contactId)
+      let q = db.from('document').select('id', head).eq('contact_id', contactId).not('created_at', 'is', null)
+      if (covered.length) q = q.not('id', 'in', `(${covered.join(',')})`)
+      return q
+    })(),
+    db.from('expense').select('id', head).eq('contact_id', contactId).not('date', 'is', null),
     emails.length ? db.from('inquiry').select('id', head).or(enquiryFilter(emails)).not('created_at', 'is', null) : Promise.resolve({ count: 0, error: null }),
     db.rpc('person_custody_count', { p_contact: contactId }),
     db.from('Contact').select('born_on, died_on').eq('ContactID', contactId).maybeSingle(),
@@ -385,7 +434,7 @@ export async function readPersonTimelineCounts(contactId: number): Promise<{ ok:
   if (custodyCount === null) return { error: custody.error.message as string }
   if (life.error) return { error: life.error.message as string }
   const lifeCount = (life.data?.born_on ? 1 : 0) + (life.data?.died_on ? 1 : 0)
-  const parts = { moment, order, payment, shipment, event, process, kit, paper, enquiry, custody: { count: custodyCount, error: null }, life: { count: lifeCount, error: null } } as Record<Source, { count: number | null; error: { message: string } | null }>
+  const parts = { moment, order, payment, shipment, event, process, kit, paper, expense, enquiry, custody: { count: custodyCount, error: null }, life: { count: lifeCount, error: null } } as Record<Source, { count: number | null; error: { message: string } | null }>
   for (const p of Object.values(parts)) if (p.error) return { error: p.error.message }
   const n = (s: Source) => parts[s].count ?? 0
   return {
@@ -398,6 +447,7 @@ export async function readPersonTimelineCounts(contactId: number): Promise<{ ok:
       event: n('event') + n('process'),
       kit: n('kit'),
       paper: n('paper'),
+      purchase: n('expense'),
       enquiry: n('enquiry'),
       custody: n('custody'),
       life: n('life'),

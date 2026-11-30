@@ -33,6 +33,7 @@ export const personPageMessages = defineMessages({
   pp_tl_kind_event: { fr: 'Événement', en: 'Event' },
   pp_tl_kind_kit: { fr: 'Kit', en: 'Kit' },
   pp_tl_kind_paper: { fr: 'Papier', en: 'Paper' },
+  pp_tl_kind_purchase: { fr: 'Achat', en: 'Purchase' },
   pp_tl_kind_enquiry: { fr: 'Demande', en: 'Enquiry' },
   pp_tl_kind_custody: { fr: 'Garde', en: 'Custody' },
   pp_tl_kind_life: { fr: 'Vie', en: 'Life' },

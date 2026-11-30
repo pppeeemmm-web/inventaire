@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { nonBusinessOnlyContactIds } from '@/lib/contacts/non-business-read'
 import type { Database } from '@/lib/types/supabase.generated'
 import { ADDRESS_LINE_COLS, type ContactAddress } from '@/components/atelier/contact-editor-types'
 import { EVENT_KINDS } from '@/lib/events/event-model'
@@ -223,6 +224,8 @@ export async function fetchAtelierShellPostPaint(
     'tblPresentation',
     'place (studio tree)',
   ] as const
+  // « Auteur »-only cards are flagged so business pickers can leave them out (lib/contacts/non-business-spheres.ts).
+  const nonBusinessP = nonBusinessOnlyContactIds(supabase).catch(() => new Set<number>())
   const [
     contactRes,
     addrRes,
@@ -251,11 +254,12 @@ export async function fetchAtelierShellPostPaint(
     // The studio tree (studio › zone › furniture › box): « where is it » for a work stored in a box (lib/places/work-where.ts).
     supabase.from('place').select(STUDIO_PLACE_COLS).in('kind', [...STUDIO_PLACE_KINDS]).order('id'),
   ])
+  const nonBusiness = await nonBusinessP
   ;[contactRes, addrRes, techRes, supRes, fmtRes, themeRes, statusRes, grpRes, presRes, studioRes].forEach((r, i) => {
     if (r?.error) console.error(`[atelier shell post-paint] ${queryLabels[i]}:`, r.error.message)
   })
   return {
-    contacts: (contactRes.data ?? []) as AtelierContactBootstrapRow[],
+    contacts: ((contactRes.data ?? []) as AtelierContactBootstrapRow[]).map((c) => (nonBusiness.has(c.ContactID) ? { ...c, non_business: true } : c)),
     addresses: (addrRes.data ?? []) as ContactAddress[],
     techniques: (techRes.data ?? []) as TeamPortalClientProps['techniques'],
     supports: (supRes.data ?? []) as TeamPortalClientProps['supports'],

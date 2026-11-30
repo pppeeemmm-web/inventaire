@@ -141,7 +141,7 @@ async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; text
   for (const [k, v] of Object.entries(c.fields)) fd.set(k, v)
   fd.set('client_id', c.id)
   if (c.kind === 'entry') {
-    let links: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }> | undefined
+    let links: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name' | 'document'; id: number | string }> | undefined
     try {
       links = c.fields.links ? JSON.parse(c.fields.links) : undefined
     // eslint-disable-next-line pem-i18n/no-silent-catch -- links were written by this phone; unreadable = sent without them

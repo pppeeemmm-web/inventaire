@@ -33,6 +33,7 @@ const TEAM: Record<string, string> = {
   portfolio: 'public',
   analytics: 'public',
   vault: 'start',
+  library: 'ideas',
   'kaizen-ops': 'scope',
   kaizen: 'scope',
 }

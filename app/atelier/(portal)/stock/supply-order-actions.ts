@@ -326,7 +326,7 @@ export async function attachFileToExpense(expenseId: number, documentId: string)
 export async function listExpenseFiles(expenseId: number): Promise<{ ok: true; files: SupplyOrderFile[] } | Err> {
   const g = await guardTeam()
   if ('error' in g) return g
-  const { data, error } = await g.sb.from('document').select('id, name, storage_path').eq('expense_id', expenseId).order('created_at')
+  const { data, error } = await g.sb.from('document').select('id, name, storage_path, reading_status').eq('expense_id', expenseId).order('created_at')
   if (error) return dbError(error)
   return { ok: true, files: (data ?? []) as SupplyOrderFile[] }
 }

@@ -153,9 +153,10 @@ export function sortContactsByName<T extends ContactNameFields>(rows: readonly T
  * a shipment, an event, a paper) its name and address still show and the team works normally: name lookups use the
  * full list, never this one. `keepIds`: the field's current value(s), so an existing pick stays in its select.
  */
-export function pickableContacts<T extends { ContactID: number; is_private?: boolean | null; archived_at?: string | null }>(
+export function pickableContacts<T extends { ContactID: number; is_private?: boolean | null; archived_at?: string | null; non_business?: boolean | null }>(
   rows: readonly T[],
-  opts: { isAdmin: boolean; keepIds?: Iterable<number | string | null | undefined>; includeArchived?: boolean },
+  /** `businessOnly`: also drop cards with only non-business spheres (an « Auteur »: lib/contacts/non-business-spheres.ts). */
+  opts: { isAdmin: boolean; keepIds?: Iterable<number | string | null | undefined>; includeArchived?: boolean; businessOnly?: boolean },
 ): T[] {
   const keep = new Set<number>()
   for (const id of opts.keepIds ?? []) if (id != null && id !== '' && Number.isFinite(Number(id))) keep.add(Number(id))
@@ -163,6 +164,7 @@ export function pickableContacts<T extends { ContactID: number; is_private?: boo
   return rows.filter(
     (c) =>
       (opts.includeArchived || !c.archived_at || keep.has(c.ContactID)) &&
-      (opts.isAdmin || !c.is_private || keep.has(c.ContactID)),
+      (opts.isAdmin || !c.is_private || keep.has(c.ContactID)) &&
+      (!opts.businessOnly || !c.non_business || keep.has(c.ContactID)),
   )
 }

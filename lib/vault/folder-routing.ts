@@ -37,11 +37,14 @@ export type VaultFolderDoc = {
   notes?: string | null
   storage_path?: string | null
   name?: string | null
+  reading_status?: string | null
 }
 
 /** Target folder for auto-routing, or null when no rule applies. */
 export function resolveVaultFolder(doc: VaultFolderDoc): string | null {
   if (doc.name === '.keep') return null
+  // A book / reading paper stays in « Bibliothèque » whatever its notes say (the Bibliothèque door files it there).
+  if (doc.reading_status) return null
 
   const kind = doc.kind?.toLowerCase() ?? ''
   if (kind && KIND_FOLDER[kind]) return KIND_FOLDER[kind]

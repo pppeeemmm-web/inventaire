@@ -13,6 +13,7 @@ export type SegmentedAtelierTab =
   | 'themes'
   | 'logistics'
   | 'vault'
+  | 'library'
   | 'fiscal'
   | 'broadcast'
   | 'audit'
@@ -46,6 +47,7 @@ export const ATELIER_SEGMENTED_TAB_ROUTES: Record<SegmentedAtelierTab, string> =
   themes: '/atelier/themes',
   logistics: '/atelier/logistics',
   vault: '/atelier/vault',
+  library: '/atelier/library',
   fiscal: '/atelier/fiscal',
   broadcast: '/atelier/broadcast',
   audit: '/atelier/audit',

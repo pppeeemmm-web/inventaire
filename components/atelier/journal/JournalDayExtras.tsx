@@ -113,7 +113,7 @@ export function JournalDayExtras({
   const [data, setData] = useState<Extras | null>(null)
   const [kind, setKind] = useState<Kind>('spark')
   const [body, setBody] = useState('')
-  const picker = useLinkPicker(body, setBody)
+  const picker = useLinkPicker(body, setBody, { books: true })
   const [conceptId, setConceptId] = useState('')
   /** Voice note whose « Relier » panel is open. */
   const [linkOpen, setLinkOpen] = useState<string | null>(null)

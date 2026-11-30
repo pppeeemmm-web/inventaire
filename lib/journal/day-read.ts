@@ -16,6 +16,7 @@ import { latestCorrectionRows, latestCorrections } from '@/lib/journal-correctio
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import { readScansByDay } from '@/lib/journal/scans'
 import { readResearchByDay } from '@/lib/journal/research'
+import { readReadingsByDay } from '@/lib/journal/readings'
 import { readStreamMarks } from '@/lib/journal/stream-marks'
 import { TEST_LABEL } from '@/lib/journal/labels'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
@@ -171,6 +172,8 @@ export async function readJournalDays(
   type LinkRow = {
     id: number
     entry_id: number
+    /** A Bibliothèque book (bibliotheque.sql): its chip « 📖 title · author ». */
+    document_id?: string | null
     oeuvre_id: number | null
     concept_id: string | null
     contact_id?: number | null
@@ -278,7 +281,22 @@ export async function readJournalDays(
       if (!isAdmin && c.is_private === true) continue
       people.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { fallback: `#${c.ContactID}` }))
     }
-    return { links, works, people, lookups }
+    // Books named by a validated link (a book is a team paper: RLS already limits it to the team). The author's name
+    // follows the same « Privé » rule as people above.
+    const bookIds = [...new Set(links.filter((l) => l.document_id && l.validated_at).map((l) => String(l.document_id)))]
+    const books = new Map<string, { title: string; author: string | null }>()
+    if (bookIds.length) {
+      const { data: docs } = await supabase.from('document').select('id, name, contact_id').in('id', bookIds).not('reading_status', 'is', null)
+      const authorIds = [...new Set((docs ?? []).map((d) => d.contact_id).filter((x): x is number => x != null))]
+      const { data: authors } = authorIds.length ? await supabase.from('Contact').select('*').in('ContactID', authorIds) : { data: [] }
+      const authorName = new Map<number, string>()
+      for (const c of (authors ?? []) as Array<Record<string, unknown>>) {
+        if (!isAdmin && c.is_private === true) continue
+        authorName.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { institution: 'none', fallback: `#${c.ContactID}` }))
+      }
+      for (const d of docs ?? []) books.set(d.id, { title: d.name, author: d.contact_id != null ? authorName.get(d.contact_id) ?? null : null })
+    }
+    return { links, works, people, lookups, books }
   })()
   // Step B (journal_step_b.sql): labels and suites. Before that SQL is live these reads fail and are empty.
   type LabelRow = { id: number; entry_id: number; label: string }
@@ -324,7 +342,7 @@ export async function readJournalDays(
     }
     return { open, done, forName }
   })()
-  const [{ links: linkRows, works, people, lookups }, laterRes, contactsRes, audioRes, carriedRes, stepBRes, todoRes] = await Promise.all([
+  const [{ links: linkRows, works, people, lookups, books }, laterRes, contactsRes, audioRes, carriedRes, stepBRes, todoRes] = await Promise.all([
     linksAndWorks,
     changedIds.length
       ? supabase
@@ -535,6 +553,11 @@ export async function readJournalDays(
       .filter((l) => l.entry_id === id && l.contact_id != null && l.validated_at && people.has(Number(l.contact_id)))
       .map((l) => ({ id: Number(l.contact_id), name: people.get(Number(l.contact_id)) as string }))
 
+  const booksOf = (id: number) =>
+    linkRows
+      .filter((l) => l.entry_id === id && l.document_id != null && l.validated_at && books.has(String(l.document_id)))
+      .map((l) => ({ id: String(l.document_id), title: books.get(String(l.document_id))!.title, author: books.get(String(l.document_id))!.author }))
+
   // Team inputs (team_inputs.sql): a team member's input waits for Pem (`review`). Waiting or refused, it shows only to
   // its author, marked; Pem decides it in the « À décider » list, not in the stream. Parked shows greyed (RLS: Pem +
   // author). Its photo and its scan follow it.
@@ -611,6 +634,7 @@ export async function readJournalDays(
         .filter((l) => l.entry_id === r.id && l.concept_id != null && l.validated_at)
         .map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null })),
       people: peopleOf(r.id),
+      books: booksOf(r.id),
       lookups: lookups.get(r.id) ?? [],
       labels: stepBRes.labels.filter((l) => Number(l.entry_id) === r.id).map((l) => ({ id: Number(l.id), label: l.label })),
       reminder: (() => {
@@ -803,6 +827,11 @@ export async function readJournalDays(
     for (const [day, scans] of await readScansByDay(supabase, win.from, win.to, { userId, isAdmin })) {
       if (!inRange(day)) continue
       dayOf(day).scans = scans
+    }
+    // « Lu · title »: books read on a firm day of the run (lib/journal/readings.ts), read only.
+    for (const [day, readings] of await readReadingsByDay(supabase, from, to, isAdmin)) {
+      if (!inRange(day)) continue
+      dayOf(day).readings = readings
     }
     // Research notes dated in the run (lib/journal/research.ts), read only.
     for (const [day, notes] of await readResearchByDay(supabase, from, to)) {

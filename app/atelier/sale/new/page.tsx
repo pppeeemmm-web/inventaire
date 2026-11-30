@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { dict } from '@/lib/i18n/dictionary'
 import { PEM_CONTACT_ID } from '@/lib/data'
+import { nonBusinessOnlyContactIds } from '@/lib/contacts/non-business-read'
 import { SaleNewClient, type MobileSaleContact, type MobileSaleGroup, type MobileSaleGroupLink, type MobileSaleStatusRow, type MobileSaleWork } from '@/components/atelier/sale/SaleNewClient'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,8 @@ export default async function SaleNewPage() {
     supabase.from('working_group').select('id, name, created_at').order('created_at', { ascending: false }).limit(100),
   ])
 
+  // « Auteur »-only cards are not buyers (lib/contacts/non-business-spheres.ts).
+  const authorsOnly = await nonBusinessOnlyContactIds(supabase)
   ;[
     ['Oeuvres', worksRes],
     ['Contact', contactsRes],
@@ -67,7 +70,7 @@ export default async function SaleNewPage() {
 
   return (
     <SaleNewClient
-      contacts={(contactsRes.data ?? []) as MobileSaleContact[]}
+      contacts={((contactsRes.data ?? []) as MobileSaleContact[]).filter((c) => !authorsOnly.has(c.ContactID))}
       groups={(groupsRes.data ?? []) as MobileSaleGroup[]}
       groupLinks={(groupLinksRes.data ?? []) as MobileSaleGroupLink[]}
       statuses={(statusesRes.data ?? []) as MobileSaleStatusRow[]}

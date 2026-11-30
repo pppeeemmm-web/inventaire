@@ -86,7 +86,7 @@ function useDay() {
 function LinkRow({ link, busy, onDecide }: { link: WaitingLink; busy: boolean; onDecide: (l: WaitingLink, ok: boolean) => void }) {
   const { t } = useI18n()
   const title = link.title ?? t('ti_link_untitled')
-  const icon = link.kind === 'oeuvre' ? '🖼' : link.kind === 'contact' ? '👤' : '✦'
+  const icon = link.kind === 'oeuvre' ? '🖼' : link.kind === 'contact' ? '👤' : link.kind === 'document' ? '📖' : '✦'
   return (
     <div data-testid={`ti-link-${link.linkId}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
       <span aria-hidden="true">{icon}</span>
@@ -144,7 +144,7 @@ function InputCard({ item, busy, onDecide }: { item: WaitingInput; busy: boolean
           {item.links.some((l) => !l.own) ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('ti_links_after')}</span> : null}
           {item.links.filter((l) => !l.own).map((l) => (
             <span key={l.linkId} style={{ fontSize: 14, overflowWrap: 'anywhere' }}>
-              {l.kind === 'oeuvre' ? `🖼 #${l.targetId} ` : l.kind === 'contact' ? '👤 ' : '✦ '}
+              {l.kind === 'oeuvre' ? `🖼 #${l.targetId} ` : l.kind === 'contact' ? '👤 ' : l.kind === 'document' ? '📖 ' : '✦ '}
               {l.title ?? t('ti_link_untitled')}
             </span>
           ))}

@@ -1194,6 +1194,7 @@ export function TeamPortalClient({
       ['sales',         t('nav_tab_orders'), underway.orders > 0 ? underway.orders : undefined],
       ['exhibitions',   t('exhibitions'), underway.events > 0 ? underway.events : undefined],
       ['vault',         t('vault')],
+      ['library',       t('bk_tab')],
       // « Privé » contacts are not counted for the team: the badge matches the list they can browse.
       ['contacts',      t('contacts'), pickableContacts(contacts, { isAdmin }).length],
       ['pipeline',      t('pipeline'), underway.pipeline > 0 ? underway.pipeline : undefined],
@@ -1288,7 +1289,7 @@ export function TeamPortalClient({
     { label: t('nav_group_catalogue'), tabs: ['inventory', 'reports', 'themes', 'constellation', 'chronologie', 'slideshows'] },
     { label: t('nav_group_field'), tabs: ['production', 'journal'] },
     { label: t('nav_group_studio'), tabs: ['overview', 'pipeline', 'exhibitions', 'concepts', 'stock'] },
-    { label: t('nav_group_business'), tabs: ['sales', 'contacts', 'map', 'logistics', 'fiscal', 'vault'] },
+    { label: t('nav_group_business'), tabs: ['sales', 'contacts', 'map', 'logistics', 'fiscal', 'vault', 'library'] },
     { label: t('nav_group_public_tab'), tabs: publicTabs },
   ]
 

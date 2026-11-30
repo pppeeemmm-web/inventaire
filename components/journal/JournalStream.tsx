@@ -22,6 +22,7 @@ import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoment
 import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamItemKeyId, streamShown, streamsOf, streamsOfEntryKind, type Stream, type StreamItemKey, type StreamMarks } from '@/lib/journal/streams'
 import { StreamEdge, type StreamEdgeEdit } from '@/components/journal/StreamEdge'
 import { JournalDayScans } from '@/components/journal/JournalDayScans'
+import { JournalDayReadings } from '@/components/journal/JournalDayReadings'
 import { JournalDayResearch } from '@/components/journal/JournalDayResearch'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
@@ -42,6 +43,7 @@ import { ConfirmRow } from '@/components/journal/ConfirmRow'
 import { TEST_CARD_STYLE, TestBadge, toggleTestStamp } from '@/components/journal/TestSwitch'
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
+import { LineBookPanel } from '@/components/journal/LineBookPanel'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ReminderChip, ReminderPanel } from '@/components/atelier/todo/ReminderPanel'
 import { FoldText, ScanHead } from '@/components/journal/EntryFold'
@@ -197,15 +199,19 @@ function ChipRow({
   works,
   concepts,
   people,
+  books,
   lookups,
 }: {
   works?: Array<{ id: number }>
   concepts?: Array<{ id: string; title: string | null }>
   people?: Array<{ id: number; name: string }>
+  /** Bibliothèque books named with `#`: « 📖 title · author », opens the book page. */
+  books?: Array<{ id: string; title: string; author: string | null }>
   /** `@name` with no card yet: dotted, not a link, until Pem decides the studio PC's proposal on Bureau IA. */
   lookups?: Array<{ name: string; ready: boolean }>
 }) {
-  if (!works?.length && !concepts?.length && !people?.length && !lookups?.length) return null
+  const { t } = useI18n()
+  if (!works?.length && !concepts?.length && !people?.length && !books?.length && !lookups?.length) return null
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
       {(works ?? []).map((w) => (
@@ -219,6 +225,11 @@ function ChipRow({
       {(people ?? []).map((q) => (
         <a key={q.id} href={`/atelier/contacts?contact=${q.id}`} data-testid={`js-person-${q.id}`} style={{ ...chipStyle, padding: '2px 9px' }}>
           @ {q.name}
+        </a>
+      ))}
+      {(books ?? []).map((b) => (
+        <a key={b.id} href={`/atelier/library?book=${b.id}`} title={t('bk_chip_title')} data-testid={`js-book-${b.id}`} style={{ ...chipStyle, padding: '2px 9px' }}>
+          📖 {b.title}{b.author ? ` · ${b.author}` : ''}
         </a>
       ))}
       <LookupChips lookups={lookups} />
@@ -260,9 +271,9 @@ export function EntryCard({
   const [linkOpen, setLinkOpen] = useState(false)
   const [fixOpen, setFixOpen] = useState(false)
   const [asking, setAsking] = useState(false)
-  const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | 'rappel' | null>(null)
+  const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | 'rappel' | 'book' | null>(null)
   const [suiteText, setSuiteText] = useState('')
-  const suitePicker = useLinkPicker(suiteText, setSuiteText)
+  const suitePicker = useLinkPicker(suiteText, setSuiteText, { books: true })
   // Empty until Pem picks a day (29/11: a field pre-filled with today was taken for the choice). Days only: the stream is
   // by day; what runs across days is an idea (StreamTiers.md).
   const [moveDay, setMoveDay] = useState<Dated>({ on: null, precision: null, circa: false })
@@ -347,6 +358,8 @@ export function EntryCard({
     })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   if (!e.hidden && !nothing && !waiting) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
+  // Bibliothèque (Pem 2026-11-30): the line becomes a book, or is linked to one; the line's author or Pem.
+  if (!e.hidden && !nothing && !waiting && (e.mine || isAdmin)) menu.push({ key: 'book', label: t('bk_menu_book'), on: () => setPanel('book') })
   // « À faire » (2026-11-30): the line gets a date and a person; it stays on its day.
   // A reminder is read by the team: never on a private line (the door refuses it too, reminders_todo_v2.sql).
   if (!e.hidden && !nothing && !waiting && e.visibility === 'team') menu.push({ key: 'rappel', label: t(e.reminder ? 'todo_sheet_title' : 'todo_to_reminder'), on: () => setPanel('rappel') })
@@ -391,7 +404,7 @@ export function EntryCard({
         <FoldText text={e.body} scan={!!e.scanDoc} testId={`js-text-${e.id}`} />
       )}
       <CorrectedOriginal original={e.original} />
-      <ChipRow works={e.works} concepts={e.concepts} people={e.people} lookups={e.lookups} />
+      <ChipRow works={e.works} concepts={e.concepts} people={e.people} books={e.books} lookups={e.lookups} />
       {e.reminder ? <ReminderChip r={e.reminder} onOpen={() => setPanel('rappel')} /> : null}
 
       {e.labels?.some((l) => l.label !== TEST_LABEL) ? (
@@ -495,6 +508,11 @@ export function EntryCard({
       {panel === 'idea' ? (
         <div style={{ marginTop: 8 }}>
           <PlantIdeaSheet fromEntry={{ id: e.id, text: e.body }} onClose={() => setPanel(null)} onPlanted={async () => { setPanel(null); await refresh() }} />
+        </div>
+      ) : null}
+      {panel === 'book' ? (
+        <div style={{ marginTop: 8 }}>
+          <LineBookPanel entryId={e.id} text={e.body} isAdmin={isAdmin} onClose={() => setPanel(null)} onDone={async () => { setPanel(null); await refresh() }} />
         </div>
       ) : null}
       {panel === 'rappel' ? (
@@ -899,6 +917,7 @@ function DayCards({
     ...(x.changes.length ? [streamShown(CREATION, streamsOn)] : []),
     ...researchEdges.map((r) => streamShown(r.edge.streams, streamsOn)),
     ...scanEdges.map((r) => streamShown(r.edge.streams, streamsOn)),
+    ...(x.readings?.length ? [streamShown(CREATION, streamsOn)] : []),
     ...(momentsAdded.length ? [streamShown(CREATION, streamsOn)] : []),
     ...(momentsPeople.length ? [streamShown(['business'], streamsOn)] : []),
   ]
@@ -988,6 +1007,11 @@ function DayCards({
       ) : null}
       {scanEdges.some((r) => streamShown(r.edge.streams, streamsOn)) ? (
         <JournalDayScans scans={x.scans?.filter((sc) => streamShown(edgeById.get(sc.id)?.streams ?? [], streamsOn))} isAdmin={x.isAdmin} wrap={(sc, card) => wrapDoc(sc.id, card)} />
+      ) : null}
+      {x.readings?.length ? (
+        <StreamEdge streams={CREATION} on={streamsOn}>
+          <JournalDayReadings readings={x.readings} />
+        </StreamEdge>
       ) : null}
       {momentsAdded.length ? (
         <StreamEdge streams={CREATION} on={streamsOn}>
@@ -1557,7 +1581,7 @@ export function JournalStream({
       days.map((d) => {
         const works = dayWorks(d)
         const isToday = d.day === today
-        const empty = !d.extras.entries.length && !d.extras.voices.length && !d.extras.inspirations.length && !d.extras.remarks.length && !d.extras.creation.length && !d.sessionWorks.length && !d.extras.changes.length && !(d.extras.ideaChanges ?? []).length && !(d.extras.moments?.length ?? 0) && !(d.extras.scans?.length ?? 0) && !(d.extras.research?.length ?? 0) && !(d.extras.todoDone?.length ?? 0)
+        const empty = !d.extras.entries.length && !d.extras.voices.length && !d.extras.inspirations.length && !d.extras.remarks.length && !d.extras.creation.length && !d.sessionWorks.length && !d.extras.changes.length && !(d.extras.ideaChanges ?? []).length && !(d.extras.moments?.length ?? 0) && !(d.extras.scans?.length ?? 0) && !(d.extras.readings?.length ?? 0) && !(d.extras.research?.length ?? 0) && !(d.extras.todoDone?.length ?? 0)
         return (
           <section key={d.day} id={`js-day-${d.day}`} data-testid={`js-day-${d.day}`} style={{ scrollMarginTop: 'var(--js-sticky-top, 0px)' }}>
             <button type="button" aria-expanded={!folded.has(d.day)} aria-label={t('js_fold')} onClick={() => toggleFold(d.day)} style={dividerStyle(narrow)} data-testid={`js-divider-${d.day}`}>

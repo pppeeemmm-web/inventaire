@@ -43,7 +43,7 @@ export function EntryCorrectAction({
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState(entry.body)
-  const picker = useLinkPicker(text, setText)
+  const picker = useLinkPicker(text, setText, { books: true })
   const [pending, startTransition] = useTransition()
   // A placeholder is no text to confirm: « rien entendu » can only be written over; a note waiting for
   // the PC transcript offers nothing (confirming it would stop the PC from ever transcribing it).

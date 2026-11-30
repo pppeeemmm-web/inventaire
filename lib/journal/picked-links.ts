@@ -9,7 +9,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
  * A target chosen in the shared `#` / `@` picker (components/journal/LinkPicker.tsx). `name`: an `@word` that matched
  * no contact — no link row, a lookup queued for the studio PC (queueNameLookups below).
  */
-export type PickedLink = { kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }
+export type PickedLink = { kind: 'oeuvre' | 'concept' | 'contact' | 'name' | 'document'; id: number | string }
 
 /** A lookup word as the door `queue_name_lookup` takes it (ai_job_web.sql): 2–80 characters, no space, no `#` / `@`. */
 const NAME_RE = /^[^\s#@]{2,80}$/
@@ -89,6 +89,8 @@ export async function queueNameLookups(
  * (`createJournalEntry`, and through it ideas, trials, suites), a correction, a planted idea and a voice note's subject
  * (`updateVoiceNoteDetails`, `createVoiceNote`). Its `name` lookups are queued for the studio PC in the same call.
  * Answers the first failure, never a silent « ok » (principle 3).
+ * `documents`: a picked Bibliothèque book (`kind: 'document'`) becomes a document link — only the Journal's own writers
+ * (a note, a correction, a voice note) pass it; the Todo and idea writers refuse it (`bad_link`).
  */
 export async function insertPickedLinks(
   supabase: Supabase,
@@ -96,6 +98,7 @@ export async function insertPickedLinks(
   userId: string,
   links: ReadonlyArray<PickedLink> | null | undefined,
   source: string,
+  opts: { documents?: boolean } = {},
 ): Promise<string | undefined> {
   let linkError: string | undefined
   const picked = new Map<string, Record<string, unknown>>()
@@ -105,6 +108,7 @@ export async function insertPickedLinks(
     if (l?.kind === 'oeuvre' && /^\d{1,9}$/.test(id)) picked.set(`o${id}`, { oeuvre_id: Number(id) })
     else if (l?.kind === 'contact' && /^\d{1,9}$/.test(id)) picked.set(`c${id}`, { contact_id: Number(id) })
     else if (l?.kind === 'concept' && /^[0-9a-f-]{36}$/i.test(id)) picked.set(`i${id}`, { concept_id: id })
+    else if (l?.kind === 'document' && opts.documents && /^[0-9a-f-]{36}$/i.test(id)) picked.set(`d${id}`, { document_id: id.toLowerCase() })
     else linkError = 'bad_link'
   }
   const now = new Date().toISOString()

@@ -225,7 +225,7 @@ export function WorkDrawerPipelineSection({
           <option value={String(PEM_CONTACT_ID)}>{pemName}</option>
         )}
         {/* « Privé » contacts are not offered to the team; the current pick stays (pickableContacts). */}
-        {pickableContacts(sortedContacts, { isAdmin, keepIds: [value] }).map((c) => (
+        {pickableContacts(sortedContacts, { isAdmin, keepIds: [value], businessOnly: true }).map((c) => (
           <option key={c.ContactID} value={c.ContactID}>{cName(c)}</option>
         ))}
       </select>
@@ -739,7 +739,7 @@ export function CommissionClient({
       style={{ ...FIS, minWidth: 0, maxWidth: 260, height: narrow ? 44 : 26, padding: '0 6px', fontSize: 12 }}
     >
       <option value="">{t('wc_commission_client')}</option>
-      {pickableContacts(contacts, { isAdmin, keepIds: [buyerId] }).map((x) => (
+      {pickableContacts(contacts, { isAdmin, keepIds: [buyerId], businessOnly: true }).map((x) => (
         <option key={x.ContactID} value={x.ContactID}>{cName(x)}</option>
       ))}
     </select>

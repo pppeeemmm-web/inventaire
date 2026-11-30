@@ -198,7 +198,7 @@ export function ConceptDocuments({
                 {kindLabel(d)}
               </span>
               <div style={{ flex: '1 1 160px', minWidth: 0 }}>
-                <div style={{ fontSize: 11, color: 'var(--tx)', overflowWrap: 'anywhere' }}>{d.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--tx)', overflowWrap: 'anywhere' }}>{d.reading_status ? t('bk_paper_fmt').replace('{title}', d.name) : d.name}</div>
                 {d.source === 'local' ? (
                   <div style={{ fontSize: 10, color: 'var(--tx2)', fontFamily: 'var(--mono)', overflowWrap: 'anywhere' }}>{d.local_location}</div>
                 ) : d.source === 'link' ? (
@@ -207,7 +207,12 @@ export function ConceptDocuments({
                   <div style={{ fontSize: 10, color: 'var(--tx3)' }}>{fmtSize(d.file_size, lang)}</div>
                 ) : null}
               </div>
-              {d.source === 'link' && d.external_url ? (
+              {d.reading_status ? (
+                <a className="btn ghost sm" href={`/atelier/library?book=${d.id}`} data-testid="concept-doc-book"
+                  style={{ ...rowBtn, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {t('concept_docs_open')}
+                </a>
+              ) : d.source === 'link' && d.external_url ? (
                 <a className="btn ghost sm" href={d.external_url} target="_blank" rel="noopener noreferrer"
                   style={{ ...rowBtn, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                   {t('concept_docs_open')} ↗

@@ -104,7 +104,7 @@ export async function addTrial(input: {
   sign?: LabSign | null
   score?: number | null
   /** Targets picked with `#` / `@` in the trial's text (principle 13, Pem 2026-11-29): links of its Journal entry. */
-  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }>
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name' | 'document'; id: number | string }>
 }): Promise<{ ok: true; entryId: number; linkError?: string } | (Err & { linkError?: string })> {
   if (!UUID_RE.test(input.recipeId)) return { error: 'not_found' }
   const body = input.body.trim()

@@ -73,6 +73,7 @@ import { workPeriodsMessages } from './work-periods.messages'
 import { workCreationMessages } from './work-creation.messages'
 import { sessionStagedMessages } from './session-staged.messages'
 import { slideshowMessages } from './slideshow.messages'
+import { libraryMessages } from './library.messages'
 import { whatsNewMessages } from './whats-new.messages'
 import { journalEntryMessages } from './journal-entry.messages'
 import { journalCorrectMessages } from './journal-correct.messages'
@@ -180,6 +181,7 @@ export const featureMessages = {
   ...workCreationMessages,
   ...sessionStagedMessages,
   ...slideshowMessages,
+  ...libraryMessages,
   ...whatsNewMessages,
   ...journalEntryMessages,
   ...journalCorrectMessages,
