@@ -67,7 +67,8 @@ export type JournalDayEntry = {
   /** The voice note's own links (work / idea / project / constat), when RLS lets this user read the note. */
   voiceLinks: VoiceNoteLinks | null
   works: Array<{ id: number; title: string | null; thumb?: string | null }>
-  concepts: Array<{ id: string; title: string | null }>
+  /** `glimpse` / `cover`: what the idea is about and its work's cover (lib/ideas/glimpse.ts, Kaizen #68). */
+  concepts: Array<{ id: string; title: string | null; glimpse?: string | null; cover?: string | null }>
   /** People named with `@` (journal_step_b2.sql); a « Privé » contact is left out for the team (RLS). */
   people?: Array<{ id: number; name: string }>
   /** Bibliothèque books named with `#` (a document link): chip « 📖 title · author », opens the book page. */
@@ -84,7 +85,7 @@ export type JournalDayEntry = {
   /** Later entries written as suites of this one, each with its own day and its own `#` / `@` chips (as a line's). */
   suites?: Array<{ id: number; day: string; created_at: string; body: string } & Partial<Pick<JournalDayEntry, 'works' | 'concepts' | 'people' | 'books' | 'lookups'>>>
   /** AI link proposals (✦), not yet validated or rejected (supabase/sql/journal_entry_nodes.sql). */
-  proposals: Array<{ linkId: number; workId: number | null; conceptId: string | null; title: string | null; thumb: string | null }>
+  proposals: Array<{ linkId: number; workId: number | null; conceptId: string | null; title: string | null; thumb: string | null; glimpse?: string | null }>
 }
 
 /** Where a voice note is linked (`voice_note` columns; set by « Relier » on the Journal entry). */

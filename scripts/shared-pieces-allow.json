@@ -21,7 +21,8 @@
     "components/atelier/work-drawer/ConditionReportsSection.tsx": "condition report photos, not the work's picture",
     "components/atelier/WorkForm.tsx": "files being added (not yet a work image); the work's own images use WorkThumb loupe",
     "components/atelier/WorldMapInner.tsx": "map pop-ups drawn by the map tool (Pem 29/11: leave out)",
-    "components/journal/TeamInputsDecide.tsx": "a team member's inspiration photo waiting for Pem, not a work's picture"
+    "components/journal/TeamInputsDecide.tsx": "a team member's inspiration photo waiting for Pem, not a work's picture",
+    "components/atelier/IdeaRef.tsx": "the idea card is itself the hover / hold preview (pointer-events none): its 64 px work cover cannot take a loupe inside it (Pem 30/11: « Yes, allow it »)"
   },
   "C5": {
     "components/atelier/work-drawer/WorkDrawerImageArea.tsx": "the drawer's image strip: a tap shows that image big right above it",

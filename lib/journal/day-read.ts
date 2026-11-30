@@ -19,6 +19,7 @@ import { readResearchByDay } from '@/lib/journal/research'
 import { readReadingsByDay } from '@/lib/journal/readings'
 import { readStreamMarks } from '@/lib/journal/stream-marks'
 import { TEST_LABEL } from '@/lib/journal/labels'
+import { ideaGlimpse } from '@/lib/ideas/glimpse'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
 import type {
   JournalDayChange,
@@ -110,8 +111,8 @@ export async function readJournalDays(
           error: null,
         }),
     withEntries
-      ? supabase.from('concept').select('id, titre').order('titre', { ascending: true }).limit(500)
-      : Promise.resolve({ data: [] as Array<{ id: string; titre: string | null }>, error: null }),
+      ? supabase.from('concept').select('id, titre, description, notes, oeuvre_id').order('titre', { ascending: true }).limit(500)
+      : Promise.resolve({ data: [] as Array<{ id: string; titre: string | null; description: string | null; notes: string | null; oeuvre_id: number | null }>, error: null }),
     withEntries && INSPIRATION_SQL_LIVE
       ? supabase
           .from('inspiration_photo')
@@ -182,6 +183,10 @@ export async function readJournalDays(
     rejected_at?: string | null
   }
   const conceptTitles = new Map((conceptsRes.data ?? []).map((c) => [c.id, c.titre as string | null]))
+  // Kaizen #68: what an idea is about (its glimpse) and its work's cover, wherever the read shows an idea.
+  const ideaInfo = new Map<string, { glimpse: string | null; workId: number | null }>(
+    (conceptsRes.data ?? []).map((c) => [c.id, { glimpse: ideaGlimpse(c.description, c.notes), workId: c.oeuvre_id ?? null }]),
+  )
 
   const versions = (versionsRes.data ?? []).filter((v) => inRange(calendarDayInParisFromIso(v.changed_at)))
   // Per day: every work changed (the true count) and, for the details, the first 100 of that day — a bulk
@@ -284,6 +289,8 @@ export async function readJournalDays(
         ...links.filter((l) => l.oeuvre_id != null).map((l) => l.oeuvre_id as number),
         ...changedIds,
         ...remarkRows.map((n) => n.oeuvre_id).filter((x): x is number => x != null),
+        // The covers of the ideas named or proposed here (#68).
+        ...links.map((l) => (l.concept_id ? ideaInfo.get(l.concept_id)?.workId : null)).filter((x): x is number => x != null),
       ]),
     ]
     // People named with `@` (journal_step_b2.sql): their list name; a contact the reader cannot see is left out.
@@ -409,6 +416,11 @@ export async function readJournalDays(
     covers.set(w.OeuvreID as number, (w.txtImageNameLink as string | null) ?? null)
     current.set(w.OeuvreID as number, w)
   }
+  /** An idea as the screens show it: its title, its glimpse and its work's cover (#68). */
+  const ideaRef = (id: string) => {
+    const info = ideaInfo.get(id)
+    return { id, title: conceptTitles.get(id) ?? null, glimpse: info?.glimpse ?? null, cover: info?.workId != null ? covers.get(info.workId) ?? null : null }
+  }
 
   // A suite drawn under its line carries its own `#` / `@` chips, as a line does (Pem 30/11, the Traquandi suite under
   // « Lettre à Monsieur Traquandi »: « hover doesn't work for either »). A suite usually sits on another day than this
@@ -432,7 +444,7 @@ export async function readJournalDays(
     const needBooks = [...new Set(suiteLinks.map((l) => l.document_id).filter((x): x is string => !!x).map(String))].filter((id) => !books.has(id))
     const [moreWorks, moreIdeas, morePeople, moreBooks] = await Promise.all([
       needWorks.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').in('OeuvreID', needWorks) : Promise.resolve({ data: [] }),
-      needIdeas.length ? supabase.from('concept').select('id, titre').in('id', needIdeas) : Promise.resolve({ data: [] }),
+      needIdeas.length ? supabase.from('concept').select('id, titre, description, notes, oeuvre_id').in('id', needIdeas) : Promise.resolve({ data: [] }),
       needPeople.length ? supabase.from('Contact').select('*').in('ContactID', needPeople) : Promise.resolve({ data: [] }),
       readBooks(needBooks),
     ])
@@ -441,7 +453,15 @@ export async function readJournalDays(
       titles.set(w.OeuvreID as number, (w.Titre as string | null) ?? null)
       covers.set(w.OeuvreID as number, (w.txtImageNameLink as string | null) ?? null)
     }
-    for (const c of (moreIdeas.data ?? []) as Array<{ id: string; titre: string | null }>) conceptTitles.set(c.id, c.titre)
+    for (const c of (moreIdeas.data ?? []) as Array<{ id: string; titre: string | null; description: string | null; notes: string | null; oeuvre_id: number | null }>) {
+      conceptTitles.set(c.id, c.titre)
+      ideaInfo.set(c.id, { glimpse: ideaGlimpse(c.description, c.notes), workId: c.oeuvre_id ?? null })
+    }
+    // The suites' ideas' covers, when their work is not read yet (only the ideas the suites name).
+    const suiteIdeaIds = [...new Set(suiteLinks.map((l) => l.concept_id).filter((x): x is string => !!x))]
+    const ideaWorks = [...new Set(suiteIdeaIds.map((id) => ideaInfo.get(id)?.workId).filter((x): x is number => x != null && !covers.has(x)))]
+    const ideaWorksRes = ideaWorks.length ? await supabase.from('Oeuvres').select('OeuvreID, txtImageNameLink').in('OeuvreID', ideaWorks) : { data: [] }
+    for (const w of (ideaWorksRes.data ?? []) as Array<Record<string, unknown>>) covers.set(w.OeuvreID as number, (w.txtImageNameLink as string | null) ?? null)
     const suitePeople = new Map(people)
     for (const c of (morePeople.data ?? []) as Array<Record<string, unknown>>) {
       if (!isAdmin && c.is_private === true) continue // « Privé »: as for the line's people above
@@ -454,7 +474,7 @@ export async function readJournalDays(
         works: mine
           .filter((l) => l.oeuvre_id != null && titles.has(l.oeuvre_id))
           .map((l) => ({ id: l.oeuvre_id as number, title: titles.get(l.oeuvre_id as number) ?? null, thumb: covers.get(l.oeuvre_id as number) ?? null })),
-        concepts: mine.filter((l) => l.concept_id != null).map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null })),
+        concepts: mine.filter((l) => l.concept_id != null).map((l) => ideaRef(l.concept_id as string)),
         people: mine
           .filter((l) => l.contact_id != null && suitePeople.has(Number(l.contact_id)))
           .map((l) => ({ id: Number(l.contact_id), name: suitePeople.get(Number(l.contact_id)) as string })),
@@ -616,7 +636,7 @@ export async function readJournalDays(
   const conceptsOf = (id: number) =>
     linkRows
       .filter((l) => l.entry_id === id && l.concept_id != null && l.validated_at)
-      .map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null }))
+      .map((l) => ideaRef(l.concept_id as string))
   const peopleOf = (id: number) =>
     linkRows
       .filter((l) => l.entry_id === id && l.contact_id != null && l.validated_at && people.has(Number(l.contact_id)))
@@ -701,7 +721,7 @@ export async function readJournalDays(
         .map((l) => ({ id: l.oeuvre_id as number, title: titles.get(l.oeuvre_id as number) ?? null, thumb: covers.get(l.oeuvre_id as number) ?? null })),
       concepts: linkRows
         .filter((l) => l.entry_id === r.id && l.concept_id != null && l.validated_at)
-        .map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null })),
+        .map((l) => ideaRef(l.concept_id as string)),
       people: peopleOf(r.id),
       books: booksOf(r.id),
       lookups: lookups.get(r.id) ?? [],
@@ -737,7 +757,9 @@ export async function readJournalDays(
           workId: l.oeuvre_id,
           conceptId: l.concept_id,
           title: l.oeuvre_id != null ? titles.get(l.oeuvre_id) ?? null : conceptTitles.get(l.concept_id as string) ?? null,
-          thumb: l.oeuvre_id != null ? covers.get(l.oeuvre_id) ?? null : null,
+          // A work: its cover. An idea: its work's cover and its glimpse, so a guess can be judged without opening it (#68).
+          thumb: l.oeuvre_id != null ? covers.get(l.oeuvre_id) ?? null : l.concept_id ? ideaRef(l.concept_id).cover : null,
+          glimpse: l.oeuvre_id == null && l.concept_id ? ideaRef(l.concept_id).glimpse : null,
         })),
     }
     dayOf(r.event_on).entries.push(entry)

@@ -24,6 +24,7 @@ import { TestSwitch } from '@/components/journal/TestSwitch'
 import { JournalDeskMoreMenu } from '@/components/journal/TestPurgeMenu'
 import { JournalScaleSwitch, JournalStream, type JournalSelection } from '@/components/journal/JournalStream'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
+import { IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
 import type { JournalStreamPage, JournalWorkMentions } from '@/lib/journal/stream'
 import { useDeskImageCapture } from '@/components/journal/DeskImageCapture'
 import { DayTray, TrayPane, usePcTray } from '@/components/journal/PcTray'
@@ -114,8 +115,11 @@ function Rail({ sel, onJump }: { sel: JournalSelection | null; onJump: (day: str
           <h3 style={railHead}>{t('js_rail_suggestions')}</h3>
           {sel.proposals.map((p) => (
             <div key={p.linkId} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--bd)', fontSize: 13 }}>
-              {p.workId != null ? <Pic file={p.thumb} size={28} /> : <span aria-hidden="true">✦</span>}
-              <span style={{ minWidth: 0 }}>{p.title ?? '—'}</span>
+              {p.workId != null || p.thumb ? <Pic file={p.thumb} size={28} /> : <span aria-hidden="true">✦</span>}
+              <span style={{ minWidth: 0, display: 'grid', gap: 2 }}>
+                <span>{p.title ?? '—'}</span>
+                {p.workId == null ? <IdeaGlimpseLine glimpse={p.glimpse} testId={`js-rail-glimpse-${p.linkId}`} /> : null}
+              </span>
             </div>
           ))}
         </>
@@ -125,8 +129,12 @@ function Rail({ sel, onJump }: { sel: JournalSelection | null; onJump: (day: str
       <h3 style={railHead}>{t('js_rail_ideas')}</h3>
       {sel.concepts.length ? (
         sel.concepts.map((c) => (
-          <a key={c.id} href={`/atelier/concepts?concept=${c.id}`} style={{ display: 'block', padding: '4px 0', fontSize: 13, color: 'var(--ac)' }}>
-            ✦ {c.title ?? '—'}
+          <a key={c.id} href={`/atelier/concepts?concept=${c.id}`} data-testid={`js-rail-idea-${c.id}`} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '4px 0', fontSize: 13, color: 'var(--ac)', textDecoration: 'none' }}>
+            {c.cover ? <Pic file={c.cover} size={28} /> : null}
+            <span style={{ minWidth: 0, display: 'grid', gap: 2 }}>
+              <span>✦ {c.title ?? '—'}</span>
+              <IdeaGlimpseLine glimpse={c.glimpse} />
+            </span>
           </a>
         ))
       ) : (

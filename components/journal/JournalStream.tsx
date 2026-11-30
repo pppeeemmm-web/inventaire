@@ -25,6 +25,7 @@ import { JournalDayScans } from '@/components/journal/JournalDayScans'
 import { JournalDayReadings } from '@/components/journal/JournalDayReadings'
 import { JournalDayResearch } from '@/components/journal/JournalDayResearch'
 import { WorkRef } from '@/components/atelier/WorkRef'
+import { IdeaRef, IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -69,7 +70,7 @@ export type JournalSelection = {
   kind: 'entry' | 'voice' | 'photo' | 'remark' | 'creation' | 'session'
   text: string
   works: Array<{ id: number; title: string | null; thumb: string | null }>
-  concepts: Array<{ id: string; title: string | null }>
+  concepts: Array<{ id: string; title: string | null; glimpse?: string | null; cover?: string | null }>
   proposals: JournalDayEntry['proposals']
 }
 type Act = () => Promise<{ ok: true } | { error: string }>
@@ -218,9 +219,7 @@ function ChipRow({
         <WorkRef key={w.id} id={w.id} href={workHref(w.id)} style={chipStyle} />
       ))}
       {(concepts ?? []).map((c) => (
-        <a key={c.id} href={`/atelier/concepts?concept=${c.id}`} style={{ ...chipStyle, padding: '2px 9px', borderStyle: 'dashed' }}>
-          ✦ {c.title ?? '—'}
-        </a>
+        <IdeaRef key={c.id} idea={c} testId={`js-idea-${c.id}`} style={{ ...chipStyle, padding: '2px 9px', borderStyle: 'dashed' }} />
       ))}
       {(people ?? []).map((q) => (
         <a key={q.id} href={`/atelier/contacts?contact=${q.id}`} data-testid={`js-person-${q.id}`} style={{ ...chipStyle, padding: '2px 9px' }}>
@@ -333,13 +332,19 @@ export function EntryCard({
           onClick={() => run(() => decideJournalLink(proposal.linkId, true))}
           style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', ...MAIN_ACTION_STYLE }}
         >
-          ✓ {proposal.workId != null ? <Thumb file={proposal.thumb} size={20} /> : null}
+          ✓ {proposal.workId != null || proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposal.title ?? t('js_link_untitled'))}</span>
         </button>
         <button type="button" aria-label={t('js_reject')} title={t('js_reject')} disabled={pending} data-testid={`js-reject-${proposal.linkId}`} onClick={() => run(() => decideJournalLink(proposal.linkId, false))} style={{ ...quietBtn, fontSize: 15 }}>
           ✕
         </button>
         {e.proposals.length > 1 ? <span style={{ fontSize: 12, color: 'var(--ac)' }}>{t('js_more_suggestions').replace('{n}', String(e.proposals.length - 1))}</span> : null}
+        {/* An idea guess says what the idea is about, so it can be judged without opening it (#68). */}
+        {proposal.workId == null && proposal.glimpse ? (
+          <span style={{ flexBasis: '100%', paddingLeft: 4 }}>
+            <IdeaGlimpseLine glimpse={proposal.glimpse} testId={`js-accept-glimpse-${proposal.linkId}`} />
+          </span>
+        ) : null}
       </>
     )
   }

@@ -146,6 +146,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'idea_glimpse', day: '2026-11-30', spot: 'journal' },
   { id: 'research_to_idea', day: '2026-11-30', spot: 'journal' },
   { id: 'suite_once_chips', day: '2026-11-30', spot: 'journal' },
   { id: 'library', day: '2026-11-30', spot: 'library' },

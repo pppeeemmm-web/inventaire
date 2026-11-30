@@ -6,8 +6,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { searchBooks } from '@/lib/library/read'
+import { ideaGlimpse } from '@/lib/ideas/glimpse'
 
-/** `document`: a Bibliothèque book (id = the paper's uuid, label = its title, `sub` = its author). */
+/** `document`: a Bibliothèque book (id = the paper's uuid, label = its title, `sub` = its author). `concept`: `sub` = its glimpse (#68). */
 export type LinkTarget = { kind: 'oeuvre' | 'concept' | 'contact' | 'document'; id: number | string; label: string; thumb?: string | null; sub?: string | null }
 
 const MAX_RESULTS = 8
@@ -61,13 +62,14 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { 
   if (!digits) {
     const [works, ideas] = await Promise.all([
       supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').ilike('Titre', `%${term}%`).is('deleted_at', null).limit(5),
-      supabase.from('concept').select('id, titre').ilike('titre', `%${term}%`).limit(5),
+      supabase.from('concept').select('id, titre, description, notes').ilike('titre', `%${term}%`).limit(5),
     ])
     for (const w of works.data ?? []) {
       out.push({ kind: 'oeuvre', id: w.OeuvreID, label: w.Titre?.trim() || `#${w.OeuvreID}`, thumb: w.txtImageNameLink ?? null })
     }
     out.sort(byLabel)
-    const found: LinkTarget[] = (ideas.data ?? []).map((c) => ({ kind: 'concept' as const, id: c.id, label: c.titre }))
+    // An idea row says what the idea is about (Kaizen #68): its glimpse, as `sub`.
+    const found: LinkTarget[] = (ideas.data ?? []).map((c) => ({ kind: 'concept' as const, id: c.id, label: c.titre, sub: ideaGlimpse(c.description, c.notes) }))
     out.push(...found.sort(byLabel))
   }
   // Books by title or author, three at most so works and ideas keep their room.

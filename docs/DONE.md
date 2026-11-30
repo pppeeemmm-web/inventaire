@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-11-30 — papers attached to applications, Kaizen #67 / #70, scans as images (releases 3.19–3.20)
+- An idea shows what it is about — its first line and its work's cover — on hover / hold, under a ✦ guess, in the side panel and the # list (Kaizen #68).
 - A research note on its Journal card is linked to an idea with « → Idée » and shows on the idea's page (`76a9d20`).
 - A suite under its line shows its own links; a plain same-day suite shows once, under its line (`2fd6f2c`, Pem « Yes, once only »).
 - Bibliothèque (`34bdc81`, release 3.21): other people's books with their author — a tab, a book page, « ⋯ → 📖 Livre » on a Journal line, « Livres » in #, chips, « Lu · titre » on the day read, « Auteur » out of business pickers, « Créer la dépense » and purchases in the author's history.

@@ -55,4 +55,6 @@ export const ideasMessages = defineMessages({
   },
   ideas_loose_to_idea: { fr: 'En faire une idée', en: 'Make it an idea' },
   ideas_loose_seen: { fr: 'Vu', en: 'Seen' },
+  // Kaizen #68: an idea's glimpse when its description and notes say nothing yet.
+  idea_glimpse_none: { fr: 'Pas encore de description.', en: 'No description yet.' },
 })

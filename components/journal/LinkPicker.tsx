@@ -277,7 +277,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
             >
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {r.label}
-                {r.kind === 'document' && r.sub ? <span style={{ color: 'var(--tx3)' }}>{` · ${r.sub}`}</span> : null}
+                {(r.kind === 'document' || r.kind === 'concept') && r.sub ? <span data-testid={r.kind === 'concept' ? 'link-picker-idea-glimpse' : undefined} style={{ color: 'var(--tx3)' }}>{` · ${r.sub}`}</span> : null}
               </span>
               <span style={{ flex: 'none', fontSize: 12, color: 'var(--tx3)' }}>{r.kind === 'oeuvre' ? `#${r.id} · ` : ''}{kindLabel(r.kind)}</span>
             </button>

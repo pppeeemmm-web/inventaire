@@ -12,7 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
-  // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links; a research note → its idea.
+  // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links; a research note → its idea; an idea's glimpse.
+  wn_idea_glimpse_t: { fr: 'Idées : de quoi parle une idée', en: 'Ideas: what an idea is about' },
+  wn_idea_glimpse_d: {
+    fr: 'Idées : survoler (ou maintenir le doigt sur) une idée montre de quoi elle parle — sa première ligne et l’image de son œuvre ; de même sous les suggestions ✦ et dans la liste # .',
+    en: 'Ideas: hovering (or pressing and holding) an idea shows what it is about — its first line and its work’s picture; also under the ✦ suggestions and in the # list.',
+  },
   wn_research_to_idea_t: { fr: 'Journal : une recherche reliée à son idée', en: 'Journal: a research note linked to its idea' },
   wn_research_to_idea_d: {
     fr: 'Journal : une note de recherche peut être reliée à une idée (« → Idée ») ; elle apparaît alors sur la page de l’idée et garde sa place dans le Journal.',
