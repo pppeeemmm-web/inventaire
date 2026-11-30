@@ -185,19 +185,23 @@ export function IdeasHome({ isAdmin = false }: { isAdmin?: boolean }) {
         type="button"
         onClick={() => open(r.id)}
         data-testid={`idea-node-${r.id}`}
-        style={{ ...nodeSt, paddingLeft: 6 + depth * 16, background: r.id === selected ? 'var(--bg3)' : 'none', color: r.id === selected ? 'var(--tx)' : shown ? 'var(--tx2)' : 'var(--tx3)' }}
+        // Kaizen #61: the indent stops growing after 5 levels, so a deep branch never pushes a row wider than the column.
+        style={{ ...nodeSt, paddingLeft: 6 + Math.min(depth, 5) * 14, background: r.id === selected ? 'var(--bg3)' : 'none', color: r.id === selected ? 'var(--tx)' : shown ? 'var(--tx2)' : 'var(--tx3)' }}
       >
         <StageIcon stage={r.stage} size={16} />
-        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
-        <span style={{ fontSize: 11, color: 'var(--tx3)', fontVariantNumeric: 'tabular-nums' }}>{r.moments}</span>
+        {/* A long title goes to the next line (Pem: « you can go up to the next line ») — never cut, never wider. */}
+        <span style={{ flex: 1, minWidth: 0, whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.3 }}>{r.title}</span>
+        <span style={{ fontSize: 11, color: 'var(--tx3)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{r.moments}</span>
       </button>,
       ...below,
     ]
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '250px minmax(0,1fr)', height: 'calc(100vh - 120px)', minHeight: 520, border: '1px solid var(--bd)', borderRadius: 10, overflow: 'hidden', background: 'var(--bg1)' }} data-testid="concepts-tab-root">
-      <nav aria-label={t('it_tree')} style={{ overflow: 'auto', padding: 10, borderRight: '1px solid var(--bd)', background: 'var(--bg0)', display: 'grid', alignContent: 'start', gap: 8 }}>
+    // Kaizen #61 (Pem 2026-11-30 « no scrolling sideways … rearrange the proportions, your call »): the tree takes a
+    // quarter of the width (280 px at least), the idea the rest.
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 24%) minmax(0,1fr)', height: 'calc(100vh - 120px)', minHeight: 520, border: '1px solid var(--bd)', borderRadius: 10, overflow: 'hidden', background: 'var(--bg1)' }} data-testid="concepts-tab-root">
+      <nav aria-label={t('it_tree')} style={{ overflowY: 'auto', overflowX: 'hidden', padding: 10, borderRight: '1px solid var(--bd)', background: 'var(--bg0)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', gap: 8 }}>
         <button type="button" className="btn sm" onClick={() => setPlanting((v) => !v)} data-testid="idea-plant-open" style={{ minHeight: 40, ...MAIN_ACTION_STYLE }}>
           {t('it_plant_open')}
         </button>
