@@ -33,6 +33,7 @@ Checks
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
 - [ ] Stale or shaky specs: `tests/research-entry.spec.ts` (two « Replier » since af96298), `tests/team-inputs.spec.ts` « 210 refused » (old copy user ids), `tests/stream-marks.spec.ts` can click the edge while the list still moves; `deleteDocument` removes the R2 file before the row.
 - [ ] Carte leftovers: a thumbnail's file name is not escaped in the popup's `src` / `onerror` (`WorldMapInner.tsx`); `isWork = id.startsWith('work-')` never matches, so work pins take contact sizing; a right-click on a work that is not loaded does nothing.
+- [ ] Coffre copy still French only (`vault/_components/Vault.tsx`): the « Rechercher… » placeholder, the detail labels Type / Œuvre / Date / Taille, the upload and edit dialogs, the certificate dialog (Titre / Année / Technique / Dimensions / Sans titre / Générer), « Mettre à jour », the ✎ « Renommer » title.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem
