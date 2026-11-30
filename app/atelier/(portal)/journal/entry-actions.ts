@@ -17,6 +17,7 @@ import type { ChangeAuthor } from '@/lib/journal/authors'
 import type { JournalDayScan } from '@/lib/journal/scans'
 import type { JournalDayResearch } from '@/lib/journal/research'
 import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
+import type { NameLookupChip } from '@/lib/inspiration-photo'
 import { stampEntryAsTest } from '@/lib/journal/test-stamp'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
@@ -59,6 +60,9 @@ export type JournalDayEntry = {
   concepts: Array<{ id: string; title: string | null }>
   /** People named with `@` (journal_step_b2.sql); a « Privé » contact is left out for the team (RLS). */
   people?: Array<{ id: number; name: string }>
+  /** `@name` written with no matching card, looked up by the studio PC and not yet decided on Bureau IA (ai_job_web.sql).
+   *  `ready`: the PC has answered, the proposal waits for Pem on Bureau IA. */
+  lookups?: NameLookupChip[]
   /** Labels beside the entry (journal_step_b.sql); empty until that SQL is live. */
   labels?: Array<{ id: number; label: string }>
   /** This entry is a suite of an earlier one (« suite de … »). */
@@ -317,7 +321,7 @@ export async function createJournalEntry(input: {
   /** Concepts (Recherche) picked in the form. */
   conceptIds?: string[]
   /** Targets picked with `#` / `@` (one shared picker, principle 13): each becomes a link row on the entry. */
-  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }>
   /** One-time id made by the phone (outbox, lib/mobile/capture-queue.ts): a resend finds the entry already there. */
   clientId?: string
   /** The Test stamp (TestStamp.md): the entry gets the « test » label in the same call. */

@@ -7,6 +7,7 @@
 // line per month (« Années »): two-finger pinch on the phone, a switch on the desk. Each card shows one
 // main action — the thing it needs now — and the rest under « ⋯ » (§7 of the design).
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
@@ -25,6 +26,7 @@ import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOrigina
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
+import { LookupChips } from '@/components/journal/LookupChips'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
 import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPanel'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
@@ -189,12 +191,15 @@ function ChipRow({
   works,
   concepts,
   people,
+  lookups,
 }: {
   works?: Array<{ id: number }>
   concepts?: Array<{ id: string; title: string | null }>
   people?: Array<{ id: number; name: string }>
+  /** `@name` with no card yet: dotted, not a link, until Pem decides the studio PC's proposal on Bureau IA. */
+  lookups?: Array<{ name: string; ready: boolean }>
 }) {
-  if (!works?.length && !concepts?.length && !people?.length) return null
+  if (!works?.length && !concepts?.length && !people?.length && !lookups?.length) return null
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
       {(works ?? []).map((w) => (
@@ -210,6 +215,7 @@ function ChipRow({
           @ {q.name}
         </a>
       ))}
+      <LookupChips lookups={lookups} />
     </div>
   )
 }
@@ -372,7 +378,7 @@ export function EntryCard({
         </div>
       )}
       <CorrectedOriginal original={e.original} />
-      <ChipRow works={e.works} concepts={e.concepts} people={e.people} />
+      <ChipRow works={e.works} concepts={e.concepts} people={e.people} lookups={e.lookups} />
 
       {e.labels?.some((l) => l.label !== TEST_LABEL) ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
@@ -417,7 +423,7 @@ export function EntryCard({
               onClick={() =>
                 void step(async () => {
                   const res = await addJournalSuite(e.id, suiteText, today, suitePicker.links.map((l) => ({ kind: l.kind, id: l.id })))
-                  if (!('error' in res) && res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+                  if (!('error' in res) && res.linkError) toast.error(linkErrorText(res.linkError, t))
                   return res
                 }, t('js_suite_done'), async () => {
                   suitePicker.clear()
@@ -629,7 +635,7 @@ function PhotoCard({
         </a>
       </ImageLoupe>
       <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin && !p.hidden} startEditing={isAdmin && !p.hidden && editing} render={(text) => <LinkedText line text={text} />} onSaved={() => void refresh()} />
-      <ChipRow works={p.works} concepts={p.concepts} people={p.people} />
+      <ChipRow works={p.works} concepts={p.concepts} people={p.people} lookups={p.lookups} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
         <MoreMenu items={menu} testId={`js-more-photo-${p.id}`} />
       </div>

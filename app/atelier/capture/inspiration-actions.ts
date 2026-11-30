@@ -11,6 +11,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
+import { nameLookupsOf, queueNameLookups, withoutNameLookups, type PickedLink } from '@/lib/journal/picked-links'
 import { normalizeImageToAvifPair, validateWorkImageBuffer } from '@/lib/image-upload'
 import { r2PutObject, r2SoftDeleteObject } from '@/lib/r2-s3-object'
 import { calendarDayInParisFromIso, todayCalendarDayInParis } from '@/lib/session-calendar-day'
@@ -124,7 +125,7 @@ async function recycle(keys: string[]): Promise<void> {
  * day a queued capture was taken (`taken_at`), else today. A resend of the same one-time id answers
  * `already: true` with the day the photo is on (design 2026-11-23 JournalDesk §3: never a silent « ok »).
  */
-export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; captioned?: boolean; textError?: string; /** The Test stamp could not be set (the photo is saved). */ testError?: string; /** A team member's photo: waits for Pem. */ held?: true } | Err> {
+export async function addInspirationPhoto(formData: FormData): Promise<{ ok: true; id: string; day: string; already?: true; captioned?: boolean; textError?: string; /** An `@name` lookup not asked (lookup:<why>:<name>, the photo and its text are saved). */ linkError?: string; /** The Test stamp could not be set (the photo is saved). */ testError?: string; /** A team member's photo: waits for Pem. */ held?: true } | Err> {
   if (!INSPIRATION_SQL_LIVE) return { error: 'sql_waiting' }
   const supabase = await createClient()
   const who = await teamUser(supabase)
@@ -147,6 +148,8 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
   const meta = metaRaw ? cleanMeta(metaRaw) : null
   const linksRaw = String(formData.get('links') ?? '').trim()
   let extraLinks: PhotoLink[] = []
+  // `@name` with no match (kind 'name'): no link row, a lookup queued for the studio PC once the photo's entry exists.
+  let lookupNames: string[] = []
   if (linksRaw) {
     let parsed: unknown
     try {
@@ -154,8 +157,11 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
     } catch {
       return { error: 'bad_link' }
     }
-    if (!validPhotoLinks(parsed)) return { error: 'bad_link' }
-    extraLinks = parsed
+    if (!Array.isArray(parsed)) return { error: 'bad_link' }
+    lookupNames = nameLookupsOf(parsed as PickedLink[])
+    const real = withoutNameLookups(parsed as Array<{ kind: string }>)
+    if (!validPhotoLinks(real)) return { error: 'bad_link' }
+    extraLinks = real
   }
 
   const file = formData.get('photo')
@@ -278,10 +284,12 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
     }
   }
   const testError = test ? await stampEntryAsTest(supabase, entryId, who.user.id, 'inspiration.add') : undefined
+  // An `@name` lookup not asked is not a failed text: its own answer, in words on the screen (link-error-text.ts).
+  const lookupError = await queueNameLookups(supabase, entryId, lookupNames, 'inspiration.add')
 
   revalidatePath('/atelier/journal')
   revalidatePath('/hub')
-  return { ok: true, id: newId, day, ...(textError ? { textError } : {}), ...(testError ? { testError } : {}), ...(who.isAdmin ? {} : { held: true as const }) }
+  return { ok: true, id: newId, day, ...(textError ? { textError } : {}), ...(lookupError ? { linkError: lookupError } : {}), ...(testError ? { testError } : {}), ...(who.isAdmin ? {} : { held: true as const }) }
 }
 
 /**
@@ -293,10 +301,13 @@ export async function addInspirationPhoto(formData: FormData): Promise<{ ok: tru
 export async function setInspirationCaption(
   id: string,
   text: string,
-  links: PhotoLink[] = [],
-): Promise<{ ok: true; caption: string | null; changed: boolean; entryId: number | null } | Err> {
+  picked: PickedLink[] = [],
+): Promise<{ ok: true; caption: string | null; changed: boolean; entryId: number | null; linkError?: string } | Err> {
   if (!INSPIRATION_SQL_LIVE) return { error: 'sql_waiting' }
   if (!/^[0-9a-f-]{36}$/i.test(String(id))) return { error: 'not_found' }
+  // `@name` with no match: a lookup for the studio PC on the photo's entry, after the text is set.
+  const lookupNames = nameLookupsOf(picked)
+  const links = withoutNameLookups(picked)
   if (!validPhotoLinks(links)) return { error: 'bad_link' }
   const supabase = await createClient()
   const who = await adminUser(supabase)
@@ -308,7 +319,9 @@ export async function setInspirationCaption(
   })
   if (error) return { error: mapRpcError(String(error.message ?? 'error')) }
   const r = (data ?? {}) as { caption?: string | null; changed?: boolean; entry_id?: number | null }
-  return { ok: true, caption: r.caption ?? null, changed: r.changed === true, entryId: r.entry_id != null ? Number(r.entry_id) : null }
+  const entryId = r.entry_id != null ? Number(r.entry_id) : null
+  const linkError = await queueNameLookups(supabase, entryId, lookupNames, 'inspiration.setCaption')
+  return { ok: true, caption: r.caption ?? null, changed: r.changed === true, entryId, ...(linkError ? { linkError } : {}) }
 }
 
 /** Removes an inspiration photo (admin): the row goes, the image + thumb go to R2 `recycle/`. */

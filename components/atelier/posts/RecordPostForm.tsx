@@ -40,7 +40,7 @@ export function RecordPostForm({
   const [addText, setAddText] = useState('')
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
-  const picker = useLinkPicker(addText, setAddText)
+  const picker = useLinkPicker(addText, setAddText, { lookups: false })
 
   // A work chosen in the `#` field joins the list, ticked; the field empties for the next one.
   const { links, clear } = picker

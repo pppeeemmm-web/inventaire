@@ -8,6 +8,7 @@
 // Capture on the desk (design 2026-11-23 JournalDesk.md): paste or drop an image onto a day (admin, Jours),
 // and 🎤 — the phone's recorder with the PC microphone, live words off unless this PC turned them on.
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
@@ -153,7 +154,7 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
     setText('')
     picker.clear()
     setTest(false)
-    if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+    if (res.linkError) toast.error(linkErrorText(res.linkError, t))
     else if (!res.testError) toast.success(t('js_composer_done'))
     if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
     onAdded()

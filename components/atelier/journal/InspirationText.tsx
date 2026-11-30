@@ -4,6 +4,7 @@
 // the capture »). One piece for both faces — the desk Journal day and the phone day — through one door
 // (`setInspirationCaption`, admin). It shows the text the door answered with; no reload of the day.
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useEffect, useState, useTransition, type ReactNode } from 'react'
 import { setInspirationCaption } from '@/app/atelier/capture/inspiration-actions'
 import { useI18n } from '@/lib/i18n/context'
@@ -47,6 +48,8 @@ export function InspirationText({
         toast.error(t('insp_text_unchanged'))
         return
       }
+      // The text is saved; a link or a name lookup that could not be written is said (principle 3).
+      if (res.linkError) toast.error(linkErrorText(res.linkError, t))
       picker.clear()
       setText(res.caption)
       setDraft(null)

@@ -51,7 +51,7 @@ export function MomentSheet({
   const [dictating, setDictating] = useState(false)
   const [interim, setInterim] = useState('')
   const session = useRef<LiveDictationSession | null>(null)
-  const picker = useLinkPicker(summary, setSummary)
+  const picker = useLinkPicker(summary, setSummary, { lookups: false })
   const [canDictate, setCanDictate] = useState(false)
 
   useEffect(() => {

@@ -3,6 +3,7 @@
 // Laboratoire — one idea's lab part (design 2026-11-28/Laboratoire.md): the tree of a field / chapter, a recipe card,
 // the grid of limits, « Essai ». Everything comes from `lab` (no read here); writes go through lab-actions doors.
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -435,7 +436,7 @@ function TrialSheet({ recipeId, onClose, onDone }: { recipeId: string; onClose: 
     const res = await addTrial({ recipeId, body, criterion: criterion || null, sign: criterion && sign ? sign : null, score: score ? Number(score) : null, links: picker.links.map((l) => ({ kind: l.kind, id: l.id })) })
     setBusy(false)
     // A picked link that did not hold is said whether the rest succeeded or the label / grid failed after the entry.
-    if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+    if (res.linkError) toast.error(linkErrorText(res.linkError, t))
     if ('error' in res) {
       const code = res.error
       if (code === 'label_failed') toast.error(t('lab_trial_label_failed'))

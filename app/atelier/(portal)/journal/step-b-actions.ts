@@ -63,7 +63,7 @@ export async function addJournalSuite(
   text: string,
   today: string,
   /** Targets picked with `#` / `@` in the suite's text (principle 13). */
-  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }>,
+  links?: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }>,
 ): Promise<{ ok: true; id: number; linkError?: string } | Err> {
   if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'not_found' }
   if (!DAY_RE.test(today)) return { error: 'day' }

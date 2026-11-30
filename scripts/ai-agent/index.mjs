@@ -18,7 +18,8 @@
  *              a SUGGESTION in `result` (kind 'scan' needs supabase/sql/ai_job_scan.sql)
  *   npm run ai:agent -- --try-scan 2026-…_scan_…pdf   read one scan, print the measures, save the text to a
  *              temp file on this PC, write nothing to the database
- * Kind 'web' is left waiting until this agent can read it.
+ *   web      → web.mjs: an `@name` with no card looked up on the web, or a contact's own site re-read → a contact
+ *              SUGGESTION in `result` (supabase/sql/ai_job_web.sql). `node scripts/ai-agent/web.mjs --try-name …` tries one.
  * Every pass, after its jobs, readies the Journal tray (tray.mjs): the iPhone's synced photos, previews made on this PC only.
  *   npm run ai:agent -- --tray   the tray step alone
  * Uses the service key from .env.local (never leaves the PC). Nothing is sent to any other AI service.
@@ -35,9 +36,10 @@ import { nameEquipmentLines } from './equipment.mjs'
 import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
+import { runWebJob, scheduleSiteRereads } from './web.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
-const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan']
+const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web']
 const MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b']
 const POLL_MS = 15_000
 const HEARTBEAT_MS = 60_000
@@ -132,6 +134,10 @@ async function runJob(job) {
   if (kind === 'scan') return runScanJob(job)
   if (kind === 'card') return runCardJob(job)
   if (kind === 'equipment') return runEquipmentJob(job)
+  if (kind === 'web') {
+    await ensureOllamaRunning()
+    return runWebJob(sb, job, log)
+  }
   if (kind === 'embed') {
     await ensureOllamaRunning()
     return drainIndex()
@@ -216,6 +222,8 @@ async function drainQueue() {
         done_at: new Date().toISOString(),
         result: r.result ? { ...r.result, log: r.out } : { log: r.out },
         error: ok ? null : `exit ${r.code}`,
+        // A job may close itself (web.mjs: a site re-read with nothing new); decided_by stays empty = the PC.
+        ...(ok && r.decision ? { decision: r.decision, decided_at: new Date().toISOString() } : {}),
       })
       .eq('id', job.id)
     if (error) log('save failed:', error.message)
@@ -282,6 +290,8 @@ async function main() {
     await heartbeat()
     // After the jobs and the check-in, so a voice note and « Dernier passage » never wait for photos.
     await trayStep()
+    // Contacts' sites on their rhythm (web.mjs: yearly, sooner in an active follow-up; two a pass).
+    await scheduleSiteRereads(sb, log).catch((e) => log('site re-reads failed:', e instanceof Error ? e.message : String(e)))
     await drainQueue()
     log('nothing left — stopping')
     return
@@ -308,6 +318,7 @@ async function main() {
     if (trayBusy) return
     trayBusy = true
     await trayStep()
+    await scheduleSiteRereads(sb, log, { daily: true }).catch((e) => log('site re-reads failed:', e instanceof Error ? e.message : String(e)))
     trayBusy = false
   }
   void trayTick()

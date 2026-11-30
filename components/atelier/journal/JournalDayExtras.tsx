@@ -7,7 +7,9 @@
 // Build step 1 (owner GO 2026-11-12, docs/archive/JOURNAL_PROPOSAL.md). Rules are in the DB
 // (supabase/sql/journal_entry.sql): append only, never deleted, hide = admin.
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
+import { LookupChips } from '@/components/journal/LookupChips'
 import { TEST_CARD_STYLE, TestBadge, TestStampButton } from '@/components/journal/TestSwitch'
 import { testLabelOf } from '@/lib/journal/labels'
 import Link from 'next/link'
@@ -139,7 +141,7 @@ export function JournalDayExtras({
         toast.error(t('je_err_fmt').replace('{msg}', res.error))
         return
       }
-      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (res.linkError) toast.error(linkErrorText(res.linkError, t))
       picker.clear()
       setBody('')
       setDictated(false)
@@ -481,7 +483,7 @@ export function JournalDayExtras({
                   />
                 </div>
               </div>
-              {p.works?.length || p.concepts?.length || p.people?.length || p.oeuvre_id != null || p.concept_id ? (
+              {p.works?.length || p.concepts?.length || p.people?.length || p.lookups?.length || p.oeuvre_id != null || p.concept_id ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8, alignItems: 'center' }}>
                   {p.works?.length
                     ? p.works.map((w) => <WorkChip key={`w-${w.id}`} id={w.id} href={workHref(w.id)} size="chip" />)
@@ -504,6 +506,7 @@ export function JournalDayExtras({
                       @ {q.name}
                     </Link>
                   ))}
+                  <LookupChips lookups={p.lookups} />
                 </div>
               ) : null}
               {data?.isAdmin ? (
@@ -597,6 +600,11 @@ export function JournalDayExtras({
               ) : null}
               {isNothingHeard(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_nothing_heard')}</p> : isWaitingTranscript(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_waiting')}</p> : <LinkedText text={e.body} />}
               <CorrectedOriginal original={e.original} />
+              {e.lookups?.length ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  <LookupChips lookups={e.lookups} />
+                </div>
+              ) : null}
               {e.concepts.length > 0 ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
                   {e.concepts.map((c) => (

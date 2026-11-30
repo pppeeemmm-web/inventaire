@@ -141,7 +141,7 @@ async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; text
   for (const [k, v] of Object.entries(c.fields)) fd.set(k, v)
   fd.set('client_id', c.id)
   if (c.kind === 'entry') {
-    let links: Array<{ kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }> | undefined
+    let links: Array<{ kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }> | undefined
     try {
       links = c.fields.links ? JSON.parse(c.fields.links) : undefined
     // eslint-disable-next-line pem-i18n/no-silent-catch -- links were written by this phone; unreadable = sent without them
@@ -162,7 +162,7 @@ async function sendOne(c: QueuedCapture): Promise<{ ok: true; day?: string; text
   }
   fd.set('photo', c.blob, c.blobName)
   const res = await addInspirationPhoto(fd)
-  return 'error' in res ? { error: res.error } : { ok: true, day: res.day, ...(res.textError ? { textError: res.textError } : {}), ...(res.testError ? { testError: res.testError } : {}) }
+  return 'error' in res ? { error: res.error } : { ok: true, day: res.day, ...(res.textError ? { textError: res.textError } : {}), ...(res.linkError ? { linkError: res.linkError } : {}), ...(res.testError ? { testError: res.testError } : {}) }
 }
 
 /** The days the photos sent in the last flushes landed on (read once by the screen that re-reads them). */

@@ -227,16 +227,57 @@ export async function readJournalDays(
     ]
     // People named with `@` (journal_step_b2.sql): their list name; a contact the reader cannot see is left out.
     const personIds = [...new Set(links.filter((l) => l.contact_id != null && l.validated_at).map((l) => Number(l.contact_id)))]
-    const [worksRes, peopleRes] = await Promise.all([
+    // `@name` lookups not yet decided: the dotted « recherche en attente » chips. Through the door
+    // `name_lookups_for_entries` (ai_job_web_privacy.sql): only entry, name and state — never what the PC found — for an
+    // admin every lookup, for a team member the ones they queued. Where that door does not exist (PGRST202) an admin
+    // reads the rows directly and nobody else reads any.
+    type LookupRow = { entry_id: number; name: string; status: string }
+    const lookupsRead = (async (): Promise<{ data: LookupRow[]; error: { message: string; code?: string } | null }> => {
+      if (!entryIds.length) return { data: [], error: null }
+      const loose = supabase as unknown as { rpc: (fn: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> }
+      const viaDoor = await loose.rpc('name_lookups_for_entries', { p_entries: entryIds })
+      if (!viaDoor.error) return { data: (viaDoor.data ?? []) as LookupRow[], error: null }
+      if (viaDoor.error.code !== 'PGRST202' || !isAdmin) return { data: [], error: viaDoor.error.code === 'PGRST202' ? null : viaDoor.error }
+      const direct = await supabase
+        .from('ai_job')
+        .select('payload, status')
+        .eq('kind', 'web')
+        .in('status', ['waiting', 'running', 'done'])
+        .is('decision', null)
+        .in('payload->>entry_id', entryIds.map(String))
+        .limit(500)
+      return {
+        data: ((direct.data ?? []) as Array<{ payload: { entry_id?: unknown; name?: unknown } | null; status: string }>).map((j) => ({
+          entry_id: Number(j.payload?.entry_id),
+          name: String(j.payload?.name ?? ''),
+          status: j.status,
+        })),
+        error: direct.error,
+      }
+    })()
+    const [worksRes, peopleRes, lookupsRes] = await Promise.all([
       workIds.length ? supabase.from('Oeuvres').select('*').in('OeuvreID', workIds) : Promise.resolve({ data: [] }),
       personIds.length ? supabase.from('Contact').select('*').in('ContactID', personIds) : Promise.resolve({ data: [] }),
+      lookupsRead,
     ])
+    if (lookupsRes.error) await logError('journal read failed', lookupsRes.error, { source: 'journal.readJournalDays', metadata: { table: 'name_lookups_for_entries', from, to } })
+    const lookups = new Map<number, Array<{ name: string; ready: boolean }>>()
+    for (const j of lookupsRes.data) {
+      const id = Number(j.entry_id)
+      if (!Number.isInteger(id) || !j.name) continue
+      const list = lookups.get(id) ?? []
+      if (!list.some((n) => n.name.toLowerCase() === j.name.toLowerCase())) list.push({ name: j.name, ready: j.status === 'done' })
+      lookups.set(id, list)
+    }
     const works = (worksRes.data ?? []) as Array<Record<string, unknown>>
     const people = new Map<number, string>()
     for (const c of (peopleRes.data ?? []) as Array<Record<string, unknown>>) {
+      // « Privé » = Pem's own source, kept from the team (Pem 2026-11-30): the Contact read rule lets a team member read
+      // the card, so it is left out here, as for moments below — the team member keeps the text they wrote.
+      if (!isAdmin && c.is_private === true) continue
       people.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { fallback: `#${c.ContactID}` }))
     }
-    return { links, works, people }
+    return { links, works, people, lookups }
   })()
   // Step B (journal_step_b.sql): labels and suites. Before that SQL is live these reads fail and are empty.
   type LabelRow = { id: number; entry_id: number; label: string }
@@ -250,7 +291,7 @@ export async function readJournalDays(
     ])
     return { labels: (labelsRes.error ? [] : labelsRes.data ?? []) as LabelRow[], incoming: (incomingRes.error ? [] : incomingRes.data ?? []) as SuiteLinkRow[] }
   })()
-  const [{ links: linkRows, works, people }, laterRes, contactsRes, audioRes, carriedRes, stepBRes] = await Promise.all([
+  const [{ links: linkRows, works, people, lookups }, laterRes, contactsRes, audioRes, carriedRes, stepBRes] = await Promise.all([
     linksAndWorks,
     changedIds.length
       ? supabase
@@ -516,6 +557,7 @@ export async function readJournalDays(
         .filter((l) => l.entry_id === r.id && l.concept_id != null && l.validated_at)
         .map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null })),
       people: peopleOf(r.id),
+      lookups: lookups.get(r.id) ?? [],
       labels: stepBRes.labels.filter((l) => Number(l.entry_id) === r.id).map((l) => ({ id: Number(l.id), label: l.label })),
       suiteOf: (() => {
         const l = outgoing.find((x) => x.entry_id === r.id)
@@ -585,6 +627,7 @@ export async function readJournalDays(
       works: entryId != null ? worksOf(entryId) : [],
       concepts: entryId != null ? conceptsOf(entryId) : [],
       people: entryId != null ? peopleOf(entryId) : [],
+      lookups: entryId != null ? lookups.get(entryId) ?? [] : [],
     })
   }
 

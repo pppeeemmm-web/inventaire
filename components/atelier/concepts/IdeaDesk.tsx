@@ -6,6 +6,7 @@
 // into the idea writes a Journal entry on today linked to it. Phone: one column with segments; desk: Fil |
 // Texte in the centre and a rail on the right (`wide`).
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
@@ -58,7 +59,7 @@ export function IdeaDesk({
   const write = () =>
     step(async () => {
       const res = await writeInIdea(id, draft, false, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
-      if (!('error' in res) && res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (!('error' in res) && res.linkError) toast.error(linkErrorText(res.linkError, t))
       return res
     }, t('it_written')).then((ok) => {
       if (!ok) return

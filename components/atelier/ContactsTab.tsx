@@ -355,7 +355,9 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   const searchParams = useSearchParams()
 
   // Bureau IA « Ouvrir et vérifier » (AI desk phase 3): a business card read by the PC, pre-filled in the editor.
-  const [aiSuggestion, setAiSuggestion] = useState<{ jobId: number; contactId: number; contact: CardSuggestion } | null>(null)
+  // `contactId: null` = an `@name` the PC looked up (ai_job_web.sql, « Accepter »): a NEW card pre-filled.
+  // `link`: a name looked up, chosen on Bureau IA as THIS existing card (« C'est une fiche existante »).
+  const [aiSuggestion, setAiSuggestion] = useState<{ jobId: number; contactId: number | null; contact: CardSuggestion; from: 'card' | 'web'; link?: boolean } | null>(null)
 
   // Auto-open a contact card when navigated from Map / share-triage / capture / Bureau IA
   useEffect(() => {
@@ -371,12 +373,37 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             if ('error' in res) {
               if (res.error === 'gone') toast.error(t('ai_card_gone'))
             }
-            else if (res.contactId === id) { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact }); setEditing(true) }
+            else if (res.contactId === id) { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: res.from }); setEditing(true) }
+            // A name looked up, chosen on Bureau IA as this existing card: its Save links the name to it.
+            else if (res.contactId == null && res.from === 'web') { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: 'web', link: true }); setEditing(true) }
           })
           .catch((e: unknown) => toast.error(`${t('error_prefix')} ${e instanceof Error ? e.message : String(e)}`))
       }
       const next = new URLSearchParams(searchParams.toString())
       next.delete('contact')
+      next.delete('aiJob')
+      const q = next.toString()
+      router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false })
+      return
+    }
+    // Bureau IA « Accepter » on a name the PC looked up: `?aiJob=` alone opens a new card pre-filled; Save = save_contact,
+    // then the name in its record becomes the real `@` link (ContactEditorPanel → decideAiJob).
+    const aiOnly = parseInt(searchParams.get('aiJob') ?? '', 10)
+    if (!isNaN(aiOnly)) {
+      void getCardSuggestion(aiOnly)
+        .then((res) => {
+          if ('error' in res) {
+            if (res.error === 'gone') toast.error(t('ai_card_gone'))
+            return
+          }
+          if (res.contactId == null) {
+            setAiSuggestion({ jobId: aiOnly, contactId: null, contact: res.contact, from: res.from })
+            setActiveId(null)
+            setIsCreating(true)
+          }
+        })
+        .catch((e: unknown) => toast.error(`${t('error_prefix')} ${e instanceof Error ? e.message : String(e)}`))
+      const next = new URLSearchParams(searchParams.toString())
       next.delete('aiJob')
       const q = next.toString()
       router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false })
@@ -572,6 +599,8 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     }
     setIsCreating(false)
     setActiveId(null)
+    // A new card from a name lookup closed without saving: the proposal stays on Bureau IA, not in the next new card.
+    setAiSuggestion(null)
   }, [])
 
   const { attemptAction: attemptUnsavedProceed, unsavedDialog: navUnsavedDialog } = useUnsavedActionGuard({
@@ -602,6 +631,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
 
   const requestStartCreate = useCallback(() => {
     const go = () => {
+      setAiSuggestion(null)
       setIsCreating(true)
       setActiveId(null)
     }
@@ -1339,7 +1369,9 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             onDismissEditor={dismissEditor}
             onDeleteContact={!isCreating && activeId != null ? requestDeleteActive : undefined}
             baselineEpoch={editorNonce}
-            aiSuggestion={junctionsLoaded && !isCreating && aiSuggestion && aiSuggestion.contactId === activeId ? aiSuggestion : null}
+            aiSuggestion={
+              aiSuggestion && (isCreating ? aiSuggestion.contactId === null : junctionsLoaded && aiSuggestion.contactId === activeId) ? aiSuggestion : null
+            }
             onAiSuggestionDone={() => setAiSuggestion(null)}
           />
         ) : (

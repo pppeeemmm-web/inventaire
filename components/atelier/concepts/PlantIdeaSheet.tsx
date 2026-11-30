@@ -4,6 +4,7 @@
 // stays on its day and becomes the idea's first page), from the Idées tab (a moment is written on today), or as
 // a branch of an idea. Calls the one door `plantIdea` (database `idea_plant`, all or nothing).
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
@@ -65,7 +66,7 @@ export function PlantIdeaSheet({
       toast.error(ideaErrorText(res.error, t))
       return
     }
-    if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+    if (res.linkError) toast.error(linkErrorText(res.linkError, t))
     picker.clear()
     toast.success(t('it_planted').replace('{title}', title.trim()))
     onPlanted(res.conceptId)

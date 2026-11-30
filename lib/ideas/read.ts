@@ -198,6 +198,7 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
             works: p.works ?? [],
             concepts: p.concepts ?? [],
             people: p.people,
+            lookups: p.lookups,
             proposals: [],
             photo: { id: p.id, image_key: p.image_key, caption: p.caption },
           })

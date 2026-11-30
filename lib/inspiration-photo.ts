@@ -33,7 +33,12 @@ export type InspirationPhoto = {
   works?: Array<{ id: number; title: string | null; thumb?: string | null }>
   concepts?: Array<{ id: string; title: string | null }>
   people?: Array<{ id: number; name: string }>
+  /** `@name` in the text with no matching card, waiting for the studio PC's lookup (ai_job_web.sql). */
+  lookups?: NameLookupChip[]
 }
+
+/** An `@name` with no card, looked up by the studio PC: `ready` once the PC answered (the proposal waits on Bureau IA). */
+export type NameLookupChip = { name: string; ready: boolean }
 
 /** Long side of the stored AVIF (like a session shot / constat photo). */
 export const INSPIRATION_MAX_EDGE = 2100

@@ -11,6 +11,10 @@
 //
 // Choosing a row replaces the typed word with `#Titre` / `@Nom` and keeps the target in `links`; the door writes the
 // real link row. `+ Personne « … »` creates the contact through the contact door (as the sale buyer picker does).
+// An `@word` left with no match at all (Pem 2026-11-28, docs/design/2026-11-28/NameLookup.md: « the @ is the trigger »)
+// stays as typed and joins `links` as `{ kind: 'name' }` — a dotted chip « recherche en attente »; the record's door
+// queues one lookup for the studio PC (lib/journal/picked-links.ts → queue_name_lookup). « + Personne » stays offered.
+// A record that cannot carry a lookup (a moment, a post) passes `{ lookups: false }`.
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { searchLinkTargets, type LinkTarget } from '@/app/atelier/(portal)/journal/link-targets'
@@ -22,6 +26,10 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 
 export type { LinkTarget }
+
+/** An `@word` that matched nothing: kept as text, looked up by the studio PC once its record is saved. */
+export type NameLookup = { kind: 'name'; id: string; label: string }
+export type PickerLink = LinkTarget | NameLookup
 
 type Field = HTMLTextAreaElement | HTMLInputElement
 type Token = { trigger: '#' | '@'; word: string; start: number; end: number }
@@ -38,19 +46,55 @@ function tokenAt(value: string, caret: number): Token | null {
   return { trigger: m[1] as '#' | '@', word: m[2], start, end: caret }
 }
 
-function sameTarget(a: LinkTarget, b: LinkTarget): boolean {
-  return a.kind === b.kind && String(a.id) === String(b.id)
+function sameTarget(a: PickerLink, b: PickerLink): boolean {
+  return a.kind === b.kind && String(a.id).toLowerCase() === String(b.id).toLowerCase()
 }
 
-export function useLinkPicker(value: string, setValue: (v: string) => void) {
+/** The name in a typed `@word`: « @Thyssen, » — the comma closes the sentence, not the name. */
+function lookupWord(word: string): string {
+  return word.replace(/[.,;:!?)\]»"'’]+$/, '').trim()
+}
+
+/** The word ends at `i` (end of text, a space or a closing sign): never a lookup for « Thy » inside « @Thyssen ». */
+function wordEndsAt(value: string, i: number): boolean {
+  const next = value[i]
+  return next === undefined || /[\s.,;:!?)\]»"'’]/.test(next)
+}
+
+/** `@word` still written in the text as a whole word (case-insensitive). */
+function hasAtWord(value: string, word: string): boolean {
+  const low = value.toLowerCase()
+  const at = `@${word.toLowerCase()}`
+  for (let i = low.indexOf(at); i > -1; i = low.indexOf(at, i + 1)) {
+    const next = low[i + at.length]
+    if (next === undefined || /[\s.,;:!?)\]»"'’]/.test(next)) return true
+  }
+  return false
+}
+
+export function useLinkPicker(value: string, setValue: (v: string) => void, opts: { lookups?: boolean } = {}) {
   const { t } = useI18n()
-  const [links, setLinks] = useState<LinkTarget[]>([])
+  const lookups = opts.lookups !== false
+  const [allLinks, setLinks] = useState<PickerLink[]>([])
   const [token, setToken] = useState<Token | null>(null)
   const [results, setResults] = useState<LinkTarget[]>([])
   const [active, setActive] = useState(0)
   const [busy, setBusy] = useState(false)
   const field = useRef<Field | null>(null)
   const seq = useRef(0)
+  const tokenRef = useRef<Token | null>(null)
+  /** The last answer of the search, for the word it was asked for. */
+  const lastAnswer = useRef<{ word: string; count: number } | null>(null)
+  // A lookup whose `@word` was erased from the text no longer rides with the save…
+  const kept = allLinks.filter((l) => l.kind !== 'name' || hasAtWord(value, String(l.id)))
+  // …and an `@word` still under the caret that the search found nothing for rides with it too: « chez @Thyssen » then
+  // Save straight away (flow review 2026-11-30 — the word is never « left », so leftWord would not run).
+  const open = token?.trigger === '@' && lookups && wordEndsAt(value, token.end) && lookupWord(token.word).length >= 2 ? lookupWord(token.word) : ''
+  const pending =
+    open && lastAnswer.current && lookupWord(lastAnswer.current.word) === open && lastAnswer.current.count === 0 && !kept.some((l) => l.kind === 'name' && l.id.toLowerCase() === open.toLowerCase())
+      ? [{ kind: 'name' as const, id: open, label: open }]
+      : []
+  const links: PickerLink[] = [...kept, ...pending]
 
   // Debounced search for the word under the caret.
   useEffect(() => {
@@ -63,6 +107,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void) {
     const id = window.setTimeout(() => {
       void searchLinkTargets(kind, token.word).then((r) => {
         if (mine !== seq.current) return
+        lastAnswer.current = { word: token.word, count: r.length }
         setResults(r)
         setActive(0)
       })
@@ -70,15 +115,45 @@ export function useLinkPicker(value: string, setValue: (v: string) => void) {
     return () => window.clearTimeout(id)
   }, [token])
 
-  const detect = useCallback((el: Field) => {
-    field.current = el
-    const caret = el.selectionStart ?? el.value.length
-    const tk = tokenAt(el.value, caret)
-    setToken((cur) => (cur && tk && cur.word === tk.word && cur.start === tk.start && cur.trigger === tk.trigger ? cur : tk))
-  }, [])
+  /** An `@word` the writer moved away from without choosing: kept as a lookup when the search found nothing at all. */
+  const leftWord = useCallback(
+    (word: string) => {
+      const w = lookupWord(word)
+      if (!lookups || w.length < 2 || w.length > 80) return
+      const keep = () => setLinks((cur) => (cur.some((l) => l.kind === 'name' && l.id.toLowerCase() === w.toLowerCase()) ? cur : [...cur, { kind: 'name', id: w, label: w }]))
+      const known = lastAnswer.current
+      if (known && lookupWord(known.word) === w) {
+        if (known.count === 0) keep()
+        return
+      }
+      // Typed faster than the search: ask once more for that exact word.
+      void searchLinkTargets('at', w).then((r) => {
+        if (r.length === 0) keep()
+      })
+    },
+    [lookups],
+  )
+
+  const detect = useCallback(
+    (el: Field) => {
+      field.current = el
+      const caret = el.selectionStart ?? el.value.length
+      const tk = tokenAt(el.value, caret)
+      const prev = tokenRef.current
+      // The `@word` under the caret is finished (a space, a click elsewhere) and its `@` is still in the text.
+      const prevEnd = prev ? prev.start + 1 + prev.word.length : 0
+      if (prev && prev.trigger === '@' && (!tk || tk.start !== prev.start) && el.value.slice(prev.start, prevEnd) === `@${prev.word}` && wordEndsAt(el.value, prevEnd)) {
+        leftWord(prev.word)
+      }
+      tokenRef.current = tk
+      setToken((cur) => (cur && tk && cur.word === tk.word && cur.start === tk.start && cur.trigger === tk.trigger ? cur : tk))
+    },
+    [leftWord],
+  )
 
   const close = useCallback(() => {
     seq.current += 1
+    tokenRef.current = null
     setToken(null)
     setResults([])
   }, [])
@@ -94,7 +169,12 @@ export function useLinkPicker(value: string, setValue: (v: string) => void) {
           : target.label && target.label !== `#${target.id}` ? `#${target.label}` : `#${target.id}`
       const next = `${value.slice(0, tk.start)}${text} ${value.slice(tk.end)}`
       setValue(next)
-      setLinks((cur) => (cur.some((l) => sameTarget(l, target)) ? cur : [...cur, target]))
+      // The word was chosen after all (a contact found on a second try): its lookup goes.
+      const typedWord = lookupWord(tk.word).toLowerCase()
+      setLinks((cur) => {
+        const rest = cur.filter((l) => !(l.kind === 'name' && l.id.toLowerCase() === typedWord))
+        return rest.some((l) => sameTarget(l, target)) ? rest : [...rest, target]
+      })
       close()
       const pos = tk.start + text.length + 1
       window.requestAnimationFrame(() => {
@@ -212,17 +292,23 @@ export function useLinkPicker(value: string, setValue: (v: string) => void) {
   const chips: ReactNode = links.length ? (
     <div role="list" aria-label={t('lp_chips')} data-testid="link-picker-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, minWidth: 0 }}>
       {links.map((l) => {
-        const label = `${l.kind === 'contact' ? '@' : '#'}${l.label}`
+        const label = `${l.kind === 'contact' || l.kind === 'name' ? '@' : '#'}${l.label}`
+        const lookup = l.kind === 'name'
         return (
           <span
             role="listitem"
             key={`${l.kind}-${l.id}`}
-            style={{ display: 'inline-flex', alignItems: 'center', maxWidth: '100%', minHeight: 36, border: '1px solid var(--bd2, var(--bd))', borderRadius: 18, paddingLeft: 12, fontSize: 13, color: 'var(--tx2)' }}
+            data-testid={lookup ? 'link-picker-lookup' : undefined}
+            title={lookup ? t('lp_lookup_title') : undefined}
+            style={{ display: 'inline-flex', alignItems: 'center', maxWidth: '100%', minHeight: 36, border: `1px ${lookup ? 'dotted' : 'solid'} var(--bd2, var(--bd))`, borderRadius: 18, paddingLeft: 12, fontSize: 13, color: 'var(--tx2)' }}
           >
-            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {label}
+              {lookup ? <span style={{ color: 'var(--tx3)' }}>{` · ${t('lp_lookup_waiting')}`}</span> : null}
+            </span>
             <button
               type="button"
-              aria-label={t('lp_remove').replace('{label}', label)}
+              aria-label={t(lookup ? 'lp_lookup_remove' : 'lp_remove').replace('{label}', label)}
               onClick={() => setLinks((cur) => cur.filter((x) => !sameTarget(x, l)))}
               style={{ flex: 'none', minWidth: 44, minHeight: 44, margin: '-4px 0', background: 'none', border: 'none', color: 'var(--tx3)', fontSize: 16, cursor: 'pointer' }}
             >
@@ -239,6 +325,7 @@ export function useLinkPicker(value: string, setValue: (v: string) => void) {
     setLinks,
     clear: () => {
       setLinks([])
+      lastAnswer.current = null
       close()
     },
     popover,

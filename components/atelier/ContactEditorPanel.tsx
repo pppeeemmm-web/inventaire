@@ -41,6 +41,7 @@ import { PersonLinks } from '@/components/atelier/PersonLinks'
 
 import { decideAiJob } from '@/app/atelier/(portal)/ai/actions'
 import { sameAddress, sameEmail, samePhone, sameUrl, type CardSuggestion } from '@/lib/ai-card-suggestion'
+import type { WebContact } from '@/lib/ai-web-suggestion'
 import { contactLinks, LINK_GLYPH } from '@/lib/contacts/contact-links'
 import { PHONE_LABELS } from '@/lib/contacts/phone-labels'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
@@ -228,9 +229,16 @@ export type ContactEditorPanelProps = {
   /** Fill the parent (a pop-up) instead of sizing as the Contacts tab's side panel. */
   fill?: boolean
   /** Bureau IA « Ouvrir et vérifier » (AI desk phase 3): a business card read by the PC agent. Pre-filled by the rule
-   *  of lib/ai-card-suggestion.ts (empty fields only, missing rows added); accepted once this editor's Save succeeds. */
-  aiSuggestion?: { jobId: number; contact: CardSuggestion } | null
+   *  of lib/ai-card-suggestion.ts (empty fields only, missing rows added); accepted once this editor's Save succeeds.
+   *  `from: 'web'`: the studio PC's web reading (ai_job_web.sql) — a site re-read on this contact, or, on a NEW card,
+   *  an `@name` looked up: its Save then links the name in its record to this card (decide_web_job). */
+  aiSuggestion?: { jobId: number; contact: CardSuggestion; from?: 'card' | 'web'; link?: boolean } | null
   onAiSuggestionDone?: () => void
+}
+
+/** One social account however written: « galerietemplon », « @galerietemplon », « https://instagram.com/galerietemplon/ ». */
+function socialKey(h: string): string {
+  return h.trim().toLowerCase().replace(/^https?:\/\/(www\.)?[^/]+\//, '').replace(/^@/, '').replace(/\/+$/, '')
 }
 
 export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEditorPanelProps>(
@@ -335,10 +343,11 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     const addrListRef = useRef(addrList)
     addrListRef.current = addrList
     useEffect(() => {
-      if (!aiSuggestion || isNew || aiAppliedJob.current === aiSuggestion.jobId) return
+      // A new card takes only a name lookup's reading (a card photo always belongs to an existing contact).
+      if (!aiSuggestion || (isNew && aiSuggestion.from !== 'web') || aiAppliedJob.current === aiSuggestion.jobId) return
       aiAppliedJob.current = aiSuggestion.jobId
       const s = aiSuggestion.contact
-      const cid = contact!.ContactID
+      const cid = contact?.ContactID ?? 0
       // Same « already there » as Bureau IA's list: the rows plus the contact's old single columns (websites: rows only).
       const oldEmail = contact?.Email ? [contact.Email] : []
       const oldPhones = [contact?.Téléphone1, contact?.Téléphone2].filter((x): x is string => !!x)
@@ -360,6 +369,23 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         ...prev,
         ...s.websites.filter((w) => !prev.some((x) => sameUrl(x.url, w.url))).map((w) => ({ contact_id: cid, url: w.url, label: w.label })),
       ])
+      // A web reading also brings social accounts (added when missing) and the people in charge it names (into empty
+      // notes, with where each was read) — Pem 2026-11-30.
+      const web = s as Partial<WebContact>
+      if (web.socials?.length) {
+        setSocialList((prev) => [
+          ...prev,
+          ...web.socials!
+            // « galerietemplon » and « https://instagram.com/galerietemplon/ » are one account.
+            .filter((x) => !prev.some((y) => y.platform === x.platform && socialKey(y.handle) === socialKey(x.handle)))
+            .map((x) => ({ contact_id: cid, platform: x.platform, handle: x.handle })),
+        ])
+      }
+      if (web.people?.length) {
+        const host = (u: string | null) => (u ? u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : null)
+        const note = [t('ai_web_people_note'), ...web.people.map((x) => `- ${x.name}${x.role ? ` (${x.role})` : ''}${host(x.source) ? ` — ${host(x.source)}` : ''}`)].join(String.fromCharCode(10))
+        setForm((p) => (p.Notes.trim() ? p : { ...p, Notes: note }))
+      }
       const addedAddrs = s.addresses.filter((a) => !addrListRef.current.some((x) => sameAddress(x, a))).length
       if (addedAddrs > 0) setAddrBadge(addedAddrs)
       setAddrList((prev) => {
@@ -370,7 +396,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         const blankOnly = prev.length === 1 && !prev[0].id && !prev[0].adresse && !prev[0].code_postal && !prev[0].ville && !prev[0].pays
         return blankOnly ? rows : [...prev, ...rows]
       })
-    }, [aiSuggestion, isNew, contact])
+    }, [aiSuggestion, isNew, contact, t])
 
     const [busy, setBusy] = useState(false)
     const [accessState, setAccessState] = useState<TeamAccessState | null>(null)
@@ -647,8 +673,28 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         // The card reading is accepted only now that its fields are saved (a Discard leaves it on Bureau IA).
         if (aiSuggestion && aiAppliedJob.current === aiSuggestion.jobId) {
           const jobId = aiSuggestion.jobId
+          const fromWeb = aiSuggestion.from === 'web'
           onAiSuggestionDone?.() // cleared first: the editor remounts after a save and must not pre-fill again
-          void decideAiJob(jobId, 'accepted').catch((e: unknown) => console.error('[contact-editor] ai accept', e))
+          // A name lookup: the saved card becomes the real `@` link of the record it was written in (same door call).
+          // Every outcome is said (principle 3). A link that failed leaves the proposal open, and Bureau IA then finds
+          // this card under the same name and offers « C'est une fiche existante » — never a second new card.
+          void decideAiJob(jobId, 'accepted', savedContact.ContactID)
+            .then(async (r) => {
+              if (!('error' in r)) {
+                if (fromWeb && r.linked) toast.success(t('ai_web_linked'))
+                return
+              }
+              if (r.error === 'gone') toast.info(t('ai_card_gone'))
+              else if (r.error === 'entry_gone') {
+                // The text was deleted meanwhile: nothing left to link, the proposal is closed.
+                await decideAiJob(jobId, 'rejected').catch(() => undefined)
+                toast.error(t('ai_web_entry_gone_saved'))
+              } else toast.error(t(fromWeb ? 'ai_web_link_failed' : 'ai_card_decide_failed'))
+            })
+            .catch((e: unknown) => {
+              console.error('[contact-editor] ai accept', e)
+              toast.error(t(fromWeb ? 'ai_web_link_failed' : 'ai_card_decide_failed'))
+            })
         }
         return true
       } catch (e) {
@@ -893,12 +939,12 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               </div>
             </div>
 
-            {aiSuggestion && !isNew ? (
+            {aiSuggestion && (!isNew || aiSuggestion.from === 'web') ? (
               <div
                 data-testid="contact-editor-ai-banner"
                 style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--tx2)', padding: '8px 10px', border: '1px solid var(--bd)', borderLeft: '3px solid var(--sage)', background: 'var(--bg0)', marginBottom: 8 }}
               >
-                {t('ai_card_banner')}
+                {t(aiSuggestion.from === 'web' ? (isNew ? 'ai_web_banner_new' : aiSuggestion.link ? 'ai_web_banner_link' : 'ai_web_banner_site') : 'ai_card_banner')}
               </div>
             ) : null}
 

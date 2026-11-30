@@ -4,6 +4,7 @@
 // (Pem 2026-11-22: fewer equal buttons). The editor confirms the text as it is, or saves a correction:
 // a new entry pointing at the original (append-only, `correctJournalEntry`); readers show it in place.
 // Shared by the desk day page (JournalDayExtras) and the phone day tools (DayTools).
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useState, useTransition } from 'react'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
@@ -127,7 +128,7 @@ export function EntryCorrectAction({
               if (!('error' in res) && entry.pcProposal) await setJournalEntryVerified(entry.pcProposal.id, true)
               if (!('error' in res)) {
                 picker.clear()
-                if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+                if (res.linkError) toast.error(linkErrorText(res.linkError, t))
               }
               return res
             }, t('je_fix_done'))} style={{ minHeight: 44, ...MAIN_ACTION_STYLE }}>

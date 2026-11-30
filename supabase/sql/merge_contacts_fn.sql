@@ -26,7 +26,9 @@
 --     an open card job of the lost contact that would clash with an open one of the kept contact is closed
 --     as failed (« merged into #keep ») instead of blocking the merge;
 --   * contact_conflicts step dropped (table does not exist in the live DB).
--- Not moved: ai_job kind « web » (nothing queues it with a target today).
+-- Not moved: ai_job kind « web ». Since ai_job_web.sql (2026-11-30) a « Relire son site » job targets a contact id;
+-- one aimed at the lost contact stays on that id, and Bureau IA lists it as « contact fusionné ou supprimé » to close
+-- (app/atelier/(portal)/ai/actions.ts webQueue). A name lookup targets an entry, not a contact: a merge never touches it.
 -- Contact ids inside JSON (2026-11-19, TODO §1, re-applied as create or replace): pending_changes.payload
 -- (form keys contact_id / localisation_id / acheteur_id, text) and .baseline (ContactID / LocalisationID /
 -- AcheteurID), oeuvre_versions.snapshot (same columns) are rewritten lost → kept, so approving a proposal or

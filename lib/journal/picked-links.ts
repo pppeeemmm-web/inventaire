@@ -5,13 +5,89 @@ import type { createClient } from '@/lib/supabase/server'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
-/** A target chosen in the shared `#` / `@` picker (components/journal/LinkPicker.tsx). */
-export type PickedLink = { kind: 'oeuvre' | 'concept' | 'contact'; id: number | string }
+/**
+ * A target chosen in the shared `#` / `@` picker (components/journal/LinkPicker.tsx). `name`: an `@word` that matched
+ * no contact — no link row, a lookup queued for the studio PC (queueNameLookups below).
+ */
+export type PickedLink = { kind: 'oeuvre' | 'concept' | 'contact' | 'name'; id: number | string }
+
+/** A lookup word as the door `queue_name_lookup` takes it (ai_job_web.sql): 2–80 characters, no space, no `#` / `@`. */
+const NAME_RE = /^[^\s#@]{2,80}$/
+
+/** The picker's lookups only (kind `name`), deduplicated; anything malformed is dropped. */
+export function nameLookupsOf(links: ReadonlyArray<PickedLink> | null | undefined): string[] {
+  const out = new Map<string, string>()
+  for (const l of links ?? []) {
+    if (l?.kind !== 'name') continue
+    const name = String(l.id ?? '').trim()
+    if (NAME_RE.test(name) && !out.has(name.toLowerCase())) out.set(name.toLowerCase(), name)
+  }
+  return [...out.values()].slice(0, 10)
+}
+
+/** The picker's real links only (lookups removed), for a door that validates its own link list. */
+export function withoutNameLookups<T extends { kind: string }>(links: ReadonlyArray<T> | null | undefined): T[] {
+  return (links ?? []).filter((l) => l?.kind !== 'name')
+}
+
+/** The words around `@name` in the text (the agent searches the name with them: « Tintoretto at Thyssen Museum Madrid »). */
+export function contextAround(text: string, name: string): string {
+  const i = text.toLowerCase().indexOf(`@${name.toLowerCase()}`)
+  if (i < 0) return name
+  const before = text.slice(Math.max(0, i - 140), i)
+  const after = text.slice(i + 1 + name.length, i + 1 + name.length + 140)
+  const cut = (s: string, fromEnd: boolean) => {
+    const words = s.split(/\s+/).filter(Boolean)
+    return (fromEnd ? words.slice(-12) : words.slice(0, 12)).join(' ')
+  }
+  return `${cut(before, true)} ${name} ${cut(after, false)}`.replace(/[#@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300)
+}
+
+/**
+ * Queues one studio-PC lookup per `@name` that matched nothing, for the Journal entry that carries the text
+ * (queue_name_lookup, supabase/sql/ai_job_web.sql: the author or an admin, the word still written in the entry or one
+ * of its corrections; a second save answers the job already there). A word erased since is skipped quietly
+ * (`not_in_text`); any other refusal is answered, never a silent « ok » (principle 3).
+ */
+export async function queueNameLookups(
+  supabase: Supabase,
+  entryId: number | null | undefined,
+  names: ReadonlyArray<string>,
+  source: string,
+): Promise<string | undefined> {
+  if (!names.length || entryId == null || !Number.isInteger(entryId) || entryId <= 0) return undefined
+  const { data: texts } = await supabase.from('journal_entry').select('body, voice_note_id').or(`id.eq.${entryId},corrects_id.eq.${entryId}`).limit(20)
+  const bodies = (texts ?? []).map((r) => String(r.body ?? ''))
+  // A voice note's `@` is often typed in its subject (the door reads it there too).
+  const noteIds = [...new Set((texts ?? []).map((r) => r.voice_note_id).filter((x): x is string => !!x))]
+  if (noteIds.length) {
+    const { data: notes } = await supabase.from('voice_note').select('subject').in('id', noteIds)
+    for (const n of notes ?? []) if (n.subject) bodies.push(String(n.subject))
+  }
+  const loose = supabase as unknown as { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> }
+  let failed: string | undefined
+  for (const name of names) {
+    const body = bodies.find((b) => b.toLowerCase().includes(`@${name.toLowerCase()}`)) ?? ''
+    const { data, error } = await loose.rpc('queue_name_lookup', { p_entry: entryId, p_name: name, p_context: contextAround(body, name) })
+    // A database without the door (PGRST202): the text and its links are saved and no lookup is offered — not an
+    // error on every save.
+    if (error && (error as { code?: string }).code === 'PGRST202') return undefined
+    const refused = (data as { refused?: string } | null)?.refused
+    if (error || (refused && refused !== 'not_in_text')) {
+      // A code the screens turn into words (lib/journal/link-error-text.ts): « lookup:<why>:<name> », never a raw
+      // database message — the record itself is saved.
+      failed = `lookup:${error ? 'failed' : refused}:${name}`
+      await logError('name lookup not queued', error ?? new Error(String(refused)), { source, metadata: { entryId, name } })
+    }
+  }
+  return failed
+}
 
 /**
  * Writes the targets picked with `#` / `@` as real links of one Journal entry (principle 13), one row each so a
  * duplicate (23505: already linked) skips only itself. Used by the doors that save typed text: a written note
- * (`createJournalEntry`) and a voice note's subject (`updateVoiceNoteDetails`, `createVoiceNote`).
+ * (`createJournalEntry`, and through it ideas, trials, suites), a correction, a planted idea and a voice note's subject
+ * (`updateVoiceNoteDetails`, `createVoiceNote`). Its `name` lookups are queued for the studio PC in the same call.
  * Answers the first failure, never a silent « ok » (principle 3).
  */
 export async function insertPickedLinks(
@@ -25,6 +101,7 @@ export async function insertPickedLinks(
   const picked = new Map<string, Record<string, unknown>>()
   for (const l of links ?? []) {
     const id = String(l?.id ?? '')
+    if (l?.kind === 'name') continue
     if (l?.kind === 'oeuvre' && /^\d{1,9}$/.test(id)) picked.set(`o${id}`, { oeuvre_id: Number(id) })
     else if (l?.kind === 'contact' && /^\d{1,9}$/.test(id)) picked.set(`c${id}`, { contact_id: Number(id) })
     else if (l?.kind === 'concept' && /^[0-9a-f-]{36}$/i.test(id)) picked.set(`i${id}`, { concept_id: id })
@@ -42,7 +119,7 @@ export async function insertPickedLinks(
       await logError('journal entry picked link failed', error, { source, metadata: { entryId } })
     }
   }
-  return linkError
+  return (await queueNameLookups(supabase, entryId, nameLookupsOf(links), source)) ?? linkError
 }
 
 /** The picker's links as sent in a FormData field (`links`, JSON); anything else is no links. */

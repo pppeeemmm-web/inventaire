@@ -168,6 +168,22 @@ export const journalEntryMessages = defineMessages({
   lp_kind_oeuvre: { fr: 'Œuvre', en: 'Work' },
   lp_kind_concept: { fr: 'Idée', en: 'Idea' },
   lp_kind_contact: { fr: 'Personne', en: 'Person' },
+  lp_lookup_waiting: { fr: 'recherche en attente', en: 'lookup waiting' },
+  lp_lookup_ready: { fr: 'proposition à décider', en: 'proposal to decide' },
+  lp_lookup_title: {
+    fr: 'Aucune fiche ne porte ce nom : le texte reste tel quel et le PC de l’atelier cherchera ce nom sur le web après l’enregistrement (proposition dans Bureau IA).',
+    en: 'No card has this name: the text stays as typed and the studio PC will look the name up on the web after saving (proposal in AI desk).',
+  },
+  lp_lookup_not_asked: {
+    fr: 'Enregistré. La recherche de @{name} sur le web n’a pas été lancée : {why}.',
+    en: 'Saved. The web lookup of @{name} was not started: {why}.',
+  },
+  lp_lookup_why_too_many: { fr: 'trop de noms attendent déjà le PC', en: 'too many names are already waiting for the PC' },
+  lp_lookup_why_author: { fr: 'seul l’auteur du texte peut la demander', en: 'only the author of the text can ask for it' },
+  lp_lookup_why_name: { fr: 'le nom est trop court ou trop long', en: 'the name is too short or too long' },
+  lp_lookup_why_failed: { fr: 'le serveur n’a pas répondu, réessayez en enregistrant à nouveau', en: 'the server did not answer, save again to retry' },
+  lp_link_error_row: { fr: 'réessayez plus tard', en: 'try again later' },
+  lp_lookup_remove: { fr: 'Ne pas chercher {label}', en: 'Do not look up {label}' },
   lp_person_failed: { fr: 'La personne n’a pas pu être créée', en: 'The person could not be created' },
   lp_link_error: { fr: 'Entrée enregistrée, mais un lien n’a pas pu l’être : {msg}', en: 'Entry saved, but a link could not be: {msg}' },
 })

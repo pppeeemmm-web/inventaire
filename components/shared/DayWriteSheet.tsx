@@ -6,6 +6,7 @@
 // (PhoneInputBar fetches it after first paint).
 // Outbox (docs/design/2026-11-29/PhoneOutbox.md): no network, or « Garder les envois jusqu'au Wi-Fi » on → the line waits on
 // the phone with its one-time id and its day, and lands on that day whenever it is sent.
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
@@ -85,7 +86,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
         toast.error(t('je_err_fmt').replace('{msg}', res.error))
         return
       }
-      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (res.linkError) toast.error(linkErrorText(res.linkError, t))
       else if (!res.testError) toast.success(t('pn_write_saved'))
       if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
       onClose()

@@ -1,5 +1,6 @@
 'use client'
 
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
@@ -789,7 +790,7 @@ export function VoiceNoteSheet({
         return false
       }
       if (res.followUpOk === false) toast.error(t('voice_follow_up_save_failed'))
-      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (res.linkError) toast.error(linkErrorText(res.linkError, t))
       clearPickedRef.current()
       setBaseline({ ...d, nextAction: 'none' })
       setDetails((cur) => ({ ...cur, nextAction: 'none' }))
@@ -824,7 +825,7 @@ export function VoiceNoteSheet({
         return false
       }
       if (res.followUpOk === false) toast.error(t('voice_follow_up_save_failed'))
-      if (res.linkError) toast.error(t('lp_link_error').replace('{msg}', res.linkError))
+      if (res.linkError) toast.error(linkErrorText(res.linkError, t))
       if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
       clearPickedRef.current()
       try {

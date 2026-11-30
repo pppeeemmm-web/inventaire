@@ -7,6 +7,7 @@
 // AVIF on the server. Behind INSPIRATION_SQL_LIVE: until the SQL runs the screen says so and saves nothing.
 
 import Link from 'next/link'
+import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useEffect, useMemo, useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -124,6 +125,7 @@ export function CaptureInspirationClient() {
       else if (textFailed) toast.error(textFailed)
       else if (!res.testError) toast.success(res.held ? t('ti_sent_to_pem') : t('insp_saved'))
       if (res.testError && !res.already) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
+      if (res.linkError && !res.already) toast.error(linkErrorText(res.linkError, t))
       // A text that failed stays readable on the button a little longer.
       leave(res.already ? already : textFailed ?? (res.held ? t('ti_sent_to_pem') : t('insp_saved')), `/atelier/journal?day=${res.day}`, textFailed ? 4000 : 1200)
     })

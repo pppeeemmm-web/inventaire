@@ -12,11 +12,16 @@ import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { CAPTURE_QUEUE_EVENT, flushCaptures, listCaptures, outboxHolding, removeCapture, setOutboxHolding, takeCaptureSentDays, takeCaptureTestFailures, takeCaptureTextFailures, type QueuedCapture } from '@/lib/mobile/capture-queue'
 import { doorErrorText } from '@/components/journal/DeskImageCapture'
+import { linkErrorText } from '@/lib/journal/link-error-text'
 
 /** Says each saved capture whose text or links did not save (never a silent « ok »). */
 function sayFailures(t: ReturnType<typeof useI18n>['t']) {
   for (const f of takeCaptureTextFailures())
-    toast.error(t(f.what === 'links' ? 'ob_links_failed' : 'insp_text_failed').replace('{why}', doorErrorText(f.why, t)))
+    toast.error(
+      f.what === 'links' && f.why.startsWith('lookup:')
+        ? linkErrorText(f.why, t)
+        : t(f.what === 'links' ? 'ob_links_failed' : 'insp_text_failed').replace('{why}', doorErrorText(f.why, t)),
+    )
   // Saved, but the Test stamp was not set (TestStamp.md): ⋯ → « Marquer comme test » on its card.
   for (const f of takeCaptureTestFailures()) toast.error(t('ts_stamp_failed').replace('{msg}', f.why))
 }

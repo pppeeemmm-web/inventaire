@@ -7,6 +7,7 @@
 // Streaming (Speed first, rule 2): `TodayFrame` (header, bar) is in the first HTML; each section below
 // is its own component, filled by app/hub/today/page.tsx as its query finishes (Suspense).
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
+import { LookupChips } from '@/components/journal/LookupChips'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useEffect, useState, useTransition, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
@@ -346,7 +347,7 @@ export function TodayEntries({
                   </ImageLoupe>
                   {/* The page is server-rendered: after a save, ask it again so the picture's alt, the loupe and a later « back » show the new text. */}
                   <InspirationText id={p.id} caption={p.caption} canEdit={isAdmin} render={(text) => <LinkedText text={text} />} onSaved={() => router.refresh()} />
-                  {p.works?.length || p.concepts?.length || p.people?.length || p.oeuvre_id != null || p.conceptTitle ? (
+                  {p.works?.length || p.concepts?.length || p.people?.length || p.lookups?.length || p.oeuvre_id != null || p.conceptTitle ? (
                     <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                       {p.works?.length
                         ? p.works.map((w) => <WorkPreviewChip key={`w-${w.id}`} id={w.id} href={workHref(w.id)} size="chip" />)
@@ -369,6 +370,7 @@ export function TodayEntries({
                           @ {q.name}
                         </Link>
                       ))}
+                      <LookupChips lookups={p.lookups} />
                     </div>
                   ) : null}
                 </li>
@@ -416,6 +418,11 @@ export function TodayEntries({
                 {audio(e.audioKey)}
                 {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <LinkedText text={e.body} />}
                 <CorrectedOriginal original={e.original} />
+                {e.lookups?.length ? (
+                  <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    <LookupChips lookups={e.lookups} />
+                  </div>
+                ) : null}
                 {e.voiceLinks?.oeuvre_id != null ? (
                   <div style={{ marginTop: 4 }}>
                     <WorkPreviewChip id={e.voiceLinks.oeuvre_id} href={workHref(e.voiceLinks.oeuvre_id)} size="chip" />

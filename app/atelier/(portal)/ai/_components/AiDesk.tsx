@@ -8,7 +8,20 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { surfaceError } from '@/lib/error-reporter/client'
-import { decideAiJob, loadAiDesk, queueAiJob, type AiDeskData, type AiRunKind, type CardReview } from '../actions'
+import {
+  decideAiJob,
+  loadAiDesk,
+  queueAiJob,
+  queueSiteReread,
+  searchContactsToLink,
+  searchContactsWithSite,
+  type AiDeskData,
+  type AiRunKind,
+  type CardReview,
+  type ExistingCard,
+  type NameReview,
+} from '../actions'
+import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-suggestion'
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
 const CMD_VOICE_INDEX = 'pwsh scripts/embed-run.ps1'
@@ -141,7 +154,10 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
       <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_cards_review').replace('{n}', String(items.length))}</div>
       {items.map((c) => (
         <div key={c.jobId} data-testid="ai-desk-card" style={{ padding: '12px 0', borderBottom: '1px solid var(--bd)' }}>
-          <div style={{ color: 'var(--tx)', fontSize: 15 }}>{c.name}</div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+            <span style={{ color: 'var(--tx)', fontSize: 15 }}>{c.name}</span>
+            {c.from === 'web' ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('ai_web_from_site')}</span> : null}
+          </div>
           {c.changes.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '4px 0 0' }}>{t('ai_card_nothing_new')}</p>
           ) : (
@@ -161,6 +177,8 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
               <pre style={{ fontSize: 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: '4px 0 0', color: 'var(--tx2)' }}>{c.text}</pre>
             </details>
           ) : null}
+          {c.socials?.length || c.people?.length ? <WebFields socials={c.socials} people={c.people} /> : null}
+          {c.sources?.length ? <Sources items={c.sources} /> : null}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
             {c.changes.length > 0 ? (
               <a
@@ -176,6 +194,360 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
             </button>
             {err === c.jobId ? <span style={{ color: 'var(--rust)', fontSize: 13 }}>{t('ai_run_failed')}</span> : null}
           </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Where a value was read, as a short host (« museothyssen.org »). */
+function hostOf(u: string | null | undefined): string | null {
+  if (!u) return null
+  try {
+    return new URL(u).hostname.replace(/^www\./, '')
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- a malformed source shows no host
+  } catch {
+    return null
+  }
+}
+
+/** One value the PC found, with the site it was read on (Pem 2026-11-30 « what found what »). */
+function Found({ label, value, source }: { label: string; value: string; source: string | null | undefined }) {
+  const host = hostOf(source)
+  return (
+    <li style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '2px 0' }}>
+      <span style={{ color: 'var(--tx3)', minWidth: 90 }}>{label}</span>
+      <span style={{ color: 'var(--tx)', overflowWrap: 'anywhere', flex: '1 1 160px' }}>{value}</span>
+      {/* A label, not a link: the « Pages lues » list below opens every page at a full tap size. */}
+      {host ? (
+        <span title={source ?? undefined} style={{ color: 'var(--tx3)', fontSize: 12, overflowWrap: 'anywhere' }}>
+          ← {host}
+        </span>
+      ) : null}
+    </li>
+  )
+}
+
+/** Every value of a web card, each with its source; then social accounts and the people in charge. */
+function WebFields({ c, people, socials }: { c?: WebContact | null; people?: WebPerson[]; socials?: WebSocial[] }) {
+  const { t } = useI18n()
+  const name = c ? c.institution || [c.prenom, c.nom].filter(Boolean).join(' ') : ''
+  const ppl = people ?? c?.people ?? []
+  const soc = socials ?? c?.socials ?? []
+  return (
+    <ul data-testid="ai-desk-web-fields" style={{ listStyle: 'none', padding: 0, margin: '6px 0 0', fontSize: 13 }}>
+      {name ? <Found label={t('ai_card_f_institution')} value={name} source={null} /> : null}
+      {c?.websites.map((w) => <Found key={w.url} label={t('ai_card_f_website')} value={w.url} source={w.source} />)}
+      {c?.emails.map((e) => <Found key={e.email} label={t('ai_card_f_email')} value={e.email} source={e.source} />)}
+      {c?.phones.map((p) => <Found key={p.phone} label={t('ai_card_f_phone')} value={p.phone} source={p.source} />)}
+      {c?.addresses.map((a, i) => (
+        <Found key={i} label={t('ai_card_f_address')} value={[a.adresse, [a.code_postal, a.ville].filter(Boolean).join(' '), a.pays].filter(Boolean).join(', ')} source={a.source} />
+      ))}
+      {soc.map((s) => <Found key={`${s.platform}-${s.handle}`} label={s.platform} value={s.handle} source={s.source} />)}
+      {ppl.map((p) => <Found key={p.name} label={t('ai_web_person')} value={p.role ? `${p.name} — ${p.role}` : p.name} source={p.source} />)}
+    </ul>
+  )
+}
+
+/** What the model may call a name (scripts/ai-agent/web.mjs). */
+const KINDS = ['person', 'institution', 'gallery', 'museum', 'other'] as const
+
+/** The pages the PC opened for a web reading: each a link (new tab), the evidence beside the fields. */
+function Sources({ items }: { items: WebSource[] }) {
+  const { t } = useI18n()
+  if (!items.length) return null
+  return (
+    <details style={{ marginTop: 4 }} open>
+      <summary style={{ fontSize: 12, color: 'var(--tx3)', cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('ai_web_sources')}</summary>
+      <ul data-testid="ai-desk-web-sources" style={{ listStyle: 'none', padding: 0, margin: '2px 0 0', fontSize: 12 }}>
+        {items.map((s) => (
+          <li key={s.url} style={{ overflowWrap: 'anywhere' }}>
+            <a href={s.url} target="_blank" rel="noreferrer noopener" style={{ color: 'var(--ac)', display: 'flex', alignItems: 'center', minHeight: 44 }}>
+              {s.title ? `${s.title} — ` : ''}{s.url.replace(/^https?:\/\//, '')}
+              {s.guessed ? <span style={{ color: 'var(--tx3)' }}>{` (${t('ai_web_guessed')})`}</span> : null}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/**
+ * « C'est une fiche existante » (Pem 2026-11-30): search a contact for a name the PC looked up. With a card proposed,
+ * the contact editor opens on that card pre-filled (empty fields only; Save = save_contact, then the link); without
+ * one, the name becomes the `@` link right away (decide_web_job).
+ */
+function LinkExisting({ item, onDone }: { item: NameReview; onDone: () => void }) {
+  const { t } = useI18n()
+  const c = item.web?.contact ?? null
+  const first = c?.institution || [c?.prenom, c?.nom].filter(Boolean).join(' ') || item.name
+  // Cards already named so: the list is open from the start, with them (no search to run).
+  const [open, setOpen] = useState(!!item.existing?.length)
+  const [q, setQ] = useState(item.existing?.length ? '' : first)
+  const [found, setFound] = useState<ExistingCard[] | null>(item.existing?.length ? item.existing : null)
+  const [pending, setPending] = useState<number | null>(null)
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const term = q.trim()
+    if (term.length < 2) {
+      setFound(item.existing?.length ? item.existing : null)
+      return
+    }
+    let live = true
+    const id = window.setTimeout(() => {
+      void searchContactsToLink(term)
+        .then((r) => {
+          if (live) setFound(r)
+        })
+        .catch((e: unknown) => surfaceError(String(e), e, { source: 'ai-desk.link-search' }))
+    }, 250)
+    return () => {
+      live = false
+      window.clearTimeout(id)
+    }
+  }, [q, open, item.existing])
+  const linkNow = async (contactId: number) => {
+    setPending(contactId)
+    setErr(false)
+    try {
+      const res = await decideAiJob(item.jobId, 'accepted', contactId)
+      if ('error' in res && res.error !== 'gone') setErr(true)
+      else onDone()
+    } catch (e) {
+      surfaceError(String(e), e, { source: 'ai-desk.link-existing' })
+      setErr(true)
+    } finally {
+      setPending(null)
+    }
+  }
+  if (!open) {
+    return (
+      <button type="button" data-testid="ai-desk-name-existing" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setOpen(true)}>
+        {t('ai_web_existing')}
+      </button>
+    )
+  }
+  return (
+    <div data-testid="ai-desk-name-existing-box" style={{ flex: '1 1 100%', marginTop: 4 }}>
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t('ai_web_site_search')}
+        aria-label={t('ai_web_existing')}
+        style={{ width: '100%', maxWidth: 360, minHeight: 44, boxSizing: 'border-box', fontSize: 16 }}
+      />
+      {found && found.length === 0 ? <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '6px 0 0' }}>{t('ai_web_existing_none')}</p> : null}
+      {found?.map((f) => (
+        <div key={f.id} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '4px 0', minHeight: 44 }}>
+          <span style={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>
+            <span style={{ color: 'var(--tx)' }}>{f.name}</span>
+            {f.city ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {f.city}</span> : null}
+            {f.isPrivate ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {t('ai_web_private')}</span> : null}
+            {f.archived ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {t('ai_web_archived')}</span> : null}
+          </span>
+          {c ? (
+            <a
+              href={`/atelier/contacts?contact=${f.id}&aiJob=${item.jobId}`}
+              className="btn primary sm"
+              style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+            >
+              {t('ai_web_existing_open')}
+            </a>
+          ) : (
+            <button type="button" className="btn primary sm" style={{ minHeight: 44 }} disabled={pending === f.id} onClick={() => void linkNow(f.id)}>
+              {t('ai_web_existing_link')}
+            </button>
+          )}
+        </div>
+      ))}
+      {err ? <span style={{ color: 'var(--rust)', fontSize: 13 }}>{t('ai_run_failed')}</span> : null}
+    </div>
+  )
+}
+
+/**
+ * `@name` the PC looked up (ai_job_web.sql), one block each: the card it proposes with its sources, or why none.
+ * « Accepter » opens a new contact card pre-filled (Save = save_contact; the name in its record then becomes the real
+ * `@` link); « Ignorer » keeps the text as it is.
+ */
+function NameReviews({ items, onDone }: { items: NameReview[]; onDone: () => void }) {
+  const { t } = useI18n()
+  // Names a card already carries: « Accepter » (a NEW card) only after « Ce n'est aucune de ces fiches ».
+  const [newAnyway, setNewAnyway] = useState<Set<number>>(() => new Set())
+  const [pending, setPending] = useState<number | null>(null)
+  const [err, setErr] = useState<number | null>(null)
+  const ignore = async (jobId: number) => {
+    setPending(jobId)
+    setErr(null)
+    try {
+      const res = await decideAiJob(jobId, 'rejected')
+      if ('error' in res && res.error !== 'gone') setErr(jobId)
+      else onDone()
+    } catch (e) {
+      surfaceError(String(e), e, { source: 'ai-desk.web-ignore' })
+      setErr(jobId)
+    } finally {
+      setPending(null)
+    }
+  }
+  return (
+    <div data-testid="ai-desk-names" style={{ marginTop: 20 }}>
+      <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_web_names').replace('{n}', String(items.length))}</div>
+      {items.map((n) => {
+        const c = n.web?.contact ?? null
+        const proposal = !n.failed && !n.gone && n.web?.verdict === 'contact' && c
+        const named = !n.gone && !n.site && (!!n.existing?.length || !!n.existingUnknown) && !newAnyway.has(n.jobId)
+        return (
+          <div key={n.jobId} data-testid="ai-desk-name" style={{ padding: '12px 0', borderBottom: '1px solid var(--bd)' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <span style={{ color: 'var(--tx)', fontSize: 15 }}>{n.site ? t('ai_web_from_site') : `@${n.name}`}</span>
+              {n.web?.kind && KINDS.includes(n.web.kind as (typeof KINDS)[number]) ? (
+                <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t(`ai_web_kind_${n.web.kind as (typeof KINDS)[number]}`)}</span>
+              ) : null}
+            </div>
+            {n.context ? <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '2px 0 0', overflowWrap: 'anywhere' }}>{t('ai_web_context').replace('{text}', n.context)}</p> : null}
+            {n.gone ? (
+              <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '4px 0 0' }}>{t(n.site ? 'ai_web_contact_gone' : 'ai_web_entry_gone')}</p>
+            ) : n.failed ? (
+              <p style={{ fontSize: 13, color: 'var(--rust)', margin: '4px 0 0' }}>{t('ai_web_failed').replace('{why}', n.error ?? '—')}</p>
+            ) : n.site ? (
+              <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '4px 0 0' }}>{t('ai_web_site_nothing')}</p>
+            ) : n.web?.verdict === 'historical' ? (
+              <>
+                <p data-testid="ai-desk-name-historical" style={{ fontSize: 13, color: 'var(--tx2)', margin: '4px 0 0' }}>{t('ai_web_historical')}</p>
+                {n.web.born || n.web.died ? (
+                  <p data-testid="ai-desk-name-dates" style={{ fontSize: 13, color: 'var(--tx)', margin: '2px 0 0' }}>
+                    {[n.web.born ? t('ai_web_born').replace('{d}', n.web.born) : null, n.web.died ? t('ai_web_died').replace('{d}', n.web.died) : null].filter(Boolean).join(' · ')}
+                  </p>
+                ) : null}
+              </>
+            ) : !proposal ? (
+              <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '4px 0 0' }}>{t('ai_web_nothing')}</p>
+            ) : (
+              <WebFields c={c} />
+            )}
+            {n.web?.summary ? <p style={{ fontSize: 13, color: 'var(--tx2)', margin: '4px 0 0', overflowWrap: 'anywhere' }}>{n.web.summary}</p> : null}
+            {n.web?.query ? <p style={{ fontSize: 12, color: 'var(--tx3)', margin: '4px 0 0', overflowWrap: 'anywhere' }}>{t('ai_web_query').replace('{q}', n.web.query)}</p> : null}
+            <Sources items={n.web?.sources ?? []} />
+            {named ? (
+              <p data-testid="ai-desk-name-existing-warning" style={{ fontSize: 13, color: 'var(--rust)', margin: '8px 0 0' }}>
+                {t(n.existing?.length ? 'ai_web_existing_found' : 'ai_web_existing_unknown')}
+              </p>
+            ) : null}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+              {/* Also for a historical name: no card is created, but one Pem already keeps can be linked. */}
+              {named ? <LinkExisting item={n} onDone={onDone} /> : null}
+              {proposal && named ? (
+                <button
+                  type="button"
+                  data-testid="ai-desk-name-none-of-these"
+                  className="btn ghost sm"
+                  style={{ minHeight: 44 }}
+                  onClick={() => setNewAnyway((cur) => new Set(cur).add(n.jobId))}
+                >
+                  {t('ai_web_none_of_these')}
+                </button>
+              ) : null}
+              {proposal && !named ? (
+                <a
+                  href={`/atelier/contacts?aiJob=${n.jobId}`}
+                  data-testid="ai-desk-name-accept"
+                  className="btn primary sm"
+                  style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                >
+                  {t('ai_web_accept')}
+                </a>
+              ) : null}
+              {!named && !n.gone && !n.site ? <LinkExisting item={n} onDone={onDone} /> : null}
+              <button type="button" data-testid="ai-desk-name-ignore" className="btn ghost sm" style={{ minHeight: 44 }} disabled={pending === n.jobId} onClick={() => void ignore(n.jobId)}>
+                {proposal ? t('ai_web_ignore') : t('ai_web_close')}
+              </button>
+              {err === n.jobId ? <span style={{ color: 'var(--rust)', fontSize: 13 }}>{t('ai_run_failed')}</span> : null}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** « Relire son site » for one contact (on demand only; which contacts and how often stays Pem's call). */
+function SiteReread({ jobs, onDone, onPc }: { jobs: AiDeskData['jobs']; onDone: () => void; onPc: boolean }) {
+  const { t } = useI18n()
+  const [q, setQ] = useState('')
+  const [found, setFound] = useState<Array<{ id: number; name: string; url: string }> | null>(null)
+  const [queued, setQueued] = useState<Set<number>>(() => new Set())
+  const [pending, setPending] = useState<number | null>(null)
+  const [err, setErr] = useState<number | null>(null)
+  useEffect(() => {
+    const term = q.trim()
+    if (term.length < 2) {
+      setFound(null)
+      return
+    }
+    let live = true
+    const id = window.setTimeout(() => {
+      void searchContactsWithSite(term)
+        .then((r) => {
+          if (live) setFound(r)
+        })
+        .catch((e: unknown) => surfaceError(String(e), e, { source: 'ai-desk.site-search' }))
+    }, 250)
+    return () => {
+      live = false
+      window.clearTimeout(id)
+    }
+  }, [q])
+  const run = async (contactId: number) => {
+    setPending(contactId)
+    setErr(null)
+    if (onPc) startAgentHere()
+    try {
+      const res = await queueSiteReread(contactId)
+      if ('error' in res && res.error !== 'already') setErr(contactId)
+      else {
+        setQueued((s) => new Set(s).add(contactId))
+        onDone()
+      }
+    } catch (e) {
+      surfaceError(String(e), e, { source: 'ai-desk.site-queue' })
+      setErr(contactId)
+    } finally {
+      setPending(null)
+    }
+  }
+  const webWaiting = jobs.some((j) => j.kind === 'web' && (j.status === 'waiting' || j.status === 'running'))
+  return (
+    <div data-testid="ai-desk-site" style={{ padding: '12px 0', borderBottom: '1px solid var(--bd)' }}>
+      <div style={{ color: 'var(--tx)', fontSize: 15 }}>{t('ai_web_site_title')}</div>
+      <div style={{ color: 'var(--tx3)', fontSize: 13, marginTop: 2 }}>{t('ai_web_site_what')}</div>
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t('ai_web_site_search')}
+        aria-label={t('ai_web_site_search')}
+        data-testid="ai-desk-site-search"
+        style={{ marginTop: 8, width: '100%', maxWidth: 360, minHeight: 44, boxSizing: 'border-box', fontSize: 16 }}
+      />
+      {found && found.length === 0 ? <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '6px 0 0' }}>{t('ai_web_site_none')}</p> : null}
+      {found?.map((c) => (
+        <div key={c.id} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '6px 0', minHeight: 44 }}>
+          <span style={{ flex: '1 1 200px', minWidth: 0, overflowWrap: 'anywhere' }}>
+            <span style={{ color: 'var(--tx)' }}>{c.name}</span>
+            <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {c.url.replace(/^https?:\/\//, '')}</span>
+          </span>
+          {queued.has(c.id) && webWaiting ? (
+            <span style={{ fontSize: 13, color: 'var(--tx2)' }}>{t('ai_web_site_queued')}</span>
+          ) : (
+            <button type="button" className="btn primary sm" style={{ minHeight: 44 }} disabled={pending === c.id} onClick={() => void run(c.id)}>
+              {t('ai_web_site_run')}
+            </button>
+          )}
+          {err === c.id ? <span style={{ color: 'var(--rust)', fontSize: 13 }}>{t('ai_run_failed')}</span> : null}
         </div>
       ))}
     </div>
@@ -242,7 +614,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const running = jobs.some((j) => j.status === 'running')
   const when = (d: string) => new Date(d).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' })
   const kindLabel = (k: string) =>
-    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k
+    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k === 'web' ? t('ai_kind_web') : k
   const statusLabel = (s: string) =>
     s === 'waiting' ? t('ai_job_waiting') : s === 'running' ? t('ai_job_running') : s === 'done' ? t('ai_job_done') : t('ai_job_failed')
   const ollamaOk = data?.ollama != null
@@ -301,7 +673,10 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
           </Task>
           <Task title={t('ai_plain_cards')} what={t('ai_plain_cards_what')} count={n(q?.cards?.waiting)} zero={(q?.cards?.waiting ?? 0) === 0} />
           <Task title={t('ai_plain_scans')} what={t('ai_plain_scans_what')} count={n(q?.scans)} zero={(q?.scans ?? 0) === 0} />
+          <Task title={t('ai_plain_web')} what={t('ai_plain_web_what')} count={n(q?.web?.waiting)} zero={(q?.web?.waiting ?? 0) === 0} />
+          {data ? <SiteReread jobs={jobs} onDone={() => void refresh()} onPc={onPc} /> : null}
         </div>
+        {q?.web && q.web.names.length > 0 ? <NameReviews items={q.web.names} onDone={() => void refresh()} /> : null}
         {q?.cards && q.cards.review.length > 0 ? <CardReviews items={q.cards.review} onDone={() => void refresh()} /> : null}
 
         <div className="t-eyebrow" style={{ color: 'var(--tx3)', marginTop: 28 }}>{t('ai_jobs')}</div>
