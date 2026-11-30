@@ -67,7 +67,7 @@ transcription and link suggestion scripts (read entries by `ai_links_at`), expor
 **Also in the trace (flow review 29/11):** the desk's paste / drop (`DeskImageCapture`) writes the same queue on a
 network failure, so the desk stream shows the bar when a desk paste waits (the switch is only ever set on the phone). An
 entry sent later from the outbox fires no `JOURNAL_ENTRY_SAVED_EVENT`: the stream re-reads the days sent (`reloadTop`),
-the day page refreshes. On the day page (`/hub?stream=0`) the bar counts and sends; the waiting cards themselves (read,
+the day page refreshes. On the day page (`/hub?day=`) the bar counts and sends; the waiting cards themselves (read,
 delete) are shown in the stream only — as before for voice and photos.
 
 **Not in the outbox (unchanged):** work text saves (`lib/mobile/offline-work-queue.ts`, « File hors ligne synchronisée ») —

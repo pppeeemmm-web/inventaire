@@ -11,6 +11,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
+  wn_old_day_screens_retired_t: { fr: 'Journal : un seul écran, le fil', en: 'Journal: one screen, the stream' },
+  wn_old_day_screens_retired_d: {
+    fr: 'L’ancien écran du Journal jour par jour est retiré : le Journal s’ouvre toujours sur le fil. Les outils d’une séance (retirer une photo ou une ligne, avant / après, détails, « + séance ») s’ouvrent par « Séance → » sur la carte de la séance, ou par ⋯ « Séances, jour par jour ».',
+    en: 'The old day-by-day Journal screen is retired: the Journal always opens on the stream. A session’s tools (remove a photo or a line, before / after, details, « + session ») open from « Session → » on the session card, or ⋯ « Sessions, day by day ».',
+  },
   wn_desk_text_drop_t: { fr: 'Journal (ordinateur) : déposer un texte', en: 'Journal (computer): drop a text' },
   wn_desk_text_drop_d: {
     fr: 'Un fichier texte ou Markdown (.md, .txt) déposé sur un jour devient une note de ce jour, un par fichier. La mise en forme Markdown s’affiche telle quelle.',
@@ -632,8 +637,8 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.92 (2026-11-23) — the stream is the default.
   wn_journal_stream_default_t: { fr: 'Le Journal s’ouvre sur le fil des jours', en: 'The Journal opens on the stream of days' },
   wn_journal_stream_default_d: {
-    fr: 'Le fil des jours n’est plus à essayer : le Journal et la page Aujourd’hui s’ouvrent dessus, sur l’ordinateur comme sur le téléphone. Un lien vers un jour (recherche, Chronologie) ouvre le fil à ce jour. Pour garder l’ancien écran sur un appareil, ajoutez ?stream=0 à l’adresse une fois ; ?stream=1 revient au fil.',
-    en: 'The stream of days is no longer a try-out: the Journal and the Today page open on it, on the computer and on the phone. A link to a day (search, Chronology) opens the stream at that day. To keep the old screen on a device, add ?stream=0 to the address once; ?stream=1 goes back to the stream.',
+    fr: 'Le fil des jours n’est plus à essayer : le Journal et la page Aujourd’hui s’ouvrent dessus, sur l’ordinateur comme sur le téléphone. Un lien vers un jour (recherche, Chronologie) ouvre le fil à ce jour.',
+    en: 'The stream of days is no longer a try-out: the Journal and the Today page open on it, on the computer and on the phone. A link to a day (search, Chronology) opens the stream at that day.',
   },
   // 3.1.91 (2026-11-23) — the Journal as one stream of days (to try), captures kept offline, voice note = entry at once, labels / suite / move.
   wn_journal_stream_t: { fr: 'Le Journal en un seul fil de jours', en: 'The Journal as one stream of days' },

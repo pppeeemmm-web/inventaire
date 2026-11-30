@@ -214,6 +214,8 @@ Live build `2b9c6eb`, Pem's Chrome on the Windows PC, signed in as admin, read o
 frame (desk 1400 px, phone 390 px), one warm-up load dropped, then five loads; **median** of the time from the request
 to the first day shown, and the bytes transferred by the page (warm cache: most scripts come from the cache).
 
+_(The `?stream=0` switch was retired 2026-11-30, `691b85b`: the stream is the only Journal screen; a day's work session opens by `?seance=<day>`, the phone day page by `/hub?day=`.)_
+
 | Face | Stream (now the default) | Old day screen (`?stream=0`) |
 |---|---|---|
 | Desk `/atelier/journal` — first day shown | **1.54 s** (1.51–1.80), first entry at the same moment · 42 kB | **2.34 s** (2.15–2.40), the list of days · 63 kB |

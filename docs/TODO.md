@@ -13,7 +13,7 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 - Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card; 3 accepted descriptions never reached their card (Ruth Borchard Collection, Eric Petr, Sebastian Gladstone).
 - Sale « Emportée aujourd'hui »: the buyer is already required; whether the address must be too waits for Pem.
 - Team inputs: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — a remark adds to a work, a colour re-files it (Pem 30/11 leans « different »; reopen on his word) → [TeamInputs](./design/2026-11-29/TeamInputs.md).
-- Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
+- Journal stream (the only Journal screen; the `?stream=0` switch retired 30/11, `691b85b`; a day's work session opens by `?seance=`) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
 - Idées: a voice note recorded in an idea whose Journal entry fails, or that is re-sent after a crash, gets no link to the idea — its desk shows it through the note, the idea list's counts leave it out → [IdeasDesign](./design/2026-11-23/IdeasDesign.md).
@@ -41,6 +41,7 @@ Checks
 - [ ] Desk scan (« Scanner un document », `cd37327`): run once end to end on the live site (back to the Journal, the card on today's page, a team member's held entry); a scan is filed on today (`document.created_at`), not on the day it was dropped on (needs SQL); the scan screen keeps 24 pages and drops the rest without a word; several images dropped on a text field inside the stream leave unsaved typing behind.
 - [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — Pem: his scans are usually photos, PDFs should simply be read; after the test week.
 - [ ] Text drop on the desk Journal (`8dbd505`): run once end to end on live; Markdown shown as typed, not drawn; # / @ in a dropped text make no link rows; « Déjà dans le Journal » does not name the day; a text dropped outside a day is skipped silently; any text/plain file (.log) becomes a note.
+- [ ] Old day screens retired (`691b85b`): on a `?seance=` page the top « Journal » tab does nothing (only « ← Journal » or Back return); phone `?seance=<today>` goes to `/hub`, not the day page; desk team members who are not admins have no visible way to the session tools (Pem's call); the updated specs (`session-journal`, `phone-outbox`, `hub-field-launcher`) not run yet.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem

@@ -22,6 +22,7 @@ SQL OKs are asked once, up front (list at the end); each file proved on a throwa
 
 ## Step 5 (the open half) — Journal load time measured on the live site
 
+- (The `?stream=0` « before » screens were retired 2026-11-30, `691b85b`; the old measurements stay as written.)
 - Measure on `www.thepemworkshop.com` in Pem's Chrome: desk `/atelier/journal` (stream) vs `?stream=0` (the old day
   page, the « before »); phone `/hub` (stream) vs `/hub?stream=0`, at 390 px. Five loads each, median of time to
   the first day shown (a mark in the page) and total transferred. Read only, no code unless a mark is missing.

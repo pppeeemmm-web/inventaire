@@ -86,7 +86,7 @@ Pem 30/11: « a to-do list somewhere in the overview ». The **Rappels card beco
 - **First paint** (shell = Pipeline reminders only) vs `todo_list`: the card, signal and phone title read « … » until `todo_list` answers.
 - **Editing a reminder someone gave me** reset it to its author (empty « Pour » = author in `reminder_set`) → the panel names « moi » by contact id and saves only once the team is read.
 - **« ✓ Fait » on an otherwise empty day** was hidden → counted in the stream's empty test and day counts line (`✓ n`).
-- **The other day pages** (`/hub/today`, desk `?stream=0`) now show the ⏰ chip, « ⏰ → Rappel » (next to the Test stamp) and « ✓ Fait ».
+- **The other day pages** (`/hub/today`, desk `?seance=`) now show the ⏰ chip, « ⏰ → Rappel » (next to the Test stamp) and « ✓ Fait ».
 - **Step 5** (change date / person from the card): a card row opens its Journal line (`/atelier/journal?day=…`, `todo_list.entry_day`), where the ⏰ chip opens the panel; a Pipeline row opens Pipeline.
 - **A failed `todo_list` read** said « Rien à faire » → says the list could not be read.
 - `getUnreadReminderCountCached` stays the cheap Pipeline count (its prop reaches no screen).
