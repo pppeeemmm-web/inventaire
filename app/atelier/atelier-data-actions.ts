@@ -91,6 +91,7 @@ export async function fetchAtelierOverviewBootstrap(
     supabase
       .from('studio_task')
       .select('id', { count: 'exact', head: true })
+      .neq('kind', 'rappel') // « À faire » reminders live here too (kind 'rappel'): not counted as open tasks
       .in('status', ['active', 'requested', 'in-progress']),
     // Kaizen: entries waiting for the owner's sorting + open Opérations & Stratégie items
     // (Création ideas are not tasks, so they never count here).

@@ -4,6 +4,7 @@
 // Rules live in the DB (supabase/sql/journal_entry.sql): team only, append only, never deleted,
 // hide = admin. Works are linked from `#1234` in the text (same as Kaizen).
 
+import { worksMentioned } from '@/lib/journal/works-mentioned'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
@@ -65,6 +66,8 @@ export type JournalDayEntry = {
   lookups?: NameLookupChip[]
   /** Labels beside the entry (journal_step_b.sql); empty until that SQL is live. */
   labels?: Array<{ id: number; label: string }>
+  /** The open « À faire » reminder on this line (⏰ chip; reminders_todo.sql), null when none. */
+  reminder?: { id: number; due: string | null; forUserId: string | null; forMe: boolean; forName: string | null } | null
   /** This entry is a suite of an earlier one (« suite de … »). */
   suiteOf?: { id: number; day: string; snippet: string } | null
   /** Later entries written as suites of this one, each with its own day. */
@@ -174,6 +177,8 @@ export type JournalDayExtras = {
   changes: JournalDayChange[]
   /** Ideas planted / moved / reworked that day (empty until read; absent on older callers). */
   ideaChanges?: JournalDayIdeaChange[]
+  /** « À faire » reminders ticked that day (« ✓ Fait » lines); absent on older callers. */
+  todoDone?: Array<{ key: string; at: string; text: string; entryId: number | null }>
   /** Works changed that day, all of them (`changes` details at most 100 of them; admin only by RLS). */
   changedWorks?: number
   voices: JournalDayVoice[]
@@ -200,18 +205,6 @@ type Err = { error: string }
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
 
-
-async function worksMentioned(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  text: string,
-): Promise<number[]> {
-  // A `#12` inside a web address (…/page#12) is not a work mention (shared links land here, 29/11).
-  const plain = text.replace(/(?:https?:\/\/|www\.)\S+/gi, ' ')
-  const ids = [...new Set([...plain.matchAll(/#\s?(\d{1,5})/g)].map((m) => Number(m[1])))]
-  if (!ids.length) return []
-  const { data } = await supabase.from('Oeuvres').select('OeuvreID').in('OeuvreID', ids)
-  return (data ?? []).map((r) => r.OeuvreID).sort((a, b) => a - b)
-}
 
 /**
  * `opts.folds: false` skips the two fold reads (work versions, Création) — « Aujourd'hui » on the phone

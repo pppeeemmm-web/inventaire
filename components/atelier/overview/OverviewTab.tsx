@@ -7,13 +7,16 @@
 //   A card shows the rows its size allows (« + n autres » when cut); a click widens it in place (one at a time),
 //   « Ouvrir l'écran » leaves for the section. Short or narrow screens: the page scrolls, nothing inside it does.
 //   Phone: signal rows worst first, a tap opens the row in place; the calendar as a list; the team member's lines.
-// Counts are unchanged (`lib/atelier/overview-counts.ts`, `getOverviewBusiness`, the bootstrap, the reminders read).
+// Counts are unchanged (`lib/atelier/overview-counts.ts`, `getOverviewBusiness`, the bootstrap); « À faire » reads `todo_list` (2026-11-30).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { openReadOr, primeOverviewOpen } from '@/lib/atelier/open-reads'
 import { OVERVIEW_REMINDER_LIMIT, overviewOpenKey } from '@/lib/atelier/open-read-keys'
-import { listUnreadSuiviReminders, markSuiviReminderRead } from '@/app/atelier/reminders-actions'
+import { doneReminder, listTodo, markSuiviReminderRead } from '@/app/atelier/reminders-actions'
+import { EMPTY_TODO_COUNTS, type TodoError, type TodoFilter, type TodoGroup, type TodoList, type TodoRow } from '@/lib/todo'
+import { TodoAddForm } from '@/components/atelier/todo/TodoAddForm'
+import { toast } from '@/lib/ui/toast'
 import { getOverviewCatalogueCounts, getOverviewHealthCounts, type OverviewHealthCounts } from '@/app/atelier/overview-stats-actions'
 import type { CompleteField } from '@/lib/atelier/health-gaps'
 import { getOverviewBusiness, type OverviewBusiness } from '@/app/atelier/overview-business-actions'
@@ -74,6 +77,8 @@ type Card = {
   /** No « Ouvrir l'écran »: the card has no screen of its own to go to (local jobs). */
   noScreen?: boolean
   extra?: ReactNode
+  /** Above the rows when the card is open (the « À faire » filters and « + Rappel »). */
+  top?: ReactNode
   rowsTestId?: string
 }
 
@@ -175,33 +180,87 @@ export function OverviewTab({
   ].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
   const gapTotal = health ? gapRows.reduce((s, r) => s + (r.count ?? 0), 0) : null
 
-  // Reminders — whole unread list, refetched on every visit (the shell snapshot goes stale).
-  const [reminderRows, setReminderRows] = useState<SuiviReminderListRow[]>(initialReminders)
+  // « À faire » (Pem 2026-11-30) — plain reminders + open Pipeline reminders through one read (`todo_list`):
+  // rows by date, undated last, counts per group asked of the database. First paint: the shell's Pipeline reminders.
+  const [todo, setTodo] = useState<TodoList>(() => {
+    const rows = initialReminders.map(pipelineTodoRow)
+    // Until the database answers: the shell's Pipeline reminders, counted exactly (they are all that is loaded).
+    const counts = { ...EMPTY_TODO_COUNTS, open: rows.length }
+    for (const r of rows) counts[r.grp] += 1
+    return { counts, rows, me: null, team: [] }
+  })
+  // The shell's list holds no plain reminders: counts read « … » until `todo_list` answers (flow review 30/11).
+  const [todoReady, setTodoReady] = useState(false)
+  const [todoFilter, setTodoFilter] = useState<TodoFilter>('all')
   // One read for the tab (TODO 18), unless the page opened here and the frame's read carries it.
   // Layout effect = before this tab's and the See again card's effects take their slice.
   useLayoutEffect(() => {
     primeOverviewOpen()
   }, [])
+  const refreshTodo = useCallback(async () => {
+    setTodo(await listTodo('all', OVERVIEW_REMINDER_LIMIT))
+    setTodoReady(true)
+  }, [])
   useEffect(() => {
     let cancelled = false
-    void openReadOr(overviewOpenKey.reminders, () => listUnreadSuiviReminders(OVERVIEW_REMINDER_LIMIT)).then((rows) => {
-      if (!cancelled) setReminderRows(rows)
+    void openReadOr(overviewOpenKey.reminders, () => listTodo('all', OVERVIEW_REMINDER_LIMIT)).then((list) => {
+      if (!cancelled) {
+        setTodo(list)
+        setTodoReady(true)
+      }
     })
     return () => { cancelled = true }
   }, [])
-  const markReminderDone = async (id: string) => {
-    setReminderRows((rows) => rows.filter((r) => r.id !== id))
-    const res = await markSuiviReminderRead(id)
-    if (!res.ok) setReminderRows(await listUnreadSuiviReminders(OVERVIEW_REMINDER_LIMIT))
+  const todoKey = (r: TodoRow) => `${r.source}:${r.id}`
+  const markReminderDone = async (key: string) => {
+    const row = todo.rows.find((r) => todoKey(r) === key)
+    if (!row) return
+    setTodo((l) => ({ ...l, rows: l.rows.filter((r) => todoKey(r) !== key) }))
+    const res = row.source === 'rappel' ? await doneReminder(Number(row.id)) : await markSuiviReminderRead(row.id)
+    if (!res.ok) toast.error(t(row.source === 'rappel' ? `todo_err_${(res as { error: TodoError }).error}` : 'todo_err_failed'))
+    else if (row.source === 'rappel') {
+      toast.success(fmt('todo_done_fmt', { text: row.text.length > 48 ? `${row.text.slice(0, 47)}…` : row.text }), {
+        action: { label: t('todo_undo'), onClick: () => void doneReminder(Number(row.id), false).then(refreshTodo) },
+      })
+    }
+    await refreshTodo()
   }
+  // A row opens where it can be changed: a plain reminder its Journal line (the ⏰ chip there sets date / person / ✓),
+  // a Pipeline reminder its process (scenario step 5, flow review 30/11).
+  const openTodo = (r: TodoRow) => {
+    if (r.source === 'rappel' && r.entry_day) router.push(`/atelier/journal?day=${r.entry_day}`)
+    else onGoTab(r.source === 'pipeline' && r.process_id ? 'pipeline' : 'notes')
+  }
+  const personName = (uid: string | null) => (uid ? todo.team.find((p) => p.userId === uid)?.name ?? null : null)
   const reminders = useMemo(
-    () => reminderRows.map(r => ({ r, days: daysUntil(r.remind_at) })).sort((a, b) => a.days - b.days),
-    [reminderRows],
+    () => todo.rows
+      .filter((r) => todoFilter === 'all'
+        || (todoFilter === 'pipe' && r.source === 'pipeline')
+        || (todoFilter === 'me' && (r.source === 'pipeline' || r.for_user_id === todo.me))
+        || (todoFilter === 'given' && r.source === 'rappel' && r.author_id === todo.me && r.for_user_id !== todo.me))
+      .map((r) => ({
+        r, days: r.due ? daysUntil(r.due) : null,
+        label: r.text + (r.source === 'pipeline' && r.process_name ? ` ↗ ${r.process_name}` : '')
+          + (r.source === 'rappel' && r.for_user_id && r.for_user_id !== todo.me ? ` → ${personName(r.for_user_id) ?? '…'}` : ''),
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [todo, todoFilter],
   )
-  const remOverdue = reminders.filter(x => x.days < 0).length
-  const remToday = reminders.filter(x => x.days === 0).length
-  const remTomorrow = reminders.filter(x => x.days === 1).length
-  const remNext7 = reminders.filter(x => x.days >= 2 && x.days <= 7).length
+  const { late: remOverdue, today: remToday, tomorrow: remTomorrow, week: remNext7, none: remNoDate, open: remOpen } = todo.counts
+  // Filters + « + Rappel » above the rows: the opened desk card and the phone section (one form, Pem 2026-11-30).
+  const todoTop = (phone: boolean) => (
+    <div onClick={(e) => e.stopPropagation()}>
+      <div role="group" aria-label={t('todo_filters')} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: phone ? '8px 12px 0' : '0 12px 6px' }}>
+        {TODO_FILTERS.map((f) => (
+          <button key={f} type="button" aria-pressed={todoFilter === f} onClick={() => setTodoFilter(f)}
+            style={{ minHeight: phone ? 44 : 22, padding: '0 9px', borderRadius: 10, border: `1px solid ${todoFilter === f ? 'var(--tx)' : 'var(--bd2)'}`, background: todoFilter === f ? 'var(--tx)' : 'none', color: todoFilter === f ? 'var(--bg0)' : 'var(--tx2)', font: 'inherit', fontSize: phone ? 13 : 11, cursor: 'pointer' }}>
+            {t(`todo_filter_${f}`)}
+          </button>
+        ))}
+      </div>
+      <TodoAddForm team={todo.team} me={todo.me} phone={phone} onAdded={() => void refreshTodo()} />
+    </div>
+  )
 
   const { expenseTotalTtc, salesIncomeTtc, overviewCalendarEvents, overviewEventSpans, burningConcepts } = initialOverviewBootstrap
   const income = salesIncomeTtc ?? 0
@@ -223,14 +282,20 @@ export function OverviewTab({
     const spanned = new Set(overviewEventSpans.map((e) => `${e.processId}|${endKeyOf(e)}|${e.label}`))
     const dated = deadlineItems.filter((i) => !(i.processId && spanned.has(`${i.processId}|${i.dateKey}|${i.label}`)))
     const spans: CalItem[] = liveSpans.map((e) => ({ id: `s:${e.processId}`, kind: 'ev', dateKey: e.start, endKey: endKeyOf(e), label: e.label, processId: e.processId }))
-    const rm: CalItem[] = reminderRows.map((r) => ({
-      id: `r:${r.id}`, kind: 'rm', dateKey: toLocalDateKey(r.remind_at), label: r.message, processId: r.process_id, reminderId: r.id,
+    // Dated « À faire » rows (plain + Pipeline); `reminderId` is the row key the ✓ sends back.
+    const rm: CalItem[] = todo.rows.filter((r) => r.due).map((r) => ({
+      id: `r:${r.source}:${r.id}`, kind: 'rm', dateKey: r.due as string, label: r.text, processId: r.process_id, reminderId: `${r.source}:${r.id}`,
     }))
     return [...dated, ...spans, ...rm].sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.label.localeCompare(b.label))
-  }, [overviewCalendarEvents, overviewEventSpans, reminderRows, todayKey])
+  }, [overviewCalendarEvents, overviewEventSpans, todo.rows, todayKey])
   // ONE source for the calendar's status line, the tally and the phone rows.
   const cal = calStatus(calItems, todayKey)
-  const openCalItem = (i: CalItem) => onGoTab(i.kind === 'rm' && !i.processId ? 'notes' : 'pipeline')
+  // A reminder mark opens where it can be changed, as the card rows do (its Journal line, or its process).
+  const openCalItem = (i: CalItem) => {
+    const row = i.kind === 'rm' ? todo.rows.find((r) => todoKey(r) === i.reminderId) : undefined
+    if (row) openTodo(row)
+    else onGoTab('pipeline')
+  }
 
   const techSegments = useMemo(() => {
     const sorted = [...counts.byTechnique].sort((a, b) => b[1] - a[1])
@@ -304,11 +369,12 @@ export function OverviewTab({
     signals.push({
       id: 'reminders', label: t('od_sig_reminders'),
       kind: remOverdue > 0 ? 'wrong' : remToday > 0 ? 'attention' : 'ok',
-      value: num(remOverdue || remToday || remTomorrow + remNext7),
+      value: todoReady ? num(remOverdue || remToday || remTomorrow + remNext7) : '…',
       // « Rappels 0 » beside the panel's « Rappels 40 » read as two counts (stress test 2026-11-18): the signal
       // counts what is due within 7 days, so its line names the total the card shows.
-      detail: remOverdue > 0 ? fmt('od_rem_overdue', { n: remToday }) : remToday > 0 ? t('od_rem_today') : fmt('od_rem_next7', { n: reminders.length }),
-      go: () => onGoTab('notes'),
+      detail: !todoReady ? '…' : remOverdue > 0 ? fmt('od_rem_overdue', { n: remToday }) : remToday > 0 ? t('od_rem_today') : fmt('od_rem_next7', { n: remOpen }),
+      // The « À faire » list lives on this page: the signal brings it into view (desk card / phone section).
+      go: () => document.getElementById('atelier-field-reminders')?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     })
     signals.push({
       id: 'money', label: t('od_sig_money'),
@@ -396,16 +462,17 @@ export function OverviewTab({
   })
   cards.push({
     id: 'reminders', sig: sig('reminders'),
-    viz: bars([remOverdue, remToday, remTomorrow, remNext7], 1),
-    head: `${t('od_overdue')} ${remOverdue} · ${t('od_today')} ${remToday} · ${t('od_tomorrow')} ${remTomorrow} · ${t('od_next7')} ${remNext7}`,
+    viz: bars([remOverdue, remToday, remTomorrow, remNext7, remNoDate], 1),
+    head: !todoReady ? '…' : `${t('od_overdue')} ${remOverdue} · ${t('od_today')} ${remToday} · ${t('od_tomorrow')} ${remTomorrow} · ${t('od_next7')} ${remNext7} · ${t('todo_g_none')} ${remNoDate}`,
+    top: todoTop(false),
     rowsTestId: 'overview-reminders',
     rows: reminders.length
-      ? reminders.map(({ r, days }) => ({
-        key: r.id, label: r.message, value: relDay(days), kind: days < 0 ? 'wrong' : days === 0 ? 'attention' : undefined,
-        go: () => onGoTab(r.process_id ? 'pipeline' : 'notes'),
-        action: { label: '✓', title: t('ov_reminder_done'), testId: 'overview-reminder-done', onClick: () => void markReminderDone(r.id) },
+      ? reminders.map(({ r, days, label }) => ({
+        key: todoKey(r), label, value: days == null ? t('todo_no_date') : relDay(days), kind: days != null && days < 0 ? 'wrong' : days === 0 ? 'attention' : undefined,
+        go: () => openTodo(r),
+        action: { label: '✓', title: t('ov_reminder_done'), testId: 'overview-reminder-done', onClick: () => void markReminderDone(todoKey(r)) },
       }))
-      : [{ key: 'none', label: t('od_no_reminder'), dim: true }],
+      : [{ key: 'none', label: t(todo.failed ? 'todo_read_failed' : 'od_no_reminder'), dim: true, kind: todo.failed ? 'wrong' : undefined }],
     phoneRows: ([['od_overdue', remOverdue, 'wrong'], ['od_today', remToday, 'attention'], ['od_tomorrow', remTomorrow, undefined], ['od_next7', remNext7, undefined]] as const)
       .map(([k, n, kind]) => ({ key: k, label: t(k), value: num(n), kind: n > 0 ? kind : undefined, dim: n === 0 })),
   })
@@ -643,21 +710,23 @@ export function OverviewTab({
         </div>
         {/* Mobile action bar scrolls here (TeamPortalClient `openFieldReminders`). */}
         <div id="atelier-field-reminders" style={{ scrollMarginTop: 96, marginTop: 12 }}>
-          <div style={{ ...SECTION, height: 28, padding: '0 16px', background: 'var(--bg1)' }}>{t('ov_reminders_title')} · {reminders.length}</div>
+          <div style={{ ...SECTION, height: 28, padding: '0 16px', background: 'var(--bg1)' }}>{t('ov_reminders_title')} · {todoReady ? remOpen : '…'}</div>
+          {todoTop(true)}
           <div data-testid="overview-reminders">
             {reminders.length === 0
-              ? <div style={{ padding: '10px 16px', color: 'var(--tx3)', fontSize: 13 }}>{t('od_no_reminder')}</div>
-              : reminders.map(({ r, days }) => {
-                const kind: SignalKind | null = days < 0 ? 'wrong' : days === 0 ? 'attention' : null
+              ? <div style={{ padding: '10px 16px', color: todo.failed ? 'var(--rust)' : 'var(--tx3)', fontSize: 13 }}>{t(todo.failed ? 'todo_read_failed' : 'od_no_reminder')}</div>
+              : reminders.map(({ r, days, label }) => {
+                const kind: SignalKind | null = days == null ? null : days < 0 ? 'wrong' : days === 0 ? 'attention' : null
+                const pipe = r.source === 'pipeline'
                 return (
-                  <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '12px minmax(0, 1fr) auto 44px', alignItems: 'center', gap: 8, minHeight: 46, padding: '0 0 0 12px', borderBottom: '1px solid var(--bg2)' }}>
+                  <div key={todoKey(r)} style={{ display: 'grid', gridTemplateColumns: '12px minmax(0, 1fr) auto 44px', alignItems: 'center', gap: 8, minHeight: 46, padding: '0 0 0 12px', borderBottom: '1px solid var(--bg2)' }}>
                     {kind ? <SignalMark kind={kind} /> : <span />}
-                    <button type="button" onClick={() => onGoTab(r.process_id ? 'pipeline' : 'notes')} title={r.process_id ? t('ov_reminder_open_project') : t('ov_reminder_open_notes')}
+                    <button type="button" onClick={() => openTodo(r)} title={pipe ? t('ov_reminder_open_project') : t('todo_open_line')}
                       style={{ ...ELLIPSIS, textAlign: 'left', background: 'none', border: 0, padding: 0, color: 'var(--tx)', font: 'inherit', cursor: 'pointer' }}>
-                      {r.message}
+                      {label}
                     </button>
-                    <span style={{ fontSize: 11, color: kind ? SIGNAL_COLOR[kind] : 'var(--tx3)', whiteSpace: 'nowrap' }}>{days === 0 ? t('ov_reminder_today') : days === 1 ? t('ov_reminder_tomorrow') : relDay(days)}</span>
-                    <button type="button" data-testid="overview-reminder-done" onClick={() => void markReminderDone(r.id)} title={t('ov_reminder_done')} aria-label={t('ov_reminder_done')}
+                    <span style={{ fontSize: 11, color: kind ? SIGNAL_COLOR[kind] : 'var(--tx3)', whiteSpace: 'nowrap' }}>{days == null ? t('todo_no_date') : days === 0 ? t('ov_reminder_today') : days === 1 ? t('ov_reminder_tomorrow') : relDay(days)}</span>
+                    <button type="button" data-testid="overview-reminder-done" onClick={() => void markReminderDone(todoKey(r))} title={t('ov_reminder_done')} aria-label={t('ov_reminder_done')}
                       style={{ height: 44, background: 'none', border: 0, borderLeft: '1px solid var(--bg2)', color: 'var(--tx3)', cursor: 'pointer', font: 'inherit' }}>✓</button>
                   </div>
                 )
@@ -761,6 +830,16 @@ export function OverviewTab({
 
 // ── Building blocks (module level so they keep identity between renders) ──
 
+/** A shell Pipeline reminder as an « À faire » row (first paint, before `todo_list` answers). */
+function pipelineTodoRow(r: SuiviReminderListRow): TodoRow {
+  const due = toLocalDateKey(r.remind_at)
+  const d = daysUntil(due)
+  const grp: TodoGroup = d < 0 ? 'late' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : d <= 6 ? 'week' : 'later'
+  return { source: 'pipeline', id: r.id, text: r.message, due, grp, for_user_id: null, author_id: null, entry_id: null, entry_day: null, process_id: r.process_id, process_name: null }
+}
+
+const TODO_FILTERS: TodoFilter[] = ['all', 'me', 'given', 'pipe']
+
 const ELLIPSIS: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 const SECTION: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--tx2)' }
 
@@ -812,6 +891,7 @@ function SignalCardView({ card, open, fit, span, onToggle, onOpenScreen, t }: {
         {open || !card.viz ? null : card.viz}
       </button>
       {open && card.head ? <div style={{ flex: 'none', padding: '0 12px 6px', fontSize: 11, color: 'var(--tx3)' }}>{card.head}</div> : null}
+      {open && card.top ? <div style={{ flex: 'none' }}>{card.top}</div> : null}
       <FitList items={nodes} enabled={fit} showMore={open} testId={card.rowsTestId} style={{ flex: fit ? '1 1 0' : 'none' }} />
       {open && card.extra ? <div style={{ flex: 'none' }} onClick={(e) => e.stopPropagation()}>{card.extra}</div> : null}
       {open && !card.noScreen ? (

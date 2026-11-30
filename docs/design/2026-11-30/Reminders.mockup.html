@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>À faire — maquette</title>
+<style>
+  :root { --bg:#f6f4f0; --bg1:#fff; --bg2:#efebe4; --tx:#1d1b18; --tx2:#57524a; --tx3:#8a857c; --bd:#e4dfd6; --ac:#b8860b; --ko:#b23b2a; --ok:#4f7a4a; --chip:#efe9df; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#141311; --bg1:#1e1c19; --bg2:#26231f; --tx:#f1ede6; --tx2:#c9c2b6; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --ko:#e0735f; --ok:#8fbf86; --chip:#2a2723; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font: 14px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  button, input, select { font: inherit; color: inherit; }
+  .note { font-size: 12px; color: var(--tx3); padding: 10px 16px 0; max-width: 1100px; margin: 0 auto; }
+  .pick { display:flex; gap:6px; justify-content:center; padding: 10px 12px; flex-wrap: wrap; }
+  .pick button { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px dashed var(--tx3); background: none; color: var(--tx3); cursor: pointer; }
+  .pick button[aria-pressed="true"] { border-style: solid; color: var(--tx); border-color: var(--tx); }
+  [hidden] { display:none !important; }
+
+  /* ── Desk ── */
+  .desk { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .desk { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--bg1); border: 1px solid var(--bd); border-radius: 6px; overflow: hidden; display:flex; flex-direction: column; }
+  .card-h { display:flex; align-items:center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
+  .card-h h2 { margin:0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); flex: 1; }
+  .card-h .big { font-size: 22px; font-weight: 600; }
+  .card-h .late { color: var(--ko); font-size: 12px; }
+  .tabs { display:flex; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--bd); flex-wrap: wrap; }
+  .tabs button { border: 1px solid var(--bd); background: none; border-radius: 10px; padding: 1px 9px; font-size: 12px; cursor: pointer; color: var(--tx2); }
+  .tabs button[aria-pressed="true"] { background: var(--tx); color: var(--bg); border-color: var(--tx); }
+  .add { display:flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bd); flex-wrap: wrap; }
+  .add input[type=text] { flex: 1 1 180px; min-width: 0; border: 1px solid var(--bd); border-radius: 6px; padding: 6px 8px; background: var(--bg); }
+  .add input[type=date], .add select { border: 1px solid var(--bd); border-radius: 6px; padding: 5px 6px; background: var(--bg); }
+  .add button { border: 0; background: var(--ac); color: var(--bg); border-radius: 6px; padding: 0 12px; font-weight: 600; cursor: pointer; min-height: 32px; }
+  .grp { padding: 4px 10px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); background: var(--bg2); border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd); }
+  .grp.ko { color: var(--ko); }
+  .row { display:grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items:center; gap: 6px; min-height: 30px; padding: 2px 10px; border-bottom: 1px solid var(--bg2); }
+  .row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .s { font-size: 11px; color: var(--tx3); white-space: nowrap; }
+  .row .s.ko { color: var(--ko); }
+  .tick { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--tx3); background: none; cursor: pointer; padding: 0; }
+  .tick:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
+  .tag { font-size: 10px; border-radius: 8px; padding: 0 6px; background: var(--chip); color: var(--tx3); margin-left: 4px; }
+  .tag.pipe { color: var(--ac); }
+  .tag.who { color: var(--tx2); }
+  .foot { padding: 6px 10px; font-size: 11px; color: var(--tx3); }
+  .toast { margin: 6px 10px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ok) 14%, var(--bg1)); font-size: 12px; display:flex; gap: 8px; align-items:center; }
+  .toast button { border: 0; background: none; color: var(--ac); cursor: pointer; }
+
+  .day { padding: 4px 0; }
+  .day h3 { margin: 0; padding: 8px 12px 4px; font-size: 15px; }
+  .day .sub { padding: 0 12px 8px; font-size: 12px; color: var(--tx3); border-bottom: 1px solid var(--bd); }
+  .jl { display:grid; grid-template-columns: 44px minmax(0,1fr); gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--bg2); }
+  .jl .h { font-size: 11px; color: var(--tx3); padding-top: 2px; }
+  .jl .b { min-width: 0; }
+  .jl .chips { margin-top: 4px; display:flex; gap: 4px; flex-wrap: wrap; }
+  .jl .chip { font-size: 11px; border-radius: 8px; padding: 1px 7px; background: var(--chip); color: var(--tx2); }
+  .jl .chip.rem { background: color-mix(in srgb, var(--ac) 18%, var(--bg1)); color: var(--tx); }
+  .jl.done .b { color: var(--tx2); }
+  .lk { color: var(--ac); }
+  .new { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: color-mix(in srgb, var(--ac) 25%, transparent); } to { background: transparent; } }
+
+  /* ── Phone ── */
+  .phone-wrap { display:flex; justify-content:center; padding: 0 12px 40px; }
+  .phone { width: 375px; max-width: 100%; min-height: 720px; border: 1px solid var(--bd); border-radius: 28px; background: var(--bg); overflow: hidden; position: relative; font-size: 16px; }
+  .ph-top { display:flex; align-items:center; gap: 6px; padding: 14px 12px 8px; }
+  .ph-top h1 { margin: 0; font-size: 22px; flex: 1; }
+  .ph-tabs { display:flex; gap: 6px; padding: 0 12px 8px; }
+  .ph-tabs button { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bd); background: var(--bg1); cursor: pointer; }
+  .ph-tabs button[aria-pressed="true"] { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, var(--bg1)); }
+  .pl { display:flex; gap: 10px; align-items:flex-start; padding: 10px 14px; border-bottom: 1px solid var(--bd); }
+  .pl .grow { flex: 1; min-width: 0; }
+  .pl .m { font-size: 13px; color: var(--tx3); }
+  .pl .more { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 20px; color: var(--tx3); cursor: pointer; }
+  .pq { display:flex; align-items:center; gap: 10px; min-height: 56px; padding: 6px 14px; border-bottom: 1px solid var(--bd); }
+  .pq .tick { width: 28px; height: 28px; }
+  .pq .grow { flex:1; min-width:0; }
+  .pq .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec { font-size: 12px; color: var(--tx3); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; padding: 14px 14px 4px; }
+  .sec.ko { color: var(--ko); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg1); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.18); padding: 6px 16px max(16px, env(safe-area-inset-bottom)); }
+  .shade { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--bd); margin: 4px auto 10px; }
+  .sheet h2 { font-size: 17px; margin: 0 0 4px; }
+  .sheet .q { font-size: 13px; color: var(--tx3); margin-bottom: 10px; }
+  .sheet label { display:block; font-size: 12px; color: var(--tx3); text-transform: uppercase; letter-spacing: .4px; margin: 12px 0 6px; }
+  .opts { display:flex; gap: 6px; flex-wrap: wrap; }
+  .opts button { min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--bd); background: var(--bg); cursor: pointer; }
+  .opts button[aria-pressed="true"] { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, var(--bg1)); }
+  .cta { width: 100%; min-height: 50px; margin-top: 16px; border:0; border-radius: 14px; background: var(--ac); color: var(--bg); font-weight: 600; cursor: pointer; }
+  .menu { position: absolute; right: 14px; background: var(--bg1); border: 1px solid var(--bd); border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.15); overflow: hidden; z-index: 3; }
+  .menu button { display:block; width: 190px; min-height: 44px; text-align: left; padding: 0 14px; border: 0; border-bottom: 1px solid var(--bd); background: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<p class="note">Maquette « À faire » — 30/11. Données réelles pour les 7 rappels de Pipeline ; le reste est un exemple. « Assistant (ex.) » remplace un membre de l'équipe. Rien n'est enregistré.</p>
+<div class="pick" role="group" aria-label="Vue">
+  <button type="button" data-view="desk" aria-pressed="true">Bureau — Vue d'ensemble + Journal</button>
+  <button type="button" data-view="phone" aria-pressed="false">Téléphone — Journal + file</button>
+</div>
+
+<!-- ───────── DESK ───────── -->
+<section id="v-desk" class="desk">
+  <div class="card" aria-label="À faire">
+    <div class="card-h">
+      <h2>À faire</h2>
+      <span class="late" id="lateCount"></span>
+      <span class="big" id="openCount"></span>
+    </div>
+    <div class="tabs" role="group" aria-label="Filtre">
+      <button type="button" data-f="all" aria-pressed="true">Tout</button>
+      <button type="button" data-f="me" aria-pressed="false">Pour moi</button>
+      <button type="button" data-f="given" aria-pressed="false">Donnés</button>
+      <button type="button" data-f="pipe" aria-pressed="false">Pipeline</button>
+    </div>
+    <form class="add" id="addForm">
+      <input type="text" id="addText" placeholder="+ Rappel… (# œuvre ou idée, @ personne)" aria-label="Nouveau rappel">
+      <input type="date" id="addDate" aria-label="Date (facultative)">
+      <select id="addFor" aria-label="Pour">
+        <option value="me">Pour : moi</option>
+        <option value="asst">Pour : Assistant (ex.)</option>
+      </select>
+      <button type="submit">Ajouter</button>
+    </form>
+    <div id="toast"></div>
+    <div id="list"></div>
+    <div class="foot">Un rappel écrit ici apparaît aussi sur la page du jour du Journal. ✓ = « Fait » sur la page du jour où il est coché.</div>
+  </div>
+
+  <div class="card" aria-label="Journal">
+    <div class="card-h"><h2>Journal — lun. 30 nov. 2026</h2></div>
+    <div class="day">
+      <div class="sub">La page du jour : ce qui a été écrit, et ce qui a été fait.</div>
+      <div id="dayLines"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── PHONE ───────── -->
+<section id="v-phone" class="phone-wrap" hidden>
+  <div class="phone">
+    <div class="ph-top"><h1 id="phTitle">Journal</h1></div>
+    <div class="ph-tabs" role="group" aria-label="Écran">
+      <button type="button" data-ph="journal" aria-pressed="true">Journal</button>
+      <button type="button" data-ph="queue" aria-pressed="false">À faire</button>
+    </div>
+
+    <div id="ph-journal">
+      <div class="sec">Lun. 30 nov.</div>
+      <div class="pl">
+        <div class="grow">
+          <div>Les carnets bleus : croquis du chantier, à garder comme trace</div>
+          <div class="m">09:12 · Pem</div>
+          <div class="jl" style="padding:4px 0;border:0;display:block"><div class="chips" id="phChip"></div></div>
+        </div>
+        <button type="button" class="more" id="phMore" aria-label="Actions">⋯</button>
+      </div>
+      <div class="pl"><div class="grow"><div>Lumière rasante sur la toile 2405, à revoir demain</div><div class="m">08:40 · Pem</div></div><button type="button" class="more" aria-label="Actions">⋯</button></div>
+      <div id="phMenu" class="menu" style="top:150px" hidden>
+        <button type="button" id="phToRem">⏰ → Rappel</button>
+        <button type="button"># Lier une œuvre</button>
+        <button type="button">🌱 En faire une idée</button>
+      </div>
+    </div>
+
+    <div id="ph-queue" hidden></div>
+
+    <div id="shade" class="shade" hidden></div>
+    <div id="sheet" class="sheet" hidden role="dialog" aria-label="Rappel">
+      <div class="grab"></div>
+      <h2>⏰ Rappel</h2>
+      <div class="q">« Les carnets bleus : croquis du chantier… » — la ligne reste comme elle est.</div>
+      <label>Quand</label>
+      <div class="opts" data-group="when">
+        <button type="button" aria-pressed="true" data-v="">Sans date</button>
+        <button type="button" aria-pressed="false" data-v="today">Aujourd'hui</button>
+        <button type="button" aria-pressed="false" data-v="tom">Demain</button>
+        <button type="button" aria-pressed="false" data-v="week">Lundi</button>
+        <button type="button" aria-pressed="false" data-v="pick">📅 Choisir…</button>
+      </div>
+      <label>Pour</label>
+      <div class="opts" data-group="for">
+        <button type="button" aria-pressed="true" data-v="me">Moi</button>
+        <button type="button" aria-pressed="false" data-v="asst">@ Assistant (ex.)</button>
+      </div>
+      <button type="button" class="cta" id="phSave">Mettre le rappel</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const TODAY = '2026-11-30'
+const d = (s) => new Date(s + 'T12:00:00')
+const diff = (k) => Math.round((d(k) - d(TODAY)) / 864e5)
+const fmt = (k) => d(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: k.slice(0,4) !== '2026' ? '2-digit' : undefined })
+let seq = 100
+const items = [
+  { id: 1, text: 'Test manuscrit : photographier ~10 pages de carnet, les transcrire sur le PC, noter la qualité', due: '2026-11-13', who: 'me', by: 'me' },
+  { id: 2, text: 'SIRET : décider (sans SIRET en PACA, pas d’AIC 2027)', due: '2026-12-15', who: 'me', by: 'me', pipe: 'DRAC AIC 2027' },
+  { id: 3, text: 'Paréidolie : liste de galeries + dessins à valider', due: '2026-12-15', who: 'me', by: 'me', pipe: 'Paréidolie 2027' },
+  { id: 4, text: 'Therapeia : valider projet, portfolio, période', due: '2026-12-15', who: 'me', by: 'me', pipe: 'Therapeia' },
+  { id: 5, text: 'CoG : appel 2027 publié ?', due: '2027-01-15', who: 'me', by: 'me', pipe: 'CoG 2027' },
+  { id: 6, text: 'Montrouge 2028 : appel publié ?', due: '2027-02-01', who: 'me', by: 'me', pipe: 'Montrouge 2028' },
+  { id: 7, text: 'Récits de Paysages : l’appel 2027 est-il publié ?', due: '2027-06-01', who: 'me', by: 'me', pipe: 'Récits de Paysages' },
+  { id: 8, text: 'Arts at CERN : appels de l’automne', due: '2027-10-01', who: 'me', by: 'me', pipe: 'Arts at CERN' },
+  { id: 9, text: 'Emballer #2398 pour le transport', due: TODAY, who: 'asst', by: 'me' },
+]
+const day = [
+  { id: 'j1', h: '08:40', text: 'Lumière rasante sur la toile <span class="lk">#2405</span>, à revoir demain' },
+  { id: 'j2', h: '09:12', text: 'Les carnets bleus : croquis du chantier, à garder comme trace' },
+]
+let filter = 'all'
+let lastDone = null
+
+function groupOf(i) {
+  if (!i.due) return 'none'
+  const n = diff(i.due)
+  return n < 0 ? 'late' : n === 0 ? 'today' : n === 1 ? 'tom' : n <= 6 ? 'week' : 'later'
+}
+const GROUPS = [['late', 'En retard'], ['today', 'Aujourd’hui'], ['tom', 'Demain'], ['week', '7 jours'], ['later', 'Plus tard'], ['none', 'Sans date']]
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+const linkify = (s) => esc(s).replace(/([#@][\wÀ-ÿ’'.-]+)/g, '<span class="lk">$1</span>')
+
+function render() {
+  const open = items.filter((i) => !i.done)
+  const shown = open.filter((i) => filter === 'all' || (filter === 'me' && i.who === 'me') || (filter === 'given' && i.who !== 'me') || (filter === 'pipe' && i.pipe))
+  document.getElementById('openCount').textContent = open.length
+  const late = open.filter((i) => groupOf(i) === 'late').length
+  document.getElementById('lateCount').textContent = late ? `${late} en retard` : ''
+  const list = document.getElementById('list')
+  list.innerHTML = ''
+  for (const [g, label] of GROUPS) {
+    const rows = shown.filter((i) => groupOf(i) === g).sort((a, b) => (a.due || '').localeCompare(b.due || ''))
+    if (!rows.length) continue
+    list.insertAdjacentHTML('beforeend', `<div class="grp ${g === 'late' ? 'ko' : ''}">${label}</div>`)
+    for (const i of rows) {
+      const when = !i.due ? '' : i.due === TODAY ? 'aujourd’hui' : diff(i.due) < 0 ? `${-diff(i.due)} j de retard` : `${fmt(i.due)}`
+      const tags = (i.pipe ? `<span class="tag pipe" title="Ouvre le processus">↗ ${i.pipe}</span>` : '') + (i.who !== 'me' ? `<span class="tag who">→ Assistant (ex.)</span>` : '')
+      list.insertAdjacentHTML('beforeend', `<div class="row${i.fresh ? ' new' : ''}"><button type="button" class="tick" data-done="${i.id}" aria-label="Fait"></button><span class="t" title="${esc(i.text)}">${linkify(i.text)}${tags}</span><span class="s ${g === 'late' ? 'ko' : ''}">${when}</span></div>`)
+      i.fresh = false
+    }
+  }
+  if (!shown.length) list.innerHTML = '<div class="foot">Rien ici.</div>'
+  document.getElementById('toast').innerHTML = lastDone ? `<div class="toast">✓ Fait : ${esc(lastDone.text.slice(0, 40))}… <button type="button" id="undo">↩ Annuler</button></div>` : ''
+  renderDay()
+  renderPhone()
+}
+
+function renderDay() {
+  const box = document.getElementById('dayLines')
+  box.innerHTML = ''
+  for (const l of day) {
+    const rem = items.find((i) => i.entry === l.id && !i.done)
+    const chip = rem ? `<div class="chips"><span class="chip rem">⏰ ${rem.due ? fmt(rem.due) : 'sans date'} · ${rem.who === 'me' ? 'moi' : 'Assistant (ex.)'}</span></div>` : ''
+    box.insertAdjacentHTML('beforeend', `<div class="jl${l.fresh ? ' new' : ''}"><span class="h">${l.h}</span><div class="b">${l.text}${chip}</div></div>`)
+    l.fresh = false
+  }
+  for (const i of items.filter((x) => x.done && x.doneOn === TODAY)) {
+    box.insertAdjacentHTML('beforeend', `<div class="jl done"><span class="h">${i.doneAt}</span><div class="b">✓ Fait · ${linkify(i.text)} <span class="tag">par Pem</span></div></div>`)
+  }
+}
+
+function renderPhone() {
+  const mine = items.filter((i) => !i.done && i.who === 'me')
+  let html = ''
+  for (const [g, label] of GROUPS) {
+    const rows = mine.filter((i) => groupOf(i) === g).sort((a, b) => (a.due || '').localeCompare(b.due || ''))
+    if (!rows.length) continue
+    html += `<div class="sec ${g === 'late' ? 'ko' : ''}">${label}</div>` + rows.map((i) => `<div class="pq"><button type="button" class="tick" data-done="${i.id}" aria-label="Fait"></button><div class="grow"><div class="t">${linkify(i.text)}</div><div class="m" style="font-size:13px;color:var(--tx3)">${[i.due && g !== 'today' ? fmt(i.due) : '', i.pipe ? '↗ ' + i.pipe : i.entry ? '⏰ du Journal' : ''].filter(Boolean).join(' · ')}</div></div></div>`).join('')
+  }
+  document.getElementById('ph-queue').innerHTML = html || '<div class="pq" style="color:var(--tx3)">Rien à faire.</div>'
+  const r = items.find((i) => i.entry === 'j2' && !i.done)
+  document.getElementById('phChip').innerHTML = r ? `<span class="chip rem">⏰ ${r.due ? fmt(r.due) : 'sans date'} · ${r.who === 'me' ? 'moi' : 'Assistant (ex.)'}</span>` : ''
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button')
+  if (!t) return
+  if (t.dataset.view) {
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b === t))
+    document.getElementById('v-desk').hidden = t.dataset.view !== 'desk'
+    document.getElementById('v-phone').hidden = t.dataset.view !== 'phone'
+  }
+  if (t.dataset.f) {
+    filter = t.dataset.f
+    document.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b === t))
+    render()
+  }
+  if (t.dataset.done) {
+    const i = items.find((x) => x.id === +t.dataset.done)
+    i.done = true; i.doneOn = TODAY; i.doneAt = new Date().toTimeString().slice(0, 5)
+    lastDone = i
+    render()
+  }
+  if (t.id === 'undo' && lastDone) { lastDone.done = false; lastDone = null; render() }
+  if (t.dataset.ph) {
+    document.querySelectorAll('[data-ph]').forEach((b) => b.setAttribute('aria-pressed', b === t))
+    document.getElementById('ph-journal').hidden = t.dataset.ph !== 'journal'
+    document.getElementById('ph-queue').hidden = t.dataset.ph !== 'queue'
+    document.getElementById('phTitle').textContent = t.dataset.ph === 'journal' ? 'Journal' : 'À faire'
+  }
+  if (t.id === 'phMore') document.getElementById('phMenu').hidden = !document.getElementById('phMenu').hidden
+  if (t.id === 'phToRem') {
+    document.getElementById('phMenu').hidden = true
+    document.getElementById('shade').hidden = false
+    document.getElementById('sheet').hidden = false
+  }
+  const grp = t.closest('.opts')
+  if (grp) grp.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === t))
+  if (t.id === 'phSave') {
+    const when = document.querySelector('[data-group=when] [aria-pressed=true]').dataset.v
+    const who = document.querySelector('[data-group=for] [aria-pressed=true]').dataset.v
+    const add = (n) => { const x = d(TODAY); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10) }
+    const due = when === 'today' ? TODAY : when === 'tom' ? add(1) : when === 'week' ? add(7) : when === 'pick' ? '2026-12-15' : null
+    const existing = items.find((i) => i.entry === 'j2' && !i.done)
+    if (existing) Object.assign(existing, { due, who })
+    else items.push({ id: ++seq, text: 'Les carnets bleus : croquis du chantier, à garder comme trace', due, who, by: 'me', entry: 'j2', fresh: true })
+    document.getElementById('shade').hidden = true
+    document.getElementById('sheet').hidden = true
+    render()
+  }
+})
+document.getElementById('shade').addEventListener('click', () => { document.getElementById('shade').hidden = true; document.getElementById('sheet').hidden = true })
+document.getElementById('addForm').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const text = document.getElementById('addText').value.trim()
+  if (!text) return
+  const due = document.getElementById('addDate').value || null
+  const who = document.getElementById('addFor').value
+  const id = 'j' + (++seq)
+  day.push({ id, h: new Date().toTimeString().slice(0, 5), text: '⏰ Rappel · ' + linkify(text), fresh: true })
+  items.push({ id: seq, text, due, who, by: 'me', entry: id, fresh: true })
+  e.target.reset()
+  render()
+})
+render()
+</script>
+</body>
+</html>

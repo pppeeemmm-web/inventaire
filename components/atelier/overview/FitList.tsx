@@ -28,6 +28,9 @@ export function FitList({
   const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState(0)
+  // « + n autres » with no onMore unfolds the rest in place: the list then scrolls inside its own box
+  // (Pem 2026-11-30: « you can scroll within the container »); « − Réduire » folds it back.
+  const [all, setAll] = useState(false)
 
   const measure = useCallback(() => {
     const el = ref.current
@@ -35,10 +38,12 @@ export function FitList({
     const wraps = Array.from(el.querySelectorAll<HTMLElement>(':scope > [data-fit-item]'))
     const shown = contents ? 'contents' : ''
     for (const w of wraps) w.style.display = shown
-    if (!enabled) {
+    if (!enabled || all) {
       setHidden(0)
       return
     }
+    el.scrollTop = 0 // folded back: the cut is measured from the top
+
     const box = (w: HTMLElement) => (contents ? (w.firstElementChild as HTMLElement | null) ?? w : w).getBoundingClientRect()
     const bottom = el.getBoundingClientRect().bottom + 0.5
     let cut = wraps.findIndex((w) => box(w).bottom > bottom)
@@ -50,7 +55,7 @@ export function FitList({
       w.style.display = cut >= 0 && i >= cut ? 'none' : shown
     })
     setHidden(cut >= 0 ? wraps.length - cut : 0)
-  }, [enabled, showMore, contents])
+  }, [enabled, showMore, contents, all])
 
   useLayoutEffect(() => {
     measure()
@@ -67,18 +72,17 @@ export function FitList({
   }, [measure])
 
   return (
-    <div ref={ref} data-testid={testId} className={className} style={{ minHeight: 0, overflow: 'hidden', ...style }}>
+    <div ref={ref} data-testid={testId} className={className} style={{ minHeight: 0, overflow: 'hidden', ...style, ...(all && enabled ? { overflow: 'hidden auto', overscrollBehavior: 'contain' } : null) }}>
       {items.map((node, i) => (
         <div key={i} data-fit-item style={contents ? { display: 'contents' } : undefined}>
           {node}
         </div>
       ))}
       {enabled && showMore && hidden > 0 ? (
-        onMore ? (
-          <button type="button" onClick={onMore} style={MORE}>{interpolateMessage(t('fit_more'), { n: hidden })}</button>
-        ) : (
-          <div style={MORE}>{interpolateMessage(t('fit_more'), { n: hidden })}</div>
-        )
+        <button type="button" onClick={onMore ?? (() => setAll(true))} style={MORE}>{interpolateMessage(t('fit_more'), { n: hidden })}</button>
+      ) : null}
+      {enabled && showMore && all && !contents ? (
+        <button type="button" onClick={() => setAll(false)} style={MORE}>{t('fit_less')}</button>
       ) : null}
     </div>
   )
@@ -86,5 +90,5 @@ export function FitList({
 
 const MORE: CSSProperties = {
   display: 'block', width: '100%', padding: '4px 12px', fontSize: 11, color: 'var(--tx3)',
-  background: 'none', border: 0, font: 'inherit', textAlign: 'left',
+  background: 'none', border: 0, font: 'inherit', textAlign: 'left', cursor: 'pointer',
 }

@@ -112,7 +112,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
   const today = todayCalendarDayInParis()
   const upper = before ?? shiftDay(today, 1)
 
-  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays] = await Promise.all([
+  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays, doneDays] = await Promise.all([
     scale(supabase, upper, n, 'day'),
     sessionWorksByDay(),
     // An admin also sees hidden entries (dimmed, to unhide them): their days are paged too (`journal_scale` counts visible cards only).
@@ -127,6 +127,8 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     scanOnlyDays(supabase, upper, n),
     // Days whose only trace is a research note (lib/journal/research.ts).
     researchDays(supabase, upper, n),
+    // Days whose only trace is an « À faire » reminder ticked (« ✓ Fait »): ticking writes no Journal line.
+    todoDoneDays(supabase, upper, n),
   ])
   const byDay = new Map<string, JournalScaleRow>()
   if (rows) for (const r of rows) byDay.set(r.bucket, r)
@@ -136,7 +138,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     r.sessionWorks = works.filter((w) => w.id != null).length || works.length
     byDay.set(day, r)
   }
-  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays, ...scanDays, ...noteDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
+  for (const day of [...hiddenDays, ...changeDays, ...ideaDays, ...momentDays, ...scanDays, ...noteDays, ...doneDays]) if (!byDay.has(day)) byDay.set(day, zero(day))
   if (!before && !byDay.has(today)) byDay.set(today, zero(today))
   let days = [...byDay.keys()].sort((a, b) => b.localeCompare(a)).slice(0, n)
   // The count read failed: fall back to the 30 days before `upper`. No loop: when they hold nothing
@@ -146,7 +148,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     const extras = await readJournalDays(supabase, { userId: user.id, isAdmin }, from, shiftDay(upper, -1), { folds: true })
     if ('error' in extras) return extras
     const found = [...extras]
-      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || sessions.has(day))
+      .filter(([day, x]) => (!before && day === today) || x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || sessions.has(day))
       .map(([day]) => day)
       .sort((a, b) => b.localeCompare(a))
       .slice(0, n)
@@ -177,7 +179,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     .filter((d) => {
       if (d.day === today) return true
       const x = d.extras
-      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
+      return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
     })
   return { isAdmin, today, days: shown, next: days.length < n ? null : from }
 }
@@ -262,6 +264,14 @@ async function ideaLinesByBucket(supabase: Supabase, grain: JournalGrain, before
 }
 
 /** Paris days (before `upper`, newest first) on which an idea was planted, moved, reworked or grafted (team reads). */
+/** Days with a reminder ticked on a line the reader can see (`todo_done_days`, reminders_todo_v3.sql). */
+async function todoDoneDays(supabase: Supabase, upper: string, n: number): Promise<string[]> {
+  const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>
+  const { data, error } = await rpc.call(supabase, 'todo_done_days', { p_upper: upper, p_n: n })
+  if (error) return []
+  return ((data ?? []) as string[]).map((d) => String(d).slice(0, 10)).filter((d) => d < upper)
+}
+
 async function ideaChangeDays(supabase: Supabase, upper: string, n: number): Promise<string[]> {
   const { data } = await supabase
     .from('concept_change')

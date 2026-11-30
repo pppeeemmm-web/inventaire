@@ -117,6 +117,8 @@ async function main() {
     journal_entry: 'id', journal_entry_link: 'id', journal_entry_label: 'id', journal_entry_day_change: 'id', concept: null, concept_change: 'id', voice_note: 'created_at', note_line: 'created_at',
     condition_report: 'id', condition_issue: 'id', kaizen_item: 'id', document: 'created_at', work_session: 'created_at',
     work_order: 'created_at', work_order_work: null, payments: 'payment_date', suivi_process: null, suivi_etape: null, expense: null, stock_item: null,
+    // « À faire » reminders (kind 'rappel', on their Journal line) and field reports; Pipeline reminders.
+    studio_task: 'id', suivi_reminder: null,
   }
   const privateTables = { Contact: 'ContactID', contact_addresses: null, place: 'id', contact_place: 'id', place_address_map: null, contact_emails: null, contact_phones: null, contact_websites: null, contact_socials: null, contact_tag: null, contact_sphere: null, tblrelations: null, moment: null, moment_person: null, moment_work: null }
   const db = {}
@@ -186,6 +188,14 @@ async function main() {
   // Labels (live ones) and day moves beside each entry (journal_step_b.sql); the tables are also in data/json.
   const labelsBy = group(db.journal_entry_label.filter((l) => !l.removed_at), 'entry_id')
   const movesBy = group(db.journal_entry_day_change, 'entry_id')
+  // « À faire » (reminders_todo*.sql): each reminder beside its line — date, person, done / closed (2026-11-30).
+  const remindersBy = group(db.studio_task.filter((x) => x.kind === 'rappel' && x.journal_entry_id != null), 'journal_entry_id')
+  const personByUser = new Map(db.Contact.filter((c) => c.auth_user_id).map((c) => [c.auth_user_id, [c['Prénom'], c.Nom].filter(Boolean).join(' ').trim() || c.NomInstitution || `contact ${c.ContactID}`]))
+  const reminderLine = (x) => {
+    const forWho = personByUser.get(x.for_user_id ?? x.author_id) ?? '—'
+    const state = x.status === 'completed' ? `done ${String(x.completed_at).slice(0, 10)}` : x.status === 'dismissed' ? `closed ${String(x.completed_at).slice(0, 10)} (line refused or hidden)` : 'open'
+    return `Reminder: ${x.due_at ? `due ${String(x.due_at).slice(0, 10)}` : 'no date'} · for ${forWho} · ${state}`
+  }
   // A team input waiting or refused (team_inputs.sql) is not in the Journal yet; its photo neither. The raw rows stay in data/json.
   const heldEntry = (e) => e.review === 'pending' || e.review === 'refused'
   const heldPhotoIds = new Set(db.journal_entry.filter((e) => e.photo_id && heldEntry(e)).map((e) => String(e.photo_id)))
@@ -217,7 +227,7 @@ async function main() {
       const labels = (labelsBy.get(e.id) ?? []).map((l) => l.label)
       const moved = (movesBy.get(e.id) ?? []).map((m) => `moved from ${m.from_day} on ${String(m.changed_at).slice(0, 10)}`)
       const meta = [e.kind, e.provenance, e.verification === 'unverified' ? 'unverified' : null, e.engine ? `machine transcript: ${e.engine}` : null, e.visibility === 'private' ? 'private' : null, e.corrects_id ? `corrects entry ${e.corrects_id}` : null, ...moved].filter(Boolean).join(' · ')
-      return `## ${e.event_on} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${links.length ? `\nLinked: ${links.join(', ')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
+      return `## ${e.event_on} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${links.length ? `\nLinked: ${links.join(', ')}` : ''}${(remindersBy.get(e.id) ?? []).length ? `\n${(remindersBy.get(e.id) ?? []).map(reminderLine).join('\n')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
     }).join('\n---\n\n')
     await writeText(`journal/${y}.md`, `# Journal ${y}\n\n${text}${photoText ? `${text ? '\n---\n\n' : ''}${photoText}` : ''}`)
   }

@@ -207,6 +207,7 @@ async function EntriesSection({ extras, isToday }: { extras: Promise<Extras>; is
         entries={x.isAdmin ? x.entries : x.entries.filter((e) => !e.hidden)}
         voices={x.voices}
         photos={x.inspirations}
+        done={x.todoDone ?? []}
         isToday={isToday}
         isAdmin={x.isAdmin}
       />

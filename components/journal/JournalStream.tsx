@@ -40,6 +40,7 @@ import { TEST_CARD_STYLE, TestBadge, toggleTestStamp } from '@/components/journa
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
+import { ReminderChip, ReminderPanel } from '@/components/atelier/todo/ReminderPanel'
 import {
   decideJournalLink,
   setJournalEntryHidden,
@@ -102,7 +103,7 @@ function useFormat() {
 }
 
 /** `changes`: works changed that day (admin, from the day's own cards — not part of the database counts). */
-function countsLine(c: JournalScaleRow, changes = 0, ideas = 0): ReactNode {
+function countsLine(c: JournalScaleRow, changes = 0, ideas = 0, done = 0): ReactNode {
   const parts: string[] = []
   const notes = c.entries + c.remarks + c.creation
   if (notes) parts.push(`✍ ${notes}`)
@@ -112,6 +113,7 @@ function countsLine(c: JournalScaleRow, changes = 0, ideas = 0): ReactNode {
   if (changes) parts.push(`✎ ${changes}`)
   const ideaLines = ideas || c.ideas || 0
   if (ideaLines) parts.push(`🌱 ${ideaLines}`)
+  if (done) parts.push(`✓ ${done}`) // « À faire » reminders ticked that day (read in the open days only)
   return (
     <>
       {parts.join(' · ')}
@@ -254,7 +256,7 @@ export function EntryCard({
   const [linkOpen, setLinkOpen] = useState(false)
   const [fixOpen, setFixOpen] = useState(false)
   const [asking, setAsking] = useState(false)
-  const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | null>(null)
+  const [panel, setPanel] = useState<'labels' | 'suite' | 'move' | 'idea' | 'rappel' | null>(null)
   const [suiteText, setSuiteText] = useState('')
   const suitePicker = useLinkPicker(suiteText, setSuiteText)
   // Empty until Pem picks a day (29/11: a field pre-filled with today was taken for the choice). Days only: the stream is
@@ -339,6 +341,9 @@ export function EntryCard({
     })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   if (!e.hidden && !nothing && !waiting) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
+  // « À faire » (2026-11-30): the line gets a date and a person; it stays on its day.
+  // A reminder is read by the team: never on a private line (the door refuses it too, reminders_todo_v2.sql).
+  if (!e.hidden && !nothing && !waiting && e.visibility === 'team') menu.push({ key: 'rappel', label: t(e.reminder ? 'todo_sheet_title' : 'todo_to_reminder'), on: () => setPanel('rappel') })
   if (correctable && !nothing && !waiting && !(unchecked && main)) menu.push({ key: 'fix', label: t('js_menu_fix'), on: () => setFixOpen(true) })
   if (noteId && links) menu.push({ key: 'link', label: t('js_menu_link'), on: () => setLinkOpen(true) })
   if (isAdmin) menu.push({ key: 'hide', label: t(e.hidden ? 'js_menu_unhide' : 'js_menu_hide'), on: () => run(() => setJournalEntryHidden(e.id, !e.hidden)) })
@@ -379,6 +384,7 @@ export function EntryCard({
       )}
       <CorrectedOriginal original={e.original} />
       <ChipRow works={e.works} concepts={e.concepts} people={e.people} lookups={e.lookups} />
+      {e.reminder ? <ReminderChip r={e.reminder} onOpen={() => setPanel('rappel')} /> : null}
 
       {e.labels?.some((l) => l.label !== TEST_LABEL) ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
@@ -480,6 +486,11 @@ export function EntryCard({
       {panel === 'idea' ? (
         <div style={{ marginTop: 8 }}>
           <PlantIdeaSheet fromEntry={{ id: e.id, text: e.body }} onClose={() => setPanel(null)} onPlanted={async () => { setPanel(null); await refresh() }} />
+        </div>
+      ) : null}
+      {panel === 'rappel' ? (
+        <div style={{ marginTop: 8 }}>
+          <ReminderPanel entryId={e.id} reminder={e.reminder ?? null} today={today} onClose={() => setPanel(null)} onSaved={async () => { setPanel(null); await refresh() }} />
         </div>
       ) : null}
       {fixOpen && correctable ? (
@@ -848,6 +859,18 @@ function DayCards({
   // (Pem 2026-11-29, JournalIdeaLines.mockup.html).
   for (const sess of ideaSessions(x.ideaChanges ?? [])) {
     items.push({ at: sess.first, key: sess.key, streams: ['creation'], node: <IdeaSessionCard s={sess} time={time} /> })
+  }
+  // « ✓ Fait » — an « À faire » reminder ticked that day (Pem 2026-11-30); the line it came from keeps its own day.
+  for (const dn of x.todoDone ?? []) {
+    items.push({
+      at: dn.at, key: dn.key, streams: ['operations'],
+      node: (
+        <article data-testid={`js-${dn.key}`} style={{ ...cardStyle, padding: '8px 12px' }}>
+          <div style={metaStyle}>{time(dn.at)} · {t('todo_done_line')}</div>
+          <div style={{ ...textStyle, margin: '4px 0 0', color: 'var(--tx2)' }}><LinkedText line text={dn.text} /></div>
+        </article>
+      ),
+    })
   }
   items.sort((a, b) => a.at.localeCompare(b.at))
 
@@ -1461,7 +1484,7 @@ export function JournalStream({
       days.map((d) => {
         const works = dayWorks(d)
         const isToday = d.day === today
-        const empty = !d.extras.entries.length && !d.extras.voices.length && !d.extras.inspirations.length && !d.extras.remarks.length && !d.extras.creation.length && !d.sessionWorks.length && !d.extras.changes.length && !(d.extras.ideaChanges ?? []).length && !(d.extras.moments?.length ?? 0) && !(d.extras.scans?.length ?? 0) && !(d.extras.research?.length ?? 0)
+        const empty = !d.extras.entries.length && !d.extras.voices.length && !d.extras.inspirations.length && !d.extras.remarks.length && !d.extras.creation.length && !d.sessionWorks.length && !d.extras.changes.length && !(d.extras.ideaChanges ?? []).length && !(d.extras.moments?.length ?? 0) && !(d.extras.scans?.length ?? 0) && !(d.extras.research?.length ?? 0) && !(d.extras.todoDone?.length ?? 0)
         return (
           <section key={d.day} id={`js-day-${d.day}`} data-testid={`js-day-${d.day}`} style={{ scrollMarginTop: 0 }}>
             <button type="button" aria-expanded={!folded.has(d.day)} aria-label={t('js_fold')} onClick={() => toggleFold(d.day)} style={dividerStyle(narrow)} data-testid={`js-divider-${d.day}`}>
@@ -1475,7 +1498,7 @@ export function JournalStream({
                 ))}
                 {works.length > thumbsCount ? <span style={{ fontSize: 11, color: 'var(--tx3)' }}>+{works.length - thumbsCount}</span> : null}
               </span>
-              <span style={{ marginLeft: 'auto', color: 'var(--tx3)', fontSize: 12, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{countsLine(d.counts, d.extras.changedWorks ?? d.extras.changes.length, (d.extras.ideaChanges ?? []).length)}</span>
+              <span style={{ marginLeft: 'auto', color: 'var(--tx3)', fontSize: 12, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{countsLine(d.counts, d.extras.changedWorks ?? d.extras.changes.length, (d.extras.ideaChanges ?? []).length, d.extras.todoDone?.length ?? 0)}</span>
             </button>
             {isToday && !folded.has(d.day) ? (
               <div style={{ padding: narrow ? '0 12px' : 0 }}>

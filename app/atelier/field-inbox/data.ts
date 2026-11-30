@@ -1,6 +1,8 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Database } from '@/lib/types/supabase.generated'
+import type { TodoCounts, TodoRow } from '@/lib/todo'
+import { logError } from '@/lib/error-reporter/server'
 
 type ReminderRow = Database['public']['Tables']['suivi_reminder']['Row']
 type ShareInboxRow = Database['public']['Tables']['share_inbox']['Row']
@@ -110,6 +112,7 @@ export async function getFieldPulseData(): Promise<FieldPulseData> {
     fieldIssues,
     openEnquiries,
     queuedBroadcasts,
+    myTodo,
   ] = await Promise.all([
     supabase
       .from('suivi_reminder')
@@ -160,9 +163,19 @@ export async function getFieldPulseData(): Promise<FieldPulseData> {
         .order('queued_at', { ascending: false })
         .limit(20)
       : Promise.resolve({ data: [], error: null }),
+    // « À faire » (reminders_todo.sql): my own plain reminders, late or due today (Pipeline ones are read above).
+    (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)
+      .call(supabase, 'todo_list', { p_filter: 'me', p_limit: 500 }),
   ])
 
   const overdue = (overdueReminders.data ?? []) as ReminderRow[]
+  if (myTodo.error) await logError('field inbox reminders read failed', myTodo.error, { source: 'fieldInbox.todo_list' })
+  const myTodoBody = (myTodo.data ?? {}) as { rows?: TodoRow[]; counts?: Partial<TodoCounts> }
+  // Cards: my own plain reminders, late or today (shown); the metrics: the database's counts, never the cards' length.
+  const myRappels = (myTodoBody.rows ?? [])
+    .filter((r) => r.source === 'rappel' && r.for_user_id === user.id && (r.grp === 'late' || r.grp === 'today'))
+  const myLate = Number(myTodoBody.counts?.mine_late ?? 0)
+  const myToday = Number(myTodoBody.counts?.mine_today ?? 0)
   const today = (todayReminders.data ?? []) as ReminderRow[]
   const sessions = (pendingSessions.data ?? []) as WorkSessionRow[]
   const shares = (shareRows.data ?? []) as ShareInboxRow[]
@@ -199,6 +212,15 @@ export async function getFieldPulseData(): Promise<FieldPulseData> {
       href: '/atelier/pipeline',
       dueAt: row.remind_at,
       priority: 1,
+    })),
+    ...myRappels.map((row): FieldPulseCard => ({
+      id: `rappel-${row.id}`,
+      kind: 'reminder' as const,
+      title: row.text,
+      detailKey: row.grp === 'late' ? 'field_card_reminder_overdue' : 'field_card_reminder_today',
+      href: '/atelier/overview',
+      dueAt: row.due ?? null,
+      priority: row.grp === 'late' ? 0 : 1,
     })),
     ...sessions.map((row): FieldPulseCard => ({
       id: `session-${row.id}`,
@@ -258,8 +280,8 @@ export async function getFieldPulseData(): Promise<FieldPulseData> {
   return {
     generatedAt: now.toISOString(),
     metrics: [
-      { key: 'past_due', count: overdue.length, href: '/atelier/field-inbox', tone: 'urgent' },
-      { key: 'today', count: today.length, href: '/atelier/field-inbox', tone: 'today' },
+      { key: 'past_due', count: overdue.length + myLate, href: '/atelier/field-inbox', tone: 'urgent' },
+      { key: 'today', count: today.length + myToday, href: '/atelier/field-inbox', tone: 'today' },
       { key: 'pending_review', count: sessions.length, href: '/atelier/session/new', tone: 'neutral' },
       { key: 'inbox', count: inboxCount, href: '/atelier/field-inbox', tone: 'neutral' },
     ],

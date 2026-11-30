@@ -12,6 +12,7 @@ import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { LookupChips } from '@/components/journal/LookupChips'
 import { TEST_CARD_STYLE, TestBadge, TestStampButton } from '@/components/journal/TestSwitch'
 import { testLabelOf } from '@/lib/journal/labels'
+import { EntryReminderTools } from '@/components/atelier/todo/ReminderPanel'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { EntryCorrectAction, canCorrectEntry } from '@/components/atelier/journal/EntryCorrection'
@@ -656,12 +657,14 @@ export function JournalDayExtras({
               {!e.hidden && !data?.isAdmin ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                   <TestStampButton entryId={e.id} labels={e.labels} onDone={load} />
+                  <EntryReminderTools entry={e} onSaved={load} chip />
                 </div>
               ) : null}
               {data?.isAdmin ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                   {canCorrectEntry(e) ? <EntryCorrectAction key={`${e.id}:${e.body.length}`} entry={e} onDone={load} startEmpty={isNothingHeard(e)} label={isNothingHeard(e) ? t('js_write_said') : undefined} /> : null}
                   {!e.hidden ? <TestStampButton entryId={e.id} labels={e.labels} onDone={load} /> : null}
+                  <EntryReminderTools entry={e} onSaved={load} chip />
                   <button
                     type="button"
                     className="btn ghost sm"
@@ -778,6 +781,17 @@ export function JournalDayExtras({
         ) : null}
       </section>
 
+      {data?.todoDone?.length ? (
+        // « ✓ Fait » — « À faire » reminders ticked that day, as in the stream (2026-11-30).
+        <section data-testid="journal-day-todo-done" style={{ display: 'grid', gap: 6 }}>
+          {data.todoDone.map((x) => (
+            <div key={x.key} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', minHeight: 44, padding: '6px 12px', border: '1px dashed var(--bd2)', borderRadius: 10, fontSize: 13, color: 'var(--tx3)' }}>
+              <span style={{ color: 'var(--ok, var(--tx2))' }}>{t('todo_done_line')}</span>
+              <span style={{ color: 'var(--tx)' }}><LinkedText line text={x.text} /></span>
+            </div>
+          ))}
+        </section>
+      ) : null}
       {data?.ideaChanges?.length ? (
         // Ideas planted / moved / reworked / grafted that day (Idées 2026-11-23), as in the stream.
         <section data-testid="journal-day-ideas" style={{ display: 'grid', gap: 6 }}>

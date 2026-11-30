@@ -17,7 +17,7 @@ import type { SegmentedAtelierTab } from '@/lib/atelier/tab-routes'
 export interface AtelierBacklogCounts {
   /** `pending_changes` awaiting approval (admin-actionable; RLS yields 0 otherwise). */
   pendingApprovals: number
-  /** `studio_task` still open — field issues + voice-note follow-ups. */
+  /** `studio_task` still open (field issues + voice-note follow-ups); « À faire » reminders (kind 'rappel') are not counted. */
   openFieldTasks: number
   /** Manual `system_log` entries (team suggestions / ledger) still open. */
   openLedger: number

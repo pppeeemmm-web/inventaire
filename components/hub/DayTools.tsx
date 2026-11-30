@@ -21,11 +21,12 @@ import {
 } from '@/app/atelier/(portal)/journal/entry-actions'
 import { updateWorkSessionJournalMetadata } from '@/app/atelier/session/actions'
 import { sessionAtIsoForCalendarDay } from '@/lib/session-calendar-day'
+import { EntryReminderTools } from '@/components/atelier/todo/ReminderPanel'
 
 const btn: CSSProperties = { minHeight: 44 }
 
 /** The tools of one entry (or of a voice note no transcript entry carries yet). */
-export function DayEntryTools({ entry, voice, isAdmin }: { entry?: JournalDayEntry; voice?: JournalDayVoice; isAdmin: boolean }) {
+export function DayEntryTools({ entry, voice, isAdmin, reminderOpen = false }: { entry?: JournalDayEntry; voice?: JournalDayVoice; isAdmin: boolean; reminderOpen?: boolean }) {
   const { t } = useI18n()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -64,6 +65,7 @@ export function DayEntryTools({ entry, voice, isAdmin }: { entry?: JournalDayEnt
         {entry && isAdmin && canCorrectEntry(entry) ? <EntryCorrectAction entry={entry} onDone={() => router.refresh()} startEmpty={isNothingHeard(entry)} label={isNothingHeard(entry) ? t('js_write_said') : undefined} /> : null}
         {/* The Test stamp (TestStamp.md step 2): everyone stamps and un-stamps. */}
         {entry && !entry.hidden ? <TestStampButton entryId={entry.id} labels={entry.labels} onDone={() => router.refresh()} style={btn} /> : null}
+        {entry ? <EntryReminderTools entry={entry} onSaved={() => router.refresh()} style={btn} initialOpen={reminderOpen} /> : null}
         {entry && isAdmin ? (
           <button type="button" className="btn ghost sm" disabled={pending} onClick={() => run(() => setJournalEntryHidden(entry.id, !entry.hidden))} style={btn}>
             {t(entry.hidden ? 'je_unhide' : 'je_hide')}

@@ -43,6 +43,7 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { LinkedText } from '@/components/journal/LinkedText'
+import { ReminderChip } from '@/components/atelier/todo/ReminderPanel'
 import { TEST_CARD_STYLE, TestBadge } from '@/components/journal/TestSwitch'
 import { testLabelOf } from '@/lib/journal/labels'
 
@@ -287,8 +288,11 @@ export function TodayEntries({
   photos = [],
   isToday = true,
   isAdmin = false,
+  done = [],
 }: {
   entries: JournalDayEntry[]
+  /** « ✓ Fait » — « À faire » reminders ticked that day (2026-11-30). */
+  done?: Array<{ key: string; at: string; text: string }>
   voices?: JournalDayVoice[]
   photos?: InspirationPhoto[]
   isToday?: boolean
@@ -300,6 +304,8 @@ export function TodayEntries({
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
   const addedDay = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })
   const [toolsOpen, setToolsOpen] = useState<string | null>(null)
+  // The ⏰ chip opens the line's tools with its reminder panel already open (one tap).
+  const [reminderKey, setReminderKey] = useState<string | null>(null)
   const items: DayItem[] = [
     ...entries.map((e) => ({ at: e.created_at, entry: e })),
     ...voices.filter((v) => !v.hasEntry).map((v) => ({ at: v.created_at, voice: v })),
@@ -312,7 +318,7 @@ export function TodayEntries({
       aria-label={t('pn_entry_tools')}
       aria-expanded={toolsOpen === key}
       data-testid={`hub-today-entry-tools-${key}`}
-      onClick={() => setToolsOpen((k) => (k === key ? null : key))}
+      onClick={() => { setReminderKey(null); setToolsOpen((k) => (k === key ? null : key)) }}
       style={{ minWidth: 44, minHeight: 44, margin: '-12px -8px -12px auto', background: 'none', border: 0, color: 'var(--tx3)', fontSize: 18, cursor: 'pointer' }}
     >
       ⋯
@@ -423,19 +429,30 @@ export function TodayEntries({
                     <LookupChips lookups={e.lookups} />
                   </div>
                 ) : null}
+                {e.reminder ? <ReminderChip r={e.reminder} onOpen={() => { setReminderKey(key); setToolsOpen(key) }} /> : null}
                 {e.voiceLinks?.oeuvre_id != null ? (
                   <div style={{ marginTop: 4 }}>
                     <WorkPreviewChip id={e.voiceLinks.oeuvre_id} href={workHref(e.voiceLinks.oeuvre_id)} size="chip" />
                   </div>
                 ) : null}
-                {toolsOpen === key ? <DayEntryTools entry={e} isAdmin={isAdmin} /> : null}
+                {toolsOpen === key ? <DayEntryTools key={reminderKey === key ? 'r' : 't'} entry={e} isAdmin={isAdmin} reminderOpen={reminderKey === key} /> : null}
               </li>
             )
           })}
         </ul>
-      ) : (
+      ) : !done.length ? (
         <p style={muted}>{t(isToday ? 'today_entries_empty' : 'today_entries_empty_day')}</p>
-      )}
+      ) : null}
+      {done.length ? (
+        <ul data-testid="hub-today-todo-done" style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6 }}>
+          {done.map((x) => (
+            <li key={x.key} style={{ fontSize: 14, lineHeight: 1.45, overflowWrap: 'anywhere', color: 'var(--tx2)' }}>
+              <span style={meta}>{time(x.at)} · {t('todo_done_line')}</span>
+              <LinkedText line text={x.text} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   )
 }

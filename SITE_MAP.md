@@ -143,7 +143,7 @@ Orchestrator: [`components/atelier/TeamPortalClient.tsx`](components/atelier/Tea
 
 | Module | Role |
 |--------|------|
-| [`app/atelier/reminders-actions.ts`](app/atelier/reminders-actions.ts) | `getUnreadReminderCountCached`, `listUnreadSuiviReminders`, `markSuiviReminderRead`, `insertSuiviReminder`, `revalidateRemindersTag` — RSC + client-refresh path for `suivi_reminder` |
+| [`app/atelier/reminders-actions.ts`](app/atelier/reminders-actions.ts) | `getUnreadReminderCountCached`, `listUnreadSuiviReminders`, `markSuiviReminderRead`, `insertSuiviReminder`, `revalidateRemindersTag` — RSC + client-refresh path for `suivi_reminder`; « À faire » (2026-11-30): `listTodo` (`todo_list`), `todoTeam`, `addReminder` / `setReminder` / `doneReminder` (`reminder_add` / `_set` / `_done`, `studio_task` kind `rappel`) |
 | [`lib/atelier/load-atelier-shell-props.ts`](lib/atelier/load-atelier-shell-props.ts) | **`loadAtelierShellProps`** — shared RSC props for `/atelier` and segmented tab routes |
 | [`lib/atelier/tab-routes.ts`](lib/atelier/tab-routes.ts) | **`atelierTabHref`**, legacy `?tab=inventory|sales|pipeline|production|stock-take|notes|reports|exhibitions|concepts|themes|logistics|vault|fiscal|broadcast|audit|constellation` → segment route redirects |
 | [`app/atelier/atelier-data-actions.ts`](app/atelier/atelier-data-actions.ts) | **`fetchAtelierShellPostPaint`** — post–first-paint bundle: contacts, `contact_place_lines` (people's places, Places phase B), reference tables for the shell; `fetchAtelierContacts` / `fetchAtelierContactAddresses` are thin deprecated wrappers |

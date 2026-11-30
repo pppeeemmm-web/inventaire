@@ -20,7 +20,7 @@ export const overviewDashMessages = defineMessages({
   od_sig_catalogue: { fr: 'Catalogue', en: 'Catalogue' },
   od_sig_integrity: { fr: 'Intégrité', en: 'Integrity' },
   od_sig_deadlines: { fr: 'Échéances', en: 'Deadlines' },
-  od_sig_reminders: { fr: 'Rappels', en: 'Reminders' },
+  od_sig_reminders: { fr: 'À faire', en: 'To do' },
   od_sig_money: { fr: 'Argent', en: 'Money' },
   od_sig_jobs: { fr: 'Tâches locales', en: 'Local jobs' },
   od_sig_collection: { fr: 'Collection', en: 'Collection' },
@@ -64,7 +64,7 @@ export const overviewDashMessages = defineMessages({
   od_overdue: { fr: 'En retard', en: 'Overdue' },
   od_tomorrow: { fr: 'Demain', en: 'Tomorrow' },
   od_next7: { fr: '7 jours', en: 'Next 7 days' },
-  od_no_reminder: { fr: 'Aucun rappel.', en: 'No reminder.' },
+  od_no_reminder: { fr: 'Rien à faire.', en: 'Nothing to do.' },
   od_money: { fr: 'Argent · {year}', en: 'Money · {year}' },
   od_income: { fr: 'Revenus', en: 'Income' },
   od_expenses: { fr: 'Dépenses', en: 'Expenses' },
@@ -91,6 +91,7 @@ export const overviewDashMessages = defineMessages({
 
   // Glance layout (docs/design/2026-11-23/OverviewGlance.md): fitted lists, widened cards, calendar.
   fit_more: { fr: '+ {n} autres', en: '+ {n} more' },
+  fit_less: { fr: '− Réduire', en: '− Show less' },
   card_open_screen: { fr: 'Ouvrir l’écran →', en: 'Open the screen →' },
   card_orders_open: { fr: 'Commandes en cours', en: 'Orders under way' },
   card_orders_ship: { fr: 'Colis à préparer', en: 'Boxes to prepare' },

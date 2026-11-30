@@ -291,7 +291,39 @@ export async function readJournalDays(
     ])
     return { labels: (labelsRes.error ? [] : labelsRes.data ?? []) as LabelRow[], incoming: (incomingRes.error ? [] : incomingRes.data ?? []) as SuiteLinkRow[] }
   })()
-  const [{ links: linkRows, works, people, lookups }, laterRes, contactsRes, audioRes, carriedRes, stepBRes] = await Promise.all([
+  // « À faire » (reminders_todo*.sql, 2026-11-30): the open reminder on each line read here (⏰ chip) and, through
+  // `todo_done`, the reminders ticked in the run whose line the reader can see, in their line's latest words
+  // (« ✓ Fait » lines on the day they were ticked). Newer than the generated types: read loose.
+  type TodoOpenRow = { id: number; due_at: string | null; for_user_id: string | null; author_id: string | null; journal_entry_id: number | null }
+  type TodoDoneRow = { id: number; text: string; completed_at: string; entry_id: number | null }
+  const TODO_OPEN_CAP = 1000
+  const TODO_DONE_CAP = 400
+  const todoP = (async () => {
+    const loose = supabase as unknown as { from: (t: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any }
+    const [openRes, doneRes] = await Promise.all([
+      entryIds.length
+        ? loose.from('studio_task').select('id, due_at, for_user_id, author_id, journal_entry_id').eq('kind', 'rappel').is('completed_at', null).in('journal_entry_id', entryIds).limit(TODO_OPEN_CAP)
+        : Promise.resolve({ data: [] }),
+      withEntries && opts.ideas !== false
+        ? loose.rpc('todo_done', { p_from: win.from, p_to: win.to, p_limit: TODO_DONE_CAP })
+        : Promise.resolve({ data: { total: 0, rows: [] } }),
+    ])
+    if (openRes.error || doneRes.error) await logError('journal reminders read failed', openRes.error ?? doneRes.error, { source: 'journal.readJournalDays' })
+    const open = (openRes.error ? [] : openRes.data ?? []) as TodoOpenRow[]
+    const doneBody = (doneRes.error ? {} : doneRes.data ?? {}) as { total?: number; rows?: TodoDoneRow[] }
+    const done = doneBody.rows ?? []
+    // A read that hit its cap would silently drop chips or « ✓ Fait » lines: say so in the log (as the reads above).
+    if (open.length >= TODO_OPEN_CAP) await logError('journal read hit its row cap', new Error('studio_task rappel open'), { source: 'journal.readJournalDays', metadata: { from, to, cap: TODO_OPEN_CAP } })
+    if (Number(doneBody.total ?? 0) > done.length) await logError('journal read hit its row cap', new Error('todo_done'), { source: 'journal.readJournalDays', metadata: { from, to, cap: TODO_DONE_CAP, total: doneBody.total } })
+    const forIds = [...new Set(open.map((x) => x.for_user_id).filter((x): x is string => !!x && x !== userId))]
+    const { data: forPeople } = forIds.length ? await supabase.from('Contact').select('*').in('auth_user_id', forIds) : { data: [] }
+    const forName = new Map<string, string>()
+    for (const c of (forPeople ?? []) as { auth_user_id: string | null; Prénom: string | null; Nom: string | null }[]) {
+      if (c.auth_user_id) forName.set(c.auth_user_id, [c.Prénom, c.Nom].filter(Boolean).join(' ').trim() || '—')
+    }
+    return { open, done, forName }
+  })()
+  const [{ links: linkRows, works, people, lookups }, laterRes, contactsRes, audioRes, carriedRes, stepBRes, todoRes] = await Promise.all([
     linksAndWorks,
     changedIds.length
       ? supabase
@@ -315,6 +347,7 @@ export async function readJournalDays(
       ? supabase.from('journal_entry').select('voice_note_id').in('voice_note_id', voiceIdsToCheck)
       : Promise.resolve({ data: [] as Array<{ voice_note_id: string | null }> }),
     stepB,
+    todoP,
   ])
   // Wave 3 (Step B only): the entries on the other end of suites — the earlier note a suite answers, and the
   // later suites of an entry — with their day and their latest correction.
@@ -419,6 +452,14 @@ export async function readJournalDays(
   }
 
   for (const [day, ids] of worksByDay) dayOf(day).changedWorks = ids.length
+
+  // « ✓ Fait » — a reminder ticked in the run, on the day it was ticked (Pem 2026-11-30).
+  for (const x of todoRes.done) {
+    const day = calendarDayInParisFromIso(x.completed_at)
+    if (!inRange(day)) continue
+    const d = dayOf(day)
+    d.todoDone = [...(d.todoDone ?? []), { key: `todo-${x.id}`, at: x.completed_at, text: x.text, entryId: x.entry_id == null ? null : Number(x.entry_id) }]
+  }
 
   // Idea lines: one per idea and kind of change per day; the text saved five times that day is one line « ×5 ».
   {
@@ -559,6 +600,18 @@ export async function readJournalDays(
       people: peopleOf(r.id),
       lookups: lookups.get(r.id) ?? [],
       labels: stepBRes.labels.filter((l) => Number(l.entry_id) === r.id).map((l) => ({ id: Number(l.id), label: l.label })),
+      reminder: (() => {
+        const x = todoRes.open.find((t) => Number(t.journal_entry_id) === r.id)
+        if (!x) return null
+        const forUser = x.for_user_id ?? x.author_id
+        return {
+          id: Number(x.id),
+          due: x.due_at ? calendarDayInParisFromIso(x.due_at) : null,
+          forUserId: forUser,
+          forMe: forUser === userId,
+          forName: forUser && forUser !== userId ? todoRes.forName.get(forUser) ?? null : null,
+        }
+      })(),
       suiteOf: (() => {
         const l = outgoing.find((x) => x.entry_id === r.id)
         const o = l ? others.get(Number(l.target_entry_id)) : undefined

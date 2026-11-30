@@ -11,7 +11,7 @@ import { countTeamActivitySince } from '@/app/atelier/team-activity-actions'
 import { kaizenUnseenCounts } from '@/app/atelier/(portal)/kaizen/actions'
 import { fetchContactConflicts } from '@/app/atelier/(portal)/contacts/conflicts-actions'
 import { getSeeAgain } from '@/app/atelier/see-again/actions'
-import { listUnreadSuiviReminders } from '@/app/atelier/reminders-actions'
+import { listTodo } from '@/app/atelier/reminders-actions'
 import { getOverviewCatalogueCounts } from '@/app/atelier/overview-stats-actions'
 import { getSidebarCounts } from '@/app/atelier/sidebar-counts-actions'
 import {
@@ -24,7 +24,7 @@ import { runOpenReads } from '@/lib/atelier/open-read-server'
 
 const overviewJobs = (): [string, () => Promise<unknown>][] => [
   [overviewOpenKey.seeAgain, () => getSeeAgain()],
-  [overviewOpenKey.reminders, () => listUnreadSuiviReminders(OVERVIEW_REMINDER_LIMIT)],
+  [overviewOpenKey.reminders, () => listTodo('all', OVERVIEW_REMINDER_LIMIT)],
   [overviewOpenKey.counts, () => getOverviewCatalogueCounts()],
 ]
 

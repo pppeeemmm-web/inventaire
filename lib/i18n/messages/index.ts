@@ -5,6 +5,7 @@ import { todayCacheMessages } from './today-cache.messages'
 import { swipeDeckMessages } from './swipe-deck.messages'
 import { filMessages } from './fil.messages'
 import { ideasMessages } from './ideas.messages'
+import { todoMessages } from './todo.messages'
 import { ideaTreeMessages } from './idea-tree.messages'
 import { labMessages } from './lab.messages'
 import { noteLinesMessages } from './note-lines.messages'
@@ -108,6 +109,7 @@ export const featureMessages = {
   ...swipeDeckMessages,
   ...filMessages,
   ...ideasMessages,
+  ...todoMessages,
   ...ideaTreeMessages,
   ...labMessages,
   ...noteLinesMessages,

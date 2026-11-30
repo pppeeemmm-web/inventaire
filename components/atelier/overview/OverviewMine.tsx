@@ -16,6 +16,8 @@ import { WorkRef } from '@/components/atelier/WorkRef'
 import { listMyNoteLines, type MyNoteLine } from '@/app/atelier/fil/note-lines-actions'
 import { listMyProposals, type MyProposal } from '@/app/atelier/(portal)/audit/pending-actions'
 import { isUndatedOldNote } from '@/lib/note-line-dates'
+import { listTodo } from '@/app/atelier/reminders-actions'
+import type { TodoList, TodoRow } from '@/lib/todo'
 
 const ELLIPSIS: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 
@@ -32,6 +34,8 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
   const [failed, setFailed] = useState(false)
   const [proposals, setProposals] = useState<MyProposal[] | null>(null)
   const [proposalsFailed, setProposalsFailed] = useState(false)
+  // « À faire » reminders someone else gave me (Pem 2026-11-30: « anybody can add a reminder to anybody »).
+  const [given, setGiven] = useState<{ rows: TodoRow[]; team: TodoList['team']; total: number }>({ rows: [], team: [], total: 0 })
 
   useEffect(() => {
     let cancelled = false
@@ -48,6 +52,12 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
         setProposals([])
         setProposalsFailed(true)
       })
+    void listTodo('me')
+      .then((l) => {
+        // The count is the database's (`given_to_me`); the rows are the ones the read brought.
+        if (!cancelled) setGiven({ rows: l.rows.filter((r) => r.source === 'rappel' && r.author_id && r.author_id !== l.me), team: l.team, total: Number(l.counts.given_to_me ?? 0) })
+      })
+      .catch(() => undefined) // a thrown read leaves these rows out; the card's own lines still show (a failed `todo_list` says so on « À faire »)
     void listMyNoteLines()
       .then((res) => {
         if (cancelled) return
@@ -76,7 +86,20 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
       )
     : []
 
-  const nodes = items.map(({ line: l, prop: p }) => {
+  const givenNodes = given.rows.map((r) => {
+    const from = given.team.find((p) => p.userId === r.author_id)?.name ?? '…'
+    return (
+      <div key={`todo-${r.id}`} data-testid="overview-mine-todo" style={{ display: 'grid', gap: 2, padding: narrow ? '8px 16px' : '7px 12px', borderBottom: '1px solid var(--bg2)', minHeight: narrow ? 44 : undefined }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 8px', fontSize: 11, color: 'var(--tx3)' }}>
+          <span>{t('my_todo_from').replace('{name}', from)}</span>
+          <span style={{ flex: 1 }} />
+          <span style={{ color: r.grp === 'late' ? 'var(--rust)' : 'var(--tx2)' }}>{r.due ? date(`${r.due}T12:00:00Z`) : t('todo_no_date')}</span>
+        </div>
+        <div style={{ fontSize: 13, lineHeight: 1.4, overflowWrap: 'anywhere', color: 'var(--tx)' }}><LinkedText line text={`⏰ ${r.text}`} /></div>
+      </div>
+    )
+  })
+  const nodes = [...givenNodes, ...items.map(({ line: l, prop: p }) => {
             if (p) return <ProposalRow key={`p${p.id}`} p={p} narrow={narrow} date={date} />
             if (!l) return null
             const where =
@@ -124,13 +147,13 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
                 </div>
               </div>
             )
-  })
+  })]
 
   return (
     <div data-testid="overview-mine" style={{ flex: compact && !narrow ? (fit ? '0 1 auto' : 'none') : '1 1 auto', maxHeight: compact && !narrow && fit ? '46%' : undefined, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, borderBottom: compact ? '1px solid var(--bd)' : undefined }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: narrow ? '8px 16px' : '8px 12px', borderBottom: '1px solid var(--bd)', background: 'var(--bg1)' }}>
         <h2 style={{ margin: 0, fontFamily: 'var(--font-instrument-next), serif', fontWeight: 400, fontSize: 20 }}>{t('my_title')}</h2>
-        <b>{ready ? items.length : '…'}</b>
+        <b>{ready ? items.length + given.total : '…'}</b>
         {out > 0 && <span data-testid="overview-mine-out" style={{ fontSize: 12, color: 'var(--rust)' }}>{t('my_discarded_count').replace('{n}', String(out))}</span>}
         {refused > 0 && <span data-testid="overview-mine-refused" style={{ fontSize: 12, color: 'var(--rust)' }}>{t('my_prop_rejected_count').replace('{n}', String(refused))}</span>}
         {compact ? null : <span style={{ fontSize: 12, color: 'var(--tx3)', flex: '1 1 200px', minWidth: 0 }}>{t('my_intro')}</span>}
@@ -144,7 +167,7 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
         ) : (
           <>
           {proposalsFailed && <p style={{ margin: 0, padding: '10px 12px', color: 'var(--rust)', fontSize: 13 }}>{t('my_prop_load_error')}</p>}
-          {items.length === 0 ? (
+          {items.length + given.total === 0 ? (
           <p data-testid="overview-mine-empty" style={{ margin: 0, padding: '10px 12px', color: 'var(--tx3)', fontSize: 13 }}>{t('my_empty')}</p>
           ) : compact && !narrow ? (
             <FitList items={nodes} enabled={fit} style={{ flex: fit ? '0 1 auto' : 'none' }} />
