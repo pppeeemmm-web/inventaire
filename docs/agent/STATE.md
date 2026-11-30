@@ -108,6 +108,8 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
   Bureau IA + instant save in the Journal picker, GO'd, uncommitted, specs on the copy) and the **#69** scope sheet
   (`NamesAsLinks.scope.md`, parked; SQL `journal_name_links.sql` its own OK; test case: entry 105 → @card 21 + #2238).
   New flag **#73** (« Just say it's a document we can find in the vault », /atelier/journal) not yet sorted.
+- **#43 slice 1 (private lines + « Tous · Moi · <person> »):** built in `stream-private-351b90`, its SQL `stream_private.sql` live (applied in the Post-3.17 session on Pem's OK; the lead checked the doors exist, anon has none); rebasing onto `d48c768`; landing on Pem's word. Then **#43 slice 2**: fresh session cut from the slice-1 landing commit; brief = shared note `stream-private-slice1-handover.md`; SQL to Pem through the lead (Pem « After part 1 lands »).
+- **#69 scope sheet** (`NamesAsLinks.scope.md`, Kaizen worktree): reviewed before build (merge_contacts keeps the best row, a pick ticks a proposal, books out, proposals dropped for non-admins); §3 questions for Pem — first run (dry count, then all / last 30 days), a team pick on a proposed line, proposals for non-admins, parked lines left out.
 - **#43 private stream (other session, worktree `stream-private-351b90`):** its scratch SQL tests wiped the shared copy
   on 30/11 (rebuilt from live's schema the same night, 1 200 works); TODO §1 asks for a guard on scratch-only tests.
 - **Open for Pem:** the Bureau IA badge (count only what he decides + a dot when the PC should run) — proposed, no
