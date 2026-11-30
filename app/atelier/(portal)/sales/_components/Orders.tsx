@@ -22,6 +22,7 @@ import { NewOrderForm, orderErrorText, type NewOrderInitial, type OrderContact }
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
 import { OrderCascadePanel } from '@/components/atelier/orders/OrderCascadePanel'
 import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
+import { NoAddressNote } from '@/components/atelier/sale/NoAddressNote'
 
 const KINDS: WorkOrderKind[] = ['sale', 'consignment', 'loan', 'gift', ...(ENTRUSTED_LIVE ? ['entrusted' as const] : [])]
 const KIND_LETTER: Record<WorkOrderKind, string> = { sale: 'V', consignment: 'D', loan: 'P', gift: 'G', entrusted: 'C' }
@@ -588,6 +589,9 @@ export function Orders({ openWork, contacts }: Props) {
               {paysInFull(o, pay.amount) && (
                 <TakeawayCheck checked={pay.takeaway} onChange={(v) => setPay((p) => ({ ...p, takeaway: v }))} testId="order-pay-takeaway" style={{ gridColumn: '1 / -1' }} />
               )}
+              {/* A sale with no address yet (it can be picked on the order's line, « Adresse »). Quiet, never blocking. The
+                  order's place, not its label: a place whose link to the buyer ended has no label but is still the address. */}
+              {o.kind === 'sale' && o.place_id == null ? <NoAddressNote testId="order-pay-no-address" style={{ gridColumn: '1 / -1' }} /> : null}
               <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--tx3)' }}>{t('ord_pay_hint')}</div>
               <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, flexDirection: narrow ? 'column' : 'row' }}>
                 <button type="button" className="btn primary" disabled={stepBusy} onClick={() => { void savePay(o) }} style={{ minHeight: 44 }}>

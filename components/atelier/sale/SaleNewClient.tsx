@@ -16,6 +16,8 @@ import { orderErrorText } from '@/app/atelier/(portal)/sales/_components/NewOrde
 import { completeMobileSale, searchSaleWorks, type CompleteMobileSaleResult } from '@/app/atelier/sale/new/actions'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
 import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
+import { NoAddressNote } from '@/components/atelier/sale/NoAddressNote'
+import { listPartyAddresses } from '@/app/atelier/(portal)/sales/orders-actions'
 
 export type MobileSaleWork = {
   OeuvreID: number
@@ -111,6 +113,20 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
   const [notes, setNotes] = useState('')
   /** « Emportée aujourd'hui »: null = follows the payment (on when paid in full on the spot). */
   const [takeawayPick, setTakeawayPick] = useState<boolean | null>(null)
+  /** The buyer's address count, once read: the sale takes their address only when there is exactly one
+   *  (createWorkOrder); none or several → the quiet « Pas d'adresse » (never blocking; it can be picked later). */
+  const [buyerAddresses, setBuyerAddresses] = useState<{ id: string; n: number } | null>(null)
+  useEffect(() => {
+    if (!buyerId) return
+    let live = true
+    void listPartyAddresses(Number(buyerId)).then((list) => {
+      if (live) setBuyerAddresses({ id: buyerId, n: list.length })
+    })
+    return () => {
+      live = false
+    }
+  }, [buyerId])
+  const noAddress = !!buyerId && buyerAddresses?.id === buyerId && buyerAddresses.n !== 1
   const [result, setResult] = useState<CompleteMobileSaleResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, startTransition] = useTransition()
@@ -453,6 +469,7 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
               {paidInFull ? (
                 <TakeawayCheck checked={takeaway} onChange={setTakeawayPick} testId="mobile-sale-takeaway" style={{ marginTop: 4 }} />
               ) : null}
+              {noAddress ? <NoAddressNote testId="mobile-sale-no-address" style={{ marginTop: 4 }} /> : null}
               <label htmlFor={`${fid}-method`} style={labelStyle}>{t('sale_mobile_payment_method')}</label>
               <select id={`${fid}-method`} value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} style={inputStyle}>
                 {PAYMENT_METHODS.map(([value, key]) => (

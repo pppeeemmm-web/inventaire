@@ -268,6 +268,11 @@ export const ordersMessages = defineMessages({
     fr: 'Engageant : dès que la vente est soldée, elle passe « Livrée ». L’acheteur devient propriétaire et dépositaire de l’œuvre, qui prend son adresse, et ses 14 jours de retour commencent. Cette étape ne s’annule pas.',
     en: 'Binding: as soon as the sale is paid in full, it becomes « Delivered ». The buyer becomes the work’s owner and custodian, the work takes their address, and their 14 return days start. This step cannot be undone.',
   },
+  // A sale with no address (Pem 2026-11-30 « a non-binding warning »; wording not approved yet): never blocks.
+  ord_no_address: {
+    fr: 'Pas d’adresse : on saura moins bien où est l’œuvre. À compléter quand vous l’avez.',
+    en: 'No address: it will be harder to know where the work is. Add it when you have it.',
+  },
   ord_takeaway_off: {
     fr: 'Commande à préparer (encadrement, séchage, sur mesure) ou retirée / livrée plus tard : « Livrée » se marque à la main.',
     en: 'To be prepared (framing, drying, custom work) or picked up / delivered later: « Delivered » is marked by hand.',

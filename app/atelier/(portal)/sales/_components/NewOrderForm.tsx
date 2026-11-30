@@ -29,6 +29,7 @@ import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
 import { editionErrorKey } from '@/lib/editions'
 import { EditionCopyRows, EditionSourcePicker, useEditionCopies } from '@/components/atelier/orders/EditionCopyPicker'
 import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
+import { NoAddressNote } from '@/components/atelier/sale/NoAddressNote'
 
 export type OrderContact = { ContactID: number; NomInstitution: string | null; Nom: string | null; Prénom: string | null; Ville?: string | null; is_private?: boolean | null; is_team_member?: boolean | null; archived_at?: string | null }
 
@@ -96,6 +97,8 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
   )
   const [addresses, setAddresses] = useState<PartyAddress[]>([])
   const [addressId, setAddressId] = useState('')
+  /** The party whose addresses were read (the quiet « Pas d'adresse » waits for them, never flashes). */
+  const [addressesOf, setAddressesOf] = useState<number | null>(null)
   const [terms, setTerms] = useState<Record<string, string>>(initial?.terms ?? {})
   const [lineValues, setLineValues] = useState<Record<number, string>>({})
   /** Editions: the copies per work, where they come from (studio or a reseller's deposit) — the shared picker. */
@@ -165,12 +168,19 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
 
   // The party's addresses; a single one is picked by itself.
   useEffect(() => {
-    setAddresses([]); setAddressId('')
+    setAddresses([]); setAddressId(''); setAddressesOf(null)
     if (!party) return
+    // Another party picked meanwhile: this answer is dropped (it would hold the wrong party's addresses).
+    let live = true
     void listPartyAddresses(party.ContactID).then((list) => {
+      if (!live) return
       setAddresses(list)
       if (list.length === 1) setAddressId(String(list[0].id))
+      setAddressesOf(party.ContactID)
     })
+    return () => {
+      live = false
+    }
   }, [party])
 
   // Sale prices work themselves out (Pem 2026-11-18: « Calculations in prices not auto »):
@@ -419,6 +429,8 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
               <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 6 }}>{t('ord_price_auto_hint')}</div>
               <VatLine price={Number(String(terms.price_final ?? '').replace(',', '.')) || null} rates={works.map((w) => w.tva_rate)} />
               <TakeawayCheck checked={takeaway} onChange={setTakeaway} testId="order-takeaway" style={{ marginTop: 12 }} />
+              {/* No address: the buyer has none, or several and none is picked above. Quiet, never blocking. */}
+              {party && addressesOf === party.ContactID && !addressId ? <NoAddressNote testId="order-no-address" style={{ marginTop: 6 }} /> : null}
             </>
           )}
 
