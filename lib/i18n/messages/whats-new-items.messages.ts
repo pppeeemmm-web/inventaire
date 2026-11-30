@@ -13,6 +13,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.19 (2026-11-30) — a paper attached to its application.
+  wn_stream_guess_seen_t: { fr: 'Bureau IA : couleurs devinées « Vu »', en: 'AI desk: guessed colours « Seen »' },
+  wn_stream_guess_seen_d: {
+    fr: 'Bureau IA : les couleurs devinées se marquent « Vu » (ou « Tout est vu ») et quittent la liste ; la couleur reste, et se change toujours dans le Journal.',
+    en: 'AI desk: guessed colours can be marked « Seen » (or « All seen ») and leave the list; the colour stays and can still be changed in the Journal.',
+  },
   wn_process_papers_t: { fr: 'Dossiers : leurs papiers', en: 'Dossiers: their papers' },
   wn_process_papers_d: {
     fr: 'Un scan ou un papier du Coffre se rattache à son dossier (« → Dossier ») : candidature, exposition, édition… Les papiers d’une candidature suivent son statut dans Applications/En cours ou Passées ; ceux des autres dossiers restent où ils sont. Chaque dossier liste ses « Papiers ».',

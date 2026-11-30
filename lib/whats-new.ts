@@ -144,6 +144,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'stream_guess_seen', day: '2026-11-30', spot: 'ai', admin: true },
   { id: 'process_papers', day: '2026-11-30', spot: 'pipeline' },
   { id: 'stream_colours_2', day: '2026-11-30', spot: 'journal' },
   { id: 'vault_subfolders', day: '2026-11-30', spot: 'vault' },

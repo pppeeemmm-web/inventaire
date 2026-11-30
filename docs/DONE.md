@@ -5,6 +5,7 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 ## 2026-11-30 — papers attached to applications, Kaizen #67 (release 3.19)
 - A scan or a Vault paper attached to its application (`8c6ef23`): « → Candidature » on the scan card, the scan's Journal card and the Vault panel; the paper takes the dossier's person when it has none and follows the dossier into Applications/Pending or Past, both ways on close / reopen (only from the root or an Applications folder, never a paper the Vault routes itself); the dossier lists its « Papiers » on desk and phone; status changes go through one door (`setProcessStatus`).
 - Every dossier takes papers (`577c843`): « → Dossier » lists exhibitions, collaborations, editions and events too; only applications file their papers, the others stay where they are; « Papiers » on the exhibition / edition / event screen, desk and phone.
+- The PC's colour guesses on Bureau IA can be marked « Vu » / « Tout est vu » and leave the list; the colour stays (Kaizen #70, `44e30c4`).
 - A card description that talks about the web page is dropped, and the PC asks for the subject's trade and town (Kaizen #67, Evans, `0f58590`).
 
 ## 2026-11-30 — stream colours step 2, Kaizen #46–#60 (releases 3.12–3.14)
