@@ -19,7 +19,7 @@ import StickyBar from '@/components/shared/StickyBar'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoments'
-import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamItemKeyId, streamShown, streamsOf, streamsOfEntryKind, type Stream, type StreamItemKey, type StreamMarks } from '@/lib/journal/streams'
+import { STREAMS, STREAM_COLOUR, keepStreamWho, keepStreamsOn, readStreamWho, readStreamsOn, streamItemKeyId, streamShown, streamsOf, streamsOfEntryKind, type Stream, type StreamItemKey, type StreamMarks } from '@/lib/journal/streams'
 import { StreamEdge, type StreamEdgeEdit } from '@/components/journal/StreamEdge'
 import { JournalDayScans } from '@/components/journal/JournalDayScans'
 import { JournalDayReadings } from '@/components/journal/JournalDayReadings'
@@ -54,6 +54,7 @@ import {
   type JournalDayEntry,
   type JournalDayVoice,
   type VoiceNoteLinks,
+  setJournalVisibility,
 } from '@/app/atelier/(portal)/journal/entry-actions'
 import { deleteVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import { removeInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
@@ -144,6 +145,8 @@ function dayWorks(d: JournalStreamDay): Array<{ id: number; thumb: string | null
 const cardStyle: CSSProperties = { border: '1px solid var(--bd)', borderRadius: 10, background: 'var(--bg2)', padding: '10px 12px', position: 'relative', minWidth: 0 }
 const metaStyle: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: 'var(--tx3)', minHeight: 20 }
 const textStyle: CSSProperties = { margin: '6px 0 4px', fontSize: 15, lineHeight: 1.5, overflowWrap: 'anywhere' }
+/** A private line (Kaizen #43): a faint violet ground, as in StreamPrivate.mockup.html. */
+const PRIVATE_CARD_STYLE: CSSProperties = { background: 'color-mix(in srgb, #7a5cd6 9%, var(--bg2))', borderColor: 'color-mix(in srgb, #7a5cd6 35%, var(--bd))' }
 const quietBtn: CSSProperties = { minWidth: 44, minHeight: 44, background: 'none', border: 0, color: 'var(--tx3)', cursor: 'pointer', borderRadius: 8, fontSize: 18 }
 const chipStyle: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid var(--bd2)', borderRadius: 999, padding: '2px 9px 2px 3px', fontSize: 12, color: 'var(--tx2)', textDecoration: 'none', maxWidth: '100%' }
 
@@ -362,9 +365,31 @@ export function EntryCard({
       on: () => void step(() => toggleTestStamp(e.id, e.labels), t(stamp ? 'ts_unmarked' : 'ts_marked'), refresh),
     })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
-  if (!e.hidden && !nothing && !waiting) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
+  const isPrivate = e.visibility === 'private'
+  // Kaizen #43: its author locks or unlocks a plain line (a voice note, a photo or a scan: slice 2) — not one Pem has
+  // decided on, not one with a reminder someone else reads. The door says the same in words.
+  const lockable = e.mine && !e.hidden && !noteId && !e.scanDoc && (isPrivate || (!e.decided && !e.reminder))
+  if (lockable)
+    menu.push({
+      key: 'private',
+      label: t(isPrivate ? 'sp_make_shared' : 'sp_make_private'),
+      on: async () => {
+        setBusy(true)
+        const r = await setJournalVisibility(e.id, !isPrivate)
+        setBusy(false)
+        // The door's refusal, in words (principle 3); « unchanged » is said as done — the line is as asked.
+        if ('refused' in r) toast.error(r.refused === 'decided' ? t('sp_refused_decided') : r.refused === 'reminder_for_other' ? t('sp_refused_reminder') : r.refused === 'carries_media' ? t('sp_refused_media') : r.refused === 'hidden' ? t('sp_refused_hidden') : t('sp_refused_other'))
+        else if ('error' in r) toast.error(errText(r.error))
+        else {
+          toast.success(t(r.visibility === 'private' ? 'sp_made_private' : 'sp_made_shared'))
+          await refresh()
+        }
+      },
+    })
+  // An idea or a book is read by the team: not from a private line (ideas get their own lock in slice 3).
+  if (!e.hidden && !nothing && !waiting && !isPrivate) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
   // Bibliothèque (Pem 2026-11-30): the line becomes a book, or is linked to one; the line's author or Pem.
-  if (!e.hidden && !nothing && !waiting && (e.mine || isAdmin)) menu.push({ key: 'book', label: t('bk_menu_book'), on: () => setPanel('book') })
+  if (!e.hidden && !nothing && !waiting && !isPrivate && (e.mine || isAdmin)) menu.push({ key: 'book', label: t('bk_menu_book'), on: () => setPanel('book') })
   // « À faire » (2026-11-30): the line gets a date and a person; it stays on its day.
   // A reminder is read by the team: never on a private line (the door refuses it too, reminders_todo_v2.sql).
   if (!e.hidden && !nothing && !waiting && e.visibility === 'team') menu.push({ key: 'rappel', label: t(e.reminder ? 'todo_sheet_title' : 'todo_to_reminder'), on: () => setPanel('rappel') })
@@ -376,7 +401,7 @@ export function EntryCard({
     menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
 
   return (
-    <article data-testid={`js-entry-${e.id}`} data-test-stamp={stamp ? '1' : undefined} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...reviewCardStyle(e.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
+    <article data-testid={`js-entry-${e.id}`} data-test-stamp={stamp ? '1' : undefined} data-private={isPrivate ? '1' : undefined} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...(isPrivate ? PRIVATE_CARD_STYLE : {}), ...reviewCardStyle(e.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
       <div style={metaStyle}>
         <span>{time(e.created_at)}</span>
         {stamp ? <TestBadge testId={`js-test-${e.id}`} /> : null}
@@ -389,7 +414,7 @@ export function EntryCard({
         {unchecked && e.provenance !== 'typed' ? <span style={{ color: 'var(--rust)' }}>· {t('js_unverified')}</span> : null}
         {e.original ? <span>· {t(e.verification === 'unverified' ? 'js_pc_transcript' : 'js_corrected')}</span> : null}
         {e.suiteOf ? <span style={{ color: 'var(--ac)' }}>· {t('js_suite_of').replace('{day}', shortDay(e.suiteOf.day))}</span> : null}
-        {e.visibility === 'private' ? <span>· {t('js_private')}</span> : null}
+        {isPrivate ? <span data-testid={`js-private-${e.id}`} style={{ color: '#7a5cd6', fontWeight: 600 }}>· {t('sp_private')}</span> : null}
         {e.hidden ? <span>· {t('js_hidden')}</span> : null}
         {!e.mine && e.author !== '—' ? <span>· {t('js_by').replace('{name}', e.author)}</span> : null}
       </div>
@@ -729,12 +754,15 @@ function DayCards({
   reloadTop,
   editPhotoId,
   streamsOn,
+  who = null,
   onMoved,
   seanceLink,
 }: {
   d: JournalStreamDay
   /** The stream switches left on. */
   streamsOn: ReadonlySet<Stream>
+  /** The person filter (Kaizen #43): only what this auth user wrote; null = « Tous ». */
+  who?: string | null
   isAdmin: boolean
   run: (fn: Act, done?: string) => void
   refresh: (day: string) => Promise<void>
@@ -751,7 +779,26 @@ function DayCards({
   seanceLink?: boolean
 }) {
   const { t, time } = useFormat()
-  const x = d.extras
+  // « Moi » / a person (Kaizen #43): only the items they wrote — lines, voice notes, photos, remarks, creation notes.
+  // What has no single author (works photographed or changed, scans, research, readings, moments, idea moves, ticks) is
+  // left to « Tous ». Someone else's private line never reaches this page (read rule), so a person shows only what they share.
+  const x: JournalStreamDay['extras'] = who
+    ? {
+        ...d.extras,
+        entries: d.extras.entries.filter((e) => e.authorId === who),
+        voices: d.extras.voices.filter((v) => v.authorId === who),
+        inspirations: d.extras.inspirations.filter((p) => p.authorId === who),
+        remarks: d.extras.remarks.filter((r) => r.authorId === who),
+        creation: d.extras.creation.filter((k) => k.authorId === who),
+        changes: [],
+        scans: [],
+        research: [],
+        readings: [],
+        moments: [],
+        ideaChanges: [],
+        todoDone: [],
+      }
+    : d.extras
   const [allChanges, setAllChanges] = useState(false)
   const rf = () => refresh(d.day)
   type Edge = { streams: Stream[]; guessed: boolean; waiting?: StreamMarks['waiting']; edit: StreamEdgeEdit }
@@ -917,7 +964,7 @@ function DayCards({
   items.sort((a, b) => a.at.localeCompare(b.at))
 
   // Works photographed in field sessions, and works changed (admin): one card each, after the notes.
-  const photographed = d.sessionWorks
+  const photographed = who ? [] : d.sessionWorks
   // Streams by kind (StreamColours.md §3). « Œuvres ajoutées » is creation; a moment with a person is business.
   const CREATION: Stream[] = ['creation']
   const momentsAdded = (x.moments ?? []).filter((m) => m.kind === 'work_added')
@@ -949,6 +996,9 @@ function DayCards({
   const allFiltered = parts.length > 0 && !parts.some(Boolean)
   return (
     <div style={{ display: 'grid', gap: 10, padding: '10px 0 22px' }}>
+      {who && parts.length === 0 ? (
+        <p data-testid={`js-day-who-none-${d.day}`} style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('sp_who_none')}</p>
+      ) : null}
       {allFiltered ? (
         <p data-testid={`js-day-filtered-${d.day}`} style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('js_streams_none')}</p>
       ) : null}
@@ -1227,6 +1277,19 @@ export function JournalStream({
   // The three stream switches (StreamColours.md): all on at first paint, then what this device kept.
   const [streamsOn, setStreamsOn] = useState<Set<Stream>>(() => new Set(STREAMS))
   useEffect(() => setStreamsOn(readStreamsOn()), [])
+  // « Tous · Moi · <person> » (Kaizen #43): kept on this device like the colours. A person no longer in the team falls
+  // back to « Tous ».
+  const me = initial.me ?? null
+  const team = useMemo(() => initial.team ?? [], [initial.team])
+  const [who, setWho] = useState<string | null>(null)
+  useEffect(() => {
+    const kept = readStreamWho()
+    setWho(kept && (kept === me || team.some((p) => p.id === kept)) ? kept : null)
+  }, [me, team])
+  const pickWho = (id: string | null) => {
+    setWho(id)
+    keepStreamWho(id)
+  }
   const toggleStream = (s: Stream) =>
     setStreamsOn((cur) => {
       const n = new Set(cur)
@@ -1649,6 +1712,7 @@ export function JournalStream({
                   reloadTop={reloadTop}
                   editPhotoId={editPhotoId}
                   streamsOn={streamsOn}
+                  who={who}
                   onMoved={(id, day) => void goToEntry(id, day)}
                   seanceLink={isAdmin && !narrow}
                 />
@@ -1658,7 +1722,7 @@ export function JournalStream({
         )
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop, streamsOn, goToEntry],
+    [days, folded, narrow, pending, isAdmin, today, selectedKey, todayExtra, onSelect, reloadTop, editPhotoId, dayTop, streamsOn, who, goToEntry],
   )
 
   return (
@@ -1733,6 +1797,39 @@ export function JournalStream({
               </button>
             ) : null}
           </div>
+          {scale === 0 && me ? (
+            // One row of names that scrolls sideways on the phone (StreamPrivate.mockup.html).
+            <div role="group" aria-label={t('sp_who_aria')} data-testid="js-who" style={{ display: 'flex', gap: 6, overflowX: 'auto', minWidth: 0, scrollbarWidth: 'none', paddingBottom: 2 }}>
+              {[{ id: null as string | null, label: t('sp_who_all') }, { id: me as string | null, label: t('sp_who_me') }, ...team.filter((p) => p.id !== me).map((p) => ({ id: p.id as string | null, label: p.name }))].map((c) => {
+                const on = who === c.id
+                return (
+                  <button
+                    key={c.id ?? 'all'}
+                    type="button"
+                    aria-pressed={on}
+                    data-testid={`js-who-${c.id === null ? 'all' : c.id === me ? 'me' : c.id}`}
+                    onClick={() => pickWho(c.id)}
+                    style={{
+                      flex: 'none',
+                      minHeight: narrow ? 44 : 32,
+                      padding: '0 12px',
+                      borderRadius: 22,
+                      border: `1px solid ${on ? 'var(--tx)' : 'var(--bd)'}`,
+                      background: on ? 'var(--tx)' : 'none',
+                      color: on ? 'var(--bg1)' : 'var(--tx2)',
+                      font: 'inherit',
+                      fontSize: 13,
+                      fontWeight: on ? 600 : 400,
+                      whiteSpace: 'nowrap',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                )
+              })}
+            </div>
+          ) : null}
           {/* Kept mounted in Month / Year (hidden): a text typed in it is not lost. */}
           <div hidden={scale !== 0}>{barBox}</div>
         </StickyBar>

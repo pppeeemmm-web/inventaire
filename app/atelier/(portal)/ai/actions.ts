@@ -304,7 +304,12 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
     if (error) console.error('[ai-desk] web entries', error.message)
     else {
       const here = new Set((still ?? []).map((r) => Number(r.id)))
-      for (const n of names) if (n.entryId != null && !here.has(n.entryId)) n.gone = true
+      // Gone for this reader: deleted, or (Kaizen #43) a line its author made private — its words are not shown.
+      for (const n of names)
+        if (n.entryId != null && !here.has(n.entryId)) {
+          n.gone = true
+          n.context = null
+        }
     }
   }
   // Cards that already carry the name: the typed one, and the one the PC found (« Thyssen » → « Museo … Thyssen »).

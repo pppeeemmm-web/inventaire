@@ -709,7 +709,9 @@ export async function readJournalDays(
       original: latestFix.has(r.id) && !isPlaceholderText(r.body) && (latestFix.get(r.id) ?? '').trim() !== r.body.trim() ? r.body : null,
       scanDoc: docId ? scanDocs.get(String(docId)) ?? { id: String(docId), name: '', storagePath: null } : null,
       author: (r.author_id && names[r.author_id]) || '—',
+      authorId: r.author_id ?? null,
       mine: r.author_id === userId,
+      decided: !!(r as { reviewed_at?: string | null }).reviewed_at || r.review === 'parked' || r.review === 'refused',
       hidden: !!r.hidden_at,
       voiceNoteId: r.voice_note_id ?? null,
       audioKey: r.voice_note_id ? audioKeys.get(r.voice_note_id) ?? null : null,
@@ -774,6 +776,7 @@ export async function readJournalDays(
       ...v,
       audioKey: audio_r2_key,
       author: names[user_id] || '—',
+      authorId: user_id,
       mine: user_id === userId,
       hasEntry: withEntry.has(v.id),
     })
@@ -786,6 +789,7 @@ export async function readJournalDays(
       title: k.title,
       body: k.body ?? '',
       author: (k.author_id && names[k.author_id]) || '—',
+      authorId: k.author_id ?? null,
       done: !!k.done_at,
       works: (k.work_ids ?? []) as number[],
     }
@@ -801,6 +805,7 @@ export async function readJournalDays(
       ...p,
       conceptTitle: p.concept_id ? conceptTitles.get(p.concept_id) ?? null : null,
       author: names[author_id] || '—',
+      authorId: author_id,
       entryId,
       testLabelId: entryId != null ? stepBRes.labels.find((l) => Number(l.entry_id) === entryId && l.label === TEST_LABEL)?.id ?? null : null,
       hidden: !!hidden_at,
@@ -836,6 +841,7 @@ export async function readJournalDays(
       conceptId: n.concept_id,
       conceptTitle: n.concept_id ? conceptTitles.get(n.concept_id) ?? null : null,
       author: (n.author_id && names[n.author_id]) || '—',
+      authorId: n.author_id ?? null,
       ...(group.length > 1
         ? { batchWorks: group.map((g) => ({ id: g.oeuvre_id as number, title: titles.get(g.oeuvre_id as number) ?? null, thumb: covers.get(g.oeuvre_id as number) ?? null })) }
         : {}),

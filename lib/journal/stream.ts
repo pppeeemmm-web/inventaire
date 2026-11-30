@@ -48,10 +48,41 @@ export type JournalStreamDay = {
 
 export type JournalStreamPage = {
   isAdmin: boolean
+  /** The reader (auth user id): « Moi » in the person filter (Kaizen #43). */
+  me?: string
+  /** The team, for the « Tous · Moi · <person> » filter row — on the first page only. */
+  team?: JournalTeamPerson[]
   today: string
   days: JournalStreamDay[]
   /** Pass as `before` for the next page; null when nothing older exists. */
   next: string | null
+}
+
+/** One person of the team for the stream's person filter (Kaizen #43). */
+export type JournalTeamPerson = { id: string; name: string }
+
+/** The team (a card with a sign-in, team or admin), by name — one small read, for the filter row. */
+async function teamPeople(supabase: Supabase): Promise<JournalTeamPerson[]> {
+  const { data, error } = await supabase
+    .from('Contact')
+    .select('auth_user_id, "Prénom", "Nom", is_team_member, is_admin')
+    .not('auth_user_id', 'is', null)
+    .or('is_team_member.eq.true,is_admin.eq.true')
+    .limit(50)
+  if (error) {
+    await logError('journal stream: team read failed', error, { source: 'journal.stream' })
+    return []
+  }
+  const seen = new Set<string>()
+  const out: JournalTeamPerson[] = []
+  for (const c of (data ?? []) as Array<{ auth_user_id: string | null; Prénom: string | null; Nom: string | null }>) {
+    if (!c.auth_user_id || seen.has(c.auth_user_id)) continue
+    seen.add(c.auth_user_id)
+    const name = [c.Prénom, c.Nom].filter(Boolean).join(' ').trim()
+    // A sign-in with no name on its card (a test account) gets no chip: nothing to call it by.
+    if (name) out.push({ id: c.auth_user_id, name })
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
 const zero = (bucket: string): JournalScaleRow => ({ bucket, entries: 0, voices: 0, photos: 0, remarks: 0, creation: 0, proposals: 0, sessionWorks: 0 })
@@ -113,7 +144,8 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
   const today = todayCalendarDayInParis()
   const upper = before ?? shiftDay(today, 1)
 
-  const [rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays, doneDays, bookDays] = await Promise.all([
+  const [team, rows, sessions, hiddenDays, changeDays, ideaDays, momentDays, scanDays, noteDays, doneDays, bookDays] = await Promise.all([
+    before == null ? teamPeople(supabase) : Promise.resolve(undefined),
     scale(supabase, upper, n, 'day'),
     sessionWorksByDay(),
     // An admin also sees hidden entries (dimmed, to unhide them): their days are paged too (`journal_scale` counts visible cards only).
@@ -158,6 +190,8 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
     days = found
     return {
       isAdmin,
+      me: user.id,
+      team,
       today,
       days: days.map((day) => ({
         day,
@@ -168,7 +202,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
       next: days.length === n ? days[days.length - 1] : null,
     }
   }
-  if (!days.length) return { isAdmin, today, days: [], next: null }
+  if (!days.length) return { isAdmin, me: user.id, team, today, days: [], next: null }
 
   const from = days[days.length - 1]
   const to = days[0]
@@ -184,7 +218,7 @@ export async function readJournalStreamPage(before: string | null, count = 5): P
       const x = d.extras
       return x.entries.length || x.voices.length || x.inspirations.length || x.remarks.length || x.creation.length || x.changes.length || (x.scans?.length ?? 0) > 0 || (x.readings?.length ?? 0) > 0 || (x.research?.length ?? 0) > 0 || (x.ideaChanges ?? []).length || (x.todoDone?.length ?? 0) > 0 || (x.moments?.length ?? 0) > 0 || d.sessionWorks.length
     })
-  return { isAdmin, today, days: shown, next: days.length < n ? null : from }
+  return { isAdmin, me: user.id, team, today, days: shown, next: days.length < n ? null : from }
 }
 
 /** Works linked (validated) from the entries of the days in `rows`, by day. */

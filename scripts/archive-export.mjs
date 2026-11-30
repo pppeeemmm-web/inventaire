@@ -140,8 +140,24 @@ async function main() {
   }
   const privateTables = { Contact: 'ContactID', contact_addresses: null, place: 'id', contact_place: 'id', place_address_map: null, contact_emails: null, contact_phones: null, contact_websites: null, contact_socials: null, contact_tag: null, contact_sphere: null, tblrelations: null, moment: null, moment_person: null, moment_work: null }
   const db = {}
-  for (const [t, order] of Object.entries({ ...tables, ...privateTables })) {
-    db[t] = await all(t, order)
+  for (const [t, order] of Object.entries({ ...tables, ...privateTables })) db[t] = await all(t, order)
+  // Kaizen #43 (StreamPrivate.md §6): a private Journal line is its author's only, Pem included. The service key reads
+  // every row: someone else's private line (with its corrections and what hangs from it) is left out here, before
+  // anything is written. Pem's own private lines stay in his archive.
+  const pemUsers = new Set(db.Contact.filter((c) => c.is_admin && c.auth_user_id).map((c) => c.auth_user_id))
+  const authorOfEntry = new Map(db.journal_entry.map((e) => [e.id, e.author_id]))
+  const notMine = new Set(
+    db.journal_entry
+      .filter((e) => e.visibility === 'private' && !pemUsers.has(e.corrects_id != null ? authorOfEntry.get(e.corrects_id) : e.author_id))
+      .map((e) => e.id),
+  )
+  if (notMine.size) {
+    db.journal_entry = db.journal_entry.filter((e) => !notMine.has(e.id))
+    for (const t of ['journal_entry_link', 'journal_entry_label', 'journal_entry_day_change', 'stream_mark'])
+      db[t] = db[t].filter((r) => !notMine.has(r.entry_id) && !notMine.has(r.target_entry_id))
+    db.studio_task = db.studio_task.filter((r) => !notMine.has(r.journal_entry_id))
+  }
+  for (const t of Object.keys({ ...tables, ...privateTables })) {
     const dir = t in privateTables ? 'private' : 'data/json'
     await writeText(`${dir}/${t}.json`, JSON.stringify(db[t], null, 1))
   }

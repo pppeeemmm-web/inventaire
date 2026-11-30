@@ -21,6 +21,8 @@ export type InspirationPhoto = {
   concept_id: string | null
   conceptTitle: string | null
   author: string
+  /** Who took it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
+  authorId?: string | null
   /** Journal Step B part 2 (journal_step_b2.sql): the photo's text is a Journal entry — its id and links. */
   entryId?: number | null
   hidden?: boolean

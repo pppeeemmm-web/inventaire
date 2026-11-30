@@ -69,3 +69,26 @@ export function keepStreamsOn(on: ReadonlySet<Stream>): void {
     /* private window: the choice lasts for this visit only */
   }
 }
+
+const WHO_KEY = 'pem_journal_who'
+
+/** The person filter kept on this device (Kaizen #43): an auth user id, or null for « Tous ». */
+export function readStreamWho(): string | null {
+  try {
+    const raw = window.localStorage.getItem(WHO_KEY)
+    return raw && /^[0-9a-f-]{36}$/i.test(raw) ? raw : null
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- storage blocked: « Tous », nothing to tell
+  } catch {
+    return null
+  }
+}
+
+export function keepStreamWho(who: string | null): void {
+  try {
+    if (who) window.localStorage.setItem(WHO_KEY, who)
+    else window.localStorage.removeItem(WHO_KEY)
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- private window: the choice lasts for this visit only
+  } catch {
+    /* private window: the choice lasts for this visit only */
+  }
+}

@@ -259,9 +259,17 @@ async function lineLinks(sb, ids) {
   return { work: rows.some((r) => r.oeuvre_id != null), idea: rows.some((r) => r.concept_id != null), supplier }
 }
 
+/** Kaizen #43: a private line's words never reach the PC (its author's only, Pem included). */
+async function anyPrivate(sb, ids) {
+  if (!ids.length) return false
+  const { data } = await sb.from('journal_entry').select('id').in('id', ids).eq('visibility', 'private').limit(1)
+  return (data ?? []).length > 0
+}
+
 /** What the PC reads for one item, or null when there is nothing to read yet (asked again on a later pass). */
 export async function loadItem(sb, key) {
   if (key.p_entry != null) {
+    if (await anyPrivate(sb, [key.p_entry])) return null
     const text = await lineText(sb, key.p_entry)
     if (!text) return null
     return { text, links: await lineLinks(sb, [key.p_entry]), folder: null }
@@ -271,6 +279,7 @@ export async function loadItem(sb, key) {
     if (!v) return null
     const { data: lines } = await sb.from('journal_entry').select('id').eq('voice_note_id', key.p_voice).is('corrects_id', null)
     const ids = (lines ?? []).map((l) => l.id)
+    if (await anyPrivate(sb, ids)) return null
     const body = ids.length ? await lineText(sb, ids[0]) : ''
     const words = body || usable(v.transcript)
     if (!words) return null
@@ -322,21 +331,21 @@ export async function runStreamJob(sb, job, log) {
 }
 
 // ── The sweep ────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Lines that hide an item from the guess: hidden, waiting for Pem, or a test line. */
+/** Lines that hide an item from the guess: hidden, waiting for Pem, private (Kaizen #43: its words never reach the PC), or a test line. */
 async function blockedLines(sb, rows) {
   const ids = rows.map((r) => r.id)
   if (!ids.length) return new Set()
   const { data: tests, error } = await sb.from('journal_entry_label').select('entry_id').in('entry_id', ids).eq('label', 'test').is('removed_at', null)
   if (error) throw new Error(`labels: ${error.message}`)
   const test = new Set((tests ?? []).map((t) => t.entry_id))
-  return new Set(rows.filter((r) => r.hidden_at || r.review || test.has(r.id)).map((r) => r.id))
+  return new Set(rows.filter((r) => r.hidden_at || r.review || r.visibility === 'private' || test.has(r.id)).map((r) => r.id))
 }
 
 // The three kinds of item: how a page of them is read, and which lines carry them (blocked when one of those is).
 const SOURCES = [
   {
     prefix: 'entry', col: 'entry_id',
-    page: (sb) => sb.from('journal_entry').select('id, created_at, hidden_at, review')
+    page: (sb) => sb.from('journal_entry').select('id, created_at, hidden_at, review, visibility')
       // A voice line is coloured through its voice note, a scan line through its document; a photo line keeps its kind.
       .in('kind', ['note', 'voice', 'handwriting']).is('corrects_id', null).is('voice_note_id', null)
       .is('document_id', null).is('photo_id', null),
@@ -359,7 +368,7 @@ async function eligiblePage(sb, src, after) {
   if (src.selfBlocked) {
     blocked = await blockedLines(sb, rows)
   } else {
-    const { data: lines, error: el } = await sb.from('journal_entry').select(`id, ${src.col}, hidden_at, review`).in(src.col, ids).is('corrects_id', null)
+    const { data: lines, error: el } = await sb.from('journal_entry').select(`id, ${src.col}, hidden_at, review, visibility`).in(src.col, ids).is('corrects_id', null)
     if (el) throw new Error(`lines of ${src.prefix}: ${el.message}`)
     const b = await blockedLines(sb, lines ?? [])
     blocked = new Set((lines ?? []).filter((l) => b.has(l.id)).map((l) => l[src.col]))

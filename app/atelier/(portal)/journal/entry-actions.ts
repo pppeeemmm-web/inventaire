@@ -56,6 +56,10 @@ export type JournalDayEntry = {
   /** The PC wrote on this entry (a transcript, nothing heard, or a hidden proposal): its author can no longer delete the note alone. */
   pcTouched?: boolean
   author: string
+  /** Who wrote it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
+  authorId?: string | null
+  /** Pem has decided on it (accepted / parked / refused): it went to him and stays shared — no lock (#43). */
+  decided?: boolean
   mine: boolean
   hidden: boolean
   /** Transcript of a voice note (scripts/transcribe/voice_batch.py): its audio + the engine that wrote it. */
@@ -133,6 +137,8 @@ export type JournalDayVoice = {
   audioKey: string | null
   duration_ms: number | null
   author: string
+  /** Who wrote it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
+  authorId?: string | null
   mine: boolean
   /** A Journal entry (the PC transcript) already carries this note. */
   hasEntry: boolean
@@ -146,6 +152,8 @@ export type JournalDayCreation = {
   title: string | null
   body: string
   author: string
+  /** Who wrote it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
+  authorId?: string | null
   done: boolean
   works: number[]
 }
@@ -162,6 +170,8 @@ export type JournalDayRemark = {
   conceptId: string | null
   conceptTitle: string | null
   author: string
+  /** Who wrote it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
+  authorId?: string | null
   /** The same note written on several works at once (Inventory batch « note », one line per work in the same
    *  instant): shown once, with every work it went to. Absent for a single remark. */
   batchWorks?: Array<{ id: number; title: string | null; thumb: string | null }>
@@ -563,6 +573,34 @@ export async function setJournalEntryHidden(id: number, hidden: boolean): Promis
   if (error) return { error: error.message.includes('journal_admin_only') ? 'admin_only' : error.message }
   revalidatePath('/atelier/journal')
   return { ok: true }
+}
+
+/** Why the lock door said no (stream_private.sql `set_journal_visibility`), shown in words by the stream. */
+export type JournalVisibilityRefusal = 'forbidden' | 'not_found' | 'is_correction' | 'not_author' | 'hidden' | 'decided' | 'reminder_for_other' | 'carries_media'
+
+/**
+ * Kaizen #43 (StreamPrivate.md §6): its author makes a line private (only them, Pem included) or shared again; its
+ * corrections follow. One door in the database; the stream reads the one day again after it.
+ */
+export async function setJournalVisibility(
+  entryId: number,
+  makePrivate: boolean,
+): Promise<{ ok: true; visibility: 'team' | 'private'; unchanged?: true } | { refused: JournalVisibilityRefusal } | Err> {
+  if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'bad_id' }
+  const supabase = await createClient()
+  const { data, error } = await (supabase as unknown as { rpc: (f: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }> }).rpc(
+    'set_journal_visibility',
+    { p_entry: entryId, p_private: makePrivate },
+  )
+  if (error) {
+    await logError('journal: set visibility failed', error, { source: 'journal.setJournalVisibility', metadata: { entryId } })
+    return { error: error.message }
+  }
+  const r = (data ?? {}) as { ok?: boolean; unchanged?: boolean; visibility?: 'team' | 'private'; refused?: JournalVisibilityRefusal }
+  if (r.refused) return { refused: r.refused }
+  if (r.unchanged) return { ok: true, visibility: r.visibility ?? (makePrivate ? 'private' : 'team'), unchanged: true }
+  if (!r.ok) return { error: 'unknown' }
+  return { ok: true, visibility: r.visibility ?? (makePrivate ? 'private' : 'team') }
 }
 
 /** Admin marks a machine transcript as checked (or back to unchecked). `verification` is outside the append-only guard. */

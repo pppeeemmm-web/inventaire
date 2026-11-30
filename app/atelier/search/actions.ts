@@ -177,12 +177,16 @@ async function hydrateSemanticHits(
       if (row.hidden_at) hiddenEntry.add(Number(row.id))
     }
     const roots = [...new Set(rootOf.values())]
-    const [{ data: rootRows }, { data: fixes }] = await Promise.all([
+    const [{ data: rootRows }, { data: fixes }, { data: readable }] = await Promise.all([
       // `review` (team_inputs.sql): a team member's input not yet accepted by Pem is found by no one (the service key
       // skips RLS here, so the rule is said again).
       svc.from('journal_entry').select('id, hidden_at, review, document_id, provenance' as 'id, hidden_at').in('id', roots),
       svc.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
+      // Kaizen #43: a private line is found by its author only — asked with the reader's own rights (the read rule).
+      viewer.from('journal_entry').select('id').in('id', roots),
     ])
+    const canRead = new Set((readable ?? []).map((r) => Number(r.id)))
+    for (const root of roots) if (!canRead.has(root)) hiddenEntry.add(root)
     for (const row of rootRows ?? []) {
       const r = row as { hidden_at: string | null; review?: string | null; document_id?: string | null; provenance?: string | null }
       // A team scan's stand-in entry is found as the scan, not as a note; a scan put in the Journal (provenance 'ai')
