@@ -24,6 +24,11 @@ export type WebContact = Omit<CardSuggestion, 'emails' | 'phones' | 'addresses' 
   addresses: Array<CardSuggestion['addresses'][number] & { source?: string | null }>
   websites: Array<CardSuggestion['websites'][number] & { source?: string | null }>
   socials: WebSocial[]
+  /**
+   * Accounts the pages only cite (Kaizen #50, Pem 2026-11-30: the residency's artists « do not belong to Astrid »):
+   * shown apart, never put on the card. See `splitOwnSocials`.
+   */
+  cited: WebSocial[]
   people: WebPerson[]
 }
 export type WebResult = {
@@ -77,11 +82,58 @@ function contactOf(v: unknown): WebContact | null {
     socials: list<{ platform?: unknown; handle?: unknown }>(c.socials, 8)
       .map((x) => ({ platform: str(x?.platform, 20) ?? '', handle: str(x?.handle, 300) ?? '', source: src(x) }))
       .filter((x) => PLATFORMS.has(x.platform) && x.handle),
+    cited: [],
     people: list<{ name?: unknown; role?: unknown }>(c.people, 8)
       .map((x) => ({ name: str(x?.name, 120) ?? '', role: str(x?.role, 80), source: src(x) }))
       .filter((x) => x.name),
   }
   return out.prenom || out.nom || out.institution || out.emails.length || out.phones.length || out.addresses.length || out.websites.length || out.socials.length || out.people.length ? out : null
+}
+
+// Words too common to tie an account to a name (« therapeia_art » is Therapeia's, « art » alone proves nothing).
+const COMMON = new Set(['www', 'http', 'https', 'html', 'index', 'home', 'about', 'the', 'and', 'les', 'des', 'art', 'arts', 'artist', 'artiste',
+  'gallery', 'galerie', 'galeria', 'collection', 'residency', 'residence', 'studio', 'atelier', 'museum', 'musee', 'museo', 'fondation',
+  'foundation', 'fundacion', 'official', 'officiel', 'prize', 'prix', 'center', 'centre', 'centro'])
+const fold = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/**
+ * A site's social accounts split in two (Kaizen #50): the contact's OWN — the handle carries a word (4+ letters) of the
+ * contact's name or of its site's address, or it is the only account of its platform the pages show — and the accounts
+ * the pages only CITE (artists of a residency, people in a list). Only the own ones are ever proposed for the card.
+ */
+export function splitOwnSocials(socials: WebSocial[], who: { names: Array<string | null | undefined>; urls: Array<string | null | undefined> }): { own: WebSocial[]; cited: WebSocial[] } {
+  const tokens = new Set<string>()
+  const add = (w: string) => {
+    const t = fold(w).replace(/[^a-z0-9]/g, '')
+    if (t.length >= 4 && !COMMON.has(t)) tokens.add(t)
+  }
+  for (const n of who.names) if (n) {
+    fold(n).split(/[^a-z0-9]+/).forEach(add)
+    add(n) // the name run together (« Ruth Borchard » → « ruthborchard »)
+  }
+  for (const u of who.urls) {
+    if (!u) continue
+    let host = ''
+    try {
+      host = new URL(u).hostname.replace(/^www\./, '')
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- a malformed address names nothing
+    } catch {
+      continue
+    }
+    const labels = host.split('.').slice(0, -1) // the address without its ending (.art, .org.uk → org kept, too short to count)
+    labels.forEach((l) => l.split('-').forEach(add))
+    add(labels.join(''))
+  }
+  const perPlatform = new Map<string, number>()
+  for (const x of socials) perPlatform.set(x.platform, (perPlatform.get(x.platform) ?? 0) + 1)
+  const own: WebSocial[] = []
+  const cited: WebSocial[] = []
+  for (const x of socials) {
+    const h = fold(x.handle.replace(/^https?:\/\/[^/]+\//, '')).replace(/[^a-z0-9]/g, '')
+    const tied = [...tokens].some((t) => h.includes(t) || (h.length >= 4 && t.includes(h)))
+    ;(tied || perPlatform.get(x.platform) === 1 ? own : cited).push(x)
+  }
+  return { own, cited }
 }
 
 /** The agent's `result`, re-checked; null when it is not a web reading (a failed job keeps only its log). */
@@ -90,6 +142,19 @@ export function webResultOf(result: unknown): WebResult | null {
   if (!r || (r.mode !== 'name' && r.mode !== 'site')) return null
   const verdict: WebVerdict = r.verdict === 'contact' || r.verdict === 'historical' ? r.verdict : 'nothing'
   const contact = verdict === 'contact' ? contactOf(r.contact) : null
+  const sources = (Array.isArray(r.sources) ? r.sources : [])
+    .slice(0, 8)
+    .map((s) => ({ url: httpUrl((s as { url?: unknown })?.url) ?? '', title: str((s as { title?: unknown })?.title, 200), ...((s as { guessed?: unknown })?.guessed === true ? { guessed: true } : {}) }))
+    .filter((s) => s.url)
+  if (contact) {
+    const split = splitOwnSocials(contact.socials, {
+      // Not the searched words: around an @name they can hold other people's names.
+      names: [contact.institution, [contact.prenom, contact.nom].filter(Boolean).join(' ')],
+      urls: [...contact.websites.map((w) => w.url), ...sources.map((s) => s.url)],
+    })
+    contact.socials = split.own
+    contact.cited = split.cited
+  }
   return {
     mode: r.mode,
     verdict: verdict === 'contact' && !contact ? 'nothing' : verdict,
@@ -98,10 +163,7 @@ export function webResultOf(result: unknown): WebResult | null {
     born: str(r.born, 20),
     died: str(r.died, 20),
     contact,
-    sources: (Array.isArray(r.sources) ? r.sources : [])
-      .slice(0, 8)
-      .map((s) => ({ url: httpUrl((s as { url?: unknown })?.url) ?? '', title: str((s as { title?: unknown })?.title, 200), ...((s as { guessed?: unknown })?.guessed === true ? { guessed: true } : {}) }))
-      .filter((s) => s.url),
+    sources,
     query: str(r.query, 300),
   }
 }

@@ -1075,103 +1075,6 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               </FRow>
             )}
 
-            {isAdminUser && (
-              <div
-                data-testid="contact-team-access"
-                style={{
-                  marginTop: 12,
-                  marginBottom: 12,
-                  padding: 12,
-                  border: '1px solid var(--bd)',
-                  background: 'var(--bg1)',
-                }}
-              >
-                <Section title={t('contact_team_section')} />
-                {!isNew && contact != null ? (
-                  <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 10px' }}>
-                    {t('contact_team_contact_id')} #{contact.ContactID}
-                    {accessLoading ? ` · ${t('loading')}` : null}
-                  </p>
-                ) : null}
-                <label
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
-                    fontSize: 11,
-                    cursor: 'pointer',
-                    marginBottom: 10,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={teamMember}
-                    onChange={(e) => void handleTeamMemberToggle(e.target.checked)}
-                    disabled={busy || connectBusy || inviteBusy || accessLoading}
-                    data-testid="contact-team-member"
-                  />
-                  <span>
-                    <span style={{ display: 'block', fontWeight: 600 }}>{t('contact_team_member')}</span>
-                    <span className="t-mono-sm" style={{ color: 'var(--tx3)', lineHeight: 1.4 }}>
-                      {t('contact_team_member_hint')}
-                    </span>
-                  </span>
-                </label>
-                <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 6px', lineHeight: 1.4 }}>
-                  {accessState?.authUserId
-                    ? `${t('contact_team_linked')} · ${accessState.authUserId.slice(0, 8)}…`
-                    : t('contact_team_not_linked')}
-                </p>
-                {accessState?.linkedOtherContactId ? (
-                  <p className="t-mono-sm" style={{ color: 'var(--rust)', margin: '0 0 8px', lineHeight: 1.4 }}>
-                    {t('contact_team_linked_other').replace('{id}', String(accessState.linkedOtherContactId))}
-                  </p>
-                ) : null}
-                {!accessState?.authUserId && accessState?.authUserIdForEmail ? (
-                  <p className="t-mono-sm" style={{ color: 'var(--tx2)', margin: '0 0 8px', lineHeight: 1.4 }}>
-                    {t('contact_team_auth_exists')}
-                  </p>
-                ) : null}
-                <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 10px', lineHeight: 1.4 }}>
-                  {inviteEmail || t('contact_team_save_email_first')}
-                </p>
-                <button
-                  type="button"
-                  className="btn sm"
-                  disabled={busy || connectBusy || inviteBusy || accessLoading || isNew || !inviteEmail || Boolean(accessState?.linkedOtherContactId)}
-                  onClick={() => void handleConnectStudio()}
-                  data-testid="contact-team-connect"
-                  style={{
-                    minHeight: 44,
-                    width: '100%',
-                    marginBottom: 8,
-                    border: '1px solid var(--ac)',
-                    background: 'var(--ac)',
-                    color: 'var(--bg0)',
-                  }}
-                >
-                  {connectBusy ? t('contact_team_connecting') : t('contact_team_connect')}
-                </button>
-                {!accessState?.authUserIdForEmail ? (
-                  <button
-                    type="button"
-                    className="btn ghost sm"
-                    disabled={busy || connectBusy || inviteBusy || accessLoading || isNew || !inviteEmail}
-                    onClick={() => void handleSendInvite()}
-                    data-testid="contact-team-invite"
-                    style={{ minHeight: 44, width: '100%' }}
-                  >
-                    {inviteBusy ? t('contact_team_invite_sending') : t('contact_team_invite_send')}
-                  </button>
-                ) : null}
-                {isNew ? (
-                  <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '8px 0 0', lineHeight: 1.4 }}>
-                    {t('contact_team_invite_save_first')}
-                  </p>
-                ) : null}
-              </div>
-            )}
-
             <Grid2 narrow={narrow}>
               <FRow label={t('contactEditorResponsible')}>
                 <input value={form.PersonneResponsable} onChange={f('PersonneResponsable')} style={FIS} />
@@ -1366,6 +1269,101 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               )}
             </div>
 
+            {/* Studio access (Kaizen #51, Pem 2026-11-30): only a few people get it — at the bottom of the card, folded,
+                admin only; open by itself when the contact already has access. */}
+            {isAdminUser && (
+              <details
+                data-testid="contact-team-access"
+                open={Boolean(contact?.is_team_member || contact?.auth_user_id)}
+                style={{ marginTop: 20, padding: 12, border: '1px solid var(--bd)', background: 'var(--bg1)' }}
+              >
+                <summary style={{ cursor: 'pointer', minHeight: 32, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: 'var(--tx3)' }}>
+                  {t('contact_team_section')}
+                </summary>
+                {!isNew && contact != null ? (
+                  <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 10px' }}>
+                    {t('contact_team_contact_id')} #{contact.ContactID}
+                    {accessLoading ? ` · ${t('loading')}` : null}
+                  </p>
+                ) : null}
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    fontSize: 11,
+                    cursor: 'pointer',
+                    marginBottom: 10,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={teamMember}
+                    onChange={(e) => void handleTeamMemberToggle(e.target.checked)}
+                    disabled={busy || connectBusy || inviteBusy || accessLoading}
+                    data-testid="contact-team-member"
+                  />
+                  <span>
+                    <span style={{ display: 'block', fontWeight: 600 }}>{t('contact_team_member')}</span>
+                    <span className="t-mono-sm" style={{ color: 'var(--tx3)', lineHeight: 1.4 }}>
+                      {t('contact_team_member_hint')}
+                    </span>
+                  </span>
+                </label>
+                <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 6px', lineHeight: 1.4 }}>
+                  {accessState?.authUserId
+                    ? `${t('contact_team_linked')} · ${accessState.authUserId.slice(0, 8)}…`
+                    : t('contact_team_not_linked')}
+                </p>
+                {accessState?.linkedOtherContactId ? (
+                  <p className="t-mono-sm" style={{ color: 'var(--rust)', margin: '0 0 8px', lineHeight: 1.4 }}>
+                    {t('contact_team_linked_other').replace('{id}', String(accessState.linkedOtherContactId))}
+                  </p>
+                ) : null}
+                {!accessState?.authUserId && accessState?.authUserIdForEmail ? (
+                  <p className="t-mono-sm" style={{ color: 'var(--tx2)', margin: '0 0 8px', lineHeight: 1.4 }}>
+                    {t('contact_team_auth_exists')}
+                  </p>
+                ) : null}
+                <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 10px', lineHeight: 1.4 }}>
+                  {inviteEmail || t('contact_team_save_email_first')}
+                </p>
+                <button
+                  type="button"
+                  className="btn sm"
+                  disabled={busy || connectBusy || inviteBusy || accessLoading || isNew || !inviteEmail || Boolean(accessState?.linkedOtherContactId)}
+                  onClick={() => void handleConnectStudio()}
+                  data-testid="contact-team-connect"
+                  style={{
+                    minHeight: 44,
+                    width: '100%',
+                    marginBottom: 8,
+                    border: '1px solid var(--ac)',
+                    background: 'var(--ac)',
+                    color: 'var(--bg0)',
+                  }}
+                >
+                  {connectBusy ? t('contact_team_connecting') : t('contact_team_connect')}
+                </button>
+                {!accessState?.authUserIdForEmail ? (
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    disabled={busy || connectBusy || inviteBusy || accessLoading || isNew || !inviteEmail}
+                    onClick={() => void handleSendInvite()}
+                    data-testid="contact-team-invite"
+                    style={{ minHeight: 44, width: '100%' }}
+                  >
+                    {inviteBusy ? t('contact_team_invite_sending') : t('contact_team_invite_send')}
+                  </button>
+                ) : null}
+                {isNew ? (
+                  <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '8px 0 0', lineHeight: 1.4 }}>
+                    {t('contact_team_invite_save_first')}
+                  </p>
+                ) : null}
+              </details>
+            )}
             </div>
 
             <div role="tabpanel" id="contact-tab-addresses" aria-labelledby="contact-tabbtn-addresses" data-testid="contact-tab-addresses" style={panelStyle('addresses')}>

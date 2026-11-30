@@ -17,6 +17,7 @@ import { ReportLinkButton } from '@/components/atelier/ReportLinkButton'
 import { KaizenScreenshots } from './KaizenScreenshots'
 import { WhatsNewList } from '@/components/atelier/WhatsNew'
 import { WHATS_NEW_RELEASE } from '@/lib/whats-new'
+import StickyBar from '@/components/shared/StickyBar'
 import { KAIZEN_SECTIONS, kaizenStateOf, type KaizenItem, type KaizenScope, type KaizenSection } from '@/lib/kaizen'
 import {
   confirmKaizenSections,
@@ -291,12 +292,15 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
       ) : null}
 
       <div style={{ flex: 1, overflow: 'auto', padding: narrow ? '12px' : '16px 28px' }}>
+        {/* The tools stay on hand on long lists (Kaizen #49): one shared pinned bar, first in the list (the creation hint
+            rides inside it, so the bar's negative margin never covers it). */}
+        {/* `top` = minus the list's own padding: the bar sticks to the very top edge, nothing shows above it. */}
+        <StickyBar testId="kaizen-sticky" style={{ display: 'block', top: narrow ? -12 : -16, margin: narrow ? '-12px -12px 12px' : '-16px -28px 14px', padding: narrow ? '12px 12px 8px' : '16px 28px 10px' }}>
         {view === 'creation' ? (
-          <p style={{ fontSize: 12, color: 'var(--tx3)', margin: '0 0 12px' }}>{t('kaizen_section_creation_hint')}</p>
+          <p style={{ fontSize: 12, color: 'var(--tx3)', margin: '0 0 10px' }}>{t('kaizen_section_creation_hint')}</p>
         ) : null}
-
         {view === 'review' ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <p style={{ fontSize: 12, color: 'var(--tx2)', margin: 0, flex: 1, minWidth: 240 }}>
               {isAdmin ? t('kaizen_review_intro') : t('kaizen_review_admin_only')}
             </p>
@@ -325,7 +329,7 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
             />
           </>
         ) : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <button type="button" className="btn sm" style={{ minHeight: 44 }} onClick={() => setShowNew((v) => !v)} data-testid="kaizen-new-toggle">
               {showNew ? t('kaizen_new_close') : t('kaizen_new')}
             </button>
@@ -343,6 +347,7 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
             </div>
           </div>
         )}
+        </StickyBar>
 
         {showNew && view !== 'review' ? (
           <div data-testid="kaizen-new-form" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 720, marginBottom: 18, padding: 12, border: '1px solid var(--bd)', background: 'var(--bg1)' }}>

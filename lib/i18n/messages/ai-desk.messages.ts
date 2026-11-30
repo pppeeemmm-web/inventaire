@@ -4,7 +4,6 @@ import { defineMessages } from '../message-core'
 export const aiDeskMessages = defineMessages({
 
 
-  ai_plain_tasks: { fr: 'Ce qu’il fait pour vous', en: 'What it does for you' },
   ai_plain_voice: { fr: 'Transcrire vos notes vocales', en: 'Transcribe your voice notes' },
   ai_plain_voice_what: { fr: 'Chaque note vocale devient un texte dans le Journal.', en: 'Each voice note becomes a text in the Journal.' },
   ai_plain_index: { fr: 'Mettre la recherche à jour', en: 'Update the search' },
@@ -123,7 +122,6 @@ export const aiDeskMessages = defineMessages({
   ai_card_gone: { fr: 'Cette suggestion a déjà été traitée.', en: 'This suggestion was already handled.' },
   ai_pass_running: { fr: 'L’IA du PC travaille…', en: 'The PC’s AI is working…' },
   ai_pass_running_short: { fr: 'En cours…', en: 'Working…' },
-  ai_pass_last: { fr: 'Dernier passage de l’IA du PC : {d}', en: 'The PC’s AI last ran: {d}' },
   ai_pass_never: { fr: 'L’IA du PC n’a pas encore tourné.', en: 'The PC’s AI has not run yet.' },
   ai_pass_sub_pc: {
     fr: 'Elle tourne quand vous la lancez (ou à l’ouverture de votre session Windows), fait tout ce qui attend, puis s’arrête. Rien ne part vers un service d’IA extérieur.',
@@ -136,6 +134,16 @@ export const aiDeskMessages = defineMessages({
   ai_launch: { fr: 'Lancer sur ce PC', en: 'Start on this PC' },
   // One button for everything (Pem 2026-11-30: « if I push launch, it launches everything that needs to be done »).
   ai_run_all: { fr: 'Tout lancer', en: 'Run everything' },
+  // The pinned bar (Kaizen #52): short names per task, the last run, the folded explanations.
+  ai_chip_voice: { fr: 'Voix', en: 'Voice' },
+  ai_chip_index: { fr: 'Recherche', en: 'Search' },
+  ai_chip_describe: { fr: 'Images', en: 'Images' },
+  ai_chip_cards: { fr: 'Cartes', en: 'Cards' },
+  ai_chip_scans: { fr: 'Scans', en: 'Scans' },
+  ai_chip_web: { fr: 'Noms', en: 'Names' },
+  ai_pass_short_fmt: { fr: 'Dernier passage : {d}', en: 'Last run: {d}' },
+  ai_nothing_to_check: { fr: 'Rien à vérifier.', en: 'Nothing to check.' },
+  ai_tasks_more: { fr: 'Ce que fait chaque tâche · relire le site d’un contact', en: 'What each task does · re-read a contact’s site' },
   ai_run_all_done_fmt: { fr: 'Lancé : {list}.', en: 'Started: {list}.' },
   ai_run_all_nothing: { fr: 'Rien n’attend : le PC fait son passage (cartes, scans, noms, sites).', en: 'Nothing waiting: the PC does its pass (cards, scans, names, sites).' },
   // On a phone nothing starts: the work waits for the next pass on the PC.
@@ -212,6 +220,8 @@ export const aiDeskMessages = defineMessages({
   ai_web_ignore: { fr: 'Ignorer', en: 'Ignore' },
   ai_web_close: { fr: 'Classer', en: 'Dismiss' },
   ai_web_from_site: { fr: 'Site relu par le PC', en: 'Site re-read by the PC' },
+  // Accounts the pages cite that are not the contact's own (Kaizen #50): never added to the card.
+  ai_web_cited_fmt: { fr: 'Comptes cités sur ces pages, pas à cette fiche ({n})', en: 'Accounts these pages cite, not this card’s ({n})' },
   ai_web_site_title: { fr: 'Relire le site d’un contact', en: 'Re-read a contact’s website' },
   ai_web_site_what: {
     fr: 'Pour un contact qui a une adresse web : le PC relit son site et propose ce qui a changé, dans la liste des cartes.',

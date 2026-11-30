@@ -64,6 +64,8 @@ export type CardReview = {
   sources?: WebSource[]
   /** A site re-read: the social accounts and people in charge its pages show (not in `changes`). */
   socials?: WebSocial[]
+  /** A site re-read: accounts its pages only cite, never proposed (Kaizen #50). */
+  cited?: WebSocial[]
   people?: WebPerson[]
   /**
    * A site re-read: why the PC read it (Kaizen #46, Pem 2026-11-30 « what triggered this? »). `first` = never read
@@ -349,7 +351,7 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
           return []
         }
         if (!r.web.contact) return []
-        return [{ jobId: r.id, contactId: r.contactId, name: b.name, text: r.web.summary, changes: cardChanges(b, r.web.contact), doneAt: r.doneAt, from: 'web' as const, sources: r.web.sources, socials: r.web.contact.socials, people: r.web.contact.people, why: r.why }]
+        return [{ jobId: r.id, contactId: r.contactId, name: b.name, text: r.web.summary, changes: cardChanges(b, r.web.contact), doneAt: r.doneAt, from: 'web' as const, sources: r.web.sources, socials: r.web.contact.socials, cited: r.web.contact.cited, people: r.web.contact.people, why: r.why }]
       })
     // eslint-disable-next-line pem-i18n/no-silent-catch -- logged; the desk still shows the names and the cards
     } catch (e) {

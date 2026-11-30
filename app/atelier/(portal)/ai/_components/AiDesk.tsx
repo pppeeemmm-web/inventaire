@@ -22,6 +22,7 @@ import {
   type NameReview,
 } from '../actions'
 import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-suggestion'
+import StickyBar from '@/components/shared/StickyBar'
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
 const CMD_VOICE_INDEX = 'pwsh scripts/embed-run.ps1'
@@ -205,7 +206,7 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
               <pre style={{ fontSize: 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: '4px 0 0', color: 'var(--tx2)' }}>{c.text}</pre>
             </details>
           ) : null}
-          {c.socials?.length || c.people?.length ? <WebFields socials={c.socials} people={c.people} /> : null}
+          {c.socials?.length || c.people?.length || c.cited?.length ? <WebFields socials={c.socials} people={c.people} cited={c.cited} /> : null}
           {c.sources?.length ? <Sources items={c.sources} /> : null}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
             {c.changes.length > 0 ? (
@@ -257,12 +258,15 @@ function Found({ label, value, source }: { label: string; value: string; source:
 }
 
 /** Every value of a web card, each with its source; then social accounts and the people in charge. */
-function WebFields({ c, people, socials }: { c?: WebContact | null; people?: WebPerson[]; socials?: WebSocial[] }) {
+function WebFields({ c, people, socials, cited }: { c?: WebContact | null; people?: WebPerson[]; socials?: WebSocial[]; cited?: WebSocial[] }) {
   const { t } = useI18n()
   const name = c ? c.institution || [c.prenom, c.nom].filter(Boolean).join(' ') : ''
   const ppl = people ?? c?.people ?? []
   const soc = socials ?? c?.socials ?? []
+  // Accounts the pages only cite (Kaizen #50): shown apart, folded, never proposed for the card.
+  const cit = cited ?? c?.cited ?? []
   return (
+    <>
     <ul data-testid="ai-desk-web-fields" style={{ listStyle: 'none', padding: 0, margin: '6px 0 0', fontSize: 13 }}>
       {name ? <Found label={t('ai_card_f_institution')} value={name} source={null} /> : null}
       {c?.websites.map((w) => <Found key={w.url} label={t('ai_card_f_website')} value={w.url} source={w.source} />)}
@@ -274,6 +278,15 @@ function WebFields({ c, people, socials }: { c?: WebContact | null; people?: Web
       {soc.map((s) => <Found key={`${s.platform}-${s.handle}`} label={s.platform} value={s.handle} source={s.source} />)}
       {ppl.map((p) => <Found key={p.name} label={t('ai_web_person')} value={p.role ? `${p.name} — ${p.role}` : p.name} source={p.source} />)}
     </ul>
+    {cit.length ? (
+      <details data-testid="ai-desk-web-cited" style={{ marginTop: 4, fontSize: 13 }}>
+        <summary style={{ cursor: 'pointer', color: 'var(--tx3)', minHeight: 32 }}>{t('ai_web_cited_fmt').replace('{n}', String(cit.length))}</summary>
+        <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0', color: 'var(--tx3)' }}>
+          {cit.map((s) => <li key={`${s.platform}-${s.handle}`}>{s.platform} · {s.handle}</li>)}
+        </ul>
+      </details>
+    ) : null}
+    </>
   )
 }
 
@@ -582,6 +595,25 @@ function SiteReread({ jobs, onDone, onPc }: { jobs: AiDeskData['jobs']; onDone: 
   )
 }
 
+/** One task in the pinned bar: a short name and what waits (or « en cours » / « en file » while its job runs). */
+function Chip({ label, count, kind, jobs }: { label: string; count: number | null | undefined; kind: string; jobs: AiDeskData['jobs'] }) {
+  const { t } = useI18n()
+  const active = jobs.find((j) => j.kind === kind && (j.status === 'waiting' || j.status === 'running'))
+  const waiting = (count ?? 0) > 0
+  return (
+    <span
+      data-testid={`ai-chip-${kind}`}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 28, padding: '2px 8px', fontSize: 12, borderRadius: 999,
+        border: `1px solid ${active ? 'var(--sage)' : waiting ? 'var(--ac)' : 'var(--bd)'}`,
+        color: active ? 'var(--sage)' : waiting ? 'var(--tx)' : 'var(--tx3)',
+      }}
+    >
+      {label} {active ? t(active.status === 'running' ? 'ai_task_running' : 'ai_task_queued') : count == null ? '—' : count}
+    </span>
+  )
+}
+
 /** One job the PC's assistant does, in plain words: title, what it is for, how many wait, its button. */
 function Task({ title, what, count, zero, children }: { title: string; what: string; count: string; zero: boolean; children?: ReactNode }) {
   const { t } = useI18n()
@@ -653,43 +685,45 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const toCheck = (q?.web?.names.length ?? 0) + (q?.cards?.review.length ?? 0)
 
   return (
-    <div data-testid="ai-desk" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 'clamp(16px, 3vw, 32px)' }}>
-      <div style={{ maxWidth: 760 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <h1 className="serif" style={{ fontSize: 32, fontWeight: 400, margin: 0, flex: 1, color: 'var(--tx)' }}>{t('ai_tab')}</h1>
-          <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} disabled={busy} onClick={() => void refresh()}>
-            {t('ai_refresh')}
-          </button>
-        </div>
+    <div data-testid="ai-desk" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+      {/* 1. At a glance, always on hand (Kaizen #52, Pem 2026-11-30): when the PC last ran, what waits per task, what
+          waits for Pem, and « Tout lancer » — one pinned bar, the shared one. */}
+      <StickyBar testId="ai-desk-status" style={{ padding: '10px clamp(16px, 3vw, 32px)', borderLeft: `3px solid ${running ? 'var(--sage)' : 'transparent'}` }}>
+        <h1 className="serif" style={{ fontSize: 22, fontWeight: 400, margin: 0, color: 'var(--tx)' }}>{t('ai_tab')}</h1>
+        <span style={{ fontSize: 13, color: running ? 'var(--sage)' : 'var(--tx2)', flex: '1 1 160px', minWidth: 0 }}>
+          {data === null ? '…' : running ? t('ai_pass_running') : agent ? t('ai_pass_short_fmt').replace('{d}', when(agent.seenAt)) : t('ai_pass_never')}
+        </span>
+        <span data-testid="ai-desk-queues" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <Chip label={t('ai_chip_voice')} count={q?.voice} kind="voice" jobs={jobs} />
+          <Chip label={t('ai_chip_index')} count={q?.index} kind="embed" jobs={jobs} />
+          <Chip label={t('ai_chip_describe')} count={q?.describe} kind="describe" jobs={jobs} />
+          <Chip label={t('ai_chip_cards')} count={q?.cards?.waiting} kind="card" jobs={jobs} />
+          <Chip label={t('ai_chip_scans')} count={q?.scans} kind="scan" jobs={jobs} />
+          <Chip label={t('ai_chip_web')} count={q?.web?.waiting} kind="web" jobs={jobs} />
+        </span>
+        <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} disabled={busy} onClick={() => void refresh()}>
+          {t('ai_refresh')}
+        </button>
+        {data !== null ? <RunAllButton running={running} onDone={() => void refresh()} onPc={onPc} /> : null}
+      </StickyBar>
+      <div style={{ maxWidth: 760, padding: '16px clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px)' }}>
         {failed ? <p style={{ color: 'var(--rust)' }}>{t('ai_load_error')}</p> : null}
 
-        {/* 1. The PC's assistant runs on demand (Pem 2026-11-19 « switch it on if I need to, it shuts down when done »):
-            running now, or when it last ran — and the switch. */}
-        <div
-          data-testid="ai-desk-status"
-          style={{ margin: '14px 0 24px', padding: '16px 18px', border: '1px solid var(--bd)', borderLeft: `3px solid ${running ? 'var(--sage)' : 'var(--tx3)'}`, background: 'var(--bg1)', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}
-        >
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <div style={{ fontSize: 18, color: 'var(--tx)' }}>
-              {data === null ? '…' : running ? t('ai_pass_running') : agent ? t('ai_pass_last').replace('{d}', when(agent.seenAt)) : t('ai_pass_never')}
-            </div>
-            <div style={{ fontSize: 14, color: 'var(--tx2)', marginTop: 6 }}>{data === null ? null : onPc ? t('ai_pass_sub_pc') : t('ai_pass_sub_phone')}</div>
-          </div>
-          {data !== null ? <RunAllButton running={running} onDone={() => void refresh()} onPc={onPc} /> : null}
-        </div>
-
-        {/* 2. What waits for Pem (Pem 2026-11-30: « tidy up the AI desk »): every PC result to check, first. */}
+        {/* 2. What waits for Pem: every PC result to check, right under the bar. */}
         {toCheck > 0 ? (
           <section data-testid="ai-desk-to-check" style={{ marginBottom: 28 }}>
             <div className="t-eyebrow" style={{ color: 'var(--ac)' }}>{t('ai_review_group_fmt').replace('{n}', String(toCheck))}</div>
             {q?.web && q.web.names.length > 0 ? <NameReviews items={q.web.names} onDone={() => void refresh()} /> : null}
             {q?.cards && q.cards.review.length > 0 ? <CardReviews items={q.cards.review} onDone={() => void refresh()} /> : null}
           </section>
+        ) : data !== null ? (
+          <p data-testid="ai-desk-nothing-to-check" style={{ fontSize: 14, color: 'var(--tx3)', margin: '0 0 24px' }}>{t('ai_nothing_to_check')}</p>
         ) : null}
 
-        {/* 3. What it does for you: one line per task, what waits and its state — « Tout lancer » runs them all. */}
-        <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_plain_tasks')}</div>
-        <div data-testid="ai-desk-queues">
+        {/* 3. What each task does, and re-reading one contact's site by hand: folded, for when it is needed. */}
+        <details data-testid="ai-desk-tasks" style={{ marginBottom: 8 }}>
+          <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center', fontSize: 13, color: 'var(--tx3)' }}>{t('ai_tasks_more')}</summary>
+          <p style={{ fontSize: 13, color: 'var(--tx2)', margin: '4px 0 8px' }}>{data === null ? null : onPc ? t('ai_pass_sub_pc') : t('ai_pass_sub_phone')}</p>
           <Task title={t('ai_plain_voice')} what={t('ai_plain_voice_what')} count={n(q?.voice)} zero={(q?.voice ?? 0) === 0}>
             <JobState kind="voice" jobs={jobs} />
           </Task>
@@ -709,7 +743,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
             <JobState kind="web" jobs={jobs} />
           </Task>
           {data ? <SiteReread jobs={jobs} onDone={() => void refresh()} onPc={onPc} /> : null}
-        </div>
+        </details>
 
         <div className="t-eyebrow" style={{ color: 'var(--tx3)', marginTop: 28 }}>{t('ai_jobs')}</div>
         {data && jobs.length === 0 ? <p style={{ color: 'var(--tx3)', fontSize: 13 }}>{t('ai_jobs_none')}</p> : null}

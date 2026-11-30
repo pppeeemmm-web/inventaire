@@ -9,6 +9,22 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
+  wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
+  wn_kaizen_sticky_d: {
+    fr: 'Dans Kaizen, « + Nouvelle entrée », la recherche et le choix « En cours » / « Faites » restent en haut quand la liste défile.',
+    en: 'In Kaizen, « + New entry », search and the « Live » / « Done » choice stay at the top while the list scrolls.',
+  },
+  wn_ai_desk_glance_t: { fr: 'Bureau IA : tout d’un coup d’œil', en: 'AI desk: everything at a glance' },
+  wn_ai_desk_glance_d: {
+    fr: 'En haut : ce qui attend, par file, et « Tout lancer ». Puis ce qui est à vérifier. Le détail des tâches est replié. Les comptes qu’un site cite seulement (des artistes d’une résidence, par exemple) sont rangés à part et ne vont jamais sur la fiche.',
+    en: 'At the top: what is waiting, per queue, and « Run everything ». Then what is to check. The task details are folded. Accounts a site only cites (a residency’s artists, for example) are kept apart and never go on the card.',
+  },
+  wn_contact_access_folded_t: { fr: 'Fiche contact : « Accès atelier » en bas, replié', en: 'Contact card: « Studio access » at the bottom, folded' },
+  wn_contact_access_folded_d: {
+    fr: 'L’accès à l’atelier est en bas de l’onglet identité, replié. Il s’ouvre tout seul pour les membres de l’équipe.',
+    en: 'Studio access is at the bottom of the identity tab, folded. It opens by itself for team members.',
+  },
   // 3.12 (2026-11-30) — Kaizen #47.
   wn_idea_stage_icons_t: { fr: 'Idées : graine, pousse, arbre dessinés', en: 'Ideas: seed, sprout, tree drawn' },
   wn_idea_stage_icons_d: {

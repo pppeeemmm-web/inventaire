@@ -827,31 +827,31 @@ export async function scheduleSiteRereads(sb, log, { daily = false } = {}) {
   return queued
 }
 
-/** How many values of a site reading the contact does not have yet (same tests as lib/ai-card-suggestion.ts). */
+/**
+ * How many values of a site reading the contact does not have yet (same tests as lib/ai-card-suggestion.ts, which
+ * leaves socials out: the pages cite other people's accounts too, Kaizen #50, and a count of those kept cards open for
+ * « Rien de nouveau »).
+ */
 async function newForContact(sb, id, c) {
-  const [{ data: k }, e, p, w, so, a] = await Promise.all([
+  const [{ data: k }, e, p, w, a] = await Promise.all([
     sb.from('Contact').select('Email, "Téléphone1", "Téléphone2", Adresse').eq('ContactID', id).maybeSingle(),
     sb.from('contact_emails').select('email').eq('contact_id', id),
     sb.from('contact_phones').select('phone').eq('contact_id', id),
     sb.from('contact_websites').select('url').eq('contact_id', id),
-    sb.from('contact_socials').select('platform, handle').eq('contact_id', id),
     sb.from('contact_place_lines').select('adresse').eq('contact_id', id),
   ])
   const low = (x) => String(x ?? '').trim().toLowerCase()
   const d9 = (x) => String(x ?? '').replace(/\D/g, '').slice(-9)
   const site = (x) => low(x).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
-  const soc = (x) => low(x).replace(/^https?:\/\/(www\.)?[^/]+\//, '').replace(/^@/, '').replace(/\/+$/, '')
   const street = (x) => low(x).normalize('NFD').replace(/[^a-z0-9]/g, '')
   const emails = new Set([k?.Email, ...(e.data ?? []).map((r) => r.email)].filter(Boolean).map(low))
   const phones = new Set([k?.Téléphone1, k?.Téléphone2, ...(p.data ?? []).map((r) => r.phone)].filter(Boolean).map(d9))
   const sites = new Set((w.data ?? []).map((r) => site(r.url)))
-  const socials = new Set((so.data ?? []).map((r) => `${r.platform}|${soc(r.handle)}`))
   const streets = new Set([k?.Adresse, ...(a.data ?? []).map((r) => r.adresse)].filter(Boolean).map(street))
   return (
     c.emails.filter((x) => !emails.has(low(x.email))).length +
     c.phones.filter((x) => !phones.has(d9(x.phone))).length +
     c.websites.filter((x) => !sites.has(site(x.url))).length +
-    c.socials.filter((x) => !socials.has(`${x.platform}|${soc(x.handle)}`)).length +
     c.addresses.filter((x) => x.adresse && !streets.has(street(x.adresse))).length
   )
 }
