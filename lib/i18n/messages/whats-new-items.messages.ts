@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.16 (2026-11-30) — Kaizen numbers.
+  wn_kaizen_numbers_t: { fr: 'Kaizen : chaque entrée a son numéro', en: 'Kaizen: every entry has its number' },
+  wn_kaizen_numbers_d: {
+    fr: 'Chaque entrée de Kaizen montre son numéro (#62) avant son titre, et la recherche trouve une entrée par son numéro.',
+    en: 'Every Kaizen entry shows its number (#62) before its title, and search finds an entry by its number.',
+  },
   // 3.15 (2026-11-30) — the ideas list wraps its titles.
   wn_sale_takeaway_warning_t: { fr: 'Vente : « Emportée aujourd’hui » dit ce qu’il engage', en: 'Sale: « Taken away today » says what it binds' },
   wn_sale_takeaway_warning_d: {
