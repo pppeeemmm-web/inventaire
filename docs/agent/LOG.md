@@ -20,6 +20,11 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   Sebastian Gladstone under the existing notes, 940 Ruth Borchard Collection into empty notes. Pem had accepted those
   readings for their other changes. 963 is the gallery: line wording waits.
 - #43 answers: private hidden from Pem too; locked (not gone) elsewhere; ideas may be private; filter on the phone too.
+- Bibliothèque: Pem « You build it now » (freeze exception); mockup shown (« roughly okay »); « complete system » → three
+  pieces added (lines naming a person on their card, line ↔ papers incl. the receipt, « Achat » moment). Build in its own
+  worktree, landed by the Kaizen lead (lead's rule 30/11). Card 963's line → « Galerie fondée et dirigée par Sebastian
+  Gladstone » (Pem « That is correct »); 940 description in. Eric Petr's show: Galerie Patrick Reygade, March / April 2026
+  (Pem certain; the web listing says Aug.); receipt in Pem's bag.
 - Book bought from Eric Petr: no `#` (works / ideas only); a Journal line with `@Éric Petr` on the day, the book itself
   in the Bibliothèque once built; date asked.
 

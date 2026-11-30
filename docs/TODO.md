@@ -10,6 +10,7 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
 - Private items on the stream + « Moi / by person » filter (Kaizen #43, freeze exception on Pem's word): designed, Pem's answers in; private = author only, locked (not gone) elsewhere, ideas too; three slices; scope sheet next → [StreamPrivate](./design/2026-11-30/StreamPrivate.md).
+- Bibliothèque (books, read / to read / to find) — build GO'd by Pem (freeze exception), with the three pieces that make it complete: lines naming a person on their card, a line linking to papers (book, receipt), « Achat » as a moment → [ReadingList](./design/2026-11-30/ReadingList.md) §6; scope sheet next, in its own worktree.
 - Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card. Card 963 Sebastian Gladstone is the gallery: its added line « Directeur de la galerie… » waits for Pem's wording.
 - Sale: the address stays optional; a non-binding « no address » warning (queued to the Kaizen session).
 - Team inputs: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — a remark adds to a work, a colour re-files it (Pem 30/11 leans « different »; reopen on his word) → [TeamInputs](./design/2026-11-29/TeamInputs.md).

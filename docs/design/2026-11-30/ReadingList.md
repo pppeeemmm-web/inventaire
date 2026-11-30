@@ -1,6 +1,6 @@
 # Reading list — other people's books, read / to read / to find
 
-Status: **design, not built.** Freeze until the 10 → 17 Dec test week (build after, or on Pem's word). SQL has its own OK. Before any code: a scope sheet (`npm run scope -- document journal_entry_link …`), reviewed first.
+Status: **design agreed, build GO'd by Pem 30/11 (freeze exception: « You build it now »), in its own worktree.** Mockup: [`ReadingList.mockup.html`](./ReadingList.mockup.html) (Pem: « roughly okay »). SQL has its own OK. Before any code: a scope sheet (`npm run scope -- document journal_entry_link …`), reviewed first.
 
 Pem, 2026-11-30: « a reading list with books, of course, or whatever support reading may take … read, to read, to find ». « All books go into the same record. » « We find books in our heads by author and title. » « The Laboratoire's book is a different story. If we are dealing with other people's books, I probably need some home to display it. The same with bookmarks. »
 
@@ -48,3 +48,19 @@ Pem keeps a **wishlist on his library account** (« ma liste de souhaits dans la
    Decided (Pem 30/11, « overall, yes »): no table for authors and no new sign — an author is a person card with a sphere « Auteur » (one SQL row, its own OK), `@` names the person, `#` finds the book by author or title; business lists and pickers leave « Auteur » cards out where only business people matter. The book form makes the author's card in the same step.
 4. Phone place of « Bibliothèque » (menu tile, or inside Idées).
 5. Not in this build: looking up a book's details by machine (ISBN, publisher) — the `@name` PC lookup could do it later, its own GO.
+
+## 6. Complete system (Pem 30/11: « I want the thing to be complete … it will eventually include the receipt as well » → « Yes, add all three »)
+
+First case: *Spirituelles Odyssées*, bought from Éric Petr (card 965) at his show, Galerie Patrick Reygade (card 35),
+March / April 2026, 38 €; the receipt is in Pem's bag, to be scanned (it gives the day).
+
+1. **A Journal line that names a person shows on that person's card** (their history), on the book and on the day: one
+   record, three places. This is the People item « journal entries that name the person in the timeline » (TODO Now),
+   built here.
+2. **A line links to papers** (`journal_entry_link.document_id`, §2.2): the book and the receipt scan alike. From the book,
+   the card or the day, the receipt is one tap away.
+3. **« Achat » as a kind of moment**, beside call / visit / meeting (`moment.kind` check gets `purchase` — SQL, its own OK),
+   so a person's history says plainly what happened. Whether the purchase line is a `moment` or a Journal line shown as
+   one is settled in the scope sheet (principle 9: one stream; no second record of the same event).
+
+Open: is such a purchase a studio expense for the accounts or a personal one (asked 30/11, no answer yet).

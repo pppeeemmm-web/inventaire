@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibliothèque (maquette)</title>
+<style>
+  :root{--ink:#222;--mute:#777;--line:#e6e6e6;--acc:#7a4b1e}
+  body{margin:0;background:#ececec;font:14px/1.4 system-ui,sans-serif;color:var(--ink);padding:16px}
+  h2{font-size:13px;color:var(--mute);font-weight:600;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+  .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .desk{background:#fff;border:1px solid #ccc;border-radius:10px;width:960px;max-width:100%;overflow:hidden}
+  .tabs{display:flex;gap:2px;background:#f4f4f4;border-bottom:1px solid #ddd;padding:6px 8px 0;font-size:13px;overflow-x:auto}
+  .tabs span{padding:7px 10px;border-radius:6px 6px 0 0;color:#666;flex:none}
+  .tabs .on{background:#fff;color:var(--ink);font-weight:600;border:1px solid #ddd;border-bottom-color:#fff}
+  .tool{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+  .search{flex:1;min-width:180px;border:1px solid #ccc;border-radius:8px;padding:7px 10px;color:#999}
+  .seg{display:flex;border:1px solid #ccc;border-radius:8px;overflow:hidden}
+  .seg span{padding:6px 10px;border-right:1px solid #ddd}.seg span:last-child{border:0}
+  .seg .on{background:var(--ink);color:#fff}
+  .btn{border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:6px 10px;font-weight:600}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr)}
+  .col{border-right:1px solid var(--line);min-height:300px}.col:last-child{border:0}
+  .col h3{margin:0;font-size:12px;padding:8px 10px;background:#fafafa;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  .book{padding:9px 10px;border-bottom:1px solid #f1f1f1}
+  .t{font-weight:600}.a{color:var(--acc)}.m{font-size:12px;color:var(--mute)}
+  .tag{display:inline-block;font-size:11px;border:1px solid #ccc;border-radius:10px;padding:0 6px;margin-right:4px;color:#555}
+  .sel{background:#fbf6ef}
+  .side{border-top:1px solid var(--line);padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .side h4{margin:0 0 6px;font-size:15px}
+  .tl div{padding:4px 0;border-bottom:1px dashed #eee;font-size:13px}
+  .phone{width:375px;background:#fff;border:1px solid #ccc;border-radius:18px;overflow:hidden;position:relative}
+  .ph{padding:10px 12px;border-bottom:1px solid #ddd}.ph h1{font-size:17px;margin:0 0 8px}
+  .chips{display:flex;gap:6px;overflow-x:auto}
+  .chip{flex:none;min-height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid #bbb;border-radius:18px}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .prow{padding:12px;border-bottom:1px solid #f0f0f0;min-height:44px}
+  .sheet{border-top:1px solid #ccc;padding:12px;background:#fff}
+  .field{border:1px solid #ccc;border-radius:8px;padding:10px;margin:6px 0;min-height:22px}
+  .lbl{font-size:12px;color:var(--mute)}
+  .bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #ddd}
+  .bar div{flex:1;text-align:center;padding:12px;border-radius:10px;border:1px solid #ccc}
+  .bar .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pick{margin:0 12px 12px;border:1px solid #ccc;border-radius:12px;box-shadow:0 4px 14px #0002}
+  .pick .g{font-size:11px;color:var(--mute);padding:6px 12px 2px;text-transform:uppercase}
+  .pick .r{padding:10px 12px;border-top:1px solid #f2f2f2}
+  .cap{font-size:12px;color:#666;padding:8px 12px;background:#fafafa;border-bottom:1px solid #eee}
+  .nav{display:flex;justify-content:space-around;border-top:1px solid #ddd;padding:6px 0;font-size:11px;color:#777}
+  .nav .on{color:var(--ink);font-weight:700}
+</style></head><body>
+
+<h2>1 · Bureau — un onglet « Bibliothèque » à côté de Coffre et Idées</h2>
+<div class="desk">
+  <div class="tabs"><span>Aperçu</span><span>Journal</span><span>Inventaire</span><span>Contacts</span><span>Idées</span><span>Coffre</span><span class="on">Bibliothèque</span><span>Ventes</span><span>…</span></div>
+  <div class="tool">
+    <div class="search">Chercher un auteur ou un titre…</div>
+    <div class="seg"><span class="on">Tous</span><span>Livre</span><span>Revue</span><span>Article</span><span>Site</span><span>Audio</span></div>
+    <span class="btn">+ Livre</span>
+  </div>
+  <div class="cols">
+    <div class="col"><h3>À trouver <span>3</span></h3>
+      <div class="book"><div class="t">Infinity: A Very Short Introduction</div><div class="a">Ian Stewart</div><div class="m"><span class="tag">livre</span><span class="tag">neuf</span>Oxford UP, 2017</div></div>
+      <div class="book"><div class="t">Philosophie Magazine — Les idées de demain</div><div class="m"><span class="tag">revue</span><span class="tag">emprunt</span>Alcazar, dans ~2 mois</div></div>
+    </div>
+    <div class="col"><h3>À lire <span>51</span></h3>
+      <div class="book sel"><div class="t">Spirituelles Odyssées</div><div class="a">Éric Petr</div><div class="m"><span class="tag">livre</span>je l'ai · acheté 38 €</div></div>
+      <div class="book"><div class="t">Mishima ou la vision du vide</div><div class="a">Marguerite Yourcenar</div><div class="m"><span class="tag">livre</span>je l'ai</div></div>
+      <div class="book"><div class="t">Le Grand Livre des Pierres</div><div class="a">Josy Marty-Dufaut</div><div class="m"><span class="tag">livre</span>liste de souhaits, Alcazar</div></div>
+    </div>
+    <div class="col"><h3>En cours <span>1</span></h3>
+      <div class="book"><div class="t">…</div><div class="m">depuis le 12/11</div></div>
+    </div>
+    <div class="col"><h3>Lu <span>14</span></h3>
+      <div class="book"><div class="t">…</div><div class="m">lu c. 2025 · 2 idées</div></div>
+    </div>
+  </div>
+  <div class="side">
+    <div>
+      <h4>Spirituelles Odyssées</h4>
+      <div><span class="a">@Éric Petr</span> · livre · <b>À lire</b> ▾</div>
+      <div class="m" style="margin-top:6px">Où est l'exemplaire : atelier, étagère · Acheté : galerie Patrick Reygade, 38 €</div>
+      <div class="m" style="margin-top:6px">Idées liées : — · Œuvres nourries : —</div>
+    </div>
+    <div class="tl"><div class="lbl">Ses moments (lignes du Journal qui le citent)</div>
+      <div>avr. 2026 · Acheté <b>#Spirituelles Odyssées</b> d'<span class="a">@Éric Petr</span>, 38 € (galerie Patrick Reygade)</div>
+      <div>… · Lu · Spirituelles Odyssées <span class="m">(quand vous le marquez « Lu »)</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>2 · Téléphone — liste, ligne du Journal → « 📖 Livre », et « # »</h2>
+<div class="wrap">
+  <div class="phone">
+    <div class="cap">a · Bibliothèque sur le téléphone</div>
+    <div class="ph"><h1>Bibliothèque</h1>
+      <div class="chips"><span class="chip">À trouver 3</span><span class="chip on">À lire 51</span><span class="chip">En cours 1</span><span class="chip">Lu 14</span></div></div>
+    <div class="prow"><b>Spirituelles Odyssées</b><div class="a">Éric Petr</div><div class="m">livre · je l'ai</div></div>
+    <div class="prow"><b>Mishima ou la vision du vide</b><div class="a">Marguerite Yourcenar</div><div class="m">livre · je l'ai</div></div>
+    <div class="prow"><b>Le Grand Livre des Pierres</b><div class="a">Josy Marty-Dufaut</div><div class="m">livre · liste de souhaits</div></div>
+    <div class="nav"><span>Aujourd'hui</span><span>Journal</span><span>Idées</span><span class="on">Bibliothèque</span><span>Menu</span></div>
+  </div>
+
+  <div class="phone">
+    <div class="cap">b · Sur une ligne du Journal : « 📖 Livre »</div>
+    <div class="prow">Acheté le livre d'Éric Petr à sa expo, 38 €<div class="m">Journal · avril 2026 — ⋯ → 📖 Livre</div></div>
+    <div class="sheet">
+      <div class="lbl">Titre</div><div class="field">Spirituelles Odyssées</div>
+      <div class="lbl">Auteur (@)</div><div class="field a">@Éric Petr</div>
+      <div class="lbl">Support</div><div class="field">Livre ▾</div>
+      <div class="lbl">Où en est-il</div>
+      <div class="chips"><span class="chip">À trouver</span><span class="chip on">À lire</span><span class="chip">En cours</span><span class="chip">Lu</span></div>
+      <div class="lbl" style="margin-top:8px">☑ Je l'ai — où : <u>atelier</u></div>
+    </div>
+    <div class="bar"><div>Annuler</div><div class="pri">Enregistrer</div></div>
+  </div>
+
+  <div class="phone">
+    <div class="cap">c · Plus tard, dans n'importe quelle ligne : « #petr »</div>
+    <div class="prow">Relire le passage sur la lumière dans #petr|</div>
+    <div class="pick">
+      <div class="g">Œuvres</div><div class="r m">— aucune</div>
+      <div class="g">Idées</div><div class="r m">— aucune</div>
+      <div class="g">Livres</div>
+      <div class="r"><b>Spirituelles Odyssées</b> · <span class="a">Éric Petr</span></div>
+    </div>
+    <div class="m" style="padding:0 12px 12px">« # » cherche un livre par auteur ou par titre. Le lien est réel : la ligne s'ajoute aux moments du livre et à la fiche d'Éric Petr.</div>
+  </div>
+</div>
+</body></html>
