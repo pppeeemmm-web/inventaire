@@ -96,6 +96,17 @@ Last updated: 2026-11-30 end of day (desk — « À faire », « c. » dates, pr
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
+- **30/11 evening (release 3.11, `a51081f`, deployed):** review text never cut (#45), dictation FR / EN, version button,
+  Bureau IA « Tout lancer » + « À vérifier » + why a site was read (#46). Kaizen open: #43 (TODO §5), #44 sticky bar
+  (in the stream build), #47 seed icon (Pem picks A / B / C in `design/2026-11-30/SeedIcon.mockup.html`), #48 answered
+  in `ReadingList.md` (close with Pem).
+- **Stream colours step 2 — side session `stream-colours`, worktree `app-worktrees/stream-colours-2-a0e022`
+  (uncommitted):** design, scope sheet (60 lines), mockup, `supabase/sql/stream_mark.sql` + test proved on the copy;
+  lead checked it against live 30/11 (purge md5 21b739…, policies match). **Waits for Pem's « yes, apply it »**, then
+  parts 2–4 (PC job, screens, Bureau IA « À vérifier »). The worktree is at `52d448a`: before building screens it must
+  take main's new `AiDesk.tsx` (« À vérifier » group, `eae2fa2`).
+- **Reading list / Bibliothèque:** designed (`ReadingList.md`), 4 first records on the Journal; build after the freeze or
+  on Pem's word; library wishlist import its own step (which library: ask).
 - **30/11, done and pushed (`4b19795`):** « À faire » (`32e9d7e`), « c. » dates (`0174122`), provenance box
   (`add44c7`), Kaizen #40–#42 (`4b19795`); SQL live on Pem's OKs: `reminders_todo_v3.sql`, `circa_dates.sql`,
   `provenance_step.sql`. Releases 3.8 → 3.10. No open read rule on live (`checks:access`: 0 open, 11 reasoned visitor rules).

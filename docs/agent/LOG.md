@@ -4,6 +4,12 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 evening — reading list, stream colours step 2, batch 3.11
+- Reading list (Pem « that's your job to propose »): other people's books + bookmarks = Vault papers with a reading status, shown on their own screen « Bibliothèque », started from a Journal line; `#` finds a book by author or title; authors = person cards « Auteur » with `@` (Pem « overall, yes »); Pem's own Laboratoire book stays apart → `design/2026-11-30/ReadingList.md`. First records on the Journal: Stewart, Mishima (Pem's lines), #102 Philosophie Magazine « Les idées de demain » 2026, #103 Le Grand Livre des Pierres (written for Pem at his request). Pem keeps a wishlist on his library account → import as its own step.
+- Stream colours step 2 (Pem « start in sub task »): side session `stream-colours`; Pem's answers: definitions right, the PC's guess IS the colour (« I'll trust your guesses, but I will be able to change them »), guesses shown in Bureau IA, team sees guesses, #44 sticky bar in this build → `StreamDecide.md`, scope sheet, mockup; `stream_mark.sql` proved on the copy, checked by the lead against live (md5 + policies match), **waits for Pem's OK**.
+- Kaizen #45 bug (a long first line cut at 300 chars, rest lost) fixed (`8534038`); #44 / #45 / #48 restored on live from Pem's words; dictation listened in the app's language (#44 came out French) → FR / EN per device (`21e0125`); version button → What's new, team items plain (`21e0125`); Bureau IA « Tout lancer » + « À vérifier » + why a site was read (#46, `eae2fa2`) — Pem « GO, 1 to 6 »; pushed on « push when ready » (`a51081f`, deployed, x-build-sha checked); #45, #46 marked fixed.
+- Seed icon (#47): three options in `SeedIcon.mockup.html`, Pem to pick. Masters list idea → TODO §5.
+
 ## 2026-11-30 later — three builds live, review process, Maroselli, Kaizen
 - Pem on endless review rounds: the cause named — no full list of places before code; rule: scope sheet first
   (`npm run scope`), reviewed before the build, final review ticks it, only blockers reopen (CLAUDE.md, flow-reviewer).
