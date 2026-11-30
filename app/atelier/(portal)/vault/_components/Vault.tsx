@@ -919,7 +919,7 @@ export function Vault({ oeuvres, tM }: Props) {
                 </span>
               } />
             )}
-            {/* « → Candidature »: the paper joins its dossier; its folder and person come back in place (principle 6). */}
+            {/* « → Dossier »: the paper joins its dossier; its folder and person come back in place (principle 6). */}
             <AttachToProcess
               key={selected.id}
               docId={selected.id}

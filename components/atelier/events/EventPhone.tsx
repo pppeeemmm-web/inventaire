@@ -20,6 +20,7 @@ import { whereIs } from '@/lib/events/whereabouts'
 import { EVENT_CHIP_BG, chipStyle, contactName, countText, fmtDay, fmtMoney, todayIso, type EventContact } from './events-shared'
 import { whereLabel } from './EventWorksTable'
 import type { EventHandlers } from './EventsTab'
+import { ProcessPapers } from '@/components/atelier/pipeline/ProcessPapers'
 
 interface Props {
   event: EventDetail
@@ -162,6 +163,8 @@ export function EventPhone({ event, contactsById, tM, statusLabelMap, onBack, h 
             ))}
           </div>
         )}
+        {/* Its papers, as on the desk (EventView): closed at first, read when opened (principle 10, one door both faces). */}
+        <PhonePapers processId={event.id} statut={event.statut} />
         <div style={{ height: groupSteps.length ? 80 : 16 }} />
       </div>
 
@@ -175,6 +178,22 @@ export function EventPhone({ event, contactsById, tM, statusLabelMap, onBack, h 
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+/** « Papiers » on the phone event screen: a 44 px row that opens the dossier's papers (attached with « → Dossier »). */
+function PhonePapers({ processId, statut }: { processId: string; statut: string | null }) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  return (
+    <div style={{ padding: '4px 12px', borderTop: '1px solid var(--bd)' }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="event-phone-papers"
+        style={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'transparent', color: 'var(--tx)', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
+        <span aria-hidden style={{ color: 'var(--tx3)', width: 12 }}>{open ? '▾' : '▸'}</span>
+        <span style={{ fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' }}>{t('ppr_papers')}</span>
+      </button>
+      {open ? <ProcessPapers processId={processId} statut={statut} bare /> : null}
     </div>
   )
 }

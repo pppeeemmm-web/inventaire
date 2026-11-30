@@ -24,6 +24,7 @@ import { compareContactsByName, pickableContacts } from '@/lib/contacts/contact-
 import { EVENT_CHIP_BG, ORDER_CHIP_BG, chipStyle, contactName, countText, fmtDay, type EventContact } from './events-shared'
 import type { EventHandlers } from './EventsTab'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { ProcessPapers } from '@/components/atelier/pipeline/ProcessPapers'
 
 interface Props {
   event: EventDetail
@@ -178,6 +179,12 @@ export function EventView({ event, contacts, contactsById, inventorySelection, g
           </Link>
         ))}
         <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 6 }}>{t('ev_orders_hint')}</div>
+      </Section>
+
+      {/* Its papers (Pem 2026-11-30 GO: exhibitions, collaborations, editions take papers too): attached from a scan or the
+          Vault with « → Dossier », never moved (only applications file theirs). Read when the section opens. */}
+      <Section id="papers" title={t('ppr_papers')} open={!!open.papers} onToggle={() => toggle('papers')}>
+        <ProcessPapers processId={event.id} statut={event.statut} bare />
       </Section>
 
       {kind !== 'edition' && (

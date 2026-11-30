@@ -2,7 +2,8 @@
 
 // A dossier's papers (Kaizen, Pem 2026-11-30: the letter « needs to be filed as such », to review it for the next
 // application): the Vault documents attached to it, newest first — shared by the desk drawer (PipelineProcessDrawer)
-// and the phone sheet (PipelinePhone). A tap opens the file (or its web link). Read again when the status changes,
+// and the phone sheet (PipelinePhone), and an exhibition / edition / event's own screen (EventView, `bare`: its section
+// carries the title). A tap opens the file (or its web link). Read again when the status changes,
 // since the papers may have moved folder. Rules: docs/design/2026-11-30/ProcessPapers.scope.md.
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -11,7 +12,7 @@ import { surfaceError } from '@/lib/error-reporter/client'
 import { listProcessPapers, type ProcessPaper } from '@/app/atelier/(portal)/pipeline/actions'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
 
-export function ProcessPapers({ processId, statut }: { processId: string; statut?: string | null }) {
+export function ProcessPapers({ processId, statut, bare = false }: { processId: string; statut?: string | null; bare?: boolean }) {
   const { t, lang } = useI18n()
   const [papers, setPapers] = useState<ProcessPaper[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -52,8 +53,8 @@ export function ProcessPapers({ processId, statut }: { processId: string; statut
   const day = (iso: string) => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
   return (
-    <div data-testid="process-papers" style={{ marginTop: 16 }}>
-      <div className="t-label" style={{ marginBottom: 6 }}>{t('ppr_papers')}</div>
+    <div data-testid="process-papers" style={{ marginTop: bare ? 0 : 16 }}>
+      {bare ? null : <div className="t-label" style={{ marginBottom: 6 }}>{t('ppr_papers')}</div>}
       {err ? (
         <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--rust)' }}>{t('ppr_papers_error')} {err}</p>
       ) : papers === null ? null : papers.length === 0 ? (

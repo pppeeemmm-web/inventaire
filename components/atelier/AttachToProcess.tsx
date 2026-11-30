@@ -1,6 +1,6 @@
 'use client'
 
-// « → Candidature »: attach a Vault paper (a scan, a letter) to its dossier (Kaizen, Pem 2026-11-30: « this scan is
+// « → Dossier »: attach a Vault paper (a scan, a letter) to its dossier (Kaizen, Pem 2026-11-30: « this scan is
 // specifically a letter for a pipeline task I did … that needs to be filed as such »). One shared piece for the scan
 // card (JournalDayScans), the scan's Journal card (EntryFold ScanHead) and the Vault detail panel. It opens a list of
 // dossiers — open ones first, then by name, the current one marked — and calls the one attach door, which also puts
@@ -10,11 +10,12 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import { attachDocumentToProcess, processChoicesFor, type ProcessChoice } from '@/app/atelier/(portal)/vault/actions'
+import { pipelineTypeLabel, type ProcessType } from '@/components/atelier/pipeline/pipeline-shared'
 
 export type AttachResult = { processId: string | null; contactId: number | null; folder: string | null }
 
 export function AttachToProcess({ docId, testId, onDone }: { docId: string; testId: string; onDone?: (r: AttachResult) => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const [choices, setChoices] = useState<ProcessChoice[] | null>(null)
   const [current, setCurrent] = useState<string | null>(null)
@@ -22,7 +23,7 @@ export function AttachToProcess({ docId, testId, onDone }: { docId: string; test
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const errText = (code: string) => (code === 'gone' ? t('ppr_err_gone') : code === 'process' ? t('ppr_err_process') : `${t('error_prefix')} ${code}`)
+  const errText = (code: string) => (code === 'gone' ? t('ppr_err_gone') : `${t('error_prefix')} ${code}`)
 
   const toggle = async () => {
     if (open) {
@@ -60,6 +61,8 @@ export function AttachToProcess({ docId, testId, onDone }: { docId: string; test
       setOpen(false)
       if (!processId) toast.success(t('ppr_detached_toast'))
       else if (res.moved > 0 && res.folder) toast.success(t('ppr_attached_folder_toast').replace('{nom}', nom).replace('{folder}', res.folder))
+      // An exhibition's, an edition's, an event's papers are never filed: said, so nobody looks for it in Applications.
+      else if (!res.files) toast.success(t('ppr_attached_stays_toast').replace('{nom}', nom))
       else toast.success(t('ppr_attached_toast').replace('{nom}', nom))
       if (res.papersError) toast.error(`${t('ppr_papers_not_moved')} ${res.papersError}`)
       onDone?.({ processId: res.processId, contactId: res.contactId, folder: res.folder })
@@ -103,7 +106,10 @@ export function AttachToProcess({ docId, testId, onDone }: { docId: string; test
             ) : (
               shown.map((c) => (
                 <button key={c.id} type="button" disabled={busy || c.id === current} onClick={() => void pick(c.id)} data-testid={`${testId}-pick-${c.id}`} style={{ ...row, cursor: c.id === current ? 'default' : 'pointer' }}>
-                  <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontWeight: c.id === current ? 600 : 400 }}>{c.nom}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontWeight: c.id === current ? 600 : 400 }}>
+                    {c.nom}
+                    {c.type ? <span style={{ display: 'block', fontSize: 11, color: 'var(--tx3)', fontWeight: 400 }}>{pipelineTypeLabel(c.type as ProcessType, lang)}</span> : null}
+                  </span>
                   <span style={{ fontSize: 11, color: c.open ? 'var(--ac)' : 'var(--tx3)', flexShrink: 0 }}>
                     {c.id === current ? `✓ ${t('ppr_attach_current')}` : c.open ? t('ppr_attach_open') : t('ppr_attach_closed')}
                   </span>

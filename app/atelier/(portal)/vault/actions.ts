@@ -15,8 +15,8 @@ import {
 import { getSignedUrl as awsGetSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { markStorageObject, recordStorageObject } from '@/lib/storage-object-ledger'
-import { fileProcessPapers } from '@/lib/pipeline/process-papers'
-import { EVENT_KINDS } from '@/lib/events/event-model'
+import { fileProcessPapers, filesPapers, processOpen } from '@/lib/pipeline/process-papers'
+import { STUDIO_CONTACT_ID } from '@/lib/events/event-model'
 import {
   fromDocument,
   fromOeuvres,
@@ -879,10 +879,9 @@ async function buildCoaPdf(data: CoaData): Promise<Buffer> {
 
 // ── A paper attached to its dossier (pipeline process) — Kaizen, Pem 2026-11-30 ─────────────────────────────────────
 
-/** Processes a paper can be attached to: every dossier but the events (exhibitions, collaborations, editions). */
-const NOT_A_DOSSIER = new Set<string>([...EVENT_KINDS, 'evenement'])
-
-export type ProcessChoice = { id: string; nom: string; type: string | null; statut: string | null; open: boolean }
+/** A dossier a paper can be attached to: every process — applications, exhibitions, collaborations, editions, events…
+ *  (Pem 2026-11-30 GO). `files`: whether attaching files the paper (applications only, lib/pipeline/process-papers.ts). */
+export type ProcessChoice = { id: string; nom: string; type: string | null; statut: string | null; open: boolean; files: boolean }
 
 /** The paper's current dossier and the dossiers to choose from: open ones first, then by name. */
 export async function processChoicesFor(docId: string): Promise<{ ok: true; current: string | null; choices: ProcessChoice[] } | { error: string }> {
@@ -896,22 +895,22 @@ export async function processChoicesFor(docId: string): Promise<{ ok: true; curr
   if (dErr || pErr) return { error: (dErr ?? pErr).message }
   if (!doc) return { error: 'gone' }
   const choices = ((procs ?? []) as Array<{ id: string; nom: string | null; type: string | null; statut: string | null }>)
-    .filter((p) => !NOT_A_DOSSIER.has(p.type ?? ''))
-    .map((p) => ({ id: String(p.id), nom: String(p.nom ?? ''), type: p.type, statut: p.statut, open: p.statut === 'en_cours' }))
+    .map((p) => ({ id: String(p.id), nom: String(p.nom ?? ''), type: p.type, statut: p.statut, open: processOpen(p.statut), files: filesPapers(p.type) }))
     .sort((a, b) => Number(b.open) - Number(a.open) || a.nom.localeCompare(b.nom))
   return { ok: true, current: (doc as { process_id: string | null }).process_id ?? null, choices }
 }
 
 /**
- * Attach a Vault paper to its dossier (null = detach). The person: the dossier's contact when the paper has none, so the
- * paper shows as a link on that person's page. The folder: an application's papers follow its status
- * (Applications/Pending or /Past), only from the Vault root or an Applications folder (lib/pipeline/process-papers.ts).
- * Detaching leaves the person and the folder as they are. Returns the paper as stored now.
+ * Attach a Vault paper to its dossier (null = detach) — any kind of dossier. The person: the dossier's contact when the
+ * paper has none, so the paper shows as a link on that person's page. The folder: only an application's papers follow its
+ * status (Applications/Pending or /Past), only from the Vault root or an Applications folder; an exhibition's, an
+ * edition's, an event's papers stay where they are (`files: false`; lib/pipeline/process-papers.ts). Detaching leaves
+ * the person and the folder as they are. Returns the paper as stored now.
  */
 export async function attachDocumentToProcess(
   docId: string,
   processId: string | null,
-): Promise<{ ok: true; processId: string | null; contactId: number | null; folder: string | null; moved: number; papersError?: string } | { error: string }> {
+): Promise<{ ok: true; processId: string | null; contactId: number | null; folder: string | null; moved: number; files: boolean; papersError?: string } | { error: string }> {
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
   const loose = supabase as unknown as { from: (t: string) => any }
@@ -920,12 +919,16 @@ export async function attachDocumentToProcess(
   if (dErr) return { error: dErr.message }
   if (!doc) return { error: 'gone' }
   const patch: Record<string, unknown> = { process_id: processId }
+  let files = false
   if (processId) {
     const { data: proc, error: pErr } = await loose.from('suivi_process').select('id, contact_id, type').eq('id', processId).maybeSingle()
     if (pErr) return { error: pErr.message }
-    if (!proc || NOT_A_DOSSIER.has(String((proc as { type: string | null }).type ?? ''))) return { error: 'process' }
+    if (!proc) return { error: 'gone' }
+    files = filesPapers((proc as { type: string | null }).type)
     const contactId = (proc as { contact_id: number | null }).contact_id
-    if ((doc as { contact_id: number | null }).contact_id == null && contactId != null) patch.contact_id = contactId
+    // An event's contact is its place; an open studio's place is Pem's own card, which would only put the paper on his
+    // own page: left out.
+    if ((doc as { contact_id: number | null }).contact_id == null && contactId != null && contactId !== STUDIO_CONTACT_ID) patch.contact_id = contactId
   }
   const { data: up, error: uErr } = await loose.from('document').update(patch).eq('id', id).select('id')
   if (uErr) return { error: uErr.message }
@@ -948,5 +951,5 @@ export async function attachDocumentToProcess(
     contact_id: number | null
     folder: string | null
   }
-  return { ok: true, processId: row.process_id ?? null, contactId: row.contact_id ?? null, folder: row.folder ?? null, moved, ...(papersError ? { papersError } : {}) }
+  return { ok: true, processId: row.process_id ?? null, contactId: row.contact_id ?? null, folder: row.folder ?? null, moved, files, ...(papersError ? { papersError } : {}) }
 }

@@ -26,7 +26,8 @@ Pem 2026-11-30:
 ## Decisions taken (after the before-build review, 2026-11-30)
 
 1. **Which documents move (e)**: only a document attached to that process (`process_id`), whose folder is the Vault root (null / '') or exactly `Applications`, `Applications/Pending` or `Applications/Past`, **and** that the Vault does not file by itself (`resolveVaultFolder(doc) == null`, `lib/vault/folder-routing.ts:42`: a COA, an invoice, an order paper would be put back by `reconcileVaultFolders` on the next Vault open). Anything else, including a sub-folder such as `Applications/Past/2024`, was filed by hand and stays put. A hand move back into the root or an Applications folder is filed again at the next status change. The three `.keep` markers (kind `system`, one per Applications folder, live) are never attached, so never moved, and the folders survive being emptied.
-2. **Which processes file into Applications/*** — an allow-list, the application types: `prix`, `residence`, `salon`, `correspondance`, `autre` (all live types today). Any other type (`exposition`, `collaboration`, `edition`, `evenement`, `vente`, `consignment`, `expedition`, `pr`, `visite_atelier`, `livre`): a document can be attached, never moved. Event kinds also have their own status writers (`event-actions.ts:344`, `exhibitions/actions.ts:324`), so they never call the helper.
+2. **Every kind of dossier takes papers (Pem 2026-11-30 GO, after the first landing: « you would need that kind of function as well »).** « → Dossier » (was « → Candidature ») lists every process — applications, exhibitions, collaborations, editions, events, business kinds — open ones first (open = any status not closed: `en_cours`, and the events' `a_confirmer` / `prevue`), then by name. « Papiers » shows in the Pipeline drawer and phone sheet (they list every type) and in an exhibition / edition / event's own screen (`EventView`, a collapsed section). Filing below stays application-only: another kind's paper is attached, never moved, and the toast says « il reste où il est (seules les candidatures rangent leurs papiers) ». Nothing on the exhibitions / events side reads `document.process_id` (checked 2026-11-30).
+2b. **Which processes file into Applications/*** — an allow-list, the application types: `prix`, `residence`, `salon`, `correspondance`, `autre` (all live types today). Any other type (`exposition`, `collaboration`, `edition`, `evenement`, `vente`, `consignment`, `expedition`, `pr`, `visite_atelier`, `livre`): a document can be attached, never moved. Event kinds also have their own status writers (`event-actions.ts:344`, `exhibitions/actions.ts:324`), so they never call the helper.
 3. **Target folder**: `en_cours` → `Applications/Pending`; `gagne` / `perdu` / `annule` / `termine` → `Applications/Past` (Pem, via the lead: « closed by mistake (moved to gagné / refusé, or similar) » — won is closed for papers, although the Pipeline list keeps a won dossier among the open ones); any other status → no move.
 4. **Where the move happens**: one server helper `fileProcessPapers` (`lib/pipeline/process-papers.ts`, not exposed — principle 4). It is called by:
    - the attach door;
@@ -55,16 +56,19 @@ Pem 2026-11-30:
 - [ ] `app/atelier/(portal)/vault/actions.ts` `attachDocumentToProcess(docId, processId | null)` (new)
   - must: team; the document and the process exist; set `process_id`; (d) `contact_id` from the process when empty; `fileProcessPapers`. `null` = detach (process only).
   - test: copy SQL.
-- [ ] `app/atelier/(portal)/vault/actions.ts` `processChoicesFor(docId)` (new) — must: team; the document's current process + the processes to choose from (not `exposition` / `evenement`), open ones first, then by name → test: code.
+- [ ] `app/atelier/(portal)/vault/actions.ts` `processChoicesFor(docId)` (new) — must: team; the document's current process + the processes to choose from (every type since decision 2), open ones first (`processOpen`), then by name; each with its type and whether it files (`filesPapers`) → test: code + rule checks.
 - [ ] `app/atelier/(portal)/pipeline/actions.ts` `listProcessPapers(processId)` (new) — must: team; documents with that `process_id` (name, kind, date, storage path), newest first, at most 50 → test: code.
 - [ ] `components/atelier/pipeline/ProcessPapers.tsx` (new, shared) — must: « Papiers » list (name · date), a tap opens the file (`getSignedUrl`), 44 px rows → test: desk drawer and phone sheet.
 - [ ] `components/atelier/pipeline/PipelineProcessDrawer.tsx` (desk) and `PipelinePhone.tsx` (phone sheet) — today: no documents → must: `ProcessPapers` → test: Chrome desk and 375 px.
-- [ ] `components/atelier/AttachToProcess.tsx` (new, shared) — must: « → Candidature »: opens a list of processes (the current one marked), pick → attach door → toast « Rattaché à {nom} »; « Détacher » when attached; 44 px → test: Chrome.
-- [ ] Where « → Candidature » shows: the scan card (`components/journal/JournalDayScans.tsx`), the scan's Journal card (`components/journal/EntryFold.tsx` `ScanHead`) and the Vault detail panel (`app/atelier/(portal)/vault/_components/Vault.tsx`) → test: Chrome.
+- [ ] `components/atelier/AttachToProcess.tsx` (new, shared) — must: « → Dossier »: opens a list of processes (the current one marked, its type under its name, « Ouvert » / « Clos »), pick → attach door → toast « Rattaché à {nom} » (« · rangé dans X » when moved, « · il reste où il est » for a kind that never files); « Détacher » when attached; 44 px → test: Chrome.
+- [ ] Where « → Dossier » shows: the scan card (`components/journal/JournalDayScans.tsx`), the scan's Journal card (`components/journal/EntryFold.tsx` `ScanHead`) and the Vault detail panel (`app/atelier/(portal)/vault/_components/Vault.tsx`) → test: Chrome.
+- [ ] `lib/pipeline/process-papers.ts` `filesPapers(type)`, `processOpen(statut)` (decision 2) — must: applications file, every other kind does not; `a_confirmer` / `prevue` / `en_cours` open, `gagne` / `perdu` / `annule` / `termine` closed → test: rule checks (11/11).
+- [ ] `components/atelier/events/EventView.tsx` (desk) and `EventPhone.tsx` (phone) — today: no papers → must: « Papiers », closed at first, read when opened (`ProcessPapers bare`) → test: code (no exhibition exists live); Chrome once one exists.
+- [ ] `attachDocumentToProcess` (d) for an event — must: an open studio's place is Pem's own card (`STUDIO_CONTACT_ID` 13): not put on the paper → test: code.
 - [ ] Person page readers of `document.contact_id`: `contacts/person-timeline.ts` (216 « paper » rows, 378 count) and `contacts/person-page.ts` (139 `readPersonPapers`) — today: papers by `contact_id`, links → must: unchanged; the attached letter appears there through (d) → test: code (copy SQL shows `contact_id` set).
 - [ ] Process delete (`PipelineProcessModal.tsx` 317 / 694, `exhibitions/actions.ts` 309) — today: `process_id` SET NULL → must: unchanged; papers keep their folder → test: none (live FK read).
 - [ ] `suivi_process.vault_path` / `vault_tags` (drawer 115–135, phone 242 / 286–294, form 80–81 / 279–280) — today: an external link and tags → must: unchanged; « Papiers » sits under them → test: desk view.
-- [ ] Copy (FR + EN, a `defineMessages` module): « → Candidature », « Rattaché à {nom} », « Détacher », « Papiers », « Aucun papier » → test: i18n:check.
+- [ ] Copy (FR + EN, a `defineMessages` module): « → Dossier », « Rattaché à {nom} », « Détacher », « Papiers », « Aucun papier » → test: i18n:check.
 
 ## Not in this sheet
 
@@ -73,4 +77,4 @@ Pem 2026-11-30:
 - `ScanNote.scope.md` lines on the attach door, « Papiers », the picker and the person page are replaced by this sheet.
 
 - Moving the process form's whole save behind a server door (its browser write predates this; TODO).
-- Exhibitions' and events' own documents.
+- The share sheet and the Exhibitions screen's own upload of documents (none today).

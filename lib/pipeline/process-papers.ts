@@ -14,6 +14,18 @@ export const APPLICATIONS_PAST = 'Applications/Past'
  *  filed by hand and stays put (a sub-folder such as « Applications/Past/2024 » too). */
 const MOVABLE = new Set(['', 'Applications', APPLICATIONS_PENDING, APPLICATIONS_PAST])
 
+/** Whether this kind of dossier files its papers (an application). Exhibitions, collaborations, editions, events and
+ *  the business kinds take papers too (Pem 2026-11-30 GO: « you would need that kind of function as well »), never moved. */
+export function filesPapers(type: string | null | undefined): boolean {
+  return !!type && APPLICATION_TYPES.has(type)
+}
+
+/** Still open (listed first in the picker): anything not closed — applications' `en_cours`, events' `a_confirmer` /
+ *  `prevue` / `en_cours`. */
+export function processOpen(statut: string | null | undefined): boolean {
+  return !statut || !CLOSED.has(statut)
+}
+
 /** The folder a process's papers belong in now, or null (not an application, or a status that says nothing). */
 export function processPaperFolder(type: string | null | undefined, statut: string | null | undefined): string | null {
   if (!type || !APPLICATION_TYPES.has(type)) return null

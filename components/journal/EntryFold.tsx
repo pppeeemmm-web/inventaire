@@ -61,7 +61,7 @@ export function FoldText({ text, scan, testId, style = textStyle }: { text: stri
   )
 }
 
-/** A scan put in the Journal: its name, « Ouvrir le PDF » (the file stays in the Vault) and « → Candidature » (its dossier). */
+/** A scan put in the Journal: its name, « Ouvrir le PDF » (the file stays in the Vault) and « → Dossier » (its dossier). */
 export function ScanHead({ doc, testId }: { doc: { id: string; name: string; storagePath: string | null }; testId: string }) {
   const { t } = useI18n()
   const openPdf = async () => {
