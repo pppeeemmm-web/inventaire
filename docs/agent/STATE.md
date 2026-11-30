@@ -75,7 +75,10 @@ Last updated: 2026-11-30 (desk — four database rules live, « c. » flow revie
   (`https://inventaire-git-*-pppeeemmm-webs-projects.vercel.app/**`).
 
 ## What can be called upon (update in the same change that adds a page)
-- **Research and surveys (filed in the Hub as « recherche »):** gallery pricing, discretion, exclusivity
+- **Research and surveys (filed in the Hub as « recherche »):** Delacroix's Journal as Hannoosh rebuilt it
+  [`research/2026-11-30_delacroix-journal-hannoosh.md`](./research/2026-11-30_delacroix-journal-hannoosh.md) (the
+  article's full text in the Vault only, document `2aa88ed2…`, not in the repo) · Pem's Chrome bookmarks, art / web and
+  design / science, 453 links (Vault only, document `4423a9af…`, built by hand 30/11) · gallery pricing, discretion, exclusivity
   [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) · oil, refractive
   index [`research/2026-11-28_oil-refractive-index.md`](./research/2026-11-28_oil-refractive-index.md) · price by kind
   of work [`PriceSurvey.md`](../design/2026-11-23/PriceSurvey.md) · reverse pricing

@@ -37,7 +37,7 @@ Status: **local draft**. Asked by Pem: « a landmark work of the spirit of human
 2. How he reread: marks, headings in the margin, references from one entry to another.
 3. How the dictionary notes point back to the entries they came from.
 
-One reading of Hannoosh's article (open access, RIHA Journal 2010) answers all three; it needs page fetching allowed for one call, or Pem reading it.
+**Answered 2026-11-30** from Pem's copy of the article → [`2026-11-30_delacroix-journal-hannoosh.md`](../../agent/research/2026-11-30_delacroix-journal-hannoosh.md) (reading note, in the Vault « Recherche »; the article's full text is filed beside it).
 
 ## Sources
 

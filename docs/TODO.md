@@ -39,7 +39,7 @@ Checks
 - [ ] **Your look (desk):** R4 (Chronologie — the name stays —, map « Création », thumbnails), R6 (Studio → Expositions: enter one past show).
 - [ ] **Site module:** fill email, phone and Instagram.
 - [ ] **Restore drill (O4):** run it once ([`BACKUP_RECOVERY.md`](./BACKUP_RECOVERY.md)) — 20 minutes together.
-- [ ] **Delacroix's notebooks:** read Hannoosh's article, or allow one page fetch → [survey §3](./design/2026-11-21/Survey_DelacroixJournal.md).
+- [ ] **Delacroix's notebooks, three questions:** a later remark attached to an earlier Journal entry; a link to a day in any text; the day a person first appears as a moment → [reading note §5](./agent/research/2026-11-30_delacroix-journal-hannoosh.md).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.
 - [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`AI_ENGINES.md`](./AI_ENGINES.md)); nothing permanent, no guessing of year or dimensions.
 - [ ] **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.

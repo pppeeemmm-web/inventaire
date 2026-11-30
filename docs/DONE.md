@@ -4,6 +4,7 @@ _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, t
 
 ## 2026-11-30 — four database rules (Pem « Fix now », « Push when green »)
 - TRUNCATE revoked from anon / authenticated on every public table + postgres default privileges (`revoke_truncate.sql`); a Production column with tasks refused by the database, ON DELETE RESTRICT (`work_action_type_restrict.sql`); expense + work links in one transaction, `save_expense()` (`save_expense.sql`); the public enquiry written by its door only, service role, browser INSERT and the two insert policies gone (`inquiry_door_only.sql`, applied after the deploy). Proved on the copy (`four_rules.test.sql`, `three-doors.spec.ts` 3/3), all four live and checked, code `0a383ad`. Was TODO §2 « Four database rules ».
+- Hannoosh's article on Delacroix's Journal (Pem's PDF): tidied to Markdown without pictures and filed in the Vault « Recherche » (document `2aa88ed2…`, dated 14 Apr 2010); reading note `docs/agent/research/2026-11-30_delacroix-journal-hannoosh.md` filed beside it, links to it, answers the survey's §3. Was TODO §2 « Delacroix's notebooks: read Hannoosh's article ».
 - Test Journal entries 80–94: already deleted on 29/11 (`LOG.md`); STATE's « wait for SQL » line was stale. AI desk « web addresses » folded into the `@name` lookup (Pem: « part of the at lookup »).
 
 ## 2026-11-29 evening — big builds batch (release 3.6)
