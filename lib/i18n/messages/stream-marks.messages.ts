@@ -23,7 +23,11 @@ export const streamMarksMessages = defineMessages({
   // the job kind in the desk's job list.
   ai_kind_stream: { fr: 'Couleurs du flux', en: 'Stream colours' },
   ai_stream_group: { fr: 'Couleurs devinées par le PC ({n})', en: 'Colours guessed by the PC ({n})' },
-  ai_stream_intro: { fr: 'Elles comptent déjà dans le flux. Changez celles qui ne vont pas.', en: 'They already count in the stream. Change the ones that are wrong.' },
+  ai_stream_intro: { fr: 'Elles comptent déjà dans le flux. Changez celles qui ne vont pas, puis « Vu » : elles quittent la liste (on peut toujours changer une couleur dans le Journal).', en: 'They already count in the stream. Change the ones that are wrong, then « Seen »: they leave the list (a colour can still be changed in the Journal).' },
+  ai_stream_seen: { fr: 'Vu', en: 'Seen' },
+  ai_stream_all_seen: { fr: 'Tout est vu ({n})', en: 'All seen ({n})' },
+  ai_stream_seen_n: { fr: '{n} retirée(s) de la liste — les couleurs restent', en: '{n} removed from the list — the colours stay' },
+  ai_stream_seen_err: { fr: 'Pas retiré de la liste (la couleur, elle, est bien enregistrée). Réessayez.', en: 'Not removed from the list (the colour itself is saved). Try again.' },
   ai_stream_change: { fr: 'Changer', en: 'Change' },
   ai_stream_changed: { fr: 'changé :', en: 'changed:' },
   ai_stream_gone: { fr: 'élément supprimé', en: 'item deleted' },

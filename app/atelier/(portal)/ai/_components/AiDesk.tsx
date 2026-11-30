@@ -760,8 +760,9 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
         ) : data !== null ? (
           <p data-testid="ai-desk-nothing-to-check" style={{ fontSize: 14, color: 'var(--tx3)', margin: '0 0 24px' }}>{t('ai_nothing_to_check')}</p>
         ) : null}
-        {/* The stream colours the PC guessed: they already count, nothing to accept — folded, « Changer » per line
-            (its own reads; nothing when there is none; not in « À vérifier · n »). */}
+        {/* The stream colours the PC guessed: they already count, nothing to accept — folded, « Changer » and « Vu » per
+            line, « Tout est vu » (Kaizen #70: a reviewed guess leaves the list); its own reads; nothing when there is
+            none; not in « À vérifier · n ». */}
         {data !== null ? (
           <div style={{ marginBottom: 24 }}>
             <StreamGuesses onDone={() => void refresh()} />

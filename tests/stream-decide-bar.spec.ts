@@ -145,7 +145,7 @@ test.describe('Stream colours — À décider, Bureau IA, the bar @writes', () =
 
   // The guesses' review (components/atelier/ai/StreamGuesses.tsx) is placed inside Bureau IA's « À vérifier » by the AI
   // desk rebuild (Kaizen #52); until it is there, this test says so and skips.
-  test('Bureau IA: the guesses fold, why, « Changer »', async ({ browser }) => {
+  test('Bureau IA: the guesses fold, why, « Changer » (then it leaves the list), « Vu », « Tout est vu »', async ({ browser }) => {
     const stamp = Date.now().toString(36)
     const guessed = `Note devinée bureau ${stamp}`
     const day = psql(`select ((now() at time zone 'Europe/Paris')::date)::text;`)
@@ -154,6 +154,15 @@ test.describe('Stream colours — À décider, Bureau IA, the bar @writes', () =
     const job = last(psql(`insert into public.ai_job (kind, target_id, status, done_at, result) values ('stream', 'entry:${gId}', 'done', now(),
       '{"streams":["operations"],"sure":0.9,"why":"words about the app","by":"model","mark":"written"}'::jsonb) returning id;`))
     expect(psql(`select public.guess_stream_mark(${gId}, null, null, array['operations'], ${job})->>'ok';`)).toBe('true')
+    // Two more guesses for « Vu » and « Tout est vu »: [entry id, job id].
+    const extra: Array<[string, string]> = [1, 2].map((n) => {
+      const e = last(psql(`set session_replication_role = replica;
+        insert into public.journal_entry (kind, body, author_id, event_on) values ('note', 'Note devinée ${n} ${stamp}', ${uid(ADMIN.email)}, '${day}') returning id;`))
+      const j = last(psql(`insert into public.ai_job (kind, target_id, status, done_at, result) values ('stream', 'entry:${e}', 'done', now(),
+        '{"streams":["creation"],"sure":0.9,"why":"words about painting","by":"model","mark":"written"}'::jsonb) returning id;`))
+      expect(psql(`select public.guess_stream_mark(${e}, null, null, array['creation'], ${j})->>'ok';`)).toBe('true')
+      return [e, j]
+    })
     try {
       const desk = await signIn(browser, ADMIN, { width: 1280, height: 860 })
       await desk.goto('/atelier/ai')
@@ -169,13 +178,26 @@ test.describe('Stream colours — À décider, Bureau IA, the bar @writes', () =
       await desk.getByTestId('stream-picker-operations').click()
       await desk.getByTestId('stream-picker-creation').click()
       await desk.getByTestId('stream-picker-ok').click()
-      await expect(desk.getByTestId(`ai-guess-changed-${job}`)).toBeVisible({ timeout: 30_000 })
+      // A « Changer » that saved counts as reviewed (Kaizen #70): the row leaves the list, the colour is Pem's.
+      await expect(row).toBeHidden({ timeout: 30_000 })
       expect(psql(`select state || ':' || array_to_string(streams, '+') from public.stream_mark where entry_id = ${gId} and removed_at is null;`)).toBe('set:creation')
+      expect(psql(`select decision from public.ai_job where id = ${job};`)).toBe('accepted')
+      // « Vu » on one more guess, then « Tout est vu » on the rest shown: both leave the list, their colours stay.
+      for (const [, j] of extra) await expect(desk.getByTestId(`ai-guess-${j}`)).toBeVisible()
+      await desk.getByTestId(`ai-guess-seen-${extra[0][1]}`).click()
+      await expect(desk.getByTestId(`ai-guess-${extra[0][1]}`)).toBeHidden({ timeout: 30_000 })
+      await desk.getByTestId('ai-guess-all-seen').click()
+      await expect(desk.getByTestId(`ai-guess-${extra[1][1]}`)).toBeHidden({ timeout: 30_000 })
+      expect(psql(`select count(*) from public.ai_job where id in (${extra.map((x) => x[1]).join(',')}) and decision = 'accepted';`)).toBe('2')
+      expect(psql(`select count(*) from public.stream_mark where entry_id in (${extra.map((x) => x[0]).join(',')}) and removed_at is null;`)).toBe('2')
       await desk.context().close()
     } finally {
       try {
         psql(`set session_replication_role = replica;
-          delete from public.stream_mark where entry_id = ${gId}; delete from public.ai_job where id = ${job}; delete from public.journal_entry where id = ${gId};`)
+          delete from public.stream_mark where entry_id = ${gId}; delete from public.ai_job where id = ${job}; delete from public.journal_entry where id = ${gId};
+          delete from public.stream_mark where entry_id in (${extra.map((x) => x[0]).join(',')});
+          delete from public.ai_job where id in (${extra.map((x) => x[1]).join(',')});
+          delete from public.journal_entry where id in (${extra.map((x) => x[0]).join(',')});`)
         // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the test says which rows it left on the copy
       } catch (e) {
         console.warn('stream-decide-bar: test rows left on the copy', e)
