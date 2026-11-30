@@ -1,0 +1,23 @@
+{
+  "_": "Known, deliberate exceptions to scripts/checks/access-checks.mjs. Each entry names the table, the rule and WHY it is open. Add one only with Pem's OK (owner 2026-11-30); an entry for a hole being fixed says which file fixes it and goes away when it lands.",
+  "openRead": {
+    "studio_task.studio_task_team_read": "TEMPORARY — any signed-in account reads studio_task; closed by supabase/sql/reminders_todo_v3.sql (in the « À faire » landing). Remove this line when it is live."
+  },
+  "anonRead": {
+    "Format.format: select": "Public vocabulary for the public site (formats).",
+    "OeuvreStatus.oeuvrestatus: select": "Public vocabulary for the public site (statuses).",
+    "Support.support: select": "Public vocabulary for the public site (supports).",
+    "Technique.technique: select": "Public vocabulary for the public site (techniques).",
+    "oeuvre_theme.oeuvre_theme: select": "Public site: a public work's themes.",
+    "theme.theme: select": "Public site: theme names (anon has id, name only).",
+    "tblPresentation.tblPresentation: select": "Public site: presentation vocabulary.",
+    "tblRole.tblRole: select": "Public vocabulary (role names, no people).",
+    "work_action_type.work_action_type: select": "Production column names only (labels, colours) — no tasks, no people.",
+    "Oeuvres.oeuvres: select": "Public site: rows only where is_public; anon holds the listed columns only (anonColumns).",
+    "tblImage.tblImage: select": "Public site: images of public works only."
+  },
+  "anonColumns": {
+    "Oeuvres": ["OeuvreID", "Titre", "Technique", "Support", "Année", "Format", "Hauteur", "Largeur", "Profondeur", "txtImageNameLink", "statusId", "is_public", "deleted_at", "annee_precision", "annee_circa"]
+  },
+  "definerViews": {}
+}

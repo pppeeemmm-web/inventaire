@@ -13,6 +13,7 @@
     "docs:routes:check": "node scripts/docs-routes-check.mjs",
     "docs:status:check": "node scripts/docs-status-check.mjs",
     "checks:live": "node scripts/checks/live-checks.mjs",
+    "checks:access": "node scripts/checks/access-checks.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "gen:types": "node scripts/gen-supabase-types.mjs",
     "regen:work-thumbs": "node scripts/regen-work-thumbs.mjs",

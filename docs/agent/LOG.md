@@ -17,6 +17,12 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   `reminder_done`, read `todo_list`; a browser can no longer write kind « rappel ». No app reader yet;
   `reminders_todo_move_loose.sql` not run. Types regenerated on main. The session works in `app-worktrees/reminders`
   (Pem « Move into a worktree »).
+- Read holes (Pem: « incompetence … build from a clean ground »; « Yes, all three »): `profiles` was readable by
+  anyone (2 rows) → `profiles_private.sql` live (own row only); every read rule on live audited — only `profiles`
+  and `studio_task` (any login, closed by the reminders v3 SQL) were open; `checks:access` now STOPS a push on an open
+  read rule / visitor-readable table or column / owner-run view (`scripts/checks/access-allow.json` for reasoned
+  exceptions); CLAUDE.md: no SQL live from a side session — the lead checks it against live, Pem's OK in the lead's
+  chat. « c. » narrowed: finish the lead's second review list, nothing new (Pem « that's too much »).
 - Thread / day link / first trace designed (`ThreadsDaysFirstTrace.md`, Pem's answers in, `/` for days); pushed `7ad97e6`.
 
 ## 2026-11-29 late — batch landed, release 3.6, pushed on Pem's « Push »

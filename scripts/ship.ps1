@@ -80,6 +80,13 @@ if (-not $NoChecks -and ($dirty -or $willPush)) {
 # a check that cannot run prints a loud banner; neither ever blocks a push. Chains on the Docker copy: on demand.
 if ($willPush) { & node scripts/checks/live-checks.mjs }
 
+# Who can read what (owner 2026-11-30): unlike the data checks above, a break here STOPS the push — an open read rule,
+# a visitor-readable table or column not in scripts/checks/access-allow.json, or an owner-run view. Read only.
+if ($willPush) {
+  & node scripts/checks/access-checks.mjs
+  if ($LASTEXITCODE -ne 0) { throw "Access checks failed: who-can-read-what broke (see above). Nothing pushed." }
+}
+
 if ($dirty) {
 
   G add -A | Out-Null
