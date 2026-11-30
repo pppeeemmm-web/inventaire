@@ -238,6 +238,8 @@ export type ContactEditorPanelProps = {
    *  an `@name` looked up: its Save then links the name in its record to this card (decide_web_job). */
   aiSuggestion?: { jobId: number; contact: CardSuggestion; from?: 'card' | 'web'; link?: boolean; summary?: string | null } | null
   onAiSuggestionDone?: () => void
+  /** After the reading's decision is stored (or failed): a host showing the list of readings re-reads it (Kaizen #63). */
+  onAiDecided?: () => void
 }
 
 /** One social account however written: « galerietemplon », « @galerietemplon », « https://instagram.com/galerietemplon/ ». */
@@ -269,6 +271,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       fill = false,
       aiSuggestion = null,
       onAiSuggestionDone,
+      onAiDecided,
     },
     ref,
   ) {
@@ -699,6 +702,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               console.error('[contact-editor] ai accept', e)
               toast.error(t(fromWeb ? 'ai_web_link_failed' : 'ai_card_decide_failed'))
             })
+            // Decided (or failed, said above): a host listing the readings re-reads it.
+            .finally(() => onAiDecided?.())
         }
         return true
       } catch (e) {
@@ -724,6 +729,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       webList,
       aiSuggestion,
       onAiSuggestionDone,
+      onAiDecided,
       initialAddresses,
       initialEmails,
       initialPhones,

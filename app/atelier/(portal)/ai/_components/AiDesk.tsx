@@ -4,7 +4,7 @@
 // engines as this server sees them + what waits for the studio PC's local jobs + the command for each queue.
 // « Tout lancer » queues one `ai_job` row per task with work waiting (queueAllPending); the PC agent (scripts/ai-agent) runs them. Commands stay as « by hand ».
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { surfaceError } from '@/lib/error-reporter/client'
@@ -25,6 +25,20 @@ import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-s
 import StickyBar from '@/components/shared/StickyBar'
 import { socialDisplay } from '@/lib/contacts/contact-links'
 import { StreamGuesses } from '@/components/atelier/ai/StreamGuesses'
+import { ContactQuickModal } from '@/components/atelier/work-drawer/ContactQuickModal'
+
+/**
+ * Kaizen #63 (Pem 2026-11-30: « do I really need to be switched to the contact tab? »): « Ouvrir et vérifier » /
+ * « Accepter » open the contact card over Bureau IA (ContactQuickModal). The link stays a link: Ctrl / Cmd-click or a
+ * middle click still opens the Contacts tab.
+ */
+const OpenCard = createContext<((jobId: number, contactId: number | null) => void) | null>(null)
+const openCardClick = (open: ((jobId: number, contactId: number | null) => void) | null, jobId: number, contactId: number | null) =>
+  (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!open || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    open(jobId, contactId)
+  }
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
 const CMD_VOICE_INDEX = 'pwsh scripts/embed-run.ps1'
@@ -149,6 +163,7 @@ function JobState({ kind, jobs }: { kind: string; jobs: AiDeskData['jobs'] }) {
  */
 function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => void }) {
   const { t } = useI18n()
+  const openCard = useContext(OpenCard)
   const [pending, setPending] = useState<number | null>(null)
   const [err, setErr] = useState<number | null>(null)
   const labels: Record<CardReview['changes'][number]['field'], string> = {
@@ -214,6 +229,7 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
             {c.changes.length > 0 ? (
               <a
                 href={`/atelier/contacts?contact=${c.contactId}&aiJob=${c.jobId}`}
+                onClick={openCardClick(openCard, c.jobId, c.contactId)}
                 className="btn primary sm"
                 style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               >
@@ -323,6 +339,7 @@ function Sources({ items }: { items: WebSource[] }) {
  */
 function LinkExisting({ item, onDone }: { item: NameReview; onDone: () => void }) {
   const { t } = useI18n()
+  const openCard = useContext(OpenCard)
   const c = item.web?.contact ?? null
   const first = c?.institution || [c?.prenom, c?.nom].filter(Boolean).join(' ') || item.name
   // Cards already named so: the list is open from the start, with them (no search to run).
@@ -394,6 +411,7 @@ function LinkExisting({ item, onDone }: { item: NameReview; onDone: () => void }
           {c ? (
             <a
               href={`/atelier/contacts?contact=${f.id}&aiJob=${item.jobId}`}
+              onClick={openCardClick(openCard, item.jobId, f.id)}
               className="btn primary sm"
               style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
             >
@@ -418,6 +436,7 @@ function LinkExisting({ item, onDone }: { item: NameReview; onDone: () => void }
  */
 function NameReviews({ items, onDone }: { items: NameReview[]; onDone: () => void }) {
   const { t } = useI18n()
+  const openCard = useContext(OpenCard)
   // Names a card already carries: « Accepter » (a NEW card) only after « Ce n'est aucune de ces fiches ».
   const [newAnyway, setNewAnyway] = useState<Set<number>>(() => new Set())
   const [pending, setPending] = useState<number | null>(null)
@@ -497,6 +516,7 @@ function NameReviews({ items, onDone }: { items: NameReview[]; onDone: () => voi
               {proposal && !named ? (
                 <a
                   href={`/atelier/contacts?aiJob=${n.jobId}`}
+                  onClick={openCardClick(openCard, n.jobId, null)}
                   data-testid="ai-desk-name-accept"
                   className="btn primary sm"
                   style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
@@ -640,6 +660,9 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const [busy, setBusy] = useState(false)
   // The pem-ai: switch exists on the studio PC only; a phone just queues (the next pass on the PC does it).
   const onPc = !useMediaQuery('(max-width: 767px)')
+  // Kaizen #63: the reading being checked, its card open over Bureau IA (null contact = a new card).
+  const [card, setCard] = useState<{ jobId: number; contactId: number | null } | null>(null)
+  const openCard = useCallback((jobId: number, contactId: number | null) => setCard({ jobId, contactId }), [])
 
   const refresh = useCallback(async () => {
     setBusy(true)
@@ -687,6 +710,22 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const toCheck = (q?.web?.names.length ?? 0) + (q?.cards?.review.length ?? 0)
 
   return (
+    <OpenCard.Provider value={openCard}>
+    {card ? (
+      <ContactQuickModal
+        key={`${card.jobId}-${card.contactId ?? 'new'}`}
+        contactId={card.contactId}
+        aiJobId={card.jobId}
+        narrow={!onPc}
+        // Closed, saved or not: the lists are read again (a Save's decision re-reads once more when it is stored).
+        onClose={() => {
+          setCard(null)
+          void refresh()
+        }}
+        onSaved={() => undefined}
+        onAiDecided={() => void refresh()}
+      />
+    ) : null}
     <div data-testid="ai-desk" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       {/* 1. At a glance, always on hand (Kaizen #52, Pem 2026-11-30): when the PC last ran, what waits per task, what
           waits for Pem, and « Tout lancer » — one pinned bar, the shared one. */}
@@ -813,5 +852,6 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
         </details>
       </div>
     </div>
+    </OpenCard.Provider>
   )
 }

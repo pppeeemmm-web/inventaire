@@ -3,6 +3,9 @@
 // Work drawer → contact card as a pop-up over the drawer (Kaizen #34, owner 2026-11-12: the
 // round trip to the Contacts tab was "kind of heavy"). The work stays open underneath; closing
 // returns to it with no reload. Same editor as the Contacts tab, with its own unsaved guard.
+// Bureau IA (Kaizen #63, Pem 2026-11-30: « do I really need to be switched to the contact tab? »): the PC's reading
+// opens here too, pre-filled exactly as the Contacts tab does it (`aiJobId`), and a name lookup opens a NEW card
+// (`contactId` null). Every write is the editor's own Save; the reading is decided only after it (decideAiJob).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -19,9 +22,14 @@ import type {
 import type { Oeuvre } from '@/lib/types/database'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
+import { surfaceError } from '@/lib/error-reporter/client'
+import { getCardSuggestion } from '@/app/atelier/(portal)/ai/actions'
+import type { CardSuggestion } from '@/lib/ai-card-suggestion'
+
+type AiFill = { jobId: number; contact: CardSuggestion; from: 'card' | 'web'; link?: boolean; summary?: string | null }
 
 type Loaded = {
-  contact: ContactRow
+  contact: ContactRow | null
   addresses: ContactAddress[]
   emails: ContactEmail[]
   phones: ContactPhone[]
@@ -34,23 +42,82 @@ type Loaded = {
 
 export function ContactQuickModal({
   contactId,
+  aiJobId,
   narrow,
   onClose,
   onSaved,
+  onAiDecided,
 }: {
-  contactId: number
+  /** null = a new card (Bureau IA « Accepter » on a name the PC looked up). */
+  contactId: number | null
+  /** Bureau IA: the PC's reading to pre-fill (a card photo, a site re-read, a name lookup). */
+  aiJobId?: number
   narrow: boolean
   onClose: () => void
   /** The drawer refreshes the contact's name in its pickers. */
   onSaved: (c: ContactRow) => void
+  /** After the reading's decision is stored (by the editor, after a successful Save). */
+  onAiDecided?: () => void
 }) {
   const { t } = useI18n()
   const [data, setData] = useState<Loaded | null>(null)
+  const [ai, setAi] = useState<AiFill | null>(null)
   const [epoch, setEpoch] = useState(0)
   const editorRef = useRef<ContactEditorPanelHandle | null>(null)
+  // The card loads once per (contact, reading): a host that re-renders (Bureau IA re-reads its list every 2 s while a
+  // PC job runs) hands a new `onClose` each time, which must never reload the form under the hands typing in it.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const tRef = useRef(t)
+  tRef.current = t
 
   const load = useCallback(async () => {
+    const t = tRef.current
+    const onClose = () => onCloseRef.current()
+    // The reading first, by the same rule as the Contacts tab (ContactsTab.tsx `?aiJob=`): a gone job opens nothing.
+    if (aiJobId != null) {
+      let res: Awaited<ReturnType<typeof getCardSuggestion>>
+      try {
+        res = await getCardSuggestion(aiJobId)
+      } catch (e) {
+        // Thrown (network, server): said and logged, and the card closes instead of staying on « Chargement ».
+        surfaceError(`${t('error_prefix')} ${e instanceof Error ? e.message : String(e)}`, e, { source: 'contact-quick-modal.ai' })
+        onClose()
+        return
+      }
+      if ('error' in res) {
+        toast.error(res.error === 'gone' ? t('ai_card_gone') : `${t('error_prefix')} ${res.error}`)
+        onClose()
+        return
+      }
+      if (contactId != null && res.contactId === contactId) setAi({ jobId: aiJobId, contact: res.contact, from: res.from, summary: res.summary })
+      // A name looked up, chosen as this existing card: its Save links the name to it.
+      else if (contactId != null && res.contactId == null && res.from === 'web') setAi({ jobId: aiJobId, contact: res.contact, from: 'web', link: true, summary: res.summary })
+      // A name looked up, nothing chosen: a new card pre-filled.
+      else if (contactId == null && res.contactId == null) setAi({ jobId: aiJobId, contact: res.contact, from: res.from, summary: res.summary })
+      // A new card asked for a reading that belongs to an existing contact: nothing to open (as the Contacts tab).
+      else if (contactId == null) {
+        toast.error(t('ai_card_gone'))
+        onClose()
+        return
+      }
+    }
     const sb = createClient()
+    if (contactId == null) {
+      const [adminRes, rolesRes] = await Promise.all([sb.rpc('is_admin'), sb.from('tblRole').select('Nom').order('Nom')])
+      if (rolesRes.error) {
+        toast.error(`${t('error_prefix')} ${rolesRes.error.message}`)
+        onClose()
+        return
+      }
+      setData({
+        contact: null, addresses: [], emails: [], phones: [], websites: [], socials: [],
+        roles: ((rolesRes.data ?? []) as { Nom: string }[]).map((r) => r.Nom).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+        isAdmin: adminRes.data === true,
+        oeuvres: [],
+      })
+      return
+    }
     const [adminRes, cRes, addrRes, emailRes, phoneRes, webRes, socialRes, rolesRes, worksRes] = await Promise.all([
       sb.rpc('is_admin'),
       sb.from('Contact').select('*').eq('ContactID', contactId).maybeSingle(),
@@ -89,7 +156,7 @@ export function ContactQuickModal({
       isAdmin: adminRes.data === true,
       oeuvres: (worksRes.data ?? []) as unknown as Oeuvre[],
     })
-  }, [contactId, onClose, t])
+  }, [contactId, aiJobId])
 
   useEffect(() => {
     void load()
@@ -141,7 +208,14 @@ export function ContactQuickModal({
             isAdminUser={data.isAdmin}
             narrow={narrow}
             oeuvres={data.oeuvres}
-            onCreated={() => undefined}
+            onCreated={(c) => {
+              onSaved(c)
+              toast.success(t('cq_saved'))
+              onClose()
+            }}
+            aiSuggestion={ai}
+            onAiSuggestionDone={() => setAi(null)}
+            onAiDecided={onAiDecided}
             onUpdated={(c, addrs, e, p, w, s) => {
               setData((d) => (d ? { ...d, contact: c, addresses: addrs, emails: e, phones: p, websites: w, socials: s } : d))
               setEpoch((n) => n + 1)
