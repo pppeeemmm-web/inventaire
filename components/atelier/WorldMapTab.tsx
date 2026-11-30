@@ -24,6 +24,7 @@ import { untitledLine } from '@/lib/work-preview-cache'
 import { FIELD_PLACE_COLOR, inSpan, monthKey, parseMonthKey, placeColor, studioOrder } from '@/lib/time-place'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { formatAnnee } from '@/lib/dated'
+import { PEM_CONTACT_ID } from '@/lib/data'
 
 interface ContactRow {
   ContactID:      number
@@ -58,6 +59,8 @@ export interface Props {
   onOpenOeuvreById?: (oeuvreId: number) => void
 }
 
+type ChipGroup = 'roles' | 'status' | 'theme' | 'technique'
+
 export interface Pin {
   id:         string
   lat:        number
@@ -79,6 +82,13 @@ export interface Pin {
   thumbIds?:  number[]
   /** A link under the popup (« Voir dans le temps » → the Chronologie). */
   link?:      { href: string; label: string }
+  /** Extra lines under the place (« Œuvres », one work: its owner and custodian — Kaizen #57). */
+  lines?:     string[]
+  /** Parallel to `workThumbs`: each thumbnail's caption (« #1653 · Golden bay »). */
+  thumbTitles?: string[]
+  /** « Œuvres » pins: their works are loaded, so a thumbnail opens the work's card over the map (Création pins
+   *  may show works outside the loaded batch: they keep the Inventory link). */
+  openInPlace?: boolean
 }
 
 /** Stable small offset (was random on every load: the same pin moved a little each time). */
@@ -256,7 +266,9 @@ export function WorldMapTab({
   const [addresses, setAddresses] = useState<ContactAddress[]>([])
   // Holder lines + studio tree: a work in a box of another studio is drawn at that studio's town (WorksInBoxes.md §2).
   const whereIdx = useWhereIndex(addresses)
-  const abortRef = useRef(false)
+  /** Which pin build is current: a build stops as soon as a newer one starts (switching Contacts → Œuvres while the
+   *  contacts were still geocoding let the old build paint its pins over the works'). */
+  const runRef = useRef(0)
   /** « Création »: the whole catalogue's places of making, loaded on first use. */
   const [tp, setTp] = useState<TimePlaceData | null>(null)
   const [tpError, setTpError] = useState(false)
@@ -377,15 +389,42 @@ export function WorldMapTab({
     },
   })
 
-  const chipGroupLabel = <T,>(label: string, setHidden: Dispatch<SetStateAction<Set<T>>>, all: T[]) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-      <div className="t-label">{label}</div>
-      <button type="button" className="btn ghost sm" style={{ fontSize: 9, padding: '2px 6px' }}
-        onClick={() => setHidden(new Set<T>())}>{t('map_chips_all')}</button>
-      <button type="button" className="btn ghost sm" style={{ fontSize: 9, padding: '2px 6px' }}
-        onClick={() => setHidden(new Set(all))}>{t('map_chips_none')}</button>
-    </div>
-  )
+  /**
+   * One chip group's heading (Kaizen #58, Pem 2026-11-30: « the theme is kind of overwhelming … a collapse, même pour
+   * la technique »): a fold that says how many chips are on; Thème and Technique start folded, Statut and Rôles open.
+   * The fold is this screen's own (not remembered); a folded group's filter still applies.
+   */
+  const [openGroups, setOpenGroups] = useState<Record<ChipGroup, boolean>>({ roles: true, status: true, theme: false, technique: false })
+  const chipGroupLabel = <T,>(key: ChipGroup, label: string, setHidden: Dispatch<SetStateAction<Set<T>>>, all: T[], hidden: Set<T>) => {
+    const open = openGroups[key]
+    const on = all.filter((k) => !hidden.has(k)).length
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <button
+          type="button"
+          className="btn ghost sm"
+          aria-expanded={open}
+          data-testid={`map-chips-${key}`}
+          onClick={() => setOpenGroups((g) => ({ ...g, [key]: !g[key] }))}
+          style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 8px' }}
+        >
+          <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="t-label">{label}</span>
+          <span style={{ fontSize: 10, color: on < all.length ? 'var(--ac)' : 'var(--tx3)', fontVariantNumeric: 'tabular-nums' }}>
+            {on}/{all.length}
+          </span>
+        </button>
+        {open ? (
+          <>
+            <button type="button" className="btn ghost sm" style={{ fontSize: 9, padding: '2px 6px' }}
+              onClick={() => setHidden(new Set<T>())}>{t('map_chips_all')}</button>
+            <button type="button" className="btn ghost sm" style={{ fontSize: 9, padding: '2px 6px' }}
+              onClick={() => setHidden(new Set(all))}>{t('map_chips_none')}</button>
+          </>
+        ) : null}
+      </div>
+    )
+  }
 
   const filtersActive =
     hiddenRoles.size > 0 ||
@@ -413,13 +452,15 @@ export function WorldMapTab({
   // Build pins once data FIS ready, or when mode / filters change
   useEffect(() => {
     if (!dataReady) return
-    abortRef.current = false
+    const run = ++runRef.current
     setLoading(true)
     setPins([])
-    if (mode === 'contacts') void buildContactPins()
-    else if (mode === 'works') void buildWorkPins()
+    if (mode === 'contacts') void buildContactPins(run)
+    else if (mode === 'works') void buildWorkPins(run)
     else setLoading(false)
-    return () => { abortRef.current = true }
+    // The counter is meant to move on: bumping it at cleanup stops the build this effect started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { runRef.current++ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     dataReady,
@@ -430,9 +471,13 @@ export function WorldMapTab({
     countryFilter,
     hiddenRoles,
     oeuvresFiltered,
+    // A work pin's words (« Propriétaire », « Sans titre · huile ») follow the language and the technique names.
+    lang,
+    tM,
   ])
 
-  async function buildContactPins() {
+  async function buildContactPins(run: number) {
+    const stale = () => runRef.current !== run
     const result: Pin[] = []
     const contactMap = new Map<number, ContactRow>()
     browseContacts.forEach(c => contactMap.set(c.ContactID, c))
@@ -488,10 +533,10 @@ export function WorldMapTab({
     })
 
     for (const [key, entries] of groups) {
-      if (abortRef.current) break
+      if (stale()) break
       const [city, country] = key.split('|')
       const coords = await geocode(city, country)
-      if (!coords || abortRef.current) continue
+      if (!coords || stale()) continue
 
       const [dLat, dLng] = stableOffset(key)
       const lat = coords[0] + dLat
@@ -528,12 +573,29 @@ export function WorldMapTab({
         contacts: unique.length > 1 ? contactList : undefined,
         contactId: unique.length === 1 ? unique[0].ContactID : undefined,
       })
-      if (!abortRef.current) setPins([...result])
+      if (!stale()) setPins([...result])
     }
-    if (!abortRef.current) setLoading(false)
+    if (!stale()) setLoading(false)
   }
 
-  async function buildWorkPins() {
+  /** « #1653 · Golden bay »; untitled → « #1653 · Sans titre · 2019 · huile » (R4: never the number alone). */
+  const workLine = (o: Oeuvre) => {
+    const title = o.Titre?.trim()
+      || untitledLine({
+        year: formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR') || null,
+        technique: o.Technique != null ? (tM[o.Technique] ?? null) : null,
+      }, t('wr_untitled'))
+    return `#${o.OeuvreID} · ${title}`
+  }
+  /** A contact's name as lists show it, archived cards included; null when this viewer may not see the card (private). */
+  const namedContacts = useMemo(() => new Map(pickableContacts(contacts, { isAdmin, includeArchived: true }).map((c) => [c.ContactID, c])), [contacts, isAdmin])
+  const nameOf = (id: number | null | undefined) => {
+    const c = id ? namedContacts.get(id) : undefined
+    return c ? contactListLabel(c) || null : null
+  }
+
+  async function buildWorkPins(run: number) {
+    const stale = () => runRef.current !== run
     const result: Pin[] = []
 
     // Build contactLocMap: ContactID → { city, country }
@@ -580,15 +642,24 @@ export function WorldMapTab({
     })
 
     for (const [key, group] of groups) {
-      if (abortRef.current) break
+      if (stale()) break
       const meta   = keyMeta.get(key)!
       const coords = await geocode(meta.city, meta.country)
-      if (!coords || abortRef.current) continue
+      if (!coords || stale()) continue
       const [dLat, dLng] = stableOffset(key)
       const lat   = coords[0] + dLat
       const lng   = coords[1] + dLng
-      const label = group.length === 1 ? (group[0].Titre ?? `#${group[0].OeuvreID}`) : `${group.length} œuvres`
-      const workThumbs = group.map(o => o.txtImageNameLink ?? '').filter(Boolean).slice(0, 6) as string[]
+      // Kaizen #57 (Pem 2026-11-30): a work's number, its picture opens it, and who owns / keeps it.
+      const label = group.length === 1 ? workLine(group[0]) : interpolateMessage(t('map_creation_works_fmt'), { count: String(group.length) })
+      const shown = group.filter((o) => o.txtImageNameLink).slice(0, 6)
+      const one = group.length === 1 ? group[0] : null
+      const lines = one
+        ? [
+            nameOf(one.ContactID ?? PEM_CONTACT_ID) && interpolateMessage(t('map_work_owner_fmt'), { name: nameOf(one.ContactID ?? PEM_CONTACT_ID)! }),
+            // No custodian on the card is a gap in the data, never « Pem »: the line is left out.
+            nameOf(one.LocalisationID) && interpolateMessage(t('map_work_custodian_fmt'), { name: nameOf(one.LocalisationID)! }),
+          ].filter((x): x is string => !!x)
+        : undefined
       result.push({
         id: key,
         lat,
@@ -597,12 +668,16 @@ export function WorldMapTab({
         sub: meta.label,
         color: '#c0a060',
         count: group.length,
-        workThumbs,
+        workThumbs: shown.map((o) => o.txtImageNameLink as string),
+        thumbIds: shown.map((o) => o.OeuvreID),
+        thumbTitles: shown.map(workLine),
         oeuvreIds: group.map((w) => w.OeuvreID),
+        lines,
+        openInPlace: true,
       })
-      if (!abortRef.current) setPins([...result])
+      if (!stale()) setPins([...result])
     }
-    if (!abortRef.current) setLoading(false)
+    if (!stale()) setLoading(false)
   }
 
   const addrCount = addresses.length > 0
@@ -819,8 +894,8 @@ export function WorldMapTab({
               )}
               {rolesInData.length > 0 && (
                 <>
-                  {chipGroupLabel(t('map_roles_label'), setHiddenRoles, rolesInData)}
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  {chipGroupLabel('roles', t('map_roles_label'), setHiddenRoles, rolesInData, hiddenRoles)}
+                  <div style={{ display: openGroups.roles ? 'flex' : 'none', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                     {rolesInData.map((role) => {
                       const hidden = hiddenRoles.has(role)
                       const dot = role === SANS_ROLE ? '#888' : roleColor(role)
@@ -882,8 +957,8 @@ export function WorldMapTab({
             <>
               {(statusIdsInData.length > 0 || hasWorksSansStatus) && (
               <>
-              {chipGroupLabel(t('map_status_label'), setHiddenStatusIds, allStatusKeys)}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              {chipGroupLabel('status', t('map_status_label'), setHiddenStatusIds, allStatusKeys, hiddenStatusIds)}
+              <div style={{ display: openGroups.status ? 'flex' : 'none', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {statusIdsInData.map((id) => (
                   <button
                     key={id}
@@ -910,8 +985,8 @@ export function WorldMapTab({
               )}
               {oeuvreThemeMap.size > 0 && (themeIdsInData.length > 0 || hasWorksSansTheme) && (
                 <>
-                  {chipGroupLabel(t('map_theme_label'), setHiddenThemeIds, allThemeKeys)}
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  {chipGroupLabel('theme', t('map_theme_label'), setHiddenThemeIds, allThemeKeys, hiddenThemeIds)}
+                  <div style={{ display: openGroups.theme ? 'flex' : 'none', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                     {themeIdsInData.map((id) => (
                       <button
                         key={id}
@@ -938,8 +1013,8 @@ export function WorldMapTab({
               )}
               {(techniqueIdsInData.length > 0 || hasWorksSansTechnique) && (
               <>
-              {chipGroupLabel(t('map_technique_label'), setHiddenTechniqueIds, allTechniqueKeys)}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              {chipGroupLabel('technique', t('map_technique_label'), setHiddenTechniqueIds, allTechniqueKeys, hiddenTechniqueIds)}
+              <div style={{ display: openGroups.technique ? 'flex' : 'none', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {techniqueIdsInData.map((id) => (
                   <button
                     key={id}

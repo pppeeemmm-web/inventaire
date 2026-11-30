@@ -145,4 +145,13 @@ export const worldMapUiMessages = defineMessages({
     fr: 'Clic : masquer / afficher · Alt-clic ou appui long : seulement celui-ci',
     en: 'Click: hide / show · Alt-click or long-press: only this one',
   },
+  // Kaizen #57: a work's pin names who owns and who keeps it; the popup's words (were English only).
+  map_work_owner_fmt: { fr: 'Propriétaire : {name}', en: 'Owner: {name}' },
+  map_work_custodian_fmt: { fr: 'Dépositaire : {name}', en: 'Custodian: {name}' },
+  map_popup_works: { fr: 'Œuvres', en: 'Works' },
+  map_popup_contacts: { fr: 'Contacts', en: 'Contacts' },
+  map_popup_more_fmt: { fr: '+{count} autres', en: '+{count} more' },
+  map_popup_entries_fmt: { fr: '{count} fiches', en: '{count} entries' },
+  map_popup_view_card: { fr: 'Voir la fiche →', en: 'View card →' },
+  map_popup_open_work: { fr: 'Ouvrir l’œuvre', en: 'Open the work' },
 })

@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Pin } from './WorldMapTab'
 import { thumbUrl, imageUrl } from '@/lib/data'
+import { useI18n } from '@/lib/i18n/context'
+import { interpolateMessage } from '@/lib/i18n/message-core'
+
+/** Text into the popup's HTML (Leaflet takes a string). */
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 interface Props {
   pins:               Pin[]
@@ -13,6 +18,7 @@ interface Props {
 }
 
 export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvreById }: Props) {
+  const { t } = useI18n()
   const divRef   = useRef<HTMLDivElement>(null)
   const mapRef   = useRef<any>(null)
   const layerRef = useRef<any>(null)
@@ -26,6 +32,8 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
   // Expose callback to window so Leaflet popup onclick can call it
   useEffect(() => {
     ;(window as any).__pemOpenContact = onOpenContact ?? null
+    // Kaizen #57: a work's thumbnail opens its card over the map (the link stays for a new tab / no handler).
+    ;(window as any).__pemOpenWork = onOpenOeuvreById ?? null
     // Fallback for broken thumbnails in Leaflet popups
     ;(window as any).__pemHandleThumbError = (el: HTMLImageElement, path: string) => {
       const full = imageUrl(path)
@@ -33,9 +41,10 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
     }
     return () => { 
       ;(window as any).__pemOpenContact = null
+      ;(window as any).__pemOpenWork = null
       ;(window as any).__pemHandleThumbError = null
     }
-  }, [onOpenContact])
+  }, [onOpenContact, onOpenOeuvreById])
 
   // ── Leaflet CSS ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -139,9 +148,16 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
                  const img = `<img src="${mkThumb(p)}" width="44" height="44"
                        onerror="window.__pemHandleThumbError(this, '${p}')"
                        style="object-fit:cover;border:1px solid #2a2a2a;flex-shrink:0;display:block" />`
-                 // « Création » pins: each thumbnail opens its work (it may be outside the loaded batch).
+                 // Each thumbnail opens its work (it may be outside the loaded batch): its card over the map when
+                 // the Carte can open it, else the Inventory link.
                  const id = pin.thumbIds?.[i]
-                 return id != null ? `<a href="/atelier/inventory?work=${id}" title="#${id}">${img}</a>` : img
+                 const cap = esc(pin.thumbTitles?.[i] ?? `#${id}`)
+                 const inPlace = pin.openInPlace
+                   ? ` onclick="var fn=window.__pemOpenWork;if(fn&&!(event.ctrlKey||event.metaKey)){event.preventDefault();fn(${id});}"`
+                   : ''
+                 return id != null
+                   ? `<a href="/atelier/inventory?work=${id}" title="${cap}" aria-label="${esc(t('map_popup_open_work'))} ${cap}"${inPlace}>${img}</a>`
+                   : img
                }).join('')}
              </div>`
           : ''
@@ -149,18 +165,18 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
         // Work titles list (only shown if no thumbs)
         const worksHtml = !thumbsHtml && pin.works && pin.works.length > 0
           ? `<div class="pem-popup-works">
-               <div style="font-size:9px;letter-spacing:1px;opacity:0.35;margin-bottom:3px">WORKS</div>
+               <div style="font-size:9px;letter-spacing:1px;opacity:0.35;margin-bottom:3px;text-transform:uppercase">${esc(t('map_popup_works'))}</div>
                ${pin.works.slice(0, 6).map((t) =>
                  `<div class="pem-popup-work">· ${t.replace(/</g, '&lt;')}</div>`
                ).join('')}
-               ${pin.works.length > 6 ? `<div class="pem-popup-more">+${pin.works.length - 6} more</div>` : ''}
+               ${pin.works.length > 6 ? `<div class="pem-popup-more">${esc(interpolateMessage(t('map_popup_more_fmt'), { count: String(pin.works.length - 6) }))}</div>` : ''}
              </div>`
           : ''
 
         // Multi-contact list with individual "→" links
         const contactsHtml = pin.contacts && pin.contacts.length > 1
           ? `<div class="pem-popup-works">
-               <div style="font-size:9px;letter-spacing:1px;opacity:0.35;margin-bottom:4px">CONTACTS</div>
+               <div style="font-size:9px;letter-spacing:1px;opacity:0.35;margin-bottom:4px;text-transform:uppercase">${esc(t('map_popup_contacts'))}</div>
                ${pin.contacts.slice(0, 8).map((c) =>
                  `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px">
                     <span style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.8">${c.name.replace(/</g, '&lt;')}</span>
@@ -168,7 +184,7 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
                        href="#" onclick="event.preventDefault();var fn=window.__pemOpenContact;if(fn)fn(${c.id});">→</a>
                   </div>`
                ).join('')}
-               ${pin.contacts.length > 8 ? `<div class="pem-popup-more">+${pin.contacts.length - 8} more</div>` : ''}
+               ${pin.contacts.length > 8 ? `<div class="pem-popup-more">${esc(interpolateMessage(t('map_popup_more_fmt'), { count: String(pin.contacts.length - 8) }))}</div>` : ''}
              </div>`
           : ''
 
@@ -177,7 +193,7 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
           ? `<a class="pem-popup-link"
                href="#"
                onclick="event.preventDefault(); var fn=window.__pemOpenContact; if(fn) fn(${pin.contactId});">
-               View card →
+               ${esc(t('map_popup_view_card'))}
              </a>`
           : ''
 
@@ -194,7 +210,8 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
           <div style="line-height:1.5">
             <div style="font-weight:700;font-size:11px;margin-bottom:2px">${pin.label.replace(/</g, '&lt;')}</div>
             <div style="font-size:10px;opacity:0.55">${pin.sub.replace(/</g, '&lt;')}</div>
-            ${pin.count > 1 ? `<div style="margin-top:4px;font-size:9px;opacity:0.35">${pin.count} entries</div>` : ''}
+            ${pin.lines?.length ? pin.lines.map((l) => `<div style="font-size:10px;opacity:0.75">${esc(l)}</div>`).join('') : ''}
+            ${pin.count > 1 && !pin.openInPlace ? `<div style="margin-top:4px;font-size:9px;opacity:0.35">${esc(interpolateMessage(t('map_popup_entries_fmt'), { count: String(pin.count) }))}</div>` : ''}
             ${thumbsHtml}
             ${worksHtml}
             ${contactsHtml}
@@ -245,7 +262,8 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
     })
 
     return () => { cancelled = true }
-  }, [pins, route, onOpenOeuvreById, ready])
+  }, [pins, route, onOpenOeuvreById, ready, t])
 
-  return <div ref={divRef} className="pem-world-map" style={{ width: '100%', height: '100%', background: '#0d0d0d' }} />
+  // `isolation`: Leaflet's panes (z-index 400+) stay inside the map, under a work's card opened from a pin (Kaizen #57).
+  return <div ref={divRef} className="pem-world-map" style={{ width: '100%', height: '100%', background: '#0d0d0d', isolation: 'isolate' }} />
 }
