@@ -36,6 +36,8 @@ Checks
 - [ ] Coffre copy still French only (`vault/_components/Vault.tsx`): the « Rechercher… » placeholder, the detail labels Type / Œuvre / Date / Taille, the upload and edit dialogs, the certificate dialog (Titre / Année / Technique / Dimensions / Sans titre / Générer), « Mettre à jour », the ✎ « Renommer » title.
 - [ ] Kaizen numbers elsewhere: an entry shows no « #id » in the Fil (FilClient, FilLog, OverviewFil), the Journal day (JournalDayExtras) and Reports; a number search only looks in the current section, with no hint when the entry is in another.
 - [ ] Bureau IA card over the desk (Kaizen #63): run once end to end on the first real reading — « Accepter » a name lookup and « Ouvrir et vérifier » a site re-read, Save, the reading leaves the list; the pop-up's close button is 36×44 at 375 px.
+- [ ] Desk scan (« Scanner un document », `cd37327`): run once end to end on the live site (back to the Journal, the card on today's page, a team member's held entry); a scan is filed on today (`document.created_at`), not on the day it was dropped on (needs SQL); the scan screen keeps 24 pages and drops the rest without a word; several images dropped on a text field inside the stream leave unsaved typing behind.
+- [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — waits for Pem: are his scans photos or PDFs.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem

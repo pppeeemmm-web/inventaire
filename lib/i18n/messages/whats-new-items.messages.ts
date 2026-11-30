@@ -10,6 +10,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.16 (2026-11-30) — Kaizen numbers.
+  // 3.17 (2026-11-30) — scanning a document from the computer.
+  wn_desk_scan_t: { fr: 'Journal (ordinateur) : scanner un document', en: 'Journal (computer): scan a document' },
+  wn_desk_scan_d: {
+    fr: '« 📄 Scanner un document » en haut du Journal. Plusieurs pages déposées ensemble sur le Journal deviennent un seul document scanné ; une seule image reste une photo. Les PDF ne sont pas encore lus.',
+    en: '« 📄 Scan a document » at the top of the Journal. Several pages dropped together on the Journal become one scanned document; a single image stays a photo. PDFs are not read yet.',
+  },
   wn_overview_reminders_name_t: { fr: 'Vue d’ensemble : la carte « Rappels »', en: 'Overview: the « Reminders » card' },
   wn_overview_reminders_name_d: {
     fr: 'La carte qui liste tous les rappels (les vôtres, ceux de l’équipe, ceux des candidatures) s’appelle « Rappels », en haut de la Vue d’ensemble. Un clic l’agrandit ; « + Rappel » en ajoute un.',
