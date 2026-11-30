@@ -13,6 +13,7 @@ import {
 } from '@/components/atelier/pipeline/pipeline-shared'
 import { daysUntil } from '@/lib/pipeline-deadlines'
 import { LinkedVoiceNotes } from '@/components/atelier/LinkedVoiceNotes'
+import { ProcessPapers } from '@/components/atelier/pipeline/ProcessPapers'
 import {
   fmtDate,
   urgencyColor,
@@ -138,6 +139,7 @@ export function PipelineProcessDrawer({ process, onClose, onEdit, onRefresh, onC
       {process.asset_notes && <Row label={t('pd_asset_notes')} value={process.asset_notes} />}
 
       <ProcessOrders process={process} />
+      <ProcessPapers processId={process.id} statut={process.statut} />
 
       {process.etapes.length > 0 && (
         <div style={{ marginTop:16 }}>

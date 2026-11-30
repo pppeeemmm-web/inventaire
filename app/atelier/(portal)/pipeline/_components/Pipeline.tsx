@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { stringifyError } from '@/lib/error'
 import { toast } from '@/lib/ui/toast'
 import { registerUndo } from '@/lib/ui/undo'
+import { setProcessStatus } from '@/app/atelier/(portal)/pipeline/actions'
 import {
   ATELIER_NARROW_MQ,
   TYPE_COLORS,
@@ -34,7 +35,7 @@ import {
   markSuiviReminderRead,
 } from '@/app/atelier/reminders-actions'
 import type { Oeuvre } from '@/lib/types/database'
-import { fromSuiviProcess, fromSuiviEtape } from '@/lib/pipeline/suivi-client'
+import { fromSuiviEtape } from '@/lib/pipeline/suivi-client'
 import {
   dateLocaleTag,
   nextEtapeStatut,
@@ -148,19 +149,33 @@ export function Pipeline({ oeuvres, contacts, groups, initialReminders, onRemind
     const order: ProcessStatut[] = ['en_cours', 'gagne', 'termine', 'perdu', 'annule']
     await setStatut(processId, current, order[(order.indexOf(current) + 1) % order.length])
   }
-  /** One statut write for the Gantt's cycle and the phone's choice: closing a dossier that leaves the list offers an undo. */
+  /** The status door, then what the screen says: a paper move that failed after the status was saved is said. */
+  async function writeStatut(processId: string, next: ProcessStatut): Promise<boolean> {
+    try {
+      const res = await setProcessStatus(processId, next)
+      if ('error' in res) {
+        toast.error(`${t('error_prefix')} ${res.error}`)
+        return false
+      }
+      if (res.papersError) toast.error(`${t('ppr_papers_not_moved')} ${res.papersError}`)
+      return true
+    } catch (e) {
+      toast.error(`${t('error_prefix')} ${stringifyError(e)}`)
+      return false
+    }
+  }
+  /** One statut write for the Gantt's cycle and the phone's choice, through the status door (its papers follow it in
+   *  the Vault): closing a dossier that leaves the list offers an undo, which puts the papers back too. */
   async function setStatut(processId: string, current: ProcessStatut, next: ProcessStatut) {
-    const { error } = await fromSuiviProcess(createClient()).update({ statut: next }).eq('id', processId)
-    if (error) alert(`${t('error_prefix')} ${stringifyError(error)}`)
+    const ok = await writeStatut(processId, next)
+    const error = !ok
     await load()
     // termine/perdu/annule drops the row from the chart while "show completed"
     // is off — the status pill vanishes with it, so a mis-tap was unrecoverable.
     // Offer an undo that restores the previous status.
     if (!error && !showDone && ['termine', 'perdu', 'annule'].includes(next)) {
       const undoStatus = async () => {
-        const { error: undoErr } = await fromSuiviProcess(createClient()).update({ statut: current }).eq('id', processId)
-        if (undoErr) toast.error(`${t('error_prefix')} ${stringifyError(undoErr)}`)
-        else await load()
+        if (await writeStatut(processId, current)) await load()
       }
       const tid = toast.success(t('pipeline_hidden_done_undo'), {
         ttlMs: 8000,

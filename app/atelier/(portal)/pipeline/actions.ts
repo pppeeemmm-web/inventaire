@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { logSystemEvent } from '@/lib/utils/logging'
+import { fileProcessPapers } from '@/lib/pipeline/process-papers'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -122,13 +123,75 @@ export async function quickMarkProcessDone(processId: string): Promise<{ ok: tru
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
 
-  const { error } = await supabase.from('suivi_process').update({ statut: 'termine' }).eq('id', processId)
+  const { data: done, error } = await supabase.from('suivi_process').update({ statut: 'termine' }).eq('id', processId).select('id')
   if (error) return { error: error.message }
+  if (!done?.length) return { error: 'gone' }
+  // Its papers follow (Applications/Past), as through `setProcessStatus` (no caller today — kept in step). The status is
+  // saved either way: a failed move is logged below, never turned into « not saved ».
+  const filed = await fileProcessPapers(supabase, processId)
   await logSystemEvent({
     eventType: 'SYSTEM_CONFIG',
     tableName: 'suivi_process',
     rowId: processId,
-    metadata: { action: 'quick_mark_done' },
+    metadata: { action: 'quick_mark_done', ...('error' in filed ? { papers_error: filed.error } : { papers_moved: filed.moved }) },
   })
   return { ok: true }
+}
+
+// ── A dossier's status and its papers (Kaizen, Pem 2026-11-30) ──────────────────────────────────────────────────
+
+const STATUTS = new Set(['en_cours', 'gagne', 'perdu', 'annule', 'termine'])
+
+/**
+ * The status door (the Gantt's cycle, the phone's choice, their undo — before, a browser write): the status, then the
+ * dossier's papers follow it in the Vault (open → Applications/Pending, closed → Applications/Past, both ways;
+ * lib/pipeline/process-papers.ts). Two writes: a paper move that fails after the status is saved is said, never hidden.
+ */
+export async function setProcessStatus(
+  processId: string,
+  next: string,
+): Promise<{ ok: true; moved: number; papersError?: string } | { error: string }> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  if (!STATUTS.has(next)) return { error: 'statut' }
+  const { data, error } = await supabase.from('suivi_process').update({ statut: next }).eq('id', processId).select('id')
+  if (error) return { error: error.message }
+  if (!data?.length) return { error: 'gone' }
+  const filed = await fileProcessPapers(supabase, processId)
+  return 'error' in filed ? { ok: true, moved: 0, papersError: filed.error } : { ok: true, moved: filed.moved }
+}
+
+/** After the dossier form's own save (its status may have changed there): its papers follow. */
+export async function fileProcessPapersNow(processId: string): Promise<{ ok: true; moved: number } | { error: string }> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  const filed = await fileProcessPapers(supabase, processId)
+  return 'error' in filed ? { error: filed.error } : { ok: true, moved: filed.moved }
+}
+
+export type ProcessPaper = { id: string; name: string; kind: string | null; createdAt: string; storagePath: string | null; url: string | null; folder: string | null }
+
+/** A dossier's papers (the Vault documents attached to it), newest first, at most 50 — read with the caller's rights. */
+export async function listProcessPapers(processId: string): Promise<{ ok: true; papers: ProcessPaper[] } | { error: string }> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  const { data, error } = await (supabase as unknown as { from: (t: string) => any })
+    .from('document')
+    .select('id, name, kind, created_at, storage_path, external_url, folder')
+    .eq('process_id', processId)
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) return { error: error.message }
+  return {
+    ok: true,
+    papers: ((data ?? []) as Array<{ id: string; name: string | null; kind: string | null; created_at: string; storage_path: string | null; external_url: string | null; folder: string | null }>).map((d) => ({
+      id: String(d.id),
+      name: String(d.name ?? ''),
+      kind: d.kind,
+      createdAt: d.created_at,
+      storagePath: d.storage_path,
+      url: d.external_url,
+      folder: d.folder,
+    })),
+  }
 }

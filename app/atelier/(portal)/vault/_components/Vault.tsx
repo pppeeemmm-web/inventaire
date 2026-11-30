@@ -20,6 +20,7 @@ import {
 import { stringifyError } from '@/lib/error'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkChip } from '@/components/atelier/WorkChip'
+import { AttachToProcess } from '@/components/atelier/AttachToProcess'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
 import { DatedFormField } from '@/components/shared/DatedInput'
 import { asPrecision, formatAnnee, formatDated } from '@/lib/dated'
@@ -918,6 +919,17 @@ export function Vault({ oeuvres, tM }: Props) {
                 </span>
               } />
             )}
+            {/* « → Candidature »: the paper joins its dossier; its folder and person come back in place (principle 6). */}
+            <AttachToProcess
+              key={selected.id}
+              docId={selected.id}
+              testId="vault-attach"
+              onDone={(r) => {
+                const patch = { process_id: r.processId, contact_id: r.contactId, folder: r.folder }
+                // The list row only: a new `selected` object would reload the preview (its effects key on it).
+                setDocs((prev) => prev.map((d) => (d.id === selected.id ? { ...d, ...patch } : d)))
+              }}
+            />
             {/* Two buttons a row in the 340 px rail: nothing cut off (TODO B10). */}
             <div className="vault-detail-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
               {previewUrl && (
@@ -942,7 +954,7 @@ export function Vault({ oeuvres, tM }: Props) {
               <button
                 className="btn sm"
                 style={{ flex: '1 1 calc(50% - 4px)', minHeight: 36, background: 'var(--bg2)', color: 'var(--tx1)' }}
-                onClick={() => { setEditingDoc(selected); setShowEdit(true); }}
+                onClick={() => { setEditingDoc(docs.find((d) => d.id === selected.id) ?? selected); setShowEdit(true); }}
               >
                 Modifier
               </button>

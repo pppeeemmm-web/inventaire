@@ -9,6 +9,7 @@ import { PhoneListToolbar, PhoneChip } from '@/components/shared/phone/PhoneList
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 import { LinkedVoiceNotes } from '@/components/atelier/LinkedVoiceNotes'
 import { ProcessOrders } from '@/components/atelier/pipeline/PipelineProcessDrawer'
+import { ProcessPapers } from '@/components/atelier/pipeline/ProcessPapers'
 import {
   ETAPE_STATUT_COLORS,
   TYPE_COLORS,
@@ -296,6 +297,7 @@ export function PipelinePhone({
             </a>
           ) : null}
           <ProcessOrders process={open} />
+          <ProcessPapers processId={open.id} statut={open.statut} />
           {open.notes ? <p style={{ fontSize: 14, whiteSpace: 'pre-wrap', margin: '14px 0 0', color: 'var(--tx2, var(--tx))' }}>{open.notes}</p> : null}
           <LinkedVoiceNotes field="process_id" value={open.id} />
         </PhoneSheet>

@@ -8,6 +8,7 @@ import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { AttachToProcess } from '@/components/atelier/AttachToProcess'
 
 const textStyle: CSSProperties = { margin: '6px 0 4px', fontSize: 15, lineHeight: 1.5, overflowWrap: 'anywhere' }
 
@@ -60,7 +61,7 @@ export function FoldText({ text, scan, testId, style = textStyle }: { text: stri
   )
 }
 
-/** A scan put in the Journal: its name and « Ouvrir le PDF » (the file stays in the Vault). */
+/** A scan put in the Journal: its name, « Ouvrir le PDF » (the file stays in the Vault) and « → Candidature » (its dossier). */
 export function ScanHead({ doc, testId }: { doc: { id: string; name: string; storagePath: string | null }; testId: string }) {
   const { t } = useI18n()
   const openPdf = async () => {
@@ -82,6 +83,7 @@ export function ScanHead({ doc, testId }: { doc: { id: string; name: string; sto
           {t('scan_open_pdf')}
         </button>
       ) : null}
+      <AttachToProcess docId={doc.id} testId={`${testId}-attach`} />
     </div>
   )
 }

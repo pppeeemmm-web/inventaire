@@ -17,6 +17,7 @@ import { insertSuiviReminder } from '@/app/atelier/reminders-actions'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
 import { ProcessOrders } from '@/components/atelier/pipeline/PipelineProcessDrawer'
+import { fileProcessPapersNow } from '@/app/atelier/(portal)/pipeline/actions'
 import { fromSuiviProcess, fromSuiviEtape } from '@/lib/pipeline/suivi-client'
 import { toLayoutJson } from '@/lib/exhibitions/exhibition-client'
 import {
@@ -337,6 +338,17 @@ export function PipelineProcessModal({ oeuvres, contacts, groups, process, onClo
         })
         if (!ins.ok) throw new Error(ins.error)
         await onRemindersMutated?.()
+      }
+
+      // The form may have changed the status: the dossier's papers follow it in the Vault (ProcessPapers.scope.md).
+      // A new dossier has no papers yet. The status is saved either way; a failed move is said, not hidden.
+      if (pid && !isNew) {
+        try {
+          const filed = await fileProcessPapersNow(pid)
+          if ('error' in filed) toast.error(`${t('ppr_papers_not_moved')} ${filed.error}`)
+        } catch (e) {
+          toast.error(`${t('ppr_papers_not_moved')} ${String(e)}`)
+        }
       }
 
       await onSaved()

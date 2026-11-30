@@ -54,6 +54,7 @@ import { streamMarksMessages } from './stream-marks.messages'
 import { phoneOutboxMessages } from './phone-outbox.messages'
 import { changeAuthorMessages } from './change-author.messages'
 import { pipelineUiMessages } from './pipeline-ui.messages'
+import { processPapersMessages } from './process-papers.messages'
 import { conceptDocsMessages } from './concept-docs.messages'
 import { notesTriageMessages } from './notes-triage.messages'
 import { kaizenMessages } from './kaizen.messages'
@@ -160,6 +161,7 @@ export const featureMessages = {
   ...phoneOutboxMessages,
   ...changeAuthorMessages,
   ...pipelineUiMessages,
+  ...processPapersMessages,
   ...conceptDocsMessages,
   ...notesTriageMessages,
   ...kaizenMessages,

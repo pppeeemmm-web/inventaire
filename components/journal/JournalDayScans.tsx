@@ -13,6 +13,7 @@ import type { JournalDayScan } from '@/lib/journal/scans'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { putScanInJournal, readScanText, type ScanText } from '@/app/atelier/(portal)/journal/scan-actions'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { AttachToProcess } from '@/components/atelier/AttachToProcess'
 
 const btn: CSSProperties = { minHeight: 44 }
 
@@ -131,6 +132,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
             {scan.storagePath ? <button type="button" className="btn ghost sm" style={btn} onClick={() => void openPdf()} data-testid="journal-scan-pdf">{t('scan_open_pdf')}</button> : null}
             <button type="button" className="btn ghost sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
           </div>
+          <AttachToProcess docId={scan.id} testId={`journal-scan-attach-${scan.id}`} />
           {text ? (
             <>
               <div data-testid="journal-scan-text" style={{ maxHeight: '60vh', overflowY: 'auto', fontSize: 15, lineHeight: 1.55, overflowWrap: 'anywhere' }}>

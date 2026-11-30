@@ -15,6 +15,8 @@ import {
 import { getSignedUrl as awsGetSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { markStorageObject, recordStorageObject } from '@/lib/storage-object-ledger'
+import { fileProcessPapers } from '@/lib/pipeline/process-papers'
+import { EVENT_KINDS } from '@/lib/events/event-model'
 import {
   fromDocument,
   fromOeuvres,
@@ -873,4 +875,78 @@ async function buildCoaPdf(data: CoaData): Promise<Buffer> {
 
     doc.end()
   })
+}
+
+// ── A paper attached to its dossier (pipeline process) — Kaizen, Pem 2026-11-30 ─────────────────────────────────────
+
+/** Processes a paper can be attached to: every dossier but the events (exhibitions, collaborations, editions). */
+const NOT_A_DOSSIER = new Set<string>([...EVENT_KINDS, 'evenement'])
+
+export type ProcessChoice = { id: string; nom: string; type: string | null; statut: string | null; open: boolean }
+
+/** The paper's current dossier and the dossiers to choose from: open ones first, then by name. */
+export async function processChoicesFor(docId: string): Promise<{ ok: true; current: string | null; choices: ProcessChoice[] } | { error: string }> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  const loose = supabase as unknown as { from: (t: string) => any }
+  const [{ data: doc, error: dErr }, { data: procs, error: pErr }] = await Promise.all([
+    loose.from('document').select('id, process_id').eq('id', String(docId)).maybeSingle(),
+    loose.from('suivi_process').select('id, nom, type, statut').order('nom').limit(500),
+  ])
+  if (dErr || pErr) return { error: (dErr ?? pErr).message }
+  if (!doc) return { error: 'gone' }
+  const choices = ((procs ?? []) as Array<{ id: string; nom: string | null; type: string | null; statut: string | null }>)
+    .filter((p) => !NOT_A_DOSSIER.has(p.type ?? ''))
+    .map((p) => ({ id: String(p.id), nom: String(p.nom ?? ''), type: p.type, statut: p.statut, open: p.statut === 'en_cours' }))
+    .sort((a, b) => Number(b.open) - Number(a.open) || a.nom.localeCompare(b.nom))
+  return { ok: true, current: (doc as { process_id: string | null }).process_id ?? null, choices }
+}
+
+/**
+ * Attach a Vault paper to its dossier (null = detach). The person: the dossier's contact when the paper has none, so the
+ * paper shows as a link on that person's page. The folder: an application's papers follow its status
+ * (Applications/Pending or /Past), only from the Vault root or an Applications folder (lib/pipeline/process-papers.ts).
+ * Detaching leaves the person and the folder as they are. Returns the paper as stored now.
+ */
+export async function attachDocumentToProcess(
+  docId: string,
+  processId: string | null,
+): Promise<{ ok: true; processId: string | null; contactId: number | null; folder: string | null; moved: number; papersError?: string } | { error: string }> {
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  const loose = supabase as unknown as { from: (t: string) => any }
+  const id = String(docId)
+  const { data: doc, error: dErr } = await loose.from('document').select('id, contact_id, folder').eq('id', id).maybeSingle()
+  if (dErr) return { error: dErr.message }
+  if (!doc) return { error: 'gone' }
+  const patch: Record<string, unknown> = { process_id: processId }
+  if (processId) {
+    const { data: proc, error: pErr } = await loose.from('suivi_process').select('id, contact_id, type').eq('id', processId).maybeSingle()
+    if (pErr) return { error: pErr.message }
+    if (!proc || NOT_A_DOSSIER.has(String((proc as { type: string | null }).type ?? ''))) return { error: 'process' }
+    const contactId = (proc as { contact_id: number | null }).contact_id
+    if ((doc as { contact_id: number | null }).contact_id == null && contactId != null) patch.contact_id = contactId
+  }
+  const { data: up, error: uErr } = await loose.from('document').update(patch).eq('id', id).select('id')
+  if (uErr) return { error: uErr.message }
+  if (!up?.length) return { error: 'gone' }
+  let papersError: string | undefined
+  let moved = 0
+  if (processId) {
+    const filed = await fileProcessPapers(supabase, processId)
+    if ('error' in filed) papersError = filed.error
+    else moved = filed.moved
+  }
+  // The paper as stored now (its folder may have moved). If that read fails, what this door wrote stands in — never
+  // a blank row that would read as « detached ».
+  const was = doc as { contact_id: number | null; folder: string | null }
+  const { data: now, error: nErr } = await loose.from('document').select('process_id, contact_id, folder').eq('id', id).maybeSingle()
+  const row = (!nErr && now
+    ? now
+    : { process_id: processId, contact_id: (patch.contact_id as number | undefined) ?? was.contact_id, folder: was.folder }) as {
+    process_id: string | null
+    contact_id: number | null
+    folder: string | null
+  }
+  return { ok: true, processId: row.process_id ?? null, contactId: row.contact_id ?? null, folder: row.folder ?? null, moved, ...(papersError ? { papersError } : {}) }
 }
