@@ -12,6 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
+  // 3.21 (2026-11-30) — the Bibliothèque.
+  wn_library_t: { fr: 'Bibliothèque', en: 'Library' },
+  wn_library_d: {
+    fr: 'Bibliothèque : les livres des autres, à trouver, à lire, en cours ou lus, avec leur auteur. Depuis une ligne du Journal : « ⋯ → 📖 Livre » ; tapez « # » + titre ou auteur pour citer un livre ; le jour de lecture, « Lu · titre » apparaît sur la page du jour. Un livre acheté devient une dépense (« Créer la dépense »), visible dans l’historique de l’auteur.',
+    en: 'Library: other people’s books, to find, to read, reading or read, with their author. From a Journal line: « ⋯ → 📖 Book »; type « # » + title or author to name a book; on the day it was read, « Read · title » shows on that day’s page. A book you buy becomes an expense (« Create the expense »), shown in the author’s history.',
+  },
   // 3.20 (2026-11-30) — a scan's pages as images; spheres under the role; the contact editor fits.
   wn_contact_editor_fits_t: { fr: 'Fiche contact : plus rien de coupé', en: 'Contact card: nothing cut off' },
   wn_contact_editor_fits_d: {

@@ -119,7 +119,8 @@
 // '3.12' (2026-11-30): ideas' stages drawn (seed, sprout, tree) instead of emoji (Kaizen #47).
 // '3.19' (2026-11-30): a scan or Vault paper attached to its application; its papers follow the dossier's status.
 // '3.20' (2026-11-30): a scan keeps its pages as images, « Ouvrir » shows them, « PDF » on request; Vault image previews back.
-export const WHATS_NEW_RELEASE = '3.20'
+// '3.21' (2026-11-30): the Bibliothèque — other people's books, with their author.
+export const WHATS_NEW_RELEASE = '3.21'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -145,6 +146,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'library', day: '2026-11-30', spot: 'library' },
   { id: 'contact_editor_fits', day: '2026-11-30', spot: 'contacts' },
   { id: 'contact_spheres_identity', day: '2026-11-30', spot: 'contacts' },
   { id: 'scan_pages_images', day: '2026-11-30', spot: 'journal' },

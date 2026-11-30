@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-11-30 — papers attached to applications, Kaizen #67 / #70, scans as images (releases 3.19–3.20)
+- Bibliothèque (`34bdc81`, release 3.21): other people's books with their author — a tab, a book page, « ⋯ → 📖 Livre » on a Journal line, « Livres » in #, chips, « Lu · titre » on the day read, « Auteur » out of business pickers, « Créer la dépense » and purchases in the author's history.
 - The contact editor's right column is no longer cut off on the desk (`086b325`).
 - The PC's colour guesses no longer fail when the model packs its answer into a list: read, else asked once more with a schema, else « ? » (`32032dd`).
 - A card's spheres are picked under Rôle on the Identité tab, several at once (Kaizen #71, `e66904d`).
