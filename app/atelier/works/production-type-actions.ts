@@ -2,8 +2,8 @@
 
 // The Production board's columns (`work_action_type`) — the door for « add a column » / « delete a column »
 // (BuildingPrinciples 2). The board used to write the table from the browser. Runs as the signed-in team
-// member (RLS applies). A column that still holds tasks is refused: `work_action.action_type_id` is
-// ON DELETE CASCADE, so deleting it would erase every task under it, ticked or not.
+// member (RLS applies). A column that still holds tasks is refused here (with its count) and by the database
+// (`work_action.action_type_id` ON DELETE RESTRICT, supabase/sql/work_action_type_restrict.sql).
 // The readers refresh themselves: the board calls its own reload, the browser cache is cleared by the caller.
 
 import { createClient } from '@/lib/supabase/server'
@@ -62,6 +62,12 @@ export async function deleteActionType(id: number): Promise<ActionTypeResult> {
   if (count) return { error: 'in_use', count }
 
   const { data: gone, error } = await supabase.from('work_action_type').delete().eq('id', id).select('id')
+  // The database refuses too (work_action_type_restrict.sql): a task added between the count and the delete.
+  if (error?.code === '23503') {
+    const { count: now } = await supabase
+      .from('work_action').select('id', { count: 'exact', head: true }).eq('action_type_id', id)
+    return { error: 'in_use', count: now ?? 1 }
+  }
   if (error) {
     await logError('Production column not deleted', error, { source: 'production.deleteActionType', metadata: { id } })
     return { error: 'db', message: error.message }

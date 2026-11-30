@@ -1,3 +1,5 @@
+-- SUPERSEDED for access by inquiry_door_only.sql (2026-11-30): do NOT re-run the grants / insert policies below —
+-- they would reopen the direct browser insert. The browser roles hold no INSERT; `sendEnquiry` writes (service role).
 -- Public contact / after-sales enquiries (`/enquiry`, `EnquiryClient` → `from('inquiry')`).
 -- Run this before `sale_pipeline_extensions.sql` if you see: relation "inquiry" does not exist.
 -- Apply manually in Supabase SQL editor (or via migration runner).

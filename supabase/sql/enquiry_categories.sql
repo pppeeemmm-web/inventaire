@@ -1,4 +1,5 @@
 -- APPLIED 2026-11-18 (live migration `enquiry_categories`, by the lead; 4 rows unchanged, no « Motif : » row moved).
+-- Access note below is out of date since inquiry_door_only.sql (2026-11-30): anon / authenticated hold no INSERT.
 -- Enquiry reasons as real categories (R8, Pem 2026-11-18: « Go »).
 -- The public form (/enquiry, components/public/EnquiryClient.tsx) offers Acquérir une œuvre / Commande /
 -- Exposition / Presse. Until this runs, `inquiry_category_check` refuses those values, so the form stores them

@@ -6709,6 +6709,10 @@ export type Database = {
         Returns: Json
       }
       save_contacts_batch: { Args: { p_items: Json }; Returns: Json }
+      save_expense: {
+        Args: { p: Json; p_id: number; p_links?: Json }
+        Returns: Json
+      }
       save_lab_link: { Args: { p: Json }; Returns: Json }
       save_moment: { Args: { p: Json }; Returns: Json }
       save_person_link: { Args: { p: Json }; Returns: Json }

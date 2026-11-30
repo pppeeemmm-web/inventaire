@@ -1,11 +1,11 @@
 'use server'
 
-// The public enquiry form's door (BuildingPrinciples 2): the browser no longer inserts into `inquiry`.
-// Same database rule as before — the visitor's own role, policy `inquiry_anon_insert` /
-// `inquiry_authenticated_insert` (kit token empty) — with the checks the browser could skip:
-// lengths, email shape, a known category, ids of the right form.
+// The public enquiry form's door (BuildingPrinciples 2): the only writer of a public `inquiry` row.
+// Checks what the browser could skip — lengths, email shape, a known category, ids of the right form — then writes
+// with the service role: the browser roles hold no INSERT on `inquiry` (supabase/sql/inquiry_door_only.sql).
+// The kit token stays empty here (kit enquiries go through app/c/[token]/actions.ts).
 
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { isEnquiryCategory } from '@/lib/enquiry-categories'
 import { ENQUIRY_MAX } from '@/lib/enquiry-limits'
@@ -40,7 +40,7 @@ export async function sendEnquiry(input: {
   const order = String(input?.orderId ?? '')
   if (UUID_RE.test(order)) row.work_order_id = order
 
-  const sb = await createClient()
+  const sb = createServiceClient()
   const { error } = await sb.from('inquiry').insert([row])
   if (error) {
     await logError('Public enquiry not saved', error, { source: 'enquiry.sendEnquiry', metadata: { category } })

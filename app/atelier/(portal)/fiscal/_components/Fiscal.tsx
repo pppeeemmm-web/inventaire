@@ -20,7 +20,7 @@ import { FiscalSales } from './FiscalSales'
 import { MoneyApart } from './MoneyApart'
 import { FiscalByYear } from './FiscalByYear'
 import { ReceiptsBook } from './ReceiptsBook'
-import { fetchExpenseWorkLinks, setExpenseWorkLinks, type ExpenseWorkLink } from '@/app/atelier/(portal)/fiscal/cost-actions'
+import { fetchExpenseWorkLinks, type ExpenseWorkLink } from '@/app/atelier/(portal)/fiscal/cost-actions'
 import { saveExpense, deleteExpense } from '@/app/atelier/(portal)/fiscal/expense-actions'
 import { ExpenseFiles } from '@/components/atelier/supplies/ExpenseFiles'
 import { SUPPLY_ORDERS_SQL_LIVE } from '@/lib/supply-orders'
@@ -631,7 +631,7 @@ function ExpenseModal({
   const [err,  setErr]  = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState(false)
 
-  // Cost per work (expense_oeuvre) — loaded for an existing expense, saved after the expense.
+  // Cost per work (expense_oeuvre) — loaded for an existing expense, saved with it in one transaction.
   const [links, setLinks] = useState<ExpenseWorkLink[]>([])
   const [linksBaseline, setLinksBaseline] = useState('[]')
   const [workQuery, setWorkQuery] = useState('')
@@ -683,23 +683,16 @@ function ExpenseModal({
       }
       if (isNaN(payload.montant_ttc)) throw new Error('Montant TTC invalide')
 
-      const res = await saveExpense(isNew ? null : expense!.id, payload)
+      // The work links (admin) go with the row in one transaction, only when they changed.
+      const linksChanged = !!works && JSON.stringify(links) !== linksBaseline
+      const res = await saveExpense(isNew ? null : expense!.id, payload, linksChanged ? links : null)
       if ('error' in res) throw new Error(res.error === 'db' ? res.message : res.error)
       const saved: Expense = res.expense
-      if (!(await saveLinks(saved.id))) return false
+      if (linksChanged) setLinksBaseline(JSON.stringify(links))
       onSaved(saved)
       return true
     } catch (e) { setErr(String(e)); return false }
     finally { setBusy(false) }
-  }
-
-  /** Write the work links only when they changed (admin). */
-  async function saveLinks(expenseId: number): Promise<boolean> {
-    if (!works || JSON.stringify(links) === linksBaseline) return true
-    const res = await setExpenseWorkLinks(expenseId, links)
-    if ('error' in res) { setErr(res.error); return false }
-    setLinksBaseline(JSON.stringify(links))
-    return true
   }
 
   async function handleDelete() {

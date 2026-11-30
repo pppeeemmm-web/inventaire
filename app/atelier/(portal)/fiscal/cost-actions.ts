@@ -3,7 +3,6 @@
 // Cost per work — expenses attributed to works (supabase/sql/expense_oeuvre_cost.sql).
 // Admin only: the owner enters costs alone for now. RLS on `expense_oeuvre` enforces it too.
 
-import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
 export type ExpenseWorkLink = { oeuvre_id: number; amount: number | null }
@@ -47,31 +46,7 @@ export async function fetchExpenseWorkLinks(expenseId: number): Promise<ExpenseW
   return (data ?? []).map((r) => ({ oeuvre_id: r.oeuvre_id, amount: r.amount == null ? null : Number(r.amount) }))
 }
 
-/** Replace the works an expense is attributed to. */
-export async function setExpenseWorkLinks(
-  expenseId: number,
-  links: ExpenseWorkLink[],
-): Promise<{ ok: true } | { error: string }> {
-  const { error, supabase } = await guardAdmin()
-  if (error || !supabase) return { error: error ?? 'auth' }
-
-  const clean = [...new Map(
-    links
-      .filter((l) => Number.isInteger(l.oeuvre_id) && l.oeuvre_id > 0)
-      .map((l) => [l.oeuvre_id, { oeuvre_id: l.oeuvre_id, amount: l.amount != null && l.amount >= 0 ? l.amount : null }]),
-  ).values()]
-
-  const { error: delErr } = await supabase.from('expense_oeuvre').delete().eq('expense_id', expenseId)
-  if (delErr) return { error: delErr.message }
-  if (clean.length) {
-    const { error: insErr } = await supabase
-      .from('expense_oeuvre')
-      .insert(clean.map((l) => ({ expense_id: expenseId, ...l })))
-    if (insErr) return { error: insErr.message }
-  }
-  revalidatePath('/atelier/fiscal')
-  return { ok: true }
-}
+// The work links are written with their expense, in one transaction: `saveExpense` (expense-actions.ts).
 
 /** What a work cost, by category, plus the sale price when it has been sold. Null for non-admins. */
 export async function fetchWorkCost(oeuvreId: number): Promise<WorkCost | null> {
