@@ -25,6 +25,11 @@ export const whatsNewItemMessages = defineMessages({
     fr: 'Un compte Instagram, LinkedIn ou Facebook s’affiche « @nom » au lieu de son adresse web complète. Le lien ouvre la même page.',
     en: 'An Instagram, LinkedIn or Facebook account shows as « @name » instead of its full web address. The link opens the same page.',
   },
+  wn_ai_summary_fr_en_t: { fr: 'Bureau IA : descriptions en français ou en anglais', en: 'AI desk: descriptions in French or English' },
+  wn_ai_summary_fr_en_d: {
+    fr: 'La description proposée pour une fiche est en français ou en anglais. Une autre langue est traduite une fois, sinon laissée vide.',
+    en: 'The description proposed for a card is in French or English. Another language is translated once, otherwise left empty.',
+  },
   // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
   wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
   wn_kaizen_sticky_d: {
