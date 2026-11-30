@@ -13,6 +13,8 @@ import { addKaizenScreenshot, createKaizen } from '@/app/atelier/(portal)/kaizen
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
+import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
+import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 
@@ -167,6 +169,7 @@ export function PhoneReviewSheet({ onClose }: { onClose: () => void }) {
 
 function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () => void; inPip: boolean; phone?: boolean; onSent?: () => void }) {
   const { t, lang } = useI18n()
+  const [dictLang] = useDictationLang(lang)
   const [kind, setKind] = useState<Kind>('bug')
   const [text, setText] = useState('')
   const [listening, setListening] = useState(false)
@@ -186,7 +189,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     if (listening) { session.current?.stop(); session.current = null; setListening(false); return }
     if (getLiveDictationAvailability() !== 'ready') { setResult({ ok: false, text: t('review_voice_unavailable') }); return }
     setListening(true)
-    const s = await startLiveDictation(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    const s = await startLiveDictation(speechTagOf(dictLang), {
       onInterim: () => {},
       onFinal: (chunk) => { setDictated(true); setText((x) => `${x} ${chunk}`.trim()) },
       onError: () => setListening(false),
@@ -352,6 +355,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
         <button type="button" className="btn sm" aria-pressed={listening} onClick={() => void toggleVoice()} style={{ minHeight: 44, borderColor: listening ? 'var(--rust)' : undefined }}>
           🎙 {listening ? t('review_voice_stop') : t('review_voice')}
         </button>
+        <DictationLangToggle disabled={listening} />
         {kind === 'bug' && phone ? (
           <label className="btn sm" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', opacity: shots.length >= MAX_SHOTS ? 0.5 : 1 }} data-testid="review-attach">
             📷 {t('review_attach_fmt').replace('{n}', String(shots.length)).replace('{max}', String(MAX_SHOTS))}

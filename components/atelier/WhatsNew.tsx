@@ -4,7 +4,7 @@
 // the Atelier opens (until "Don't show again" is ticked) and in Kaizen → What's new.
 // Dismissal is per browser (localStorage); closing without ticking hides it for this visit only.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import {
@@ -79,7 +79,27 @@ function writeStorage(store: 'local' | 'session', key: string, value: string): v
   }
 }
 
-/** Popup on Atelier open. Hidden on Kaizen, which shows the same list in place. */
+const OPEN_EVENT = 'pem:whats-new-open'
+
+/** The version in the top bar (Kaizen #45, Pem 2026-11-30): always visible; a click opens What's new on demand. */
+export function WhatsNewVersionButton({ style }: { style?: CSSProperties }) {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      className="btn ghost sm"
+      data-testid="atelier-header-version"
+      title={t('wn_version_title').replace('{v}', WHATS_NEW_RELEASE)}
+      aria-label={t('wn_version_title').replace('{v}', WHATS_NEW_RELEASE)}
+      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+      style={style}
+    >
+      {t('wn_version_fmt').replace('{v}', WHATS_NEW_RELEASE)}
+    </button>
+  )
+}
+
+/** Popup on Atelier open (hidden on Kaizen, which shows the same list in place), and on demand from the version. */
 export function WhatsNewDialog({ suppressed = false, isAdmin = false }: { suppressed?: boolean; isAdmin?: boolean }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
@@ -91,6 +111,13 @@ export function WhatsNewDialog({ suppressed = false, isAdmin = false }: { suppre
     if (readStorage('session', WHATS_NEW_SEEN_SESSION_KEY) === WHATS_NEW_RELEASE) return
     setOpen(true)
   }, [suppressed])
+
+  // Asked for (the version button): opens whatever was dismissed before.
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener(OPEN_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_EVENT, onOpen)
+  }, [])
 
   useEffect(() => {
     if (!open) return

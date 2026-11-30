@@ -16,6 +16,9 @@ export const whatsNewMessages = defineMessages({
   wn_close: { fr: 'Fermer', en: 'Close' },
   wn_open_kaizen: { fr: 'Voir dans Kaizen → Nouveautés', en: 'See in Kaizen → What’s new' },
   wn_kaizen_btn: { fr: 'Nouveautés {v}', en: 'What’s new {v}' },
+  // The version in the top bar (Kaizen #45, Pem 2026-11-30): a click opens What's new.
+  wn_version_fmt: { fr: 'v{v}', en: 'v{v}' },
+  wn_version_title: { fr: 'Version {v} — voir les nouveautés', en: 'Version {v} — see what’s new' },
   wn_kaizen_hide: { fr: 'Masquer les nouveautés', en: 'Hide what’s new' },
   // TODO 24 — news where it happened, and Pem's voice card on Aujourd'hui.
   wn_spot_new: { fr: 'Nouveau ici :', en: 'New here:' },

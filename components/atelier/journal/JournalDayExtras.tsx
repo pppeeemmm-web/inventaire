@@ -33,6 +33,8 @@ import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPa
 import { deleteVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
+import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
+import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import { useI18n } from '@/lib/i18n/context'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -98,6 +100,7 @@ export function JournalDayExtras({
   composeSignal?: number
 }) {
   const { t, lang } = useI18n()
+  const [dictLang] = useDictationLang(lang)
   const narrow = useMediaQuery('(max-width: 767px)')
   const [composing, setComposing] = useState(false)
   const [voiceOpen, setVoiceOpen] = useState(false)
@@ -168,7 +171,7 @@ export function JournalDayExtras({
       toast.error(t('je_dictate_unavailable'))
       return
     }
-    const session = await startLiveDictation(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    const session = await startLiveDictation(speechTagOf(dictLang), {
       onInterim: (text) => setInterim(text),
       onFinal: (text) => {
         setInterim('')
@@ -776,6 +779,7 @@ export function JournalDayExtras({
             >
               {t(listening ? 'je_dictate_stop' : 'je_dictate')}
             </button>
+            <DictationLangToggle disabled={listening || pending} />
           </div>
         </div>
         ) : null}

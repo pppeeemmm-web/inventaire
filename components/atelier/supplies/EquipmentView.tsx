@@ -8,6 +8,8 @@ import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { toast } from '@/lib/ui/toast'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
+import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
+import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import { PhoneListRow } from '@/components/shared/phone/PhoneListRow'
 import { PhoneChip } from '@/components/shared/phone/PhoneListToolbar'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
@@ -87,6 +89,7 @@ function download(content: string, mime: string, filename: string, base64: boole
  */
 export function EquipmentView() {
   const { t, lang } = useI18n()
+  const [dictLang] = useDictationLang(lang)
   const params = useSearchParams()
   const [places, setPlaces] = useState<StudioPlace[]>([])
   const [items, setItems] = useState<EquipmentItem[]>([])
@@ -359,7 +362,7 @@ export function EquipmentView() {
     setWalk({ text: '', listening: false, proposed: null })
     if (getLiveDictationAvailability() !== 'ready') return
     setWalk((w) => (w ? { ...w, listening: true } : w))
-    const s = await startLiveDictation(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    const s = await startLiveDictation(speechTagOf(dictLang), {
       onInterim: () => {},
       onFinal: (chunk) => setWalk((w) => (w ? { ...w, text: `${w.text} ${chunk}`.trim() } : w)),
       onError: () => setWalk((w) => (w ? { ...w, listening: false } : w)),
@@ -399,7 +402,7 @@ export function EquipmentView() {
     if (!walk?.text.trim() || here == null) return
     stopListening()
     setBusy(true)
-    const r = await sendWalkToPc({ walkId: crypto.randomUUID(), text: walk.text, placeId: here === UNPLACED ? null : here, lang: lang === 'en' ? 'en' : 'fr' })
+    const r = await sendWalkToPc({ walkId: crypto.randomUUID(), text: walk.text, placeId: here === UNPLACED ? null : here, lang: dictLang })
     setBusy(false)
     if ('error' in r) { toast.error(t('eq_error').replace('{e}', errText(r.error))); return }
     toast.success(t('eq_pc_sent'))
@@ -436,7 +439,7 @@ export function EquipmentView() {
   /** A walk the PC could not read: queue the same words again, then close the failed one. */
   const resendPc = async (p: PcProposal) => {
     setBusy(true)
-    const r = await sendWalkToPc({ walkId: crypto.randomUUID(), text: p.text, placeId: p.placeId, lang: lang === 'en' ? 'en' : 'fr' })
+    const r = await sendWalkToPc({ walkId: crypto.randomUUID(), text: p.text, placeId: p.placeId, lang: dictLang })
     if (!('error' in r)) await closePcProposal(p.id, 'rejected')
     setBusy(false)
     if ('error' in r) toast.error(t('eq_error').replace('{e}', errText(r.error)))
@@ -492,6 +495,7 @@ export function EquipmentView() {
       {inPlace || here === UNPLACED ? (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
           <button type="button" className="btn primary sm" data-testid="equipment-say" style={{ minHeight: 44 }} onClick={() => void startWalk()}>{t('eq_say')}</button>
+          <DictationLangToggle />
           <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setDraft({ id: null, readUpdatedAt: null, name: '', condition: 'bon', acquired: EMPTY_DATED, acquiredOk: true, placeId: inPlace ? here : null, notes: '' })}>{t('eq_add_item')}</button>
           {inPlace ? <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={openNewPlace}>{t('eq_add_place')}</button> : null}
         </div>

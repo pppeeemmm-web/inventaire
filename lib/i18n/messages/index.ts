@@ -100,6 +100,7 @@ import { postsMessages } from './posts.messages'
 import { teamInputsMessages } from './team-inputs.messages'
 import { datedMessages } from './dated.messages'
 import { provenanceMessages } from './provenance.messages'
+import { dictationMessages } from './dictation.messages'
 
 export const featureMessages = {
   ...atelierMessages,
@@ -205,6 +206,7 @@ export const featureMessages = {
   ...testStampMessages,
   ...datedMessages,
   ...provenanceMessages,
+  ...dictationMessages,
 } as const
 
 export type MessageKey = keyof typeof featureMessages

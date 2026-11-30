@@ -12,7 +12,7 @@ import { hasOpenRead, openReadOr, primeAtelierShellOpen } from '@/lib/atelier/op
 import { shellOpenKey } from '@/lib/atelier/open-read-keys'
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { WhatsNewDialog } from '@/components/atelier/WhatsNew'
+import { WhatsNewDialog, WhatsNewVersionButton } from '@/components/atelier/WhatsNew'
 import { AccountActions } from '@/components/shared/AccountActions'
 import { CommandPalette } from './CommandPalette'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
@@ -186,6 +186,8 @@ function AtelierHeaderChrome({
         >
           {t('tab_reports')}
         </button>
+        {/* The version (Kaizen #45): opens What's new. */}
+        <WhatsNewVersionButton style={{ ...actionStyle, fontSize: 11, letterSpacing: 0.5 }} />
         {onHelp ? (
           <button
             type="button"

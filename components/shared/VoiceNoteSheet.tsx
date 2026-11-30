@@ -9,6 +9,8 @@ import type { DictKey } from '@/lib/i18n/dictionary'
 import { createVoiceNote, updateVoiceNoteDetails } from '@/app/atelier/(portal)/notes/actions'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, startMicRecorder, type RecorderSession } from '@/lib/voice/web-speech'
+import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
+import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import {
   classifyMicError,
   isAppleMobile,
@@ -210,7 +212,8 @@ export function VoiceNoteSheet({
   conceptRef.current = conceptId
   const { t, lang } = useI18n()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
-  const speechLang = locale
+  const [dictLang] = useDictationLang(lang)
+  const speechLang = speechTagOf(dictLang)
   const defaultWork = defaultOeuvreId != null && defaultOeuvreId > 0 ? String(defaultOeuvreId) : ''
 
   const [phase, setPhase] = useState<Phase>(importFile ? 'import' : 'starting')
@@ -691,6 +694,19 @@ export function VoiceNoteSheet({
       void startLiveWords(genRef.current)
     }
   }, [liveWordsOn, startLiveWords, stopLiveWords])
+
+  // The dictation language switched while recording (FR | EN beside the live words): the live words restart at
+  // once in the new language, the words already written kept — the same path as live words off, then on.
+  const lastSpeechLang = useRef(speechLang)
+  useEffect(() => {
+    if (lastSpeechLang.current === speechLang) return
+    lastSpeechLang.current = speechLang
+    if (phaseRef.current !== 'recording' || !liveWordsOn || pauseStartRef.current != null) return
+    liveTextRef.current = stopLiveWords()
+    setLiveText(liveTextRef.current)
+    setLiveFailed(false)
+    void startLiveWords(genRef.current)
+  }, [speechLang, liveWordsOn, startLiveWords, stopLiveWords])
 
   const discardRecording = useCallback(() => {
     genRef.current++
@@ -1388,16 +1404,19 @@ function RecordingPanel({
           {live.on && live.failed && live.text ? (
             <div className="t-mono-sm" style={{ fontSize: 11, color: 'var(--tx3)' }}>{t('vc_live_stopped')}</div>
           ) : null}
-          <button
-            type="button"
-            className="btn ghost sm"
-            data-testid="ring-b-voice-live-toggle"
-            aria-pressed={live.on}
-            onClick={live.onToggle}
-            style={{ minHeight: 44, alignSelf: 'center' }}
-          >
-            {live.on ? t('vc_live_off') : t('vc_live_on')}
-          </button>
+          <div style={{ display: 'flex', gap: 6, alignSelf: 'center', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="btn ghost sm"
+              data-testid="ring-b-voice-live-toggle"
+              aria-pressed={live.on}
+              onClick={live.onToggle}
+              style={{ minHeight: 44 }}
+            >
+              {live.on ? t('vc_live_off') : t('vc_live_on')}
+            </button>
+            <DictationLangToggle />
+          </div>
         </div>
       ) : null}
       {recording ? (
@@ -1496,18 +1515,21 @@ function DetailsFields({
         aria-live={dictating ? 'polite' : undefined}
         style={{ width: '100%', marginBottom: 6, fontSize: 16, lineHeight: 1.5, minHeight: 80 }}
       />
-      <button
-        type="button"
-        className="btn ghost sm"
-        data-testid="ring-b-voice-dictate-toggle"
-        aria-pressed={dictating}
-        aria-label={dictating ? t('voice_dictate_stop_aria') : t('voice_dictate_start_aria')}
-        onClick={onToggleDictation}
-        disabled={!dictating && !dictationReady}
-        style={{ minHeight: 44, alignSelf: 'flex-start', marginBottom: 10 }}
-      >
-        {dictating ? t('voice_dictate_stop') : t('voice_dictate_start')}
-      </button>
+      <div style={{ display: 'flex', gap: 6, alignSelf: 'flex-start', marginBottom: 10 }}>
+        <button
+          type="button"
+          className="btn ghost sm"
+          data-testid="ring-b-voice-dictate-toggle"
+          aria-pressed={dictating}
+          aria-label={dictating ? t('voice_dictate_stop_aria') : t('voice_dictate_start_aria')}
+          onClick={onToggleDictation}
+          disabled={!dictating && !dictationReady}
+          style={{ minHeight: 44 }}
+        >
+          {dictating ? t('voice_dictate_stop') : t('voice_dictate_start')}
+        </button>
+        <DictationLangToggle disabled={dictating} />
+      </div>
 
       {oeuvreOptions.length > 0 ? (
         <>

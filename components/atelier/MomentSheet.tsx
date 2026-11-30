@@ -9,6 +9,8 @@ import { saveMoment, type MomentKind } from '@/app/atelier/(portal)/contacts/mom
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { useI18n } from '@/lib/i18n/context'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
+import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
+import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 
@@ -38,6 +40,7 @@ export function MomentSheet({
   onSaved?: (id: number) => void
 }) {
   const { t, tDynamic, lang } = useI18n()
+  const [dictLang] = useDictationLang(lang)
   const [kind, setKind] = useState<MomentKind>('call')
   const [when, setWhen] = useState<Dated>(() => ({ on: localToday(), precision: 'day', circa: false }))
   const [whenOk, setWhenOk] = useState(true)
@@ -100,7 +103,7 @@ export function MomentSheet({
       stopDictation()
       return
     }
-    const s = await startLiveDictation(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    const s = await startLiveDictation(speechTagOf(dictLang), {
       onInterim: (text) => setInterim(text),
       onFinal: (text) => {
         setInterim('')
@@ -169,13 +172,16 @@ export function MomentSheet({
         <div style={{ fontSize: 16, fontWeight: 600 }}>{t('mm_title')}</div>
 
         {canDictate ? (
-          <button
-            type="button"
-            onClick={() => void toggleDictation()}
-            style={{ ...field, cursor: 'pointer', fontWeight: 600, color: dictating ? 'var(--bg0)' : '#b3261e', background: dictating ? '#b3261e' : 'var(--bg0)' }}
-          >
-            {dictating ? t('mm_dictate_stop') : t('mm_dictate')}
-          </button>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+            <button
+              type="button"
+              onClick={() => void toggleDictation()}
+              style={{ ...field, flex: 1, cursor: 'pointer', fontWeight: 600, color: dictating ? 'var(--bg0)' : '#b3261e', background: dictating ? '#b3261e' : 'var(--bg0)' }}
+            >
+              {dictating ? t('mm_dictate_stop') : t('mm_dictate')}
+            </button>
+            <DictationLangToggle disabled={dictating} />
+          </div>
         ) : null}
         {interim ? <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{interim}</div> : null}
 
