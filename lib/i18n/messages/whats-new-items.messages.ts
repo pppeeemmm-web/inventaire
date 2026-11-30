@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.9 (2026-11-30) — the provenance box.
+  wn_provenance_box_t: { fr: 'Provenance : le passé d’une œuvre, étape par étape', en: 'Provenance: a work’s past, step by step' },
+  wn_provenance_box_d: {
+    fr: 'Fiche de l’œuvre → Objet → Provenance : don, vente, succession, prêt, dépôt, perdu, retrouvé — de qui, à qui, une date (« c. » possible) et une note avec @ et #. La dernière étape met à jour le propriétaire et le détenteur ; une vente passée compte dans Revenus au prix noté, jamais au prix catalogue ; l’Historique et la Garde datent le changement par l’étape (« noté le »). « Supprimer » remet l’œuvre comme avant.',
+    en: 'Work card → Object → Provenance: gift, sale, inheritance, loan, deposit, lost, found — from whom, to whom, a date (« c. » allowed) and a note with @ and #. The latest step updates the owner and holder; a past sale counts in Revenue at the price noted, never the catalogue price; the History and Custody date the change by the step (« noted on »). « Delete » puts the work back as it was.',
+  },
   // 3.8 (2026-11-30) — « À faire » and « c. » dates.
   wn_todo_reminders_t: { fr: '« À faire » : un rappel sur une ligne du Journal', en: '« To do »: a reminder on a Journal line' },
   wn_todo_reminders_d: {

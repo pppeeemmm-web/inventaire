@@ -9,7 +9,6 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
-- Provenance box: kept on branch `claude/provenance-box-c6ea58` (`d8702d8`, on the old « c. » commit); next, rebased on the landed « c. » (`0174122`), with `provenance_step.sql` (Pem's SQL OK).
 - Stream colours step 2: next, now that `@name` is in (same PC agent files).
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Inputs review, open: « Retirer le texte » for a photo's text waits for Pem's word.
@@ -23,6 +22,8 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 
 Small fixes
 - [ ] « À faire » leftovers: the Test purge sheet does not show the reminders (or `@name` lookups) count; « Annuler » after ✓ does not say when the door refuses; « + Rappel » « Pour X » from a team member does not say X sees it only once Pem accepts the line; the inbox reminder card opens the Overview, not its Journal day.
+- [ ] Provenance leftovers: the work card shows « payé », price, return date and the stage stale after a step until it is reopened; a step dated to a decade lands in its first year in Revenus (« ? » expected); Revenus says nothing when the step sales cannot be read (falls back to catalogue prices); « vente de Pem » steps that did not move the work still count; the holder check accepts any live step « à » X, not only the latest; the Journal day lists a step's people without « de » / « à » / « cité »; the yearly « sans terme » reminder names a private person to the team; no test covers the TS readers (Revenus, dates to firm up, timeline, rule 10).
+- [ ] Provenance, first real use: the Maroselli works #2410–#2412 through the box, with Pem.
 - [ ] « c. » leftovers: the Overview count counts a decade-only work twice (its decade + its period to choose); Inventory « Périodes à trancher » also lists a decade work whose day is in no period; a decade start with no « Année » and a year-dated line: the database takes the line's year, the app asks by hand; `broadcast/actions.ts` (anneeYear), the complete queue order, `describe_batch.py` and the kits' numeric year still read the stored first year; server-built date labels stay French.
 
 Checks
@@ -60,7 +61,6 @@ Checks
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
-- [ ] **Provenance box** (after « c. »; rules answered: a step alone sets owner / holder, no order; « noté le » beside the true date; a past gift → public): a work’s past steps as moments (`@` people, « c. » dates); first case #2410–#2412 (Maroselli) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §4, [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
 - [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed (`card`, `equipment`, `describe` still name `gemma3:4b`; a scan is read by Tesseract); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
 - [ ] **Document scan, what is left:** the end of a page that curves away comes out garbled; a misread letter is scored but not marked on the card; the heading is lost when printed over a picture; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
 - [ ] **`@name` lookup, what is left:** sites built in JavaScript (perrotin.com) read empty; Wikidata may refuse an agent with no contact address — watch for it on the first runs; the first real lookup end to end with Pem → [NameLookup](./design/2026-11-28/NameLookup.md).

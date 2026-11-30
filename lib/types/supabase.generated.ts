@@ -2592,6 +2592,7 @@ export type Database = {
           replaced_by: number | null
           source: string | null
           summary: string
+          work_order_id: string | null
         }
         Insert: {
           channel?: string | null
@@ -2609,6 +2610,7 @@ export type Database = {
           replaced_by?: number | null
           source?: string | null
           summary?: string
+          work_order_id?: string | null
         }
         Update: {
           channel?: string | null
@@ -2626,6 +2628,7 @@ export type Database = {
           replaced_by?: number | null
           source?: string | null
           summary?: string
+          work_order_id?: string | null
         }
         Relationships: [
           {
@@ -2647,6 +2650,13 @@ export type Database = {
             columns: ["replaced_by"]
             isOneToOne: false
             referencedRelation: "moment"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moment_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_order"
             referencedColumns: ["id"]
           },
         ]
@@ -2688,14 +2698,17 @@ export type Database = {
         Row: {
           moment_id: number
           oeuvre_id: number
+          role: string | null
         }
         Insert: {
           moment_id: number
           oeuvre_id: number
+          role?: string | null
         }
         Update: {
           moment_id?: number
           oeuvre_id?: number
+          role?: string | null
         }
         Relationships: [
           {
@@ -2960,6 +2973,7 @@ export type Database = {
           changed_via: string | null
           id: number
           oeuvre_id: number
+          provenance_moment_id: number | null
           snapshot: Json
           source: string | null
         }
@@ -2970,6 +2984,7 @@ export type Database = {
           changed_via?: string | null
           id?: number
           oeuvre_id: number
+          provenance_moment_id?: number | null
           snapshot: Json
           source?: string | null
         }
@@ -2980,10 +2995,19 @@ export type Database = {
           changed_via?: string | null
           id?: number
           oeuvre_id?: number
+          provenance_moment_id?: number | null
           snapshot?: Json
           source?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "oeuvre_versions_provenance_moment_id_fkey"
+            columns: ["provenance_moment_id"]
+            isOneToOne: false
+            referencedRelation: "moment"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       Oeuvres: {
         Row: {
@@ -6516,6 +6540,8 @@ export type Database = {
         Args: { p_moment: number; p_private: boolean }
         Returns: boolean
       }
+      _no_term_loans_refresh: { Args: never; Returns: undefined }
+      _no_term_loans_text: { Args: never; Returns: string }
       _oeuvre_node: { Args: { p_oeuvre: number }; Returns: string }
       _person_custody_allowed: { Args: { p_contact: number }; Returns: boolean }
       _person_custody_rows: {
@@ -6523,11 +6549,18 @@ export type Database = {
         Returns: {
           at: string
           direction: string
+          noted_at: string
           oeuvre_id: number
           other_contact: number
           role: string
+          step_circa: boolean
+          step_precision: string
           version_id: number
         }[]
+      }
+      _provenance_date_text: {
+        Args: { p_circa: boolean; p_on: string; p_precision: string }
+        Returns: string
       }
       _recipe_lines: { Args: { p_recipe: string }; Returns: Json }
       append_contact_notes: {
@@ -6569,6 +6602,7 @@ export type Database = {
         Returns: Json
       }
       delete_lab_link: { Args: { p_id: number }; Returns: Json }
+      delete_provenance_step: { Args: { p_step: number }; Returns: Json }
       edition_held: {
         Args: {
           p_except?: string
@@ -6740,9 +6774,12 @@ export type Database = {
         Returns: {
           at: string
           direction: string
+          noted_at: string
           oeuvre_id: number
           other_contact: number
           role: string
+          step_circa: boolean
+          step_precision: string
           version_id: number
         }[]
       }
@@ -6839,6 +6876,7 @@ export type Database = {
       save_lab_link: { Args: { p: Json }; Returns: Json }
       save_moment: { Args: { p: Json }; Returns: Json }
       save_person_link: { Args: { p: Json }; Returns: Json }
+      save_provenance_step: { Args: { p: Json }; Returns: Json }
       save_recipe: { Args: { p: Json }; Returns: Json }
       save_stock_item: { Args: { p: Json }; Returns: Json }
       set_contact_spheres: {
