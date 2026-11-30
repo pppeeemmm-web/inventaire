@@ -133,16 +133,26 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
   const visible = useMemo(() => {
     if (view === 'review') return pending
     const qq = q.trim().toLowerCase()
+    // Kaizen #62 (Pem 2026-11-30 « put numbers on the Kaizen tasks »): « 62 » or « #62 » finds that entry first, open or
+    // done, then the entries whose text holds it.
+    const num = /^#?\s*(\d{1,6})$/.exec(qq)?.[1]
+    const byNumber = num ? items.filter((i) => i.section === view && String(i.id) === num) : []
     const rows = items.filter((i) => {
       if (i.section !== view) return false
+      if (byNumber.includes(i)) return false
       if ((stack === 'done') !== isClosed(i)) return false
       if (!qq) return true
       return `${i.title} ${i.body ?? ''}`.toLowerCase().includes(qq)
     })
     // Live: newest idea first. Done: most recently ticked first.
-    if (stack === 'done') return [...rows].sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? ''))
     // App: « à vérifier » on top (Pem confirms or reopens), then newest.
-    return view === 'app' ? [...rows].sort((a, b) => Number(!!b.done_at) - Number(!!a.done_at)) : rows
+    const sorted =
+      stack === 'done'
+        ? [...rows].sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? ''))
+        : view === 'app'
+          ? [...rows].sort((a, b) => Number(!!b.done_at) - Number(!!a.done_at))
+          : rows
+    return byNumber.length ? [...byNumber, ...sorted] : sorted
   }, [items, pending, view, stack, q])
   const stackCount = (done: boolean) => items.filter((i) => i.section === view && isClosed(i) === done).length
   const countOf = (s: KaizenSection) => items.filter((i) => i.section === s && !isClosed(i)).length
@@ -391,7 +401,13 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
                   </div>
                 ) : (
                   <>
-                    <div style={{ fontSize: 14, fontWeight: 600, textDecoration: done ? 'line-through' : undefined }}>{it.title}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, textDecoration: done ? 'line-through' : undefined }}>
+                      {/* The number everyone uses (« #62 »): on every entry, open, done or still to sort (Kaizen #62). */}
+                      <span className="t-mono-sm" data-testid={`kaizen-num-${it.id}`} style={{ fontSize: 12, fontWeight: 400, color: 'var(--tx3)', marginRight: 8, textDecoration: 'none', display: 'inline-block' }}>
+                        #{it.id}
+                      </span>
+                      {it.title}
+                    </div>
                     {it.body ? (
                       <div style={{ fontSize: 12, color: 'var(--tx2)', whiteSpace: 'pre-wrap', lineHeight: 1.5, marginTop: 4 }}>{it.body}</div>
                     ) : null}
