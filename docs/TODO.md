@@ -125,6 +125,7 @@ Speed and code health
 
 - [ ] Accounts a contact's site only cites (Bureau IA « Comptes cités sur ces pages, pas à cette fiche », e.g. Therapeia's 8 resident artists) as potential leads: one tap makes a lead card (who, the site it came from), Pem decides each — kept apart from the contact they were found on.
 - [ ] A contact's own new account found by a site re-read never reaches the card: `cardChanges` (lib/ai-card-suggestion.ts) leaves socials out, so Bureau IA shows « Rien de nouveau » and no « Ouvrir et vérifier » for it.
+- [ ] A card that mixes a person and an institution (Astrid / Therapeia) splits into two cards joined by the existing Relations link: one tap from the card, Pem picks which fields go where.
 - [ ] A list of masters to draw from (Pem: « if there's a lib somewhere »): artists as person cards with the sphere « Artiste », looked up from Wikidata or the Getty Union List of Artist Names through the `@name` lookup, so a note like « Liquid » (Goya's bullfight on board) links its master.
 - [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
 - [ ] Working together (Trello, Teams, Zoom, kanban as the anchor): the survey is written — Pem answers its four questions, then pick what to design → [Survey_Collaboration](./design/2026-11-30/Survey_Collaboration.md).

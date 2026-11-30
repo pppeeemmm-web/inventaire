@@ -39,8 +39,8 @@ export const whatsNewItemMessages = defineMessages({
   },
   wn_version_button_t: { fr: 'La version, en haut', en: 'The version, at the top' },
   wn_version_button_d: {
-    fr: 'Le numéro de version est dans la barre du haut : un clic ouvre ces nouveautés à tout moment.',
-    en: 'The version number is in the top bar: one click opens this list at any time.',
+    fr: 'Le numéro de version est dans la barre du haut, avec sa date (v3.13 · 30/11 : la 13e mise à jour de la version 3) : un clic ouvre ces nouveautés à tout moment.',
+    en: 'The version number is in the top bar, with its date (v3.13 · 30/11: the 13th update of version 3): one click opens this list at any time.',
   },
   wn_review_long_text_t: { fr: 'Revue : un long message gardé en entier', en: 'Review: a long message kept whole' },
   wn_review_long_text_d: {

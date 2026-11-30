@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import {
   WHATS_NEW_DISMISSED_KEY,
+  WHATS_NEW_ITEMS,
   whatsNewItemsFor,
   WHATS_NEW_POPUP,
   WHATS_NEW_RELEASE,
@@ -81,7 +82,16 @@ function writeStorage(store: 'local' | 'session', key: string, value: string): v
 
 const OPEN_EVENT = 'pem:whats-new-open'
 
-/** The version in the top bar (Kaizen #45, Pem 2026-11-30): always visible; a click opens What's new on demand. */
+/**
+ * The version in the top bar (Kaizen #45, Pem 2026-11-30): always visible; a click opens What's new on demand.
+ * The release's day rides beside it (Kaizen #55: « 3,12 » read as a decimal smaller than 3,5) — the newest item's day.
+ */
+const RELEASE_DAY = (() => {
+  const [, m, d] = (WHATS_NEW_ITEMS[0]?.day ?? '').split('-')
+  return d && m ? `${d}/${m}` : ''
+})()
+const versionText = (fmt: string) => fmt.replace('{v}', WHATS_NEW_RELEASE).replace('{d}', RELEASE_DAY)
+
 export function WhatsNewVersionButton({ style }: { style?: CSSProperties }) {
   const { t } = useI18n()
   return (
@@ -89,12 +99,12 @@ export function WhatsNewVersionButton({ style }: { style?: CSSProperties }) {
       type="button"
       className="btn ghost sm"
       data-testid="atelier-header-version"
-      title={t('wn_version_title').replace('{v}', WHATS_NEW_RELEASE)}
-      aria-label={t('wn_version_title').replace('{v}', WHATS_NEW_RELEASE)}
+      title={versionText(t('wn_version_title'))}
+      aria-label={versionText(t('wn_version_title'))}
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       style={style}
     >
-      {t('wn_version_fmt').replace('{v}', WHATS_NEW_RELEASE)}
+      {versionText(t('wn_version_fmt'))}
     </button>
   )
 }
