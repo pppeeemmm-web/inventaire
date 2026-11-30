@@ -1,6 +1,6 @@
 # Reading list — the Alcazar export (Pem, 30/11)
 
-Source: two pages Pem saved from his Alcazar account (Bibliothèque municipale de Marseille) on 30/11 — the loan history since his card was renewed, and his wishlist (the files stay on his PC; this table is the data for the import step, ReadingList.md §4b). Nothing is in the app yet. Loans read as « lu » (or « en cours » when Pem says so), the wishlist as « à lire » / « à emprunter ». Rows that were only an exhibition catalogue's heading (« Exposition. Paris. … ») are folded into the book above them. *Le Grand Livre des Pierres* is not on this wishlist; *La pierre* (Actes Sud, 2024) is.
+Source: two pages Pem saved from his Alcazar account (Bibliothèque municipale de Marseille) on 30/11 — the loan history since his card was renewed, and his wishlist (the files stay on his PC; this table is the data for the import step, ReadingList.md §4b). Nothing is in the app yet. Loans read as « lu » (or « en cours » when Pem says so), the wishlist as « à lire » / « à emprunter ». Rows that were only an exhibition catalogue's heading (« Exposition. Paris. … ») are folded into the book above them. *Le Grand Livre des Pierres* is by Josy Marty-Dufaut (Ouest-France, new enlarged edition — Pem's photo IMG_1088), not on this wishlist; *La pierre* (Actes Sud, 2024) is.
 
 ## Loans since the renewal (14)
 
@@ -75,3 +75,35 @@ Source: two pages Pem saved from his Alcazar account (Bibliothèque municipale d
 | Le traité illustré du coloris de Hokusai, "Ehon Saishiki Tsû" : manuel d'enseignement de la peinture japonaise |  | impr. 2008 | Éd. You-feng | 978-2-84279-366-1 |
 | Éloge de l'épure : spécial Japon |  | 2025 | Beaux Arts & Cie | 979-10-204-1009-2 |
 | Miquel Barceló, artiste de toutes les métamorphoses (radio, *L'Heure bleue*, France Inter, 52 min) | Adler, Laure | 2021 | France Inter |  |
+
+## From Pem's photos (`Desktop\Sync once for claude\Books`, 30/11)
+
+Read from 26 photos (the short video IMG_0239.MOV not read). Most were taken in the Alcazar or in bookshops (« vu »), three
+at home (« chez Pem ? » — Pem to confirm). Already in the lists above: *La peinture nordique* (wishlist), *Atlas des
+saveurs* (wishlist), *Le monde des galeries* (wishlist), *Cezanne : Les Lauves* (wishlist), *Les formes de la nature*
+(loan), Philosophie Magazine « Les idées de demain » 2026 (Journal #102).
+
+| Title | Author | Publisher | Where seen | Photo |
+|---|---|---|---|---|
+| The Moral Arc: How Science and Reason Lead Humanity toward Truth, Justice, and Freedom | Michael Shermer |  | chez Pem ? | IMG_0157 |
+| Kafka on the Shore | Haruki Murakami |  | chez Pem ? | IMG_0157 |
+| The Swerve: How the World Became Modern | Stephen Greenblatt |  | chez Pem ? | IMG_0157 |
+| Le Grand Livre des Pierres (nouvelle édition augmentée) | Josy Marty-Dufaut | Ouest-France | Alcazar | IMG_1088 |
+| La lecture des pierres | Roger Caillois |  | bookshop | IMG_0512 |
+| Tintoret | Guillaume Cassegrain | Hazan | Alcazar, 709.23 TINT (nouveauté printemps 2026) | IMG_0661 |
+| Divine Presence: Depictions of Marble in Late Gothic and Early Renaissance Painting |  | Hatje Cantz | bookshop | IMG_0983 |
+| Nicole Eisenman et les modernes : têtes, baisers, batailles |  |  | Alcazar, 708.1 ARL BDR | IMG_0591 |
+| Chroniques dilettantes | Philippe Bélaval | Gourcuff Gradenigo | Alcazar, 700 BELA (nouveauté printemps 2026) | IMG_0664 |
+| La Lettre de l'Académie des Beaux-Arts n° 103 « Génies précoces » (magazine) | Académie des Beaux-Arts |  | Alcazar, 700 LETT Per85 | IMG_0668 |
+| Dictionnaire historique de la langue française | Alain Rey (dir.) | Le Robert | Alcazar, 443 (reference) | IMG_0515, IMG_0516 |
+| Cézanne : Drawings and Watercolours | Christopher Lloyd | Thames & Hudson | bookshop | IMG_0494 |
+| Cézanne Paris – Provence : à l'avant-garde du cubisme |  | Fage | bookshop | IMG_0495 |
+| (Cézanne, the book under Les Lauves) | William Drea Adams, Thierry Maugenest |  | bookshop | IMG_0495 |
+| Double Vision: The Cinema of Robert Beavers | Rebekah Rutkoff |  | Alcazar (nouveauté printemps 2025) | IMG_0144 |
+| L'art en détail : 100 chefs-d'œuvre expliqués | Susie Hodge | Eyrolles | bookshop | IMG_0511 |
+| 100 ateliers d'artistes d'aujourd'hui | Antoine Schneck, Guy Boyer | Courtes et Longues | bookshop | IMG_0446 |
+| Une année au Japon : haïkus de Kobayashi Issa |  | La Martinière | bookshop | IMG_0481 |
+| Créativité : un art de vivre | Rick Rubin | Alisio | bookshop | IMG_0129 |
+| Les métamorphoses de la Terre : l'humanité et la nature, une nouvelle histoire du monde | Peter Frankopan | Points | bookshop | IMG_0444 |
+| Encyclopédie culinaire des territoires de France | Jean-François Piège | Hachette Cuisine | bookshop | IMG_0239 |
+| A shop window on explorers (which one?) | Conrad (Renouard), Hansen *L'an 1000*, Cervantes *Les conquistadors*, Zweig *Amerigo* / *Magellan*, *Marco Polo* (Germain-Thomas), Jean de la Cosa, Verne *L'expédition de La Pérouse*, Trojanow *Le Collectionneur de mondes* |  | shop window | IMG_0465 |

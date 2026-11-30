@@ -33,7 +33,7 @@ Doors: create / change a reading through one server door (writes the paper and, 
 - **Ian Stewart, *Infinity: A Very Short Introduction*** (Oxford UP, 2017, 160 p., ISBN 978-0198755234) — **à trouver**. Pem reads in the original language first; seen in Spain in Spanish (*El infinito. Una introducción*, Apple Books Mexico lists 2020; publisher not confirmed); no French edition found.
 - **Marguerite Yourcenar, *Mishima ou la vision du vide*** (Gallimard, 1980) — **à lire**, Pem has it.
 - ***Philosophie Magazine*, numéro spécial « Les idées de demain » 2026** — **à trouver**, `emprunt`: not yet lendable at the library; Pem: it comes out every 2 months, so lendable in about two months. A magazine issue: support `magazine`.
-- ***Le Grand Livre des Pierres*** — **à lire**, in Pem's wishlist at the library. Author not known yet (one close match online: *Le grand livre des pierres et des cristaux*, Mily Robin, Le Lotus et l'Éléphant — unconfirmed, Pem to say).
+- ***Le Grand Livre des Pierres*** — **à lire**, in Pem's wishlist at the library. Author: Josy Marty-Dufaut (Éditions Ouest-France, new enlarged edition — read from Pem's photo, 30/11).
 - Already on the Journal 30/11 in Pem's words (04:07 the reading-list request, 04:08 Stewart, 04:09 Mishima) and written for him at his request (#102 Philosophie Magazine, #103 Le Grand Livre des Pierres): those lines get linked to their books when the build lands.
 
 ## 4b. Import from the library (Pem 30/11)
