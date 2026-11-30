@@ -138,7 +138,8 @@ export function WorkRef({
             width={16}
             height={16}
             loading="lazy"
-            style={{ width: 16, height: 16, objectFit: 'cover', borderRadius: 2, verticalAlign: '-3px', marginRight: 4 }}
+            // inline-block: the base style makes every img a block, which broke the line in a heading (Kaizen #40).
+            style={{ display: 'inline-block', width: 16, height: 16, objectFit: 'cover', borderRadius: 2, verticalAlign: '-3px', marginRight: 4 }}
           />
         ) : null}
         {children ?? (

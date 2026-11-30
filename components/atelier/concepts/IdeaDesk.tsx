@@ -25,6 +25,7 @@ import { convertConceptToProcess } from '@/app/atelier/(portal)/pipeline/actions
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { VoiceNoteSheet } from '@/components/shared/VoiceNoteSheet'
+import { imageFileOf, useImageToDay } from '@/components/journal/DeskImageCapture'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import type { IdeaDesk as Desk, IdeaHistory, IdeaListRow } from '@/lib/ideas/read'
 import { formatDated } from '@/lib/dated'
@@ -74,6 +75,10 @@ export function IdeaDesk({
   const [busy, setBusy] = useState(false)
   const [voiceOpen, setVoiceOpen] = useState(false)
   const [pending, start] = useTransition()
+  const { send: sendImage } = useImageToDay(() => {
+    void load()
+    onChanged()
+  })
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/ideas?id=${id}`, { cache: 'no-store' })
@@ -184,7 +189,26 @@ export function IdeaDesk({
 
   const composer = (
     <>
-    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+    {/* A screenshot pasted or dropped into the write box (Kaizen #41): a photo on today's page, linked to this idea —
+        the same door as the Journal's (`useImageToDay`). Text pastes as usual. */}
+    <div
+      style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}
+      onPaste={(e) => {
+        const file = imageFileOf(e.clipboardData?.files)
+        if (!file) return
+        e.preventDefault()
+        void sendImage(file, todayCalendarDayInParis(), [{ kind: 'concept', id }])
+      }}
+      onDragOver={(e) => {
+        if ([...e.dataTransfer.types].includes('Files')) e.preventDefault()
+      }}
+      onDrop={(e) => {
+        const file = imageFileOf(e.dataTransfer?.files)
+        if (!file) return
+        e.preventDefault()
+        void sendImage(file, todayCalendarDayInParis(), [{ kind: 'concept', id }])
+      }}
+    >
       {/* 🎤 into the idea (Idées 2026-11-23): the Journal's recorder, aimed here — the note lands on today and in the idea. */}
       <button
         type="button"
@@ -433,7 +457,8 @@ export function IdeaDesk({
             {i.author ? t('it_planted_by').replace('{name}', i.author) : null}
           </div>
           <h2 style={{ margin: '2px 0 0', fontSize: wide ? 19 : 17, fontWeight: 600, overflowWrap: 'anywhere' }} data-testid="idea-title">
-            {SEED[i.stage]} {i.title}
+            {/* `#2161` in a title is a real work link with its preview, as everywhere (Kaizen #40). */}
+            {SEED[i.stage]} <LinkedText line text={i.title} />
           </h2>
         </div>
       </div>

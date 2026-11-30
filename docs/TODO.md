@@ -120,6 +120,8 @@ Speed and code health
 
 ## 5. Parked — no GO
 
+- Kaizen #43 (Pem, phone): a private switch to restrict what shows on the stream — lines can already be private; which more to hide (a kind, a person, everything not mine?) is Pem's call.
+
 - [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
 - [ ] Working together (Trello, Teams, Zoom, kanban as the anchor): the survey is written — Pem answers its four questions, then pick what to design → [Survey_Collaboration](./design/2026-11-30/Survey_Collaboration.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
@@ -147,6 +149,8 @@ On hold
 - Other background jobs / queues (the AI agent has its GO) · broader field OCR · transactional email (explicit no-GO in `CLAUDE.md`).
 
 ## 6. To check once, when it happens (no build)
+
+- [ ] Kaizen #41 on your iPhone: paste or drop a screenshot into an idea's « Écrire dans cette idée » — it should land on today's page, linked to the idea (built and checked by reading the code only: a real paste would have saved a real photo).
 
 - [ ] Search after the old « Commentaires » field: run `npm run embed:worker` on the PC once (search now reads note lines).
 - [ ] Speed on the live site as admin: Inventory full catalogue (baseline 22–27 s), 3 work cards + Overview (5.5–10 s), Audit / Logistics first open, a day on the phone.

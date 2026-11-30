@@ -114,7 +114,8 @@
 // '3.7' (2026-11-30): an `@name` with no card is looked up by the studio PC; Bureau IA proposes the card with its sources.
 // '3.8' (2026-11-30): « À faire » — reminders on Journal lines; « c. » dates and decades everywhere.
 // '3.9' (2026-11-30): the provenance box on the work card.
-export const WHATS_NEW_RELEASE = '3.9'
+// '3.10' (2026-11-30): Kaizen #40–#42 — an idea's title links its works; a screenshot pasted into an idea.
+export const WHATS_NEW_RELEASE = '3.10'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -140,6 +141,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'idea_paste_image', day: '2026-11-30', spot: 'concepts' },
   { id: 'provenance_box', day: '2026-11-30', spot: 'inventory', admin: true },
   { id: 'todo_reminders', day: '2026-11-30', spot: 'overview' },
   { id: 'circa_dates', day: '2026-11-30', spot: 'inventory' },

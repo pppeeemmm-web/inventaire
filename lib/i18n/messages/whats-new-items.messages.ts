@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.10 (2026-11-30) — Kaizen #40–#42.
+  wn_idea_paste_image_t: { fr: 'Idées : coller une capture, et les œuvres du titre', en: 'Ideas: paste a screenshot, and the title’s works' },
+  wn_idea_paste_image_d: {
+    fr: 'Dans une idée, une capture collée ou glissée dans « Écrire dans cette idée » devient une photo du jour, liée à l’idée. Les #numéros du titre d’une idée sont de vrais liens, avec leur vignette. Sur le téléphone, « Rappels sans projet » ne serre plus le texte.',
+    en: 'In an idea, a screenshot pasted or dropped into « Write in this idea » becomes a photo of the day, linked to the idea. The #numbers in an idea’s title are real links, with their thumbnail. On the phone, « Reminders with no project » no longer squeezes the text.',
+  },
   // 3.9 (2026-11-30) — the provenance box.
   wn_provenance_box_t: { fr: 'Provenance : le passé d’une œuvre, étape par étape', en: 'Provenance: a work’s past, step by step' },
   wn_provenance_box_d: {

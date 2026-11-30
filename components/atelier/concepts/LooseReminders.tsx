@@ -65,7 +65,9 @@ export function LooseReminders({ narrow, onIdea }: { narrow: boolean; onIdea: (c
             }}
           >
             <span className="t-mono-sm" style={{ fontSize: 11, color: 'var(--tx3)', flex: 'none', minWidth: 84 }}>{day(r.remind_at)}</span>
-            <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflowWrap: 'anywhere' }}>{r.message}</span>
+            {/* Phone: the text takes the line beside its date, the two buttons go under it (Kaizen #42: the text was
+                squeezed into a narrow column beside them). */}
+            <span style={{ flex: narrow ? '1 1 calc(100% - 100px)' : 1, minWidth: 0, fontSize: 13, overflowWrap: 'anywhere' }}>{r.message}</span>
             <span style={{ display: 'flex', gap: 6, flex: 'none' }}>
               <button type="button" className="btn sm" disabled={pending} onClick={() => toIdea(r.id)} style={{ minHeight: 44 }}>
                 {t('ideas_loose_to_idea')}

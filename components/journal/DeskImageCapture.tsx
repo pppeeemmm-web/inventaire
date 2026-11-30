@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState, type DragEvent, type RefObject } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
-import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
+import { addInspirationPhoto, type PhotoLink } from '@/app/atelier/capture/inspiration-actions'
 import { readPhotoMeta } from '@/lib/journal/photo-exif'
 import { enqueueCapture, isNetworkFailure } from '@/lib/mobile/capture-queue'
 
@@ -51,7 +51,9 @@ export type PutResult = { ok: true; id: string; day: string; already: boolean } 
  * One image onto one day through the door; the same for a paste, a drop and the PC tray. No network → kept on
  * this PC (the capture queue) and sent later. `id` = the one-time id (from the image's bytes).
  */
-export async function putImageOnDay(blob: Blob, name: string, day: string, id: string, meta?: Record<string, unknown> | null): Promise<PutResult> {
+export async function putImageOnDay(
+  blob: Blob, name: string, day: string, id: string, meta?: Record<string, unknown> | null, links?: PhotoLink[],
+): Promise<PutResult> {
   const fd = new FormData()
   fd.set('photo', blob, name)
   fd.set('day', day)
@@ -59,13 +61,16 @@ export async function putImageOnDay(blob: Blob, name: string, day: string, id: s
   // The photo's own data (time taken, phone, place…), read before the image is re-encoded (journal_step_b2.sql).
   const metaJson = meta ? JSON.stringify(meta) : null
   if (metaJson) fd.set('meta', metaJson)
+  // Links made by the door with the photo's line (an idea's write box: the idea), kept with it if it waits on this PC.
+  const linksJson = links?.length ? JSON.stringify(links) : null
+  if (linksJson) fd.set('links', linksJson)
   try {
     const res = await addInspirationPhoto(fd)
     return 'error' in res ? { error: res.error } : { ok: true, id: res.id, day: res.day, already: !!res.already }
     // eslint-disable-next-line pem-i18n/no-silent-catch -- network → kept on this PC (the caller says so); otherwise returned
   } catch (err) {
     if (isNetworkFailure(err)) {
-      await enqueueCapture({ id, kind: 'photo', fields: metaJson ? { day, meta: metaJson } : { day }, blob, blobName: name, createdAt: Date.now() })
+      await enqueueCapture({ id, kind: 'photo', fields: { day, ...(metaJson ? { meta: metaJson } : {}), ...(linksJson ? { links: linksJson } : {}) }, blob, blobName: name, createdAt: Date.now() })
       return { queued: true }
     }
     return { error: err instanceof Error ? err.message : String(err) }
@@ -86,6 +91,44 @@ function dayOf(el: Element | null): string | null {
   return /^js-day-\d{4}-\d{2}-\d{2}$/.test(id) ? id.slice(7) : null
 }
 
+/** The first image of a paste or a drop (HEIC included, refused in words by `send`), else null. */
+export function imageFileOf(files: FileList | null | undefined): File | null {
+  return [...(files ?? [])].find((f) => f.type.startsWith('image/') || isHeic(f)) ?? null
+}
+
+/**
+ * One image file onto one day, said in words: checks, scales, sends through the door (or keeps it on this PC), then
+ * `onSaved`. Shared by the Journal desk (paste / drop on a day) and an idea's write box (Kaizen #41: links = the idea).
+ */
+export function useImageToDay(onSaved: (day: string, id: string, isNew: boolean) => void) {
+  const { t, lang } = useI18n()
+  const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
+  const label = useCallback(
+    (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }),
+    [locale],
+  )
+  const send = useCallback(
+    async (file: File, day: string, links?: PhotoLink[]) => {
+      if (isHeic(file)) return void toast.error(t('jd_err_heic'))
+      if (!OK_TYPES.has(file.type)) return void toast.error(t('jd_err_type'))
+      const meta = await readPhotoMeta(file, file.name || 'image') // from the original, before any resize
+      const blob = await fitForDoor(file)
+      if (!blob) return void toast.error(t('jd_err_too_large'))
+      const id = await idFromBytes(file)
+      const name = blob === file ? file.name || 'image' : 'image.jpg'
+      toast.info(t('jd_sending').replace('{day}', label(day)))
+      const res = await putImageOnDay(blob, name, day, id, meta, links)
+      if ('queued' in res) return void toast.info(t('jd_queued'))
+      if ('error' in res) return void toast.error(doorErrorText(res.error, t))
+      if (res.already) toast.info(t('jd_already').replace('{day}', label(res.day)))
+      else toast.success(t('jd_saved_on').replace('{day}', label(res.day)))
+      onSaved(res.day, res.id, !res.already)
+    },
+    [t, label, onSaved],
+  )
+  return { send, label }
+}
+
 export function useDeskImageCapture({
   enabled,
   scrollRef,
@@ -97,33 +140,10 @@ export function useDeskImageCapture({
   /** The photo is on `day` (read that day again; open its text box when new). */
   onSaved: (day: string, id: string, isNew: boolean) => void
 }) {
-  const { t, lang } = useI18n()
-  const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
+  const { t } = useI18n()
   const [dropDay, setDropDay] = useState<string | null>(null)
-  const label = useCallback(
-    (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }),
-    [locale],
-  )
-
-  const send = useCallback(
-    async (file: File, day: string) => {
-      if (isHeic(file)) return void toast.error(t('jd_err_heic'))
-      if (!OK_TYPES.has(file.type)) return void toast.error(t('jd_err_type'))
-      const meta = await readPhotoMeta(file, file.name || 'image') // from the original, before any resize
-      const blob = await fitForDoor(file)
-      if (!blob) return void toast.error(t('jd_err_too_large'))
-      const id = await idFromBytes(file)
-      const name = blob === file ? file.name || 'image' : 'image.jpg'
-      toast.info(t('jd_sending').replace('{day}', label(day)))
-      const res = await putImageOnDay(blob, name, day, id, meta)
-      if ('queued' in res) return void toast.info(t('jd_queued'))
-      if ('error' in res) return void toast.error(doorErrorText(res.error, t))
-      if (res.already) toast.info(t('jd_already').replace('{day}', label(res.day)))
-      else toast.success(t('jd_saved_on').replace('{day}', label(res.day)))
-      onSaved(res.day, res.id, !res.already)
-    },
-    [t, label, onSaved],
-  )
+  const { send: sendTo, label } = useImageToDay(onSaved)
+  const send = useCallback((file: File, day: string) => sendTo(file, day), [sendTo])
 
   // Paste: anywhere but a text field, onto the day on screen.
   useEffect(() => {
