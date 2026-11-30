@@ -11,7 +11,8 @@ import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextF
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { plantIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
-import { ideaErrorText, SEED } from '@/components/atelier/concepts/idea-ui'
+import { ideaErrorText } from '@/components/atelier/concepts/idea-ui'
+import StageIcon from '@/components/atelier/concepts/StageIcon'
 
 export type PlantParentOption = { id: string; title: string; stage: 'graine' | 'pousse' | 'mure' }
 
@@ -74,7 +75,7 @@ export function PlantIdeaSheet({
 
   return (
     <div role="dialog" aria-label={t('it_plant_title')} data-testid="idea-plant-sheet" style={{ display: 'grid', gap: 10, padding: 14, border: '1px solid var(--bd2)', borderRadius: 12, background: 'var(--bg1)' }}>
-      <div style={{ fontWeight: 600 }}>{t('it_plant_title')}</div>
+      <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}><StageIcon stage="graine" decorative />{t('it_plant_title')}</div>
       <div style={{ fontSize: 12.5, color: 'var(--tx3)' }}>{t(fromEntry ? 'it_plant_hint_entry' : 'it_plant_hint_new')}</div>
       <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
         {t('it_field_title')}
@@ -92,7 +93,7 @@ export function PlantIdeaSheet({
           <option value="">{t('it_trunk_option')}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
-              {SEED[o.stage]} {o.title}
+              {o.title}
             </option>
           ))}
         </select>

@@ -18,7 +18,8 @@ import { EntryCard } from '@/components/journal/JournalStream'
 import { ConceptDocuments } from '@/components/atelier/concepts/ConceptDocuments'
 import { LabPanel } from '@/components/atelier/concepts/LabPanel'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
-import { ideaErrorText, SEED, STAGES, stageOffer, type Stage } from '@/components/atelier/concepts/idea-ui'
+import { ideaErrorText, STAGES, stageOffer, type Stage } from '@/components/atelier/concepts/idea-ui'
+import StageIcon from '@/components/atelier/concepts/StageIcon'
 import { deleteIdea, saveIdeaText, setIdeaParent, setIdeaStage, writeInIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
 import { promoteConcept } from '@/app/atelier/(portal)/concepts/actions'
 import { convertConceptToProcess } from '@/app/atelier/(portal)/pipeline/actions'
@@ -127,7 +128,7 @@ export function IdeaDesk({
 
   const historyLine = (h: IdeaHistory): string => {
     if (h.what === 'planted') return t('it_hist_planted')
-    if (h.what === 'stage') return t('it_hist_stage').replace('{seed}', `${SEED[(h.to as Stage) ?? 'graine'] ?? ''} ${t(`ideas_maturity_${h.to}` as never)}`)
+    if (h.what === 'stage') return t('it_hist_stage').replace('{seed}', t(`ideas_maturity_${h.to}` as never))
     if (h.what === 'title') return t('it_hist_title').replace('{title}', h.to ?? '—')
     if (h.what === 'text') return t('it_hist_text')
     return t(h.to ? 'it_hist_parent' : 'it_hist_trunk')
@@ -315,7 +316,7 @@ export function IdeaDesk({
             onClick={() => void step(() => setIdeaStage(id, s), t('it_stage_moved').replace('{stage}', t(`ideas_maturity_${s}` as never)))}
             style={{ flex: 1, minHeight: 44, borderRadius: 8, border: `1px solid ${i.stage === s ? 'var(--ac)' : 'var(--bd2)'}`, background: i.stage === s ? 'var(--bg3)' : 'var(--bg2)', color: i.stage === s ? 'var(--tx)' : 'var(--tx3)', fontSize: 12, cursor: i.canMoveStage ? 'pointer' : 'default' }}
           >
-            {SEED[s]}
+            <StageIcon stage={s} size={22} decorative />
             <br />
             {t(`ideas_maturity_${s}` as never)}
           </button>
@@ -368,7 +369,7 @@ export function IdeaDesk({
 
   const branchRow = (b: IdeaListRow) => (
     <button key={b.id} type="button" style={rowSt} onClick={() => onOpen(b.id)} data-testid={`idea-branch-${b.id}`}>
-      <span style={{ fontSize: 18 }}>{SEED[b.stage]}</span>
+      <StageIcon stage={b.stage} />
       <span style={{ minWidth: 0 }}>
         {b.title}
         <span style={small}>{t('it_row_counts').replace('{m}', String(b.moments)).replace('{d}', String(b.days))}</span>
@@ -397,7 +398,7 @@ export function IdeaDesk({
       {desk.linked.length ? (
         desk.linked.map((l) => (
           <button key={l.id} type="button" style={rowSt} onClick={() => onOpen(l.id)}>
-            <span style={{ fontSize: 18 }}>{SEED[l.stage]}</span>
+            <StageIcon stage={l.stage} />
             <span>
               {l.title}
               <span style={small}>{t('it_linked_by').replace('{day}', l.day ? shortDay(l.day) : '—')}</span>
@@ -458,7 +459,7 @@ export function IdeaDesk({
           </div>
           <h2 style={{ margin: '2px 0 0', fontSize: wide ? 19 : 17, fontWeight: 600, overflowWrap: 'anywhere' }} data-testid="idea-title">
             {/* `#2161` in a title is a real work link with its preview, as everywhere (Kaizen #40). */}
-            {SEED[i.stage]} <LinkedText line text={i.title} />
+            <StageIcon stage={i.stage} size={22} /> <LinkedText line text={i.title} />
           </h2>
         </div>
       </div>
@@ -544,7 +545,7 @@ function GraftPicker({ self, current, onPick }: { self: string; current: string 
         <option value="">{t('it_trunk_option')}</option>
         {(rows ?? []).map((r) => (
           <option key={r.id} value={r.id}>
-            {SEED[r.stage]} {r.title}
+            {r.title}
           </option>
         ))}
       </select>

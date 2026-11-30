@@ -181,7 +181,7 @@ export const journalStreamMessages = defineMessages({
   js_bar_photo: { fr: 'Photo', en: 'Photo' },
   // Idées day lines (2026-11-23, concept_change).
   js_kind_idea: { fr: 'Idée', en: 'Idea' },
-  js_idea_planted: { fr: 'plantée 🌰', en: 'planted 🌰' },
+  js_idea_planted: { fr: 'plantée', en: 'planted' },
   js_idea_stage: { fr: '→ {seed}', en: '→ {seed}' },
   js_idea_text: { fr: 'texte retravaillé', en: 'text reworked' },
   js_idea_title: { fr: 'renommée', en: 'renamed' },

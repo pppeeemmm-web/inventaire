@@ -16,7 +16,7 @@ export const ideaTreeMessages = defineMessages({
   it_back: { fr: 'Retour aux idées', en: 'Back to ideas' },
 
   it_plant_open: { fr: '+ Planter', en: '+ Plant' },
-  it_plant_title: { fr: '🌰 Planter une idée', en: '🌰 Plant an idea' },
+  it_plant_title: { fr: 'Planter une idée', en: 'Plant an idea' },
   it_plant_hint_entry: {
     fr: 'Le moment reste sur sa page du Journal ; il devient la première page de l’idée.',
     en: 'The moment stays on its Journal page; it becomes the idea’s first page.',
@@ -30,7 +30,7 @@ export const ideaTreeMessages = defineMessages({
   it_field_grows_on: { fr: 'Pousse sur', en: 'Grows on' },
   it_trunk_option: { fr: '— un tronc à part', en: '— a trunk of its own' },
   it_plant_go: { fr: 'Planter', en: 'Plant' },
-  it_planted: { fr: '🌰 « {title} » plantée', en: '🌰 « {title} » planted' },
+  it_planted: { fr: '« {title} » plantée', en: '« {title} » planted' },
   it_cancel: { fr: 'Annuler', en: 'Cancel' },
 
   it_seg_fil: { fr: 'Fil', en: 'Thread' },
@@ -89,7 +89,7 @@ export const ideaTreeMessages = defineMessages({
   it_delete_yes: { fr: 'Supprimer', en: 'Delete' },
   it_deleted: { fr: 'Idée supprimée', en: 'Idea deleted' },
 
-  it_hist_planted: { fr: 'Idée plantée 🌰', en: 'Idea planted 🌰' },
+  it_hist_planted: { fr: 'Idée plantée', en: 'Idea planted' },
   it_hist_stage: { fr: '→ {seed}', en: '→ {seed}' },
   it_hist_title: { fr: 'Renommée « {title} »', en: 'Renamed « {title} »' },
   it_hist_text: { fr: 'Texte retravaillé', en: 'Text reworked' },
@@ -116,5 +116,5 @@ export const ideaTreeMessages = defineMessages({
   it_more_load: { fr: 'Voir plus d’idées', en: 'Show more ideas' },
   it_err_failed: { fr: 'Ça n’a pas marché. Rien n’a été changé.', en: 'That did not work. Nothing was changed.' },
 
-  js_menu_make_idea: { fr: '🌰 En faire une idée', en: '🌰 Make it an idea' },
+  js_menu_make_idea: { fr: 'En faire une idée', en: 'Make it an idea' },
 })

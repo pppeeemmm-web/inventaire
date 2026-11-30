@@ -1,7 +1,7 @@
-// Small shared pieces of the Idées screens (design IdeasDesign.md): the seed signs and refusal words.
+// Small shared pieces of the Idées screens (design IdeasDesign.md): stages and refusal words.
 
-export const SEED = { graine: '🌰', pousse: '🌱', mure: '🌳' } as const
-export type Stage = keyof typeof SEED
+// The stage is drawn by StageIcon (Kaizen #47: option C, no more emoji).
+export type Stage = 'graine' | 'pousse' | 'mure'
 export const STAGES: Stage[] = ['graine', 'pousse', 'mure']
 
 type T = (k: never) => string

@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.12 (2026-11-30) — Kaizen #47.
+  wn_idea_stage_icons_t: { fr: 'Idées : graine, pousse, arbre dessinés', en: 'Ideas: seed, sprout, tree drawn' },
+  wn_idea_stage_icons_d: {
+    fr: 'Les trois étapes d’une idée sont dessinées sur une ligne de sol : une graine en terre, une pousse, un arbre. Pareil sur l’ordinateur et le téléphone.',
+    en: 'An idea’s three stages are drawn on a ground line: a seed in the soil, a sprout, a tree. The same on the computer and the phone.',
+  },
   // 3.11 (2026-11-30) — dictation language, the version button, long review texts, AI desk « Tout lancer ».
   wn_dictation_lang_t: { fr: 'Dicter en français ou en anglais', en: 'Dictate in French or English' },
   wn_dictation_lang_d: {
@@ -535,8 +541,8 @@ export const whatsNewItemMessages = defineMessages({
   },
   wn_idea_from_moment_t: { fr: 'Planter une idée depuis le Journal', en: 'Plant an idea from the Journal' },
   wn_idea_from_moment_d: {
-    fr: 'Sur une note du Journal, « ⋯ » puis « 🌰 En faire une idée » : la note reste sur son jour et devient le premier moment de la nouvelle idée. Une note vocale envoyée vers une idée, un partage ajouté à une idée et « En faire une idée » sur un rappel passent aussi par là.',
-    en: 'On a Journal note, « ⋯ » then « 🌰 Make it an idea »: the note stays on its day and becomes the new idea’s first moment. A voice note sent to an idea, a share added to an idea and « Make it an idea » on a reminder go the same way.',
+    fr: 'Sur une note du Journal, « ⋯ » puis « En faire une idée » : la note reste sur son jour et devient le premier moment de la nouvelle idée. Une note vocale envoyée vers une idée, un partage ajouté à une idée et « En faire une idée » sur un rappel passent aussi par là.',
+    en: 'On a Journal note, « ⋯ » then « Make it an idea »: the note stays on its day and becomes the new idea’s first moment. A voice note sent to an idea, a share added to an idea and « Make it an idea » on a reminder go the same way.',
   },
   // 3.1.92 (2026-11-23) — the stream is the default.
   wn_journal_stream_default_t: { fr: 'Le Journal s’ouvre sur le fil des jours', en: 'The Journal opens on the stream of days' },

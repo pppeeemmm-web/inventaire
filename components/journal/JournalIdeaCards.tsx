@@ -10,7 +10,6 @@ import { useI18n } from '@/lib/i18n/context'
 import type { JournalDayIdeaChange } from '@/app/atelier/(portal)/journal/entry-actions'
 
 const SESSION_GAP_MS = 60 * 60 * 1000
-const SEED: Record<string, string> = { graine: '🌰', pousse: '🌱', mure: '🌳' }
 
 type Change = { at: string; conceptId: string; title: string | null; what: JournalDayIdeaChange['what']; to: string | null; by: string | null; mine: boolean }
 type IdeaLine = { conceptId: string; title: string | null; changes: Change[] }
@@ -50,7 +49,7 @@ export function IdeaSessionCard({ s, time }: { s: IdeaSession; time: (iso: strin
     c.what === 'planted'
       ? t('js_idea_planted')
       : c.what === 'stage'
-        ? t('js_idea_stage').replace('{seed}', `${SEED[c.to ?? ''] ?? ''} ${c.to ? t(`ideas_maturity_${c.to}` as never) : ''}`.trim())
+        ? t('js_idea_stage').replace('{seed}', c.to ? t(`ideas_maturity_${c.to}` as never) : '')
         : c.what === 'text'
           ? t('js_idea_text_short')
           : c.what === 'title'

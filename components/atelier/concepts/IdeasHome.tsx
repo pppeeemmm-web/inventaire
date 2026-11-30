@@ -13,7 +13,8 @@ import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { IdeaDesk } from '@/components/atelier/concepts/IdeaDesk'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { LooseReminders } from '@/components/atelier/concepts/LooseReminders'
-import { SEED, STAGES, type Stage } from '@/components/atelier/concepts/idea-ui'
+import { STAGES, type Stage } from '@/components/atelier/concepts/idea-ui'
+import StageIcon from '@/components/atelier/concepts/StageIcon'
 import type { IdeaListRow } from '@/lib/ideas/read'
 
 function readSelected(): string | null {
@@ -104,7 +105,7 @@ export function IdeasHome({ isAdmin = false }: { isAdmin?: boolean }) {
       data-testid={`idea-row-${r.id}`}
       style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'var(--bg2)', border: '1px solid var(--bd)', borderRadius: 10, padding: '10px 12px', minHeight: 56, color: 'var(--tx)', cursor: 'pointer' }}
     >
-      <span style={{ fontSize: 22 }}>{SEED[r.stage]}</span>
+      <StageIcon stage={r.stage} size={24} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', overflowWrap: 'anywhere' }}>{r.title}</span>
         <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>
@@ -126,7 +127,7 @@ export function IdeasHome({ isAdmin = false }: { isAdmin?: boolean }) {
           onClick={() => setStage(s)}
           style={{ minHeight: 36, minWidth: 44, padding: '0 12px', borderRadius: 999, border: `1px solid ${stage === s ? 'var(--ac)' : 'var(--bd2)'}`, background: 'none', color: stage === s ? 'var(--ac)' : 'var(--tx2)', cursor: 'pointer', fontSize: 13 }}
         >
-          {s === 'all' ? t('it_filter_all') : SEED[s]}
+          {s === 'all' ? t('it_filter_all') : <StageIcon stage={s} />}
         </button>
       ))}
     </div>
@@ -186,7 +187,7 @@ export function IdeasHome({ isAdmin = false }: { isAdmin?: boolean }) {
         data-testid={`idea-node-${r.id}`}
         style={{ ...nodeSt, paddingLeft: 6 + depth * 16, background: r.id === selected ? 'var(--bg3)' : 'none', color: r.id === selected ? 'var(--tx)' : shown ? 'var(--tx2)' : 'var(--tx3)' }}
       >
-        <span>{SEED[r.stage]}</span>
+        <StageIcon stage={r.stage} size={16} />
         <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
         <span style={{ fontSize: 11, color: 'var(--tx3)', fontVariantNumeric: 'tabular-nums' }}>{r.moments}</span>
       </button>,
