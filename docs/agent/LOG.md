@@ -4,6 +4,19 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 last hours — releases 3.19 → 3.21
+
+- Papers attach to every dossier (Pem « you would need that kind of function as well »); only applications file Pending / Past.
+- #70 « Vu » on colour guesses (GO'd from the lead's triage); #71 spheres under Rôle (Pem « A is better I think »); role → spheres: recommended later, after the test week (TODO §3).
+- `scan_page_count.sql` applied live on Pem's « Yes, apply it »; AVIF pages A + B landed and pushed on « Push it ».
+- Pem's iOS is 27.0.1 (AVIF fine) — already in the devices memory; don't ask again.
+- Research notes: home is the Vault, hung from an idea (Pem « I agree »; « linking it to an idea is enough », no books) → « → Idée » live.
+- Same-day suite shown once (Pem « Yes, once only », given in the Post-3.17 session); its cost (no own « ⋯ » on that day) told to Pem.
+- #72 colours inline: lead GO'd both places, simple undo (no SQL); exact undo offered to Pem.
+- #68 pushed alone on « Push now »; IdeaRef's cover allowed in shared-pieces-allow.json (Pem « Yes, allow it »).
+- Docket batch scanning: no Google Drive; scan each docket with « Scanner un document » now; the invoice reader designed now, built after the test week (lead's advice, Pem's choice open).
+- The shared copy was wiped by the #43 session's scratch tests (~21:00 UTC), rebuilt from live's schema; guard asked in TODO.
+
 ## 2026-11-30 closing — reading / linking and accounts assessed, Kaizen #67–#69
 
 - Pem asked how far the app is from reading documents and linking them, and from proper accounts. Lead's answer, from live code: reading half there (capture, voice, scans, cards, web lookup; links only when typed; 1 of 150 papers tied to a person); accounts built but empty (7 expenses, 0 payments, 0 invoices), Fiscal figures are a micro-entrepreneur's.

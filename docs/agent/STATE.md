@@ -96,15 +96,24 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **30/11 night (releases 3.12 → 3.16, last push `c51b2f9`):** stream colours step 2 landed (`c3c7e68`, Bureau IA
-  guesses `1f32d29`); Kaizen #44, #46, #47, #49–#52, #54–#63 fixed and marked done (Pem confirms « À vérifier »); the
-  « Emportée aujourd'hui » warning (`8cce79c`, Pem's text); card 975 Therapeia fixed by hand on Pem's OK (#60).
-- **Kaizen side session `kaizen` (local_2ad78027…, worktree `app-worktrees/kaizen-flags-ab3af5`, dev server :3011):**
-  reads Pem's open « App » flags, triages to the lead, builds only what the lead GO's, one item at a time; the lead
-  lands each with `land.ps1`, writes What's new / TODO, pushes on Pem's word. Queue empty at c51b2f9. Stream-colours
-  session done (worktree removed; an empty locked folder `app-worktrees/stream-colours-2-a0e022` is left).
-- **Bibliothèque build (GO'd 30/11):** next = scope sheet (`npm run scope`) in a new worktree, reviewed, then SQL file
-  proven on the copy, Pem's OK for live, build, the Kaizen lead lands it (`ReadingList.md` §6).
+- **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
+  file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
+  guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
+  scans as AVIF pages (`document.page_count` live on Pem's OK; Vault image previews back), the Bibliothèque
+  (`34bdc81`), suite chips + same-day suite once only, « → Idée » on Recherche cards. Kaizen #67, #68, #70, #71 marked
+  done.
+- **Kaizen side session `kaizen` (local_2ad78027…, worktree `app-worktrees/kaizen-flags-ab3af5`):** sorts Pem's open
+  « App » flags, builds only what the lead GO's; the lead lands with `land.ps1` (or copies one slice's files when two
+  share the worktree), writes What's new / TODO, pushes on Pem's word. Left at session end: **#72** (colours inline in
+  Bureau IA + instant save in the Journal picker, GO'd, uncommitted, specs on the copy) and the **#69** scope sheet
+  (`NamesAsLinks.scope.md`, parked; SQL `journal_name_links.sql` its own OK; test case: entry 105 → @card 21 + #2238).
+  New flag **#73** (« Just say it's a document we can find in the vault », /atelier/journal) not yet sorted.
+- **#43 private stream (other session, worktree `stream-private-351b90`):** its scratch SQL tests wiped the shared copy
+  on 30/11 (rebuilt from live's schema the same night, 1 200 works); TODO §1 asks for a guard on scratch-only tests.
+- **Open for Pem:** the Bureau IA badge (count only what he decides + a dot when the PC should run) — proposed, no
+  answer; the invoice / docket reader — design now and build after the test week, or an exception; the open
+  `document_team_all` rule (any team member writes any paper) — SQL, his call; Evans (card 2) and Gladstone (card 963)
+  wording; SIRET / URSSAF and an accountant (accounts design, TODO §3); the exact undo for #72 (SQL) if he wants it.
 - **Waiting on Pem (30/11 late):** confirm the #43 lock proposal (`design/2026-11-30/StreamPrivate.md` §6), then a
   scope sheet for slice 1; the date of the Eric Petr book purchase (Journal line with `@`); *La pierre* = the stones book? « No address »
   warning queued to the Kaizen session. Answers: LOG « late night ».
