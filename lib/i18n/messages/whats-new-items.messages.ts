@@ -12,7 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
-  // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links.
+  // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links; a research note → its idea.
+  wn_research_to_idea_t: { fr: 'Journal : une recherche reliée à son idée', en: 'Journal: a research note linked to its idea' },
+  wn_research_to_idea_d: {
+    fr: 'Journal : une note de recherche peut être reliée à une idée (« → Idée ») ; elle apparaît alors sur la page de l’idée et garde sa place dans le Journal.',
+    en: 'Journal: a research note can be linked to an idea (« → Idea »); it then shows on the idea’s page and keeps its place in the Journal.',
+  },
   wn_suite_once_chips_t: { fr: 'Journal : une suite, une fois', en: 'Journal: a suite, once' },
   wn_suite_once_chips_d: {
     fr: 'Journal : une suite écrite le même jour que sa ligne s’affiche une seule fois, sous la ligne, avec ses œuvres et ses personnes (aperçu au survol, ou en maintenant le doigt).',
