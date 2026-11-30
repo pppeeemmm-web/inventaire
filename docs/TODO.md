@@ -35,6 +35,7 @@ Checks
 - [ ] Carte leftovers: a thumbnail's file name is not escaped in the popup's `src` / `onerror` (`WorldMapInner.tsx`); `isWork = id.startsWith('work-')` never matches, so work pins take contact sizing; a right-click on a work that is not loaded does nothing.
 - [ ] Coffre copy still French only (`vault/_components/Vault.tsx`): the « Rechercher… » placeholder, the detail labels Type / Œuvre / Date / Taille, the upload and edit dialogs, the certificate dialog (Titre / Année / Technique / Dimensions / Sans titre / Générer), « Mettre à jour », the ✎ « Renommer » title.
 - [ ] Kaizen numbers elsewhere: an entry shows no « #id » in the Fil (FilClient, FilLog, OverviewFil), the Journal day (JournalDayExtras) and Reports; a number search only looks in the current section, with no hint when the entry is in another.
+- [ ] Bureau IA card over the desk (Kaizen #63): run once end to end on the first real reading — « Accepter » a name lookup and « Ouvrir et vérifier » a site re-read, Save, the reading leaves the list; the pop-up's close button is 36×44 at 375 px.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem

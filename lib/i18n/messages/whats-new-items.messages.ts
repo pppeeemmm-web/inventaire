@@ -15,6 +15,11 @@ export const whatsNewItemMessages = defineMessages({
     fr: 'Chaque entrée de Kaizen montre son numéro (#62) avant son titre, et la recherche trouve une entrée par son numéro.',
     en: 'Every Kaizen entry shows its number (#62) before its title, and search finds an entry by its number.',
   },
+  wn_ai_card_over_desk_t: { fr: 'Bureau IA : la fiche s’ouvre sur place', en: 'AI desk: the card opens in place' },
+  wn_ai_card_over_desk_d: {
+    fr: '« Ouvrir et vérifier » et « Accepter » ouvrent la fiche contact par-dessus Bureau IA, sans changer d’onglet. Ctrl-clic ouvre toujours Contacts.',
+    en: '« Open and check » and « Accept » open the contact card over the AI desk, without switching tabs. Ctrl-click still opens Contacts.',
+  },
   // 3.15 (2026-11-30) — the ideas list wraps its titles.
   wn_sale_takeaway_warning_t: { fr: 'Vente : « Emportée aujourd’hui » dit ce qu’il engage', en: 'Sale: « Taken away today » says what it binds' },
   wn_sale_takeaway_warning_d: {
