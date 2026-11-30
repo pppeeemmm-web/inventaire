@@ -20,6 +20,11 @@ export const whatsNewItemMessages = defineMessages({
     fr: '« Ouvrir et vérifier » et « Accepter » ouvrent la fiche contact par-dessus Bureau IA, sans changer d’onglet. Ctrl-clic ouvre toujours Contacts.',
     en: '« Open and check » and « Accept » open the contact card over the AI desk, without switching tabs. Ctrl-click still opens Contacts.',
   },
+  wn_contact_popup_truth_t: { fr: 'Fiche contact en fenêtre : « Enregistré » seulement si c’est vrai', en: 'Contact card pop-up: « Saved » only when true' },
+  wn_contact_popup_truth_d: {
+    fr: 'La fiche contact ouverte depuis une œuvre ou Bureau IA dit « Contact enregistré » et se ferme seulement quand l’enregistrement a eu lieu. Un refus garde la fenêtre ouverte avec ce que vous avez tapé et dit pourquoi.',
+    en: 'The contact card opened from a work or the AI desk says « Contact saved » and closes only when the save happened. A refusal keeps it open with what you typed and says why.',
+  },
   // 3.15 (2026-11-30) — the ideas list wraps its titles.
   wn_sale_takeaway_warning_t: { fr: 'Vente : « Emportée aujourd’hui » dit ce qu’il engage', en: 'Sale: « Taken away today » says what it binds' },
   wn_sale_takeaway_warning_d: {
