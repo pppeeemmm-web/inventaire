@@ -117,7 +117,7 @@
 // '3.10' (2026-11-30): Kaizen #40–#42 — an idea's title links its works; a screenshot pasted into an idea.
 // '3.11' (2026-11-30): dictation FR / EN, the version in the top bar, AI desk « Tout lancer », a long review text kept whole.
 // '3.12' (2026-11-30): ideas' stages drawn (seed, sprout, tree) instead of emoji (Kaizen #47).
-export const WHATS_NEW_RELEASE = '3.14'
+export const WHATS_NEW_RELEASE = '3.15'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -147,6 +147,7 @@ export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
   { id: 'vault_subfolders', day: '2026-11-30', spot: 'vault' },
   { id: 'contact_social_at', day: '2026-11-30', spot: 'contacts' },
   { id: 'map_work_pins', day: '2026-11-30', spot: 'map' },
+  { id: 'ideas_tree_wrap', day: '2026-11-30', spot: 'concepts' },
   { id: 'ai_summary_fr_en', day: '2026-11-30', spot: 'ai', admin: true },
   { id: 'kaizen_sticky', day: '2026-11-30', spot: 'kaizen' },
   { id: 'ai_desk_glance', day: '2026-11-30', spot: 'ai', admin: true },

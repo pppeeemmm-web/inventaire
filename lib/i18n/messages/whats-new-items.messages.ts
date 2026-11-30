@@ -9,6 +9,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.15 (2026-11-30) — the ideas list wraps its titles.
+  wn_ideas_tree_wrap_t: { fr: 'Idées : la liste ne défile plus de côté', en: 'Ideas: the list no longer scrolls sideways' },
+  wn_ideas_tree_wrap_d: {
+    fr: 'À l’ordinateur, un long titre d’idée passe à la ligne au lieu d’être coupé, et la colonne des idées est un peu plus large.',
+    en: 'On the computer, a long idea title wraps onto the next line instead of being cut, and the ideas column is a little wider.',
+  },
   // 3.14 (2026-11-30) — stream colours on every Journal item, the Coffre's subfolders.
   wn_stream_colours_2_t: { fr: 'Journal : chaque ligne a sa couleur', en: 'Journal: every line has its colour' },
   wn_stream_colours_2_d: {
