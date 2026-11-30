@@ -106,4 +106,6 @@ saveurs* (wishlist), *Le monde des galeries* (wishlist), *Cezanne : Les Lauves* 
 | Créativité : un art de vivre | Rick Rubin | Alisio | bookshop | IMG_0129 |
 | Les métamorphoses de la Terre : l'humanité et la nature, une nouvelle histoire du monde | Peter Frankopan | Points | bookshop | IMG_0444 |
 | Encyclopédie culinaire des territoires de France | Jean-François Piège | Hachette Cuisine | bookshop | IMG_0239 |
-| A shop window on explorers (which one?) | Conrad (Renouard), Hansen *L'an 1000*, Cervantes *Les conquistadors*, Zweig *Amerigo* / *Magellan*, *Marco Polo* (Germain-Thomas), Jean de la Cosa, Verne *L'expédition de La Pérouse*, Trojanow *Le Collectionneur de mondes* |  | shop window | IMG_0465 |
+| Amerigo | Stefan Zweig | Le Livre de Poche | shop window (Pem's pick) | IMG_0465 |
+| Magellan | Stefan Zweig | J'ai lu | shop window (Pem's pick) | IMG_0465 |
+| Marco Polo (Folio biographies) | Olivier Germain-Thomas | Gallimard | shop window (Pem's pick) | IMG_0465 |
