@@ -81,8 +81,8 @@ export type JournalDayEntry = {
   reminder?: { id: number; due: string | null; forUserId: string | null; forMe: boolean; forName: string | null } | null
   /** This entry is a suite of an earlier one (« suite de … »). */
   suiteOf?: { id: number; day: string; snippet: string } | null
-  /** Later entries written as suites of this one, each with its own day. */
-  suites?: Array<{ id: number; day: string; created_at: string; body: string }>
+  /** Later entries written as suites of this one, each with its own day and its own `#` / `@` chips (as a line's). */
+  suites?: Array<{ id: number; day: string; created_at: string; body: string } & Partial<Pick<JournalDayEntry, 'works' | 'concepts' | 'people' | 'books' | 'lookups'>>>
   /** AI link proposals (✦), not yet validated or rejected (supabase/sql/journal_entry_nodes.sql). */
   proposals: Array<{ linkId: number; workId: number | null; conceptId: string | null; title: string | null; thumb: string | null }>
 }

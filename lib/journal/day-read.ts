@@ -217,6 +217,63 @@ export async function readJournalDays(
   const carriedHere = new Set(voiceIds)
   const voiceIdsToCheck = voiceRows.map((v) => v.id).filter((id) => !carriedHere.has(id))
 
+  // `@name` lookups not yet decided: the dotted « recherche en attente » chips. Through the door
+  // `name_lookups_for_entries` (ai_job_web_privacy.sql): only entry, name and state — never what the PC found — for an
+  // admin every lookup, for a team member the ones they queued. Where that door does not exist (PGRST202) an admin
+  // reads the rows directly and nobody else reads any. Used for the read's lines and for the suites drawn under them.
+  type LookupRow = { entry_id: number; name: string; status: string }
+  const readLookups = async (ids: number[]): Promise<{ data: LookupRow[]; error: { message: string; code?: string } | null }> => {
+    if (!ids.length) return { data: [], error: null }
+    const loose = supabase as unknown as { rpc: (fn: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> }
+    const viaDoor = await loose.rpc('name_lookups_for_entries', { p_entries: ids })
+    if (!viaDoor.error) return { data: (viaDoor.data ?? []) as LookupRow[], error: null }
+    if (viaDoor.error.code !== 'PGRST202' || !isAdmin) return { data: [], error: viaDoor.error.code === 'PGRST202' ? null : viaDoor.error }
+    const direct = await supabase
+      .from('ai_job')
+      .select('payload, status')
+      .eq('kind', 'web')
+      .in('status', ['waiting', 'running', 'done'])
+      .is('decision', null)
+      .in('payload->>entry_id', ids.map(String))
+      .limit(500)
+    return {
+      data: ((direct.data ?? []) as Array<{ payload: { entry_id?: unknown; name?: unknown } | null; status: string }>).map((j) => ({
+        entry_id: Number(j.payload?.entry_id),
+        name: String(j.payload?.name ?? ''),
+        status: j.status,
+      })),
+      error: direct.error,
+    }
+  }
+  const lookupsByEntry = (rows: LookupRow[]) => {
+    const map = new Map<number, Array<{ name: string; ready: boolean }>>()
+    for (const j of rows) {
+      const id = Number(j.entry_id)
+      if (!Number.isInteger(id) || !j.name) continue
+      const list = map.get(id) ?? []
+      if (!list.some((n) => n.name.toLowerCase() === j.name.toLowerCase())) list.push({ name: j.name, ready: j.status === 'done' })
+      map.set(id, list)
+    }
+    return map
+  }
+
+  // Bibliothèque books named with `#` (a document link with a reading status): « 📖 title · author », the author's card
+  // left out for the team when « Privé ». For the read's lines and for the suites drawn under them.
+  const readBooks = async (bookIds: string[]) => {
+    const books = new Map<string, { title: string; author: string | null }>()
+    if (!bookIds.length) return books
+    const { data: docs } = await supabase.from('document').select('id, name, contact_id').in('id', bookIds).not('reading_status', 'is', null)
+    const authorIds = [...new Set((docs ?? []).map((d) => d.contact_id).filter((x): x is number => x != null))]
+    const { data: authors } = authorIds.length ? await supabase.from('Contact').select('*').in('ContactID', authorIds) : { data: [] }
+    const authorName = new Map<number, string>()
+    for (const c of (authors ?? []) as Array<Record<string, unknown>>) {
+      if (!isAdmin && c.is_private === true) continue
+      authorName.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { institution: 'none', fallback: `#${c.ContactID}` }))
+    }
+    for (const d of docs ?? []) books.set(d.id, { title: d.name, author: d.contact_id != null ? authorName.get(d.contact_id) ?? null : null })
+    return books
+  }
+
   // Wave 2: what the rows point to (links → works is the only chain left).
   const linksAndWorks = (async () => {
     const links = entryIds.length
@@ -231,48 +288,14 @@ export async function readJournalDays(
     ]
     // People named with `@` (journal_step_b2.sql): their list name; a contact the reader cannot see is left out.
     const personIds = [...new Set(links.filter((l) => l.contact_id != null && l.validated_at).map((l) => Number(l.contact_id)))]
-    // `@name` lookups not yet decided: the dotted « recherche en attente » chips. Through the door
-    // `name_lookups_for_entries` (ai_job_web_privacy.sql): only entry, name and state — never what the PC found — for an
-    // admin every lookup, for a team member the ones they queued. Where that door does not exist (PGRST202) an admin
-    // reads the rows directly and nobody else reads any.
-    type LookupRow = { entry_id: number; name: string; status: string }
-    const lookupsRead = (async (): Promise<{ data: LookupRow[]; error: { message: string; code?: string } | null }> => {
-      if (!entryIds.length) return { data: [], error: null }
-      const loose = supabase as unknown as { rpc: (fn: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> }
-      const viaDoor = await loose.rpc('name_lookups_for_entries', { p_entries: entryIds })
-      if (!viaDoor.error) return { data: (viaDoor.data ?? []) as LookupRow[], error: null }
-      if (viaDoor.error.code !== 'PGRST202' || !isAdmin) return { data: [], error: viaDoor.error.code === 'PGRST202' ? null : viaDoor.error }
-      const direct = await supabase
-        .from('ai_job')
-        .select('payload, status')
-        .eq('kind', 'web')
-        .in('status', ['waiting', 'running', 'done'])
-        .is('decision', null)
-        .in('payload->>entry_id', entryIds.map(String))
-        .limit(500)
-      return {
-        data: ((direct.data ?? []) as Array<{ payload: { entry_id?: unknown; name?: unknown } | null; status: string }>).map((j) => ({
-          entry_id: Number(j.payload?.entry_id),
-          name: String(j.payload?.name ?? ''),
-          status: j.status,
-        })),
-        error: direct.error,
-      }
-    })()
+    const lookupsRead = readLookups(entryIds)
     const [worksRes, peopleRes, lookupsRes] = await Promise.all([
       workIds.length ? supabase.from('Oeuvres').select('*').in('OeuvreID', workIds) : Promise.resolve({ data: [] }),
       personIds.length ? supabase.from('Contact').select('*').in('ContactID', personIds) : Promise.resolve({ data: [] }),
       lookupsRead,
     ])
     if (lookupsRes.error) await logError('journal read failed', lookupsRes.error, { source: 'journal.readJournalDays', metadata: { table: 'name_lookups_for_entries', from, to } })
-    const lookups = new Map<number, Array<{ name: string; ready: boolean }>>()
-    for (const j of lookupsRes.data) {
-      const id = Number(j.entry_id)
-      if (!Number.isInteger(id) || !j.name) continue
-      const list = lookups.get(id) ?? []
-      if (!list.some((n) => n.name.toLowerCase() === j.name.toLowerCase())) list.push({ name: j.name, ready: j.status === 'done' })
-      lookups.set(id, list)
-    }
+    const lookups = lookupsByEntry(lookupsRes.data)
     const works = (worksRes.data ?? []) as Array<Record<string, unknown>>
     const people = new Map<number, string>()
     for (const c of (peopleRes.data ?? []) as Array<Record<string, unknown>>) {
@@ -283,19 +306,7 @@ export async function readJournalDays(
     }
     // Books named by a validated link (a book is a team paper: RLS already limits it to the team). The author's name
     // follows the same « Privé » rule as people above.
-    const bookIds = [...new Set(links.filter((l) => l.document_id && l.validated_at).map((l) => String(l.document_id)))]
-    const books = new Map<string, { title: string; author: string | null }>()
-    if (bookIds.length) {
-      const { data: docs } = await supabase.from('document').select('id, name, contact_id').in('id', bookIds).not('reading_status', 'is', null)
-      const authorIds = [...new Set((docs ?? []).map((d) => d.contact_id).filter((x): x is number => x != null))]
-      const { data: authors } = authorIds.length ? await supabase.from('Contact').select('*').in('ContactID', authorIds) : { data: [] }
-      const authorName = new Map<number, string>()
-      for (const c of (authors ?? []) as Array<Record<string, unknown>>) {
-        if (!isAdmin && c.is_private === true) continue
-        authorName.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { institution: 'none', fallback: `#${c.ContactID}` }))
-      }
-      for (const d of docs ?? []) books.set(d.id, { title: d.name, author: d.contact_id != null ? authorName.get(d.contact_id) ?? null : null })
-    }
+    const books = await readBooks([...new Set(links.filter((l) => l.document_id && l.validated_at).map((l) => String(l.document_id)))])
     return { links, works, people, lookups, books }
   })()
   // Step B (journal_step_b.sql): labels and suites. Before that SQL is live these reads fail and are empty.
@@ -377,12 +388,14 @@ export async function readJournalDays(
   const others = new Map<number, { id: number; day: string; created_at: string; body: string }>()
   if (otherIds.length) {
     const [othersRes, otherFixRes] = await Promise.all([
-      supabase.from('journal_entry').select('id, event_on, created_at, body, hidden_at').in('id', otherIds),
+      supabase.from('journal_entry').select('id, event_on, created_at, body, hidden_at, review, author_id').in('id', otherIds),
       supabase.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', otherIds),
     ])
     const fix = latestCorrections(otherFixRes.data ?? [])
     for (const o of othersRes.data ?? []) {
       if (o.hidden_at && !isAdmin) continue
+      // A team input waiting or refused shows only to its author (team_inputs.sql), quoted or not.
+      if ((o.review === 'pending' || o.review === 'refused') && o.author_id !== userId) continue
       others.set(Number(o.id), { id: Number(o.id), day: String(o.event_on), created_at: o.created_at, body: fix.get(Number(o.id)) ?? o.body })
     }
   }
@@ -395,6 +408,62 @@ export async function readJournalDays(
     titles.set(w.OeuvreID as number, (w.Titre as string | null) ?? null)
     covers.set(w.OeuvreID as number, (w.txtImageNameLink as string | null) ?? null)
     current.set(w.OeuvreID as number, w)
+  }
+
+  // A suite drawn under its line carries its own `#` / `@` chips, as a line does (Pem 30/11, the Traquandi suite under
+  // « Lettre à Monsieur Traquandi »: « hover doesn't work for either »). A suite usually sits on another day than this
+  // read: its link rows, the works, ideas and people they name, and its pending `@` lookups are read here, with the
+  // line's rules — validated links only, a « Privé » card left out for the team.
+  type SuiteChips = Pick<JournalDayEntry, 'works' | 'concepts' | 'people' | 'books' | 'lookups'>
+  const suiteChips = new Map<number, SuiteChips>()
+  const suiteIds = [...new Set(stepBRes.incoming.map((l) => Number(l.entry_id)))].filter((id) => others.has(id))
+  if (suiteIds.length) {
+    const [suiteLinksRes, suiteLookupsRes] = await Promise.all([
+      supabase.from('journal_entry_link').select('*').in('entry_id', suiteIds),
+      readLookups(suiteIds),
+    ])
+    if (suiteLinksRes.error) await logError('journal read failed', suiteLinksRes.error, { source: 'journal.readJournalDays', metadata: { table: 'journal_entry_link (suites)', from, to } })
+    if (suiteLookupsRes.error) await logError('journal read failed', suiteLookupsRes.error, { source: 'journal.readJournalDays', metadata: { table: 'name_lookups_for_entries (suites)', from, to } })
+    const suiteLinks = ((suiteLinksRes.data ?? []) as LinkRow[]).filter((l) => l.validated_at)
+    const needWorks = [...new Set(suiteLinks.map((l) => l.oeuvre_id).filter((x): x is number => x != null))].filter((id) => !titles.has(id))
+    const needIdeas = [...new Set(suiteLinks.map((l) => l.concept_id).filter((x): x is string => !!x))].filter((id) => !conceptTitles.has(id))
+    const suitePeopleIds = [...new Set(suiteLinks.map((l) => l.contact_id).filter((x): x is number => x != null).map(Number))]
+    const needPeople = suitePeopleIds.filter((id) => !people.has(id))
+    const needBooks = [...new Set(suiteLinks.map((l) => l.document_id).filter((x): x is string => !!x).map(String))].filter((id) => !books.has(id))
+    const [moreWorks, moreIdeas, morePeople, moreBooks] = await Promise.all([
+      needWorks.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').in('OeuvreID', needWorks) : Promise.resolve({ data: [] }),
+      needIdeas.length ? supabase.from('concept').select('id, titre').in('id', needIdeas) : Promise.resolve({ data: [] }),
+      needPeople.length ? supabase.from('Contact').select('*').in('ContactID', needPeople) : Promise.resolve({ data: [] }),
+      readBooks(needBooks),
+    ])
+    const suiteBooks = new Map([...books, ...moreBooks])
+    for (const w of (moreWorks.data ?? []) as Array<Record<string, unknown>>) {
+      titles.set(w.OeuvreID as number, (w.Titre as string | null) ?? null)
+      covers.set(w.OeuvreID as number, (w.txtImageNameLink as string | null) ?? null)
+    }
+    for (const c of (moreIdeas.data ?? []) as Array<{ id: string; titre: string | null }>) conceptTitles.set(c.id, c.titre)
+    const suitePeople = new Map(people)
+    for (const c of (morePeople.data ?? []) as Array<Record<string, unknown>>) {
+      if (!isAdmin && c.is_private === true) continue // « Privé »: as for the line's people above
+      suitePeople.set(Number(c.ContactID), contactListLabel(c as Parameters<typeof contactListLabel>[0], { fallback: `#${c.ContactID}` }))
+    }
+    const suiteLookups = lookupsByEntry(suiteLookupsRes.data)
+    for (const id of suiteIds) {
+      const mine = suiteLinks.filter((l) => l.entry_id === id)
+      suiteChips.set(id, {
+        works: mine
+          .filter((l) => l.oeuvre_id != null && titles.has(l.oeuvre_id))
+          .map((l) => ({ id: l.oeuvre_id as number, title: titles.get(l.oeuvre_id as number) ?? null, thumb: covers.get(l.oeuvre_id as number) ?? null })),
+        concepts: mine.filter((l) => l.concept_id != null).map((l) => ({ id: l.concept_id as string, title: conceptTitles.get(l.concept_id as string) ?? null })),
+        people: mine
+          .filter((l) => l.contact_id != null && suitePeople.has(Number(l.contact_id)))
+          .map((l) => ({ id: Number(l.contact_id), name: suitePeople.get(Number(l.contact_id)) as string })),
+        books: mine
+          .filter((l) => l.document_id != null && suiteBooks.has(String(l.document_id)))
+          .map((l) => ({ id: String(l.document_id), title: suiteBooks.get(String(l.document_id))!.title, author: suiteBooks.get(String(l.document_id))!.author })),
+        lookups: suiteLookups.get(id) ?? [],
+      })
+    }
   }
 
   const conceptOptions = (conceptsRes.data ?? [])
@@ -658,7 +727,8 @@ export async function readJournalDays(
         .filter((l) => Number(l.target_entry_id) === r.id)
         .map((l) => others.get(Number(l.entry_id)))
         .filter((o): o is { id: number; day: string; created_at: string; body: string } => !!o)
-        .sort((a, b) => a.created_at.localeCompare(b.created_at)),
+        .sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((o) => ({ ...o, ...(suiteChips.get(o.id) ?? {}) })),
       // The PC's suggestions (✦). A team member's suggested links (team_inputs.sql) are decided in « À décider ».
       proposals: linkRows
         .filter((l) => l.entry_id === r.id && l.proposed_by === 'ai' && !l.validated_at && !l.rejected_at)

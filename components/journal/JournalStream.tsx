@@ -547,7 +547,10 @@ export function EntryCard({
               <div style={{ fontSize: 11.5, color: 'var(--tx3)' }}>
                 <span style={{ color: 'var(--ac)' }}>{t('js_suite')}</span> · {shortDay(x.day)}
               </div>
-              <LinkedText line text={x.body} />
+              {/* Its full text, folded when long (« Lire la suite »), as a line's: on its own day it shows only here. */}
+              <FoldText text={x.body} scan={false} testId={`js-suite-text-${x.id}`} />
+              {/* Its own `#` / `@` chips, as a line's: work preview on hover / hold, person card, idea (Pem 30/11). */}
+              <ChipRow works={x.works} concepts={x.concepts} people={x.people} books={x.books} lookups={x.lookups} />
             </div>
           ))
         : null}
@@ -770,13 +773,30 @@ function DayCards({
     proposals: [],
     ...extra,
   })
+  // A voice line is coloured through its voice note, a scan's line through its document (stream_mark.sql keys).
+  const entryEdge = (e: JournalDayEntry) => edgeOf(e.voiceNoteId ? { voice: e.voiceNoteId } : e.scanDoc ? { document: e.scanDoc.id } : { entry: e.id }, streamsOfEntryKind(e.kind), e.marks)
+  // A suite written the same day as its line shows once, under that line (Pem 30/11, « Yes, once only »): its own card is
+  // left out of the day. Only under a line that is itself drawn here (shown, its colour on, not folded in turn: a suite
+  // of a suite keeps its card), and only a plain suite: one hidden (« Afficher »), waiting / parked / refused or with a
+  // reminder keeps its card, where those are. A suite on a later day keeps its card there and is quoted under its line.
+  const folded = new Set<number>()
+  {
+    const drawn = new Set<number>()
+    const byId = new Map(x.entries.map((p) => [p.id, p]))
+    for (const e of [...x.entries].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+      if (!isAdmin && e.hidden) continue
+      const line = e.suiteOf?.day === d.day ? byId.get(e.suiteOf.id) : undefined
+      const plain = !e.hidden && !e.review && !e.reminder
+      if (line && plain && drawn.has(line.id) && (line.suites ?? []).some((s) => s.id === e.id && s.day === d.day)) folded.add(e.id)
+      else if (streamShown(entryEdge(e).streams, streamsOn)) drawn.add(e.id)
+    }
+  }
   for (const e of x.entries)
-    if (isAdmin || !e.hidden)
+    if ((isAdmin || !e.hidden) && !folded.has(e.id))
       items.push({
         at: e.created_at,
         key: `e${e.id}`,
-        // A voice line is coloured through its voice note, a scan's line through its document (stream_mark.sql keys).
-        edge: edgeOf(e.voiceNoteId ? { voice: e.voiceNoteId } : e.scanDoc ? { document: e.scanDoc.id } : { entry: e.id }, streamsOfEntryKind(e.kind), e.marks),
+        edge: entryEdge(e),
         node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} onMoved={onMoved} />,
         sel: sel(`e${e.id}`, e.created_at, e.voiceNoteId ? 'voice' : 'entry', isPlaceholderText(e.body) ? '' : e.body, {
           works: e.works.map((w) => ({ id: w.id, title: w.title, thumb: w.thumb ?? null })),
