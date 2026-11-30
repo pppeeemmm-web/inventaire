@@ -223,6 +223,9 @@ export type ContactEditorPanelProps = {
     p: ContactPhone[],
     w: ContactWebsite[],
     s: ContactSocial[],
+    /** What the door said (principle 3): only `saved` is a save; `stale` hands back the card as stored now (the
+     *  refusal is already said), `unchanged` wrote nothing. A host closing on save closes on `saved` only. */
+    outcome?: 'saved' | 'unchanged' | 'stale',
   ) => void
   onDismissEditor: () => void
   onDeleteContact?: () => void
@@ -659,7 +662,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
           const fresh = 'refused' in res && res.refused === 'stale' ? res.card : undefined
           if (fresh && !isNew) {
             toast.error(refusal)
-            onUpdated(fresh.contact, fresh.addresses, fresh.emails, fresh.phones, fresh.websites, fresh.socials)
+            onUpdated(fresh.contact, fresh.addresses, fresh.emails, fresh.phones, fresh.websites, fresh.socials, 'stale')
           } else {
             if ('refused' in res && (res.refused === 'bad_field' || res.refused === 'admin_only')) setTab(tabOfField(res.detail))
             setErr(refusal)
@@ -675,7 +678,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         if (isNew) {
           onCreated(savedContact, card.addresses, card.emails, card.phones, card.websites, card.socials)
         } else {
-          onUpdated(savedContact, card.addresses, card.emails, card.phones, card.websites, card.socials)
+          onUpdated(savedContact, card.addresses, card.emails, card.phones, card.websites, card.socials, 'unchanged' in res ? 'unchanged' : 'saved')
         }
         // The card reading is accepted only now that its fields are saved (a Discard leaves it on Bureau IA).
         if (aiSuggestion && aiAppliedJob.current === aiSuggestion.jobId) {
@@ -943,7 +946,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                     {t('delete')}
                   </button>
                 )}
-                <button type="button" className="btn ghost sm" onClick={attemptClose} disabled={busy} aria-label={t('close')} style={{ minHeight: 44 }}>
+                <button type="button" className="btn ghost sm" onClick={attemptClose} disabled={busy} aria-label={t('close')} style={{ minHeight: 44, minWidth: 44 }}>
                   ✕
                 </button>
               </div>

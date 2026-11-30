@@ -54,7 +54,8 @@ export function ContactQuickModal({
   aiJobId?: number
   narrow: boolean
   onClose: () => void
-  /** The drawer refreshes the contact's name in its pickers. */
+  /** The card as stored now (after a save, a refusal as changed elsewhere, or nothing changed): the drawer refreshes
+   *  the contact's name in its pickers. */
   onSaved: (c: ContactRow) => void
   /** After the reading's decision is stored (by the editor, after a successful Save). */
   onAiDecided?: () => void
@@ -216,10 +217,14 @@ export function ContactQuickModal({
             aiSuggestion={ai}
             onAiSuggestionDone={() => setAi(null)}
             onAiDecided={onAiDecided}
-            onUpdated={(c, addrs, e, p, w, s) => {
+            onUpdated={(c, addrs, e, p, w, s, outcome = 'saved') => {
               setData((d) => (d ? { ...d, contact: c, addresses: addrs, emails: e, phones: p, websites: w, socials: s } : d))
               setEpoch((n) => n + 1)
               onSaved(c)
+              // A door tells the truth (principle 3): « Enregistré » and closing only for a real save. Changed
+              // elsewhere: the card as stored now is shown (as the Contacts tab does), the refusal is already said,
+              // and the pop-up stays open; nothing changed: said by the editor, the pop-up stays open.
+              if (outcome !== 'saved') return
               // Saved: say so and close (it stayed open with no sign it had saved — stress test 2026-11-18).
               toast.success(t('cq_saved'))
               onClose()
