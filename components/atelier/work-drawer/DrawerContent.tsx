@@ -58,6 +58,7 @@ import { ShipmentTopChip, WorkLogisticsPart, isShipmentOpen, useWorkShipments } 
 import { WorkCardIdentity, emptyIdentityLabels } from './WorkCardIdentity'
 import { WorkCreationHistory } from './WorkCreationHistory'
 import { WorkPostsPart } from './WorkPostsPart'
+import { WorkProvenanceSection } from './WorkProvenanceSection'
 import { WorkVersionHistory } from '../WorkVersionHistory'
 import { emitJunctionSaved } from '@/lib/atelier/junction-refresh-bus'
 import { emitWorksRestored } from '@/lib/atelier/works-restored-bus'
@@ -2021,6 +2022,23 @@ export function DrawerContent({
             placeholder={t('wf_history_placeholder')}
           />
           <WorkVersionHistory oeuvreId={o.OeuvreID} onRestored={() => router.refresh()} />
+        </Part>
+        <Part label={t('prov_title')} hint={t('prov_add_tt')} stacked={stacked} testId="work-card-provenance-part">
+          <WorkProvenanceSection
+            oeuvreId={o.OeuvreID}
+            narrow={narrow}
+            ownerId={o.ContactID ?? null}
+            ownerLabel={(() => { const c = localContacts.find((x: DrawerContactRow) => x.ContactID === o.ContactID); return c ? cName(c) : null })()}
+            onWorkPatched={(patch) => {
+              // The step moved the work (owner / holder / Don · Vendu / public): keep the list row and this card in
+              // step, and re-read the Historique the database dated by the step, or the next Save sends the old text.
+              // The form's owner / holder / stage reload from the patched row (same rule as a pipeline save: not
+              // over unsaved edits — those keep their baseline and a later Save is checked field by field).
+              if (!isDirtyRef.current) resyncFromRowRef.current = o.OeuvreID
+              onWorkSaved?.(o.OeuvreID, patch as Parameters<NonNullable<typeof onWorkSaved>>[1])
+              setLongTextReloadNonce((n) => n + 1)
+            }}
+          />
         </Part>
         <Part label={t('wc_p_logistics')} hint={t('wc_p_logistics_tt')} stacked={stacked} muted={!shipments?.length && !dateLivraison && !returnDate} testId="work-card-logistics">
           <WorkLogisticsPart

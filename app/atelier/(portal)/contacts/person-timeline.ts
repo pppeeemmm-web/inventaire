@@ -25,6 +25,8 @@ export type TimelineItem = {
   href: string | null
   /** A dated fact held to less than a day, or marked « c. » (life, moments): the page prints it with formatDated. */
   dated?: { precision: string | null; circa: boolean }
+  /** A change dated by a provenance step (provenance_step.sql): the day it was written (« noté le »). */
+  notedAt?: string
 }
 
 type Source = 'moment' | 'order' | 'payment' | 'shipment' | 'event' | 'process' | 'kit' | 'paper' | 'enquiry' | 'custody' | 'life'
@@ -101,18 +103,42 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
   switch (src) {
     case 'moment':
       res = await after(
-        db.from('moment').select('id, happened_on, precision, circa, kind, summary, moment_person!inner(contact_id, role)').eq('moment_person.contact_id', contactId).is('replaced_by', null),
+        db.from('moment').select('id, happened_on, precision, circa, kind, summary, moment_person!inner(contact_id, role), moment_work(*)').eq('moment_person.contact_id', contactId).is('replaced_by', null),
         'happened_on',
         'id',
         cur,
       ).limit(limit)
       if (res.error) return { error: res.error.message }
-      return (res.data as { id: number; happened_on: string; precision: string | null; circa: boolean | null; kind: string; summary: string | null; moment_person: { role: string | null }[] }[]).map((m) => {
+      type MomentRow = { id: number; happened_on: string; precision: string | null; circa: boolean | null; kind: string; summary: string | null; moment_person: { role: string | null }[]; moment_work: { oeuvre_id: number; role?: string | null }[] | null }
+      const moments = res.data as MomentRow[]
+      // A provenance step is about one work — its own link (role null), not a work named in its note: name it and open
+      // it (provenance_step.sql; `*` because the role column comes with that file).
+      const ownWork = (m: MomentRow) => (m.moment_work ?? []).find((w) => !w.role)?.oeuvre_id ?? null
+      const stepWorks = [...new Set(moments.filter((m) => m.kind.startsWith('provenance_')).map(ownWork).filter((v): v is number => v != null))]
+      const titles = new Map<number, string>()
+      if (stepWorks.length) {
+        const w = await db.from('Oeuvres').select('OeuvreID, Titre').in('OeuvreID', stepWorks)
+        if (w.error) return { error: w.error.message }
+        for (const x of (w.data ?? []) as { OeuvreID: number; Titre: string | null }[]) titles.set(x.OeuvreID, x.Titre?.trim() || `#${x.OeuvreID}`)
+      }
+      return moments.map((m) => {
         const s = (m.summary ?? '').replace(/\s+/g, ' ').trim()
+        const work = m.kind.startsWith('provenance_') ? ownWork(m) : null
+        const text = s.length > 140 ? `${s.slice(0, 139).trimEnd()}…` : s || null
         return {
           source: src,
           key: { at: day(m.happened_on), id: String(m.id) },
-          item: { kind: 'moment', id: String(m.id), at: day(m.happened_on), title: m.kind, detail: s.length > 140 ? `${s.slice(0, 139).trimEnd()}…` : s || null, status: m.moment_person?.[0]?.role ?? null, amount: null, href: null, dated: { precision: m.precision, circa: !!m.circa } },
+          item: {
+            kind: 'moment',
+            id: String(m.id),
+            at: day(m.happened_on),
+            title: m.kind,
+            detail: work != null ? [titles.get(work) ?? `#${work}`, text].filter(Boolean).join(' · ') : text,
+            status: m.moment_person?.[0]?.role ?? null,
+            amount: null,
+            href: work != null ? `/atelier/inventory?work=${work}` : null,
+            dated: { precision: m.precision, circa: !!m.circa },
+          },
         }
       })
     case 'order':
@@ -203,7 +229,7 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
         p_before_id: cur ? Number(vid) : null,
         p_before_role: cur ? (role ?? null) : null,
         p_limit: limit,
-      })) as { data: { at: string; version_id: number; oeuvre_id: number; role: string; direction: string; other_contact: number | null }[] | null; error: { message: string } | null }
+      })) as { data: { at: string; version_id: number; oeuvre_id: number; role: string; direction: string; other_contact: number | null; noted_at: string | null; step_precision: string | null; step_circa: boolean | null }[] | null; error: { message: string } | null }
       if (rpc.error) return /forbidden/i.test(rpc.error.message) ? [] : { error: rpc.error.message }
       const rows = rpc.data ?? []
       const workIds = [...new Set(rows.map((r) => r.oeuvre_id))]
@@ -234,6 +260,8 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
             status: r.other_contact != null ? (names.get(r.other_contact) ?? null) : null,
             amount: null,
             href: `/atelier/inventory?work=${r.oeuvre_id}`,
+            // Moved by a provenance step: dated by the step (« c. 1999 »), written on noted_at.
+            ...(r.noted_at ? { dated: { precision: r.step_precision, circa: !!r.step_circa }, notedAt: r.noted_at } : {}),
           },
         }
       })

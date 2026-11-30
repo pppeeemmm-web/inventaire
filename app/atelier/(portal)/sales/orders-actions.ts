@@ -1409,3 +1409,25 @@ export async function attachSignedCopy(formData: FormData): Promise<SimpleOrderR
   revalidatePath('/atelier/sales')
   return { ok: true }
 }
+
+/**
+ * A loan / deposit a provenance step opened (supabase/sql/provenance_step.sql — Pem's own, still running, from the step's
+ * date): the same date reminders as any custody order (« retour » a week before its end; none without a term). Admin
+ * only, and only for a reconstituted custody order.
+ */
+export async function scheduleProvenanceOrderReminders(orderId: string): Promise<void> {
+  const supabase = await createClient()
+  const { data: isAdmin } = await supabase.rpc('is_admin')
+  if (isAdmin !== true) return
+  const { data: o } = await supabase.from('work_order').select('id, kind, reconstituted').eq('id', orderId).maybeSingle()
+  if (!o?.reconstituted || !CUSTODY_KINDS.includes(o.kind as WorkOrderKind)) return
+  await scheduleDateReminders(supabase, orderId)
+}
+
+/** The step that opened those orders was deleted (its orders cancelled by the door): their reminders close. Admin only. */
+export async function closeProvenanceOrderReminders(refs: string[]): Promise<void> {
+  const supabase = await createClient()
+  const { data: isAdmin } = await supabase.rpc('is_admin')
+  if (isAdmin !== true) return
+  for (const ref of refs.filter((r) => /^[PD]-R-\d+$/.test(r))) await closeDateReminders(supabase, ref, 'all')
+}

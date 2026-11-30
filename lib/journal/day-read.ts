@@ -738,7 +738,8 @@ export async function readJournalDays(
       if (ids.length) {
         const [mpRes, mwRes] = await Promise.all([
           loose.from('moment_person').select('moment_id, contact_id').in('moment_id', ids).limit(2000),
-          loose.from('moment_work').select('moment_id, oeuvre_id').in('moment_id', ids).limit(2000),
+          // `*`: role arrives with provenance_step.sql; a work only named in a step's note (« cité ») is not the moment's work.
+          loose.from('moment_work').select('*').in('moment_id', ids).is('role', null).limit(2000),
         ])
         const mp = (mpRes.error ? [] : mpRes.data ?? []) as Array<{ moment_id: number; contact_id: number }>
         const mw = (mwRes.error ? [] : mwRes.data ?? []) as Array<{ moment_id: number; oeuvre_id: number }>

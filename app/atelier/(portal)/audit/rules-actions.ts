@@ -34,6 +34,8 @@ async function readAll<T>(build: (from: number, to: number) => PromiseLike<{ dat
   }
 }
 
+type LooseQuery = any
+
 async function orderExists(supabase: Client, oeuvreId: number, kind: string, contact: number | null): Promise<boolean> {
   if (contact == null) return false
   const { data, error } = await supabase.rpc('oeuvre_order_exists', { p_oeuvre: oeuvreId, p_kind: kind, p_contact: contact })
@@ -59,7 +61,7 @@ export async function runWorkRuleChecks(): Promise<RuleChecksResult> {
     )
     const live = new Set(works.map((w) => w.OeuvreID))
 
-    const [openTasks, undatedTicks, images, places, links, reports, lines, events] = await Promise.all([
+    const [openTasks, undatedTicks, images, places, links, reports, lines, events, steps] = await Promise.all([
       readAll<CheckTask>((a, b) =>
         supabase.from('work_action').select('id, oeuvre_id, action_type_id, done, done_at, paused_at, created_at')
           .eq('done', false).order('id').range(a, b)),
@@ -82,7 +84,19 @@ export async function runWorkRuleChecks(): Promise<RuleChecksResult> {
         supabase.from('system_log').select('row_id, created_at, old_value, new_value, metadata')
           .eq('event_type', 'STATUS_CHANGE').eq('table_name', 'Oeuvres').gte('created_at', RULES_LIVE_SINCE)
           .order('id').range(a, b)),
+      // Rule 10: live provenance steps that move ownership, with the person they go to (provenance_step.sql).
+      readAll<{ id: number; moment_work: { oeuvre_id: number; role?: string | null }[]; moment_person: { contact_id: number; role: string | null }[] }>((a, b) =>
+        // The provenance kinds are outside the generated types until gen:types: a loose builder.
+        (supabase as unknown as { from: (t: string) => LooseQuery }).from('moment')
+          .select('id, moment_work(*), moment_person(contact_id, role)')
+          .in('kind', ['provenance_don', 'provenance_vente', 'provenance_succession']).is('replaced_by', null)
+          .order('id').range(a, b)),
     ])
+    const provenanceTo = new Set<string>()
+    for (const st of steps) {
+      // The step's own work only (role null), not a work named in its note.
+      for (const w of (st.moment_work ?? []).filter((x) => !x.role)) for (const p of st.moment_person ?? []) if (p.role === 'à') provenanceTo.add(`${w.oeuvre_id}:${p.contact_id}`)
+    }
 
     const statusEvents: CheckStatusEvent[] = events
       .filter((e) => e.metadata?.source === 'db' && live.has(Number(e.row_id)))
@@ -130,6 +144,7 @@ export async function runWorkRuleChecks(): Promise<RuleChecksResult> {
       holderRoots: new Set(links.map((l) => `${l.contact_id}:${placeRoot.get(l.place_id) ?? l.place_id}`)),
       orderExists: orderExistsMap,
       orderLines,
+      provenanceTo,
       openFateReports,
       statusEvents,
       historiqueById,

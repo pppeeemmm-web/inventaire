@@ -23,10 +23,10 @@ function hrefOf(r: DateGuess): string {
     case 'person':
       return `/atelier/contacts?contact=${r.recordId}`
     case 'moment':
-      if (r.precision !== 'day') {
-        if (r.personId != null) return `/atelier/contacts?contact=${r.personId}`
-        if (r.workId != null) return `/atelier/inventory?work=${r.workId}`
-      }
+      // A provenance step is corrected on its work's card (its « Provenance » box); another moment held to less than a
+      // day on its person, else its work.
+      if (r.personId != null) return `/atelier/contacts?contact=${r.personId}`
+      if (r.workId != null) return `/atelier/inventory?work=${r.workId}`
       return `/atelier/journal?day=${r.on.slice(0, 10)}`
     case 'journal':
       return `/atelier/journal?day=${r.on.slice(0, 10)}`

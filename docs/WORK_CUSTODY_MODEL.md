@@ -32,6 +32,7 @@ Pem = Contact 13. Pem's addresses: **Atelier** and **Principal** (same street, 6
 - **Ownership moves** when payment is complete and cleared (sale order « Soldée »), or when a gift is **handed over** (don manuel — Pem 2026-11-17; was: at the deed's signature). The gift deed is the dated record of the hand-over.
 - **Custody moves** on delivery / hand-over, never at payment.
 - **Every move out of Pem's place goes through an order** (R7 `work_order`, Business → Commandes): sale, consignment, loan (exhibitions included), gift, and « Confié » (needs `supabase/sql/work_order_r7_decisions.sql`, not applied yet). The work card's « Dépôt… / Prêt… / Vendu… / Don… » make a draft order.
+- **The past, before the catalogue (Pem 2026-11-29, `CircaAndProvenance.md` §6 answers 7–8; `supabase/sql/provenance_step.sql`, not live yet):** a provenance step on the work card (gift, sale, inheritance — from Pem or between other people) sets today's owner and holder by itself when it is the work's latest step, with no order and no papers. Pem's own loan / deposit still running today goes through an order too: the step opens a reconstituted loan / deposit from its own date (« Retour prévu » = the reminder, or no term), and it comes back through « Rentré » in Commandes (Pem 2026-11-30).
 - Pem's address follows the stage: Atelier while in production, Principal from Available on. An address picked by hand is kept until the next stage change.
 - A custodian with one address gives the work that address automatically; with several, pick it in the drawer.
 

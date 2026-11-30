@@ -23,7 +23,14 @@ export interface OeuvreVersion {
 }
 
 /** `kept`: snapshot columns left at the work's current value — the contact / address they named was deleted. */
-export type VersionResult = { ok: true; kept?: string[] } | { error: string }
+export type VersionResult =
+  | { ok: true; kept?: string[]; kaizen?: 'filed' | 'failed' }
+  | { error: string }
+  /** Provenance steps were written after this version (Pem 2026-11-30): warn, and restore only on a second ask. */
+  | { warn: 'provenance_after'; steps: number }
+
+/** Steps that move a work (provenance_step.sql): a restore from before one of them disagrees with the box. */
+const MOVING_STEPS = ['provenance_don', 'provenance_vente', 'provenance_succession', 'provenance_pret', 'provenance_depot']
 
 async function ensureAdmin() {
   const supabase = await createClient()
@@ -63,7 +70,7 @@ export async function fetchOeuvreVersions(oeuvreId: number, limit = 50): Promise
  * are honored regardless of the trigger that owns is_public, txtImageNameLink, etc.
  * The restore itself triggers a fresh snapshot of the *current* row, preserving lineage.
  */
-export async function restoreOeuvreVersion(versionId: number): Promise<VersionResult> {
+export async function restoreOeuvreVersion(versionId: number, opts: { overProvenance?: boolean } = {}): Promise<VersionResult> {
   const gate = await ensureAdmin()
   if (gate.error) return { error: gate.error }
   const supabase = gate.supabase!
@@ -87,6 +94,21 @@ export async function restoreOeuvreVersion(versionId: number): Promise<VersionRe
     .is('resolved_on', null)
   if (fateErr) return { error: fateErr.message }
   if ((openFate ?? 0) > 0) return { error: 'fate_open' }
+
+  // Provenance (Pem 2026-11-30): a version older than a step that moved the work brings back an owner / holder the
+  // Provenance box no longer says. Warn first; on the second ask, restore and file it in Kaizen to be set right.
+  // `moment_work(*)`: the role column (null = the step's own work) comes with provenance_step.sql.
+  const stepsRes = await (supabase as unknown as { from: (t: string) => LooseQuery })
+    .from('moment')
+    .select('id, kind, happened_on, moment_work!inner(*)')
+    .eq('moment_work.oeuvre_id', oeuvreId)
+    .in('kind', MOVING_STEPS)
+    .is('replaced_by', null)
+    .gte('created_at', row.changed_at) // the step and the version it made share one transaction time
+  if (stepsRes.error) return { error: stepsRes.error.message }
+  const stepsAfter = ((stepsRes.data ?? []) as { id: number; moment_work: { role?: string | null }[] }[])
+    .filter((m) => (m.moment_work ?? []).some((w) => !w.role)).length
+  if (stepsAfter > 0 && !opts.overProvenance) return { warn: 'provenance_after', steps: stepsAfter }
 
   // Strip columns that should never be restored: trigger-owned, primary key, mutable timestamps.
   const skip = new Set([
@@ -168,7 +190,26 @@ export async function restoreOeuvreVersion(versionId: number): Promise<VersionRe
     .from('Oeuvres').update(payload).eq('OeuvreID', oeuvreId)
   if (uErr) return { error: uErr.message }
 
+  // Restored over provenance steps: one Kaizen item (Business) says what to set right. The restore stands either way;
+  // a failed filing is said (principle 3).
+  let kaizen: 'filed' | 'failed' | undefined
+  if (stepsAfter > 0) {
+    const day = new Date(row.changed_at).toLocaleDateString('fr-FR')
+    const { error: kErr } = await supabase.from('kaizen_item').insert({
+      author_id: gate.user!.id,
+      section: 'business',
+      title: `#${oeuvreId} restaurée à sa version du ${day}, d'avant sa provenance`,
+      body: `${stepsAfter} étape(s) de Provenance écrite(s) depuis ne correspondent plus au propriétaire / détenteur de la fiche. `
+        + `À remettre d'accord : corriger l'étape, ou en noter une nouvelle (fiche de l'œuvre → Objet → Provenance).`,
+      work_ids: [oeuvreId],
+    })
+    if (kErr) await logError('Version restore: Kaizen item not filed', kErr, { source: 'restoreOeuvreVersion', metadata: { oeuvreId } })
+    kaizen = kErr ? 'failed' : 'filed'
+  }
+
   revalidatePath('/atelier')
   revalidatePath('/hub')
-  return kept.length ? { ok: true, kept } : { ok: true }
+  return { ok: true, ...(kept.length ? { kept } : {}), ...(kaizen ? { kaizen } : {}) }
 }
+
+type LooseQuery = any

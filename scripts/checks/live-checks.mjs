@@ -75,10 +75,14 @@ const INTEGRITY = {
   'paid sale with no invoice': `
     select o.ref, o.status from public.work_order o where o.kind = 'sale' and o.status in ('paid','delivered') and not o.reconstituted
     and not exists (select 1 from public.invoice_order io where io.order_id = o.id)`,
+  // A past sale recorded as a provenance step (provenance_step.sql) stands for the order.
   'sold work (Vendu) whose owner has no paid sale': `
     select "OeuvreID", "ContactID" from public."Oeuvres" w where "statusId" = 6 and deleted_at is null and not exists (
       select 1 from public.work_order o join public.work_order_work l on l.order_id = o.id
-      where l.oeuvre_id = w."OeuvreID" and o.party_id = w."ContactID" and o.kind = 'sale' and o.status in ('paid','delivered'))`,
+      where l.oeuvre_id = w."OeuvreID" and o.party_id = w."ContactID" and o.kind = 'sale' and o.status in ('paid','delivered')) and not exists (
+      select 1 from public.moment m join public.moment_work mw on mw.moment_id = m.id join public.moment_person mp on mp.moment_id = m.id
+      where mw.oeuvre_id = w."OeuvreID" and coalesce(to_jsonb(mw)->>'role', '') = '' and mp.contact_id = w."ContactID" and mp.role = 'à' and m.replaced_by is null
+        and m.kind in ('provenance_don', 'provenance_vente', 'provenance_succession'))`,
   'reserved work (Réservé) with no signed sale to its buyer': `
     select "OeuvreID", "AcheteurID" from public."Oeuvres" w where "statusId" = 4 and deleted_at is null and not exists (
       select 1 from public.work_order o join public.work_order_work l on l.order_id = o.id

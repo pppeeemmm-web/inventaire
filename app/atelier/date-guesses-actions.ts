@@ -71,7 +71,34 @@ export async function listDateGuesses(offset = 0): Promise<{ ok: true; rows: Dat
     label: r.label ?? null,
   }))
   const page: DateGuess[] = rows.slice(0, PAGE)
-  const loose = page.filter((r) => r.home === 'moment' && r.precision !== 'day').map((r) => Number(r.recordId))
+  // A provenance step (provenance_step.sql) is a moment about one work, corrected on that work's card: give it its
+  // work, and its work's title when the step has no note.
+  const steps = new Set<string>()
+  const momentIds = page.filter((r) => r.home === 'moment').map((r) => Number(r.recordId)).filter((n) => Number.isFinite(n))
+  if (momentIds.length) {
+    const loose = supabase as unknown as { from: (t: string) => LooseQuery }
+    const { data: stepRows, error: stepErr } = await loose
+      .from('moment')
+      .select('id, kind, moment_work(*, Oeuvres(Titre))')
+      .in('id', momentIds)
+      .like('kind', 'provenance\\_%')
+    if (stepErr) {
+      await logError('listDateGuesses steps failed', stepErr, { source: 'listDateGuesses' })
+      return { error: stepErr.message }
+    }
+    for (const s of (stepRows ?? []) as { id: number; moment_work: { oeuvre_id: number; role?: string | null; Oeuvres: { Titre: string | null } | null }[] }[]) {
+      const w = (s.moment_work ?? []).find((x) => !x.role) // the step's own work, not one named in its note
+      if (!w) continue
+      const r = page.find((x) => x.home === 'moment' && x.recordId === String(s.id))
+      if (!r) continue
+      steps.add(r.recordId)
+      r.workId = w.oeuvre_id
+      r.personId = null
+      if (!r.label) r.label = w.Oeuvres?.Titre?.trim() || `#${w.oeuvre_id}`
+    }
+  }
+  // Other moments held to less than a day: their person (else their work) is where they are corrected.
+  const loose = page.filter((r) => r.home === 'moment' && r.precision !== 'day' && !steps.has(r.recordId)).map((r) => Number(r.recordId))
   if (loose.length) {
     const [mp, mw] = await Promise.all([
       supabase.from('moment_person').select('moment_id, contact_id').in('moment_id', loose).order('contact_id'),
@@ -79,7 +106,7 @@ export async function listDateGuesses(offset = 0): Promise<{ ok: true; rows: Dat
     ])
     if (mp.error || mw.error) await logError('listDateGuesses moment links failed', mp.error ?? mw.error, { source: 'listDateGuesses' })
     for (const r of page) {
-      if (r.home !== 'moment' || r.precision === 'day') continue
+      if (r.home !== 'moment' || r.precision === 'day' || steps.has(r.recordId)) continue
       const id = Number(r.recordId)
       r.personId = (mp.data ?? []).find((x) => x.moment_id === id)?.contact_id ?? null
       if (r.workId == null) r.workId = (mw.data ?? []).find((x) => x.moment_id === id)?.oeuvre_id ?? null
@@ -87,3 +114,5 @@ export async function listDateGuesses(offset = 0): Promise<{ ok: true; rows: Dat
   }
   return { ok: true, rows: page, more: rows.length > PAGE }
 }
+
+type LooseQuery = any

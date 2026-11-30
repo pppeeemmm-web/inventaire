@@ -4,8 +4,11 @@
 // move out of Orders into Revenue & expenses »). Moved from the former Sales tab: sold works,
 // revenue, average price, consigned count, revenue by year (last 8), pivot of sold works.
 // Read from the works (status « Vendu » / « Consigné »), not from the orders.
+// A work sold by a provenance step (a past sale from Pem, supabase/sql/provenance_step.sql) counts at the price typed in
+// that step (PrixFinal) or nothing — never its catalogue price — and in the step's year (Pem 2026-11-30).
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { listStepSales } from '@/app/atelier/works/provenance-actions'
 import { useI18n } from '@/lib/i18n/context'
 import { statusOf, yearOf, type StatusKey } from '@/lib/data'
 import type { Oeuvre } from '@/lib/types/database'
@@ -29,6 +32,18 @@ interface Props {
 export function FiscalSales({ oeuvres, statusLabelMap, cM, tM }: Props) {
   const { t, lang } = useI18n()
   const narrow = useMediaQuery('(max-width: 767px)')
+  /** work id → the year of the provenance step that sold it; null = not read yet / not answered. */
+  const [stepSales, setStepSales] = useState<Map<number, string> | null>(null)
+  useEffect(() => {
+    let live = true
+    void listStepSales().then((r) => {
+      if (live && 'ok' in r) setStepSales(new Map(r.sales.map((s) => [s.oeuvreId, s.on.slice(0, 4)])))
+    })
+    return () => { live = false }
+  }, [])
+  const priceOf = (o: Oeuvre): number => (stepSales?.has(o.OeuvreID) ? (o.PrixFinal ?? 0) : (o.PrixFinal ?? o.Prix ?? 0))
+  const yearOfSale = (o: Oeuvre): string =>
+    stepSales?.get(o.OeuvreID) ?? String(saleYear(o) ?? '?')
 
   const { soldWorks, consignedCount, totalRevenue, avgPrice, byYear } = useMemo(() => {
     const sold: Oeuvre[] = []
@@ -38,14 +53,16 @@ export function FiscalSales({ oeuvres, statusLabelMap, cM, tM }: Props) {
       if (key === 'sold') sold.push(o)
       if (key === 'consigned') consigned++
     }
-    const rev = sold.reduce((acc, o) => acc + (o.PrixFinal ?? o.Prix ?? 0), 0)
-    const avg = sold.length > 0 ? Math.round(rev / sold.length) : 0
+    const rev = sold.reduce((acc, o) => acc + priceOf(o), 0)
+    // The average is over the sales whose price is known (a past sale with no price counts as sold, not as 0 €).
+    const priced = sold.filter((o) => !(stepSales?.has(o.OeuvreID) && o.PrixFinal == null)).length
+    const avg = priced > 0 ? Math.round(rev / priced) : 0
     const yearMap: Record<string, { count: number; revenue: number }> = {}
     for (const o of sold) {
-      const yr = String(saleYear(o) ?? '?')
+      const yr = yearOfSale(o)
       if (!yearMap[yr]) yearMap[yr] = { count: 0, revenue: 0 }
       yearMap[yr].count++
-      yearMap[yr].revenue += (o.PrixFinal ?? o.Prix ?? 0)
+      yearMap[yr].revenue += priceOf(o)
     }
     return {
       soldWorks: sold,
@@ -54,21 +71,24 @@ export function FiscalSales({ oeuvres, statusLabelMap, cM, tM }: Props) {
       avgPrice: avg,
       byYear: Object.entries(yearMap).sort((a, b) => a[0].localeCompare(b[0])).slice(-8),
     }
-  }, [oeuvres, statusLabelMap])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priceOf / yearOfSale read stepSales
+  }, [oeuvres, statusLabelMap, stepSales])
 
   const maxRevYear = byYear.length > 0 ? Math.max(...byYear.map(([, v]) => v.revenue)) : 0
   const fmt = (n: number) => (n === 0 ? '—' : `€ ${n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB')}`)
 
   const dims: Dim<Oeuvre>[] = useMemo(() => [
-    { id: 'year', label: t('year'), get: (o) => String(saleYear(o) ?? '—') },
+    { id: 'year', label: t('year'), get: (o) => yearOfSale(o) },
     { id: 'buyer', label: t('buyer'), get: (o) => (o.AcheteurID != null ? (cM[o.AcheteurID] ?? `#${o.AcheteurID}`) : '—') },
     { id: 'technique', label: t('technique'), get: (o) => (o.Technique != null ? (tM[o.Technique] ?? String(o.Technique)) : '—') },
-  ], [t, cM, tM])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yearOfSale reads stepSales
+  ], [t, cM, tM, stepSales])
 
   const values: Agg<Oeuvre>[] = useMemo(() => [
     { id: 'count', label: t('pivotCount'), kind: 'count' },
-    { id: 'sumRev', label: `${t('pivotSum')} (${t('revenue')})`, kind: 'sum', get: (o) => Number(o.PrixFinal ?? o.Prix ?? 0) },
-  ], [t])
+    { id: 'sumRev', label: `${t('pivotSum')} (${t('revenue')})`, kind: 'sum', get: (o) => priceOf(o) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- priceOf reads stepSales
+  ], [t, stepSales])
 
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: narrow ? '16px' : '28px 32px', display: 'flex', flexDirection: 'column', gap: 14 }}>

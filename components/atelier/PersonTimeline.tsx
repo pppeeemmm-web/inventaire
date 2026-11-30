@@ -98,7 +98,11 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
   const describe = (it: TimelineItem): { main: string; side: string; node?: React.ReactNode } => {
     switch (it.kind) {
       case 'moment':
-        return { main: [t(`pp_tl_moment_${it.title}` as DictKey), it.detail].filter(Boolean).join(' · '), side: it.status ?? '' }
+        // A provenance step's roles are « de » / « à » (provenance_step.sql): said in the reader's language.
+        return {
+          main: [t(`pp_tl_moment_${it.title}` as DictKey), it.detail].filter(Boolean).join(' · '),
+          side: it.status === 'de' ? t('pp_tl_role_de') : it.status === 'à' ? t('pp_tl_role_a') : it.status === 'cité' ? t('pp_tl_role_cite') : it.status ?? '',
+        }
       case 'order':
         return { main: [keyed('ord_kind_', it.title, ORDER_KINDS), it.detail].filter(Boolean).join(' · '), side: it.status ? keyed('ord_st_', it.status, ORDER_STATUSES) : '' }
       case 'payment':
@@ -119,7 +123,9 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
         const work = it.detail ?? ''
         const link = <strong>{work}</strong>
         const [before, after] = t(`pp_tl_custody_${role}_${dir}` as DictKey).split('{work}')
-        const sideText = it.status ? t(dir === 'in' ? 'pp_tl_custody_from' : 'pp_tl_custody_to').replace('{name}', it.status) : ''
+        const who = it.status ? t(dir === 'in' ? 'pp_tl_custody_from' : 'pp_tl_custody_to').replace('{name}', it.status) : ''
+        const noted = it.notedAt ? t('prov_noted_fmt').replace('{date}', new Date(it.notedAt).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })) : ''
+        const sideText = [who, noted].filter(Boolean).join(' · ')
         return { main: it.title, side: sideText, node: <>{before}{link}{after}</> }
       }
       case 'life':

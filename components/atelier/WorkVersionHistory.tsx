@@ -60,7 +60,13 @@ export function WorkVersionHistory({ oeuvreId, onRestored }: { oeuvreId: number;
   function handleRestore(v: OeuvreVersion) {
     if (!confirm(t('history_confirm_restore'))) return
     startTransition(async () => {
-      const r = await restoreOeuvreVersion(v.id)
+      let r = await restoreOeuvreVersion(v.id)
+      // Provenance steps written since this version (Pem 2026-11-30): warn, then restore and file it in Kaizen.
+      if ('warn' in r) {
+        if (!confirm(t('history_restore_provenance_warn').replace('{n}', String(r.steps)))) return
+        r = await restoreOeuvreVersion(v.id, { overProvenance: true })
+      }
+      if ('warn' in r) return
       if ('error' in r) {
         // A kept owner / holder (its contact deleted) can be refused by the holder gates: shown in words.
         const gate = gateErrorKey(r.error)
@@ -72,6 +78,8 @@ export function WorkVersionHistory({ oeuvreId, onRestored }: { oeuvreId: number;
           f === 'AcheteurID' ? t('vf_buyer') : f === 'place_id' ? t('vf_location_address') : versionFieldLabel(f, t)
         alert(t('history_restore_contact_kept').replace('{fields}', r.kept.map(label).join(', ')))
       }
+      if (r.kaizen === 'filed') alert(t('history_restore_provenance_kaizen'))
+      else if (r.kaizen === 'failed') alert(t('history_restore_provenance_kaizen_failed'))
       onRestored?.()
       // Reload list — restore creates a new snapshot
       const [fresh, now] = await Promise.all([

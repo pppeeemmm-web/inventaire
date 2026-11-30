@@ -69,6 +69,9 @@ export type CheckInput = {
   /** `${oeuvreId}:${kind}` → the database's `oeuvre_order_exists` answer (kinds entrusted / custody / paid). */
   orderExists: Map<string, boolean>
   orderLines: CheckOrderLine[]
+  /** `${oeuvreId}:${contactId}` for every live provenance step (don / vente / succession) « à » that person
+   *  (supabase/sql/provenance_step.sql): the past move that stands for the order (rule 10). */
+  provenanceTo?: Set<string>
   /** work id → kinds of its open destroyed / lost reports */
   openFateReports: Map<number, Set<string>>
   statusEvents: CheckStatusEvent[]
@@ -148,10 +151,11 @@ export function evaluateWorkRules(input: CheckInput): RuleBreak[] {
     // 9b — a place its holder is not linked to: flagged on its own line (Places phase B), so the audit lists every
     // work the Overview counts (`oeuvre_place_unlinked`), even one already listed for another rule-9 reason.
     if (w.place_id != null && !input.holderRoots.has(`${w.LocalisationID}:${input.placeRoot.get(w.place_id) ?? w.place_id}`)) add('9', w, 'wr_b_address')
-    // 10 — leaves Pem only through an order
+    // 10 — leaves Pem only through an order, or (the past, before the catalogue) a provenance step to today's owner
+    const byStep = input.provenanceTo?.has(`${w.OeuvreID}:${w.ContactID}`) ?? false
     if ((s === 7 || s === 8) && !input.orderExists.get(`${w.OeuvreID}:custody`)) add('10', w, 'wr_b_no_custody_order')
-    else if (s === 6 && !input.orderExists.get(`${w.OeuvreID}:paid`)) add('10', w, 'wr_b_no_paid_sale')
-    else if (s === 11 && !(linesByWork.get(w.OeuvreID) ?? []).some((l) => l.kind === 'gift' && l.party_id === w.ContactID && l.status !== 'cancelled')) add('10', w, 'wr_b_no_gift_order')
+    else if (s === 6 && !byStep && !input.orderExists.get(`${w.OeuvreID}:paid`)) add('10', w, 'wr_b_no_paid_sale')
+    else if (s === 11 && !byStep && !(linesByWork.get(w.OeuvreID) ?? []).some((l) => l.kind === 'gift' && l.party_id === w.ContactID && l.status !== 'cancelled')) add('10', w, 'wr_b_no_gift_order')
     // 12 — destroyed / lost through a constat; tasks closed / paused; orders closed
     if ((s === 9 || s === 10) && w.fate == null) add('12', w, 'wr_b_fate_no_report')
     else if (w.fate != null && !input.openFateReports.get(w.OeuvreID)?.has(w.fate)) add('12', w, 'wr_b_fate_report_missing')

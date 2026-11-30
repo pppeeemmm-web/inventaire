@@ -126,7 +126,8 @@ select '9' as rule, o."OeuvreID", o."Titre", d.detail
  where o.deleted_at is null and d.detail is not null
  order by 2;
 
--- ── Rule 10: a work leaves Pem only through an order ────────────────────────────────────────
+-- ── Rule 10: a work leaves Pem only through an order (or, for the past, a provenance step to its owner —
+--    provenance_step.sql) ───────────────────────────────────────────────────────────────────────
 select '10' as rule, o."OeuvreID", o."Titre", d.detail
   from public."Oeuvres" o
   cross join lateral (
@@ -136,12 +137,24 @@ select '10' as rule, o."OeuvreID", o."Titre", d.detail
         then 'consignée / prêtée sans ordre actif au dépositaire'
       when o."statusId" = 6
            and not public.oeuvre_order_exists(o."OeuvreID", 'paid', o."ContactID")
+           and not exists (select 1 from public.moment m join public.moment_work mw on mw.moment_id = m.id
+                             join public.moment_person mp on mp.moment_id = m.id
+                            where mw.oeuvre_id = o."OeuvreID" and coalesce(to_jsonb(mw)->>'role', '') = ''
+                              and mp.contact_id = o."ContactID" and mp.role = 'à'
+                              and m.replaced_by is null
+                              and m.kind in ('provenance_don', 'provenance_vente', 'provenance_succession'))
         then 'vendue sans vente payée à l''acheteur'
       when o."statusId" = 11
            and not exists (select 1 from public.work_order wo
                              join public.work_order_work l on l.order_id = wo.id
                             where wo.kind = 'gift' and wo.party_id = o."ContactID"
                               and l.oeuvre_id = o."OeuvreID" and wo.status not in ('cancelled'))
+           and not exists (select 1 from public.moment m join public.moment_work mw on mw.moment_id = m.id
+                             join public.moment_person mp on mp.moment_id = m.id
+                            where mw.oeuvre_id = o."OeuvreID" and coalesce(to_jsonb(mw)->>'role', '') = ''
+                              and mp.contact_id = o."ContactID" and mp.role = 'à'
+                              and m.replaced_by is null
+                              and m.kind in ('provenance_don', 'provenance_vente', 'provenance_succession'))
         then 'donnée sans ordre de don au bénéficiaire'
     end as detail
   ) d

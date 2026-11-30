@@ -99,6 +99,7 @@ import { contactDisplayMessages } from './contact-display.messages'
 import { postsMessages } from './posts.messages'
 import { teamInputsMessages } from './team-inputs.messages'
 import { datedMessages } from './dated.messages'
+import { provenanceMessages } from './provenance.messages'
 
 export const featureMessages = {
   ...atelierMessages,
@@ -203,6 +204,7 @@ export const featureMessages = {
   ...teamInputsMessages,
   ...testStampMessages,
   ...datedMessages,
+  ...provenanceMessages,
 } as const
 
 export type MessageKey = keyof typeof featureMessages
