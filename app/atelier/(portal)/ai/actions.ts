@@ -2,7 +2,7 @@
 
 // « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; design docs/design/2026-11-18/AiDesk.notes.md):
 // which AI engines this server can use, what is waiting for the PC's local jobs, and the command that runs each
-// queue. Phase 2 queues `ai_job` rows (queueAiJob); phase 3 lists the business cards the PC agent read and records
+// queue. « Tout lancer » queues `ai_job` rows (queueAllPending); phase 3 lists the business cards the PC agent read and records
 // the admin's decision (decideAiJob) — a card's fields reach the contact only through the contact editor's Save.
 // Admin only.
 
@@ -65,6 +65,12 @@ export type CardReview = {
   /** A site re-read: the social accounts and people in charge its pages show (not in `changes`). */
   socials?: WebSocial[]
   people?: WebPerson[]
+  /**
+   * A site re-read: why the PC read it (Kaizen #46, Pem 2026-11-30 « what triggered this? »). `first` = never read
+   * before (the daily pass reads every contact with a site once), `yearly` = a year since the last reading,
+   * `follow-up` = a contact of an open Pipeline entry (every 30 days), `asked` = « Relire son site » by hand.
+   */
+  why?: 'first' | 'yearly' | 'follow-up' | 'asked'
 }
 
 /** One `@name` the PC looked up, not yet decided: the card it proposes (or why none), with its sources. */
@@ -267,12 +273,12 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
     return { web: null, sites: [] }
   }
   const names: NameReview[] = []
-  const siteRows: Array<{ id: number; contactId: number; web: WebResult; doneAt: string | null }> = []
+  const siteRows: Array<{ id: number; contactId: number; web: WebResult; doneAt: string | null; why: CardReview['why'] }> = []
   for (const j of read.data ?? []) {
-    const pl = (j.payload ?? {}) as { mode?: unknown; name?: unknown; context?: unknown }
+    const pl = (j.payload ?? {}) as { mode?: unknown; name?: unknown; context?: unknown; why?: unknown }
     const web = webResultOf(j.result)
     if (pl.mode === 'site') {
-      if (j.status === 'done' && web?.contact && Number(j.target_id) > 0) siteRows.push({ id: j.id, contactId: Number(j.target_id), web, doneAt: j.done_at })
+      if (j.status === 'done' && web?.contact && Number(j.target_id) > 0) siteRows.push({ id: j.id, contactId: Number(j.target_id), web, doneAt: j.done_at, why: pl.why === 'follow-up' ? 'follow-up' : pl.why === 'first' ? 'first' : pl.why === 'yearly' ? 'yearly' : 'asked' })
       else names.push({ jobId: j.id, entryId: null, name: `#${j.target_id}`, context: null, failed: j.status === 'failed', error: j.error, web, doneAt: j.done_at, site: true })
       continue
     }
@@ -321,6 +327,18 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
   )
   let sites: CardReview[] = []
   if (siteRows.length) {
+    // Jobs queued before 30/11 say « yearly » also for a contact never read: no earlier site job = its first reading.
+    const yearly = siteRows.filter((r) => r.why === 'yearly')
+    if (yearly.length) {
+      const { data: earlier, error } = await supabase
+        .from('ai_job')
+        .select('id, target_id')
+        .eq('kind', 'web')
+        .eq('payload->>mode', 'site')
+        .in('target_id', [...new Set(yearly.map((r) => String(r.contactId)))])
+      if (error) console.error('[ai-desk] site history', error.message)
+      else for (const r of yearly) if (!(earlier ?? []).some((e) => Number(e.target_id) === r.contactId && e.id < r.id)) r.why = 'first'
+    }
     try {
       const before = await contactsBefore(supabase, [...new Set(siteRows.map((r) => r.contactId))])
       sites = siteRows.flatMap((r) => {
@@ -331,7 +349,7 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
           return []
         }
         if (!r.web.contact) return []
-        return [{ jobId: r.id, contactId: r.contactId, name: b.name, text: r.web.summary, changes: cardChanges(b, r.web.contact), doneAt: r.doneAt, from: 'web' as const, sources: r.web.sources, socials: r.web.contact.socials, people: r.web.contact.people }]
+        return [{ jobId: r.id, contactId: r.contactId, name: b.name, text: r.web.summary, changes: cardChanges(b, r.web.contact), doneAt: r.doneAt, from: 'web' as const, sources: r.web.sources, socials: r.web.contact.socials, people: r.web.contact.people, why: r.why }]
       })
     // eslint-disable-next-line pem-i18n/no-silent-catch -- logged; the desk still shows the names and the cards
     } catch (e) {
@@ -391,6 +409,39 @@ export async function queueAiJob(kind: AiRunKind): Promise<{ ok: true } | { erro
     return { error: 'insert' }
   }
   return { ok: true }
+}
+
+/**
+ * « Tout lancer » (Pem 2026-11-30: « if I push launch, it means it launches everything that needs to be done »):
+ * one job for each task that has work waiting — voice notes, the search index, image descriptions. Cards, scans,
+ * names and site re-reads queue themselves; the PC's pass then runs everything waiting, one after the other.
+ * Answers what it queued, what was already queued, and what could not be queued (never « ok » for nothing).
+ */
+export async function queueAllPending(): Promise<
+  { ok: true; queued: AiRunKind[]; already: AiRunKind[]; failed: AiRunKind[] } | { error: 'auth' }
+> {
+  const supabase = await adminClient()
+  if (!supabase) return { error: 'auth' }
+  const [voice, index, describe] = await Promise.all([countVoiceTranscriptBacklog(), countEmbeddingBacklog(), describeBacklog(supabase)])
+  // A count that could not be read (null) is queued anyway: the PC finds nothing and stops — never « nothing waiting »
+  // on a read that failed.
+  const due: AiRunKind[] = []
+  if (voice == null || voice > 0) due.push('voice')
+  if (index == null || index > 0) due.push('embed')
+  if (describe == null || describe > 0) due.push('describe')
+  const queued: AiRunKind[] = []
+  const already: AiRunKind[] = []
+  const failed: AiRunKind[] = []
+  for (const kind of due) {
+    const { error } = await supabase.from('ai_job').insert({ kind })
+    if (!error) queued.push(kind)
+    else if (error.code === '23505') already.push(kind)
+    else {
+      console.error('[ai-desk] queue all', kind, error.message)
+      failed.push(kind)
+    }
+  }
+  return { ok: true, queued, already, failed }
 }
 
 export async function loadAiDesk(): Promise<AiDeskData | { error: 'auth' }> {

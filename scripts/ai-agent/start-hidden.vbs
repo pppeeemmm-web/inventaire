@@ -1,6 +1,6 @@
 ' Starts the PEM AI agent for ONE pass with no window: it runs what is waiting on Bureau IA, then stops
 ' (Pem 2026-11-19 « on when I need it, shuts down when the job is done »).
-' Started by: Bureau IA « Lancer sur ce PC » / « Faire maintenant » (the pem-ai: link), and Windows sign-in
+' Started by: Bureau IA « Tout lancer » (the pem-ai: link), and Windows sign-in
 ' (Task Scheduler « PEM AI agent ») — both set up by scripts/register-ai-agent.ps1.
 ' Working folder = the app: this file is <app>\scripts\ai-agent\start-hidden.vbs, three levels up.
 ' Output goes to <app>\scripts\ai-agent\agent.log.

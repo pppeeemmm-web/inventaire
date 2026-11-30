@@ -46,7 +46,7 @@ A short routine keeps the app right. Nothing here is urgent to the day; what sta
 ## Once a week
 
 1. **Overview**: read the signals at the top. **System** gives the errors of the last 7 days and the result of the last rule check (red = a rule is broken: open Audit → Rules). **Local jobs** gives the voice notes to transcribe and the age of the last archive copy on the PC (red = more than 14 days without a copy).
-2. **Local jobs**: on your PC, "Run on this PC" transcribes the voice notes, then indexes search.
+2. **Local jobs**: on your PC, "Run everything" does everything waiting (voice notes, search, descriptions, cards, scans, names).
 3. **Audit → Rules** → **Check**: every rule should answer OK.
 4. **Kaizen → Operations & Strategy → To confirm**: entries waiting for your choice.
 5. **Broadcast → Queue**: a work that stays there with several attempts is probably stuck (see Broadcast).
@@ -482,12 +482,12 @@ Overview → **Local jobs** remains as a quick glance (voice notes, indexing, ar
 The PC's AI does not run all the time: it runs when you start it, does everything waiting, one job at a time (the graphics card cannot hold Whisper and the Ollama models together), then stops.
 
 1. **The badge** next to AI desk in the menu counts what waits: voice notes to transcribe, items to index, queued jobs, cards read and to check (image descriptions are not in it: see AI desk).
-2. On the studio PC, in [AI desk](/atelier/ai): **Start on this PC** does everything waiting; **Do it now** on a line queues it and starts the AI. The first time, Chrome asks to open the link: tick "Always".
-3. On the phone, **Do it now** only queues: it is done the next time it is started on the PC.
+2. On the studio PC, in [AI desk](/atelier/ai): **Run everything** does everything waiting, in one pass. The first time, Chrome asks to open the link: tick "Always".
+3. On the phone, **Run everything** only queues: it is done the next time it is started on the PC.
 4. The AI also runs once when you sign in to Windows.
 5. At the top of AI desk: "The PC's AI is working…" during a pass, otherwise when it last ran.
 
-**First-time setup, once**: on the PC, run pwsh scripts/register-ai-agent.ps1 (the "Start on this PC" link and the sign-in pass). The last pass's log is in scripts/ai-agent/agent.log.
+**First-time setup, once**: on the PC, run pwsh scripts/register-ai-agent.ps1 (the "Run everything" link and the sign-in pass). The last pass's log is in scripts/ai-agent/agent.log.
 
 ## Local only
 
@@ -575,7 +575,7 @@ These refusals come from the database's rules: approving a team proposal gets th
 ## Local jobs are red
 
 - The archive is more than 14 days old: run the copy on your PC (or check the Sunday task).
-- Voice notes are waiting: **Run on this PC**.
+- Voice notes are waiting: **Run everything**.
 
 ## GitHub wrote that a night job failed
 

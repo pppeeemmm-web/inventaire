@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   One-time, per user (no admin, HKCU + your own Task Scheduler only):
-  - the `pem-ai:` link: Bureau IA's « Lancer sur ce PC » / « Faire maintenant » start the agent on this PC;
+  - the `pem-ai:` link: Bureau IA's « Tout lancer » starts the agent on this PC;
   - the Task Scheduler task « PEM AI agent »: one pass at Windows sign-in.
   Both run scripts/ai-agent/start-hidden.vbs: the agent (scripts/ai-agent/index.mjs) does what is waiting on
   Bureau IA (/atelier/ai), with no window, then stops. -Now also starts a pass right away. -Stop stops a running

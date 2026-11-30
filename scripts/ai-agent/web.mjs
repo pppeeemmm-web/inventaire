@@ -809,11 +809,13 @@ export async function scheduleSiteRereads(sb, log, { daily = false } = {}) {
     .filter((id) => !pendingFor.has(id))
     .map((id) => {
       const age = last.has(id) ? now - last.get(id) : NEVER
-      const why = followed.has(id) && age > FOLLOW_UP_MS ? 'follow-up' : age > YEAR_MS ? 'yearly' : null
+      // 'first' = never read (Kaizen #46: the desk says why a site was read).
+      const why = followed.has(id) && age > FOLLOW_UP_MS ? 'follow-up' : age === NEVER ? 'first' : age > YEAR_MS ? 'yearly' : null
       return { id, why, age }
     })
     .filter((x) => x.why)
-    .sort((a, b) => (a.why === b.why ? b.age - a.age : a.why === 'follow-up' ? -1 : 1))
+    // Follow-ups first, then the oldest reading (never read first).
+    .sort((a, b) => ((a.why === 'follow-up') === (b.why === 'follow-up') ? b.age - a.age : a.why === 'follow-up' ? -1 : 1))
     .slice(0, Math.min(SITE_PER_PASS, SITE_OPEN_MAX - undecided.length))
   let queued = 0
   for (const d of due) {

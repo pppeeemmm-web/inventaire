@@ -2,7 +2,7 @@
 
 // « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; docs/design/2026-11-18/AiDesk.notes.md):
 // engines as this server sees them + what waits for the studio PC's local jobs + the command for each queue.
-// Phase 2: « Lancer » queues an `ai_job` row (queueAiJob); the PC agent (scripts/ai-agent) runs it. Commands stay as « by hand ».
+// « Tout lancer » queues one `ai_job` row per task with work waiting (queueAllPending); the PC agent (scripts/ai-agent) runs them. Commands stay as « by hand ».
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -11,7 +11,7 @@ import { surfaceError } from '@/lib/error-reporter/client'
 import {
   decideAiJob,
   loadAiDesk,
-  queueAiJob,
+  queueAllPending,
   queueSiteReread,
   searchContactsToLink,
   searchContactsWithSite,
@@ -83,38 +83,61 @@ function Command({ cmd, withLink }: { cmd: string; withLink?: boolean }) {
   )
 }
 
-function RunButton({ kind, jobs, onDone, onPc }: { kind: AiRunKind; jobs: AiDeskData['jobs']; onDone: () => void; onPc: boolean }) {
+/**
+ * « Tout lancer » (Pem 2026-11-30: one launch does everything waiting). On the PC the agent is started right away,
+ * while the browser still counts this as the click (after an await Chrome may drop the pem-ai: link silently); the
+ * agent waits a few seconds for the jobs below to land. On a phone the jobs wait for the next pass on the PC.
+ */
+function RunAllButton({ running, onDone, onPc }: { running: boolean; onDone: () => void; onPc: boolean }) {
   const { t } = useI18n()
   const [pending, setPending] = useState(false)
-  const [err, setErr] = useState(false)
-  const active = jobs.find((j) => j.kind === kind && (j.status === 'waiting' || j.status === 'running'))
+  // A short pause after a click: a second click on the PC would start a second agent, which fails the first one's job.
+  const [cooling, setCooling] = useState(false)
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
+  const name = (k: AiRunKind) => t(k === 'voice' ? 'ai_kind_voice' : k === 'embed' ? 'ai_kind_embed' : 'ai_kind_describe')
   const click = async () => {
     setPending(true)
-    setErr(false)
-    // On the PC the agent is started right away, while the browser still counts this as the click (after an await
-    // Chrome may drop the pem-ai: link silently); the agent waits a few seconds for the job below to land.
-    // On a phone the job waits for the next pass on the PC.
+    setCooling(true)
+    window.setTimeout(() => setCooling(false), 20_000)
+    setSaid(null)
     if (onPc) startAgentHere()
     try {
-      const res = await queueAiJob(kind)
-      if ('error' in res && res.error !== 'already') setErr(true)
-      else onDone()
+      const res = await queueAllPending()
+      if ('error' in res) setSaid({ ok: false, text: t('ai_run_failed') })
+      else if (res.failed.length) setSaid({ ok: false, text: t('ai_run_all_failed_fmt').replace('{list}', res.failed.map(name).join(', ')) })
+      else {
+        const started = [...res.queued, ...res.already]
+        const list = started.map(name).join(', ')
+        // On a phone nothing starts here: the work waits for the PC's next pass.
+        const text = onPc
+          ? started.length ? t('ai_run_all_done_fmt').replace('{list}', list) : t('ai_run_all_nothing')
+          : started.length ? t('ai_run_all_queued_fmt').replace('{list}', list) : t('ai_run_all_nothing_phone')
+        setSaid({ ok: true, text })
+      }
+      onDone()
     } catch (e) {
-      surfaceError(String(e), e, { source: 'ai-desk.queue' })
-      setErr(true)
+      surfaceError(String(e), e, { source: 'ai-desk.queue-all' })
+      setSaid({ ok: false, text: t('ai_run_failed') })
     } finally {
       setPending(false)
     }
   }
-  const label = active ? (active.status === 'running' ? t('ai_job_running') : t('ai_job_waiting')) : t('ai_plain_run')
   return (
-    <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-      <button type="button" className="btn primary sm" style={{ minHeight: 44 }} disabled={pending || !!active} onClick={() => void click()}>
-        {label}
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+      <button type="button" data-testid="ai-desk-launch" className="btn primary sm" style={{ minHeight: 44 }} disabled={pending || running || (onPc && cooling)} onClick={() => void click()}>
+        {running ? t('ai_pass_running_short') : t('ai_run_all')}
       </button>
-      {err ? <span style={{ color: 'var(--rust)', fontSize: 13 }}>{t('ai_run_failed')}</span> : null}
+      {said ? <span data-testid="ai-desk-launch-said" style={{ fontSize: 13, color: said.ok ? 'var(--tx2)' : 'var(--rust)', maxWidth: 260, textAlign: 'right' }}>{said.text}</span> : null}
     </div>
   )
+}
+
+/** A task's state, read from the open jobs: running, queued, or nothing (then its count says the rest). */
+function JobState({ kind, jobs }: { kind: string; jobs: AiDeskData['jobs'] }) {
+  const { t } = useI18n()
+  const active = jobs.find((j) => j.kind === kind && (j.status === 'waiting' || j.status === 'running'))
+  if (!active) return null
+  return <span style={{ fontSize: 13, color: active.status === 'running' ? 'var(--sage)' : 'var(--tx2)' }}>{t(active.status === 'running' ? 'ai_task_running' : 'ai_task_queued')}</span>
 }
 
 /**
@@ -156,7 +179,12 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
         <div key={c.jobId} data-testid="ai-desk-card" style={{ padding: '12px 0', borderBottom: '1px solid var(--bd)' }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
             <span style={{ color: 'var(--tx)', fontSize: 15 }}>{c.name}</span>
-            {c.from === 'web' ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('ai_web_from_site')}</span> : null}
+            {c.from === 'web' ? (
+              <span style={{ fontSize: 12, color: 'var(--tx3)' }} data-testid="ai-desk-site-why">
+                {t('ai_web_from_site')}
+                {c.why ? ` · ${t(c.why === 'first' ? 'ai_why_first' : c.why === 'yearly' ? 'ai_why_yearly' : c.why === 'follow-up' ? 'ai_why_follow_up' : 'ai_why_asked')}` : null}
+              </span>
+            ) : null}
           </div>
           {c.changes.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '4px 0 0' }}>{t('ai_card_nothing_new')}</p>
@@ -622,6 +650,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
     m === 'openai' ? t('ai_engine_openai') : m === 'ollama' ? (ollamaOk ? t('ai_engine_ollama_ok') : t('ai_engine_ollama_out')) : t('ai_engine_none')
   const date = (d: string) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR')
   const q = data?.queues
+  const toCheck = (q?.web?.names.length ?? 0) + (q?.cards?.review.length ?? 0)
 
   return (
     <div data-testid="ai-desk" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 'clamp(16px, 3vw, 32px)' }}>
@@ -646,38 +675,41 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
             </div>
             <div style={{ fontSize: 14, color: 'var(--tx2)', marginTop: 6 }}>{data === null ? null : onPc ? t('ai_pass_sub_pc') : t('ai_pass_sub_phone')}</div>
           </div>
-          {onPc && data !== null ? (
-            <a
-              href={AGENT_HREF}
-              data-testid="ai-desk-launch"
-              className="btn primary sm"
-              style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
-              onClick={() => window.setTimeout(() => void refresh(), 3000)}
-            >
-              {running ? t('ai_pass_running_short') : t('ai_launch')}
-            </a>
-          ) : null}
+          {data !== null ? <RunAllButton running={running} onDone={() => void refresh()} onPc={onPc} /> : null}
         </div>
 
-        {/* 2. What it does for you: one line per job, a count, one button. */}
+        {/* 2. What waits for Pem (Pem 2026-11-30: « tidy up the AI desk »): every PC result to check, first. */}
+        {toCheck > 0 ? (
+          <section data-testid="ai-desk-to-check" style={{ marginBottom: 28 }}>
+            <div className="t-eyebrow" style={{ color: 'var(--ac)' }}>{t('ai_review_group_fmt').replace('{n}', String(toCheck))}</div>
+            {q?.web && q.web.names.length > 0 ? <NameReviews items={q.web.names} onDone={() => void refresh()} /> : null}
+            {q?.cards && q.cards.review.length > 0 ? <CardReviews items={q.cards.review} onDone={() => void refresh()} /> : null}
+          </section>
+        ) : null}
+
+        {/* 3. What it does for you: one line per task, what waits and its state — « Tout lancer » runs them all. */}
         <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_plain_tasks')}</div>
         <div data-testid="ai-desk-queues">
           <Task title={t('ai_plain_voice')} what={t('ai_plain_voice_what')} count={n(q?.voice)} zero={(q?.voice ?? 0) === 0}>
-            <RunButton kind="voice" jobs={jobs} onDone={() => void refresh()} onPc={onPc} />
+            <JobState kind="voice" jobs={jobs} />
           </Task>
           <Task title={t('ai_plain_index')} what={t('ai_plain_index_what')} count={n(q?.index)} zero={(q?.index ?? 0) === 0}>
-            <RunButton kind="embed" jobs={jobs} onDone={() => void refresh()} onPc={onPc} />
+            <JobState kind="embed" jobs={jobs} />
           </Task>
           <Task title={t('ai_plain_describe')} what={t('ai_plain_describe_what')} count={n(q?.describe)} zero={(q?.describe ?? 0) === 0}>
-            <RunButton kind="describe" jobs={jobs} onDone={() => void refresh()} onPc={onPc} />
+            <JobState kind="describe" jobs={jobs} />
           </Task>
-          <Task title={t('ai_plain_cards')} what={t('ai_plain_cards_what')} count={n(q?.cards?.waiting)} zero={(q?.cards?.waiting ?? 0) === 0} />
-          <Task title={t('ai_plain_scans')} what={t('ai_plain_scans_what')} count={n(q?.scans)} zero={(q?.scans ?? 0) === 0} />
-          <Task title={t('ai_plain_web')} what={t('ai_plain_web_what')} count={n(q?.web?.waiting)} zero={(q?.web?.waiting ?? 0) === 0} />
+          <Task title={t('ai_plain_cards')} what={t('ai_plain_cards_what')} count={n(q?.cards?.waiting)} zero={(q?.cards?.waiting ?? 0) === 0}>
+            <JobState kind="card" jobs={jobs} />
+          </Task>
+          <Task title={t('ai_plain_scans')} what={t('ai_plain_scans_what')} count={n(q?.scans)} zero={(q?.scans ?? 0) === 0}>
+            <JobState kind="scan" jobs={jobs} />
+          </Task>
+          <Task title={t('ai_plain_web')} what={t('ai_plain_web_what')} count={n(q?.web?.waiting)} zero={(q?.web?.waiting ?? 0) === 0}>
+            <JobState kind="web" jobs={jobs} />
+          </Task>
           {data ? <SiteReread jobs={jobs} onDone={() => void refresh()} onPc={onPc} /> : null}
         </div>
-        {q?.web && q.web.names.length > 0 ? <NameReviews items={q.web.names} onDone={() => void refresh()} /> : null}
-        {q?.cards && q.cards.review.length > 0 ? <CardReviews items={q.cards.review} onDone={() => void refresh()} /> : null}
 
         <div className="t-eyebrow" style={{ color: 'var(--tx3)', marginTop: 28 }}>{t('ai_jobs')}</div>
         {data && jobs.length === 0 ? <p style={{ color: 'var(--tx3)', fontSize: 13 }}>{t('ai_jobs_none')}</p> : null}

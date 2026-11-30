@@ -18,8 +18,8 @@ export const aiDeskMessages = defineMessages({
   },
   ai_plain_scans: { fr: 'Lire les documents scannés', en: 'Read scanned documents' },
   ai_plain_scans_what: {
-    fr: 'Lus par Tesseract sur votre PC, à n’importe quel passage (un « Lancer » ci-dessus suffit) ; le texte apparaît sur la carte du jour.',
-    en: 'Read by Tesseract on your PC at any pass (one « Run » above is enough); the text shows on the day’s card.',
+    fr: 'Lus par Tesseract sur votre PC, à n’importe quel passage (« Tout lancer » ci-dessus suffit) ; le texte apparaît sur la carte du jour.',
+    en: 'Read by Tesseract on your PC at any pass (« Run everything » above is enough); the text shows on the day’s card.',
   },
   ai_plain_nothing: { fr: 'rien à faire', en: 'nothing to do' },
   ai_plain_waiting: { fr: '{n} en attente', en: '{n} waiting' },
@@ -91,8 +91,8 @@ export const aiDeskMessages = defineMessages({
   ai_job_failed: { fr: 'échoué', en: 'failed' },
   ai_job_log: { fr: 'Voir le journal', en: 'See the log' },
   ai_job_not_started: {
-    fr: 'Le PC n’a pas démarré. Cliquez « Lancer sur ce PC » en haut, et si Chrome demande d’ouvrir l’application, acceptez.',
-    en: 'The PC has not started. Click « Run on this PC » at the top, and if Chrome asks to open the app, accept.',
+    fr: 'Le PC n’a pas démarré. Cliquez « Tout lancer » en haut, et si Chrome demande d’ouvrir l’application, acceptez.',
+    en: 'The PC has not started. Click « Run everything » at the top, and if Chrome asks to open the app, accept.',
   },
   ai_job_live_empty: { fr: 'Le PC démarre…', en: 'The PC is starting…' },
   ai_run_link: { fr: 'Lancer sur ce PC', en: 'Run on this PC' },
@@ -103,7 +103,8 @@ export const aiDeskMessages = defineMessages({
   ai_kind_equipment: { fr: 'Équipement dit (« Dire »)', en: 'Spoken equipment (« Say »)' },
   ai_cards_review: { fr: 'Cartes lues, à vérifier ({n})', en: 'Cards read, to check ({n})' },
   ai_card_nothing_new: { fr: 'Rien de nouveau sur la carte : la fiche a déjà tout.', en: 'Nothing new on the card: the contact already has it all.' },
-  ai_card_empty: { fr: 'vide', en: 'empty' },
+  // A value the card does not have yet (Kaizen #46: « vide » read as « the card is empty »).
+  ai_card_empty: { fr: 'à ajouter', en: 'to add' },
   ai_card_text_read: { fr: 'Texte lu sur la carte', en: 'Text read on the card' },
   ai_card_open: { fr: 'Ouvrir et vérifier', en: 'Open and check' },
   ai_card_reject: { fr: 'Rejeter', en: 'Reject' },
@@ -129,10 +130,26 @@ export const aiDeskMessages = defineMessages({
     en: 'It runs when you start it (or when you sign in to Windows), does everything waiting, then stops. Nothing goes to an outside AI service.',
   },
   ai_pass_sub_phone: {
-    fr: '« Faire maintenant » met le travail en attente : il sera fait au prochain lancement sur le PC du studio.',
-    en: '« Do it now » queues the work: it is done the next time it is started on the studio PC.',
+    fr: '« Tout lancer » met tout le travail en attente : il sera fait au prochain lancement sur le PC du studio.',
+    en: '« Run everything » queues all the work: it is done the next time it is started on the studio PC.',
   },
   ai_launch: { fr: 'Lancer sur ce PC', en: 'Start on this PC' },
+  // One button for everything (Pem 2026-11-30: « if I push launch, it launches everything that needs to be done »).
+  ai_run_all: { fr: 'Tout lancer', en: 'Run everything' },
+  ai_run_all_done_fmt: { fr: 'Lancé : {list}.', en: 'Started: {list}.' },
+  ai_run_all_nothing: { fr: 'Rien n’attend : le PC fait son passage (cartes, scans, noms, sites).', en: 'Nothing waiting: the PC does its pass (cards, scans, names, sites).' },
+  // On a phone nothing starts: the work waits for the next pass on the PC.
+  ai_run_all_queued_fmt: { fr: 'En attente pour le PC : {list}.', en: 'Waiting for the PC: {list}.' },
+  ai_run_all_nothing_phone: { fr: 'Rien n’attend.', en: 'Nothing waiting.' },
+  ai_run_all_failed_fmt: { fr: 'Pas lancé : {list}. Réessayez.', en: 'Not started: {list}. Try again.' },
+  ai_task_queued: { fr: 'en file', en: 'queued' },
+  ai_task_running: { fr: 'en cours', en: 'running' },
+  ai_review_group_fmt: { fr: 'À vérifier · {n}', en: 'To check · {n}' },
+  // Why the PC re-read a contact's site (Kaizen #46).
+  ai_why_first: { fr: 'première lecture de son site', en: 'first reading of its site' },
+  ai_why_yearly: { fr: 'relecture annuelle', en: 'yearly re-read' },
+  ai_why_follow_up: { fr: 'suivi : contact d’un projet en cours (tous les 30 jours)', en: 'follow-up: contact of an open project (every 30 days)' },
+  ai_why_asked: { fr: 'demandé à la main', en: 'asked by hand' },
   // `@name` looked up by the PC + contacts' sites re-read (ai_job_web.sql, 2026-11-30).
   ai_kind_web: { fr: 'Recherche web (nom, site)', en: 'Web lookup (name, site)' },
   ai_plain_web: { fr: 'Noms à chercher', en: 'Names to look up' },

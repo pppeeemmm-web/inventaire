@@ -46,7 +46,7 @@ Une routine courte garde l'application juste. Rien ici ne presse au jour près ;
 ## Une fois par semaine
 
 1. **Vue d'ensemble** : lisez les signaux du haut. **Système** donne les erreurs des 7 derniers jours et le résultat de la dernière vérification des règles (rouge = une règle enfreinte : ouvrez Audit → Règles). **Tâches locales** donne les notes vocales à transcrire et l'âge de la dernière copie de l'archive sur le PC (rouge = plus de 14 jours sans copie).
-2. **Tâches locales** : sur votre PC, « Lancer sur ce PC » transcrit les notes vocales puis indexe la recherche.
+2. **Tâches locales** : sur votre PC, « Tout lancer » fait tout ce qui attend (notes vocales, recherche, descriptions, cartes, scans, noms).
 3. **Audit → Règles** → **Vérifier** : chaque règle doit répondre OK.
 4. **Kaizen → Opérations & Stratégie → À valider** : les entrées en attente de votre choix.
 5. **Diffusion → File** : une œuvre qui reste avec plusieurs tentatives est sans doute bloquée (voir Diffusion).
@@ -482,12 +482,12 @@ Vue d'ensemble → **Tâches locales** reste un coup d'œil rapide (notes vocale
 L'IA du PC ne tourne pas en permanence : elle tourne quand vous la lancez, fait tout ce qui attend, un travail à la fois (la carte graphique ne peut pas tenir Whisper et les modèles Ollama ensemble), puis s'arrête.
 
 1. **Le badge** à côté de Bureau IA, dans le menu, compte ce qui attend : notes vocales à transcrire, éléments à indexer, travaux en attente, cartes lues à vérifier (les descriptions d'images n'y sont pas : voyez Bureau IA).
-2. Sur le PC du studio, dans [Bureau IA](/atelier/ai) : **Lancer sur ce PC** fait tout ce qui attend ; **Faire maintenant** sur une ligne la met en attente et lance l'IA. La première fois, Chrome demande d'ouvrir le lien : cochez « Toujours ».
-3. Au téléphone, **Faire maintenant** met seulement en attente : ce sera fait au prochain lancement sur le PC.
+2. Sur le PC du studio, dans [Bureau IA](/atelier/ai) : **Tout lancer** fait tout ce qui attend, en un seul passage. La première fois, Chrome demande d'ouvrir le lien : cochez « Toujours ».
+3. Au téléphone, **Tout lancer** met seulement en attente : ce sera fait au prochain lancement sur le PC.
 4. L'IA passe aussi une fois à l'ouverture de votre session Windows.
 5. En haut de Bureau IA : « L'IA du PC travaille… » pendant un passage, sinon la date du dernier passage.
 
-**Première installation, une fois** : sur le PC, lancez pwsh scripts/register-ai-agent.ps1 (le lien « Lancer sur ce PC » et le passage à l'ouverture de session). Le journal du dernier passage est dans scripts/ai-agent/agent.log.
+**Première installation, une fois** : sur le PC, lancez pwsh scripts/register-ai-agent.ps1 (le lien de « Tout lancer » et le passage à l'ouverture de session). Le journal du dernier passage est dans scripts/ai-agent/agent.log.
 
 ## Local seulement
 
@@ -575,7 +575,7 @@ Ces refus viennent des règles de la base : une approbation d'une proposition de
 ## Les Tâches locales sont rouges
 
 - L'archive a plus de 14 jours : lancez la copie sur votre PC (ou vérifiez la tâche du dimanche).
-- Des notes vocales attendent : **Lancer sur ce PC**.
+- Des notes vocales attendent : **Tout lancer**.
 
 ## GitHub a écrit qu'une tâche de nuit a échoué
 
