@@ -10,7 +10,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// SCOPE_ROOT: read another checkout (a worktree); PEM_ENV_FILE: its .env.local stays in the main checkout.
+const root = process.env.SCOPE_ROOT ? path.resolve(process.env.SCOPE_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
 const out = outAt >= 0 ? args[outAt + 1] : null;
@@ -44,7 +45,7 @@ function codeHits(name) {
 }
 
 async function dbHits(name) {
-  const envFile = path.join(root, '.env.local');
+  const envFile = process.env.PEM_ENV_FILE ?? path.join(root, '.env.local');
   if (!fs.existsSync(envFile)) return { error: 'no .env.local: live database not read' };
   const env = fs.readFileSync(envFile, 'utf8');
   const val = (k) => (new RegExp(`^${k}\\s*=\\s*(.*)$`, 'm').exec(env)?.[1] ?? '').trim().replace(/^["']|["']$/g, '');
