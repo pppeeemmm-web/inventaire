@@ -20,6 +20,11 @@ export const whatsNewItemMessages = defineMessages({
     fr: 'À l’ordinateur, un dossier qui ne contient que des sous-dossiers les montre, au lieu de « Aucun résultat ».',
     en: 'On the computer, a folder that only holds subfolders shows them, instead of « No results ».',
   },
+  wn_contact_social_at_t: { fr: 'Fiche contact : les comptes en « @nom »', en: 'Contact card: accounts as « @name »' },
+  wn_contact_social_at_d: {
+    fr: 'Un compte Instagram, LinkedIn ou Facebook s’affiche « @nom » au lieu de son adresse web complète. Le lien ouvre la même page.',
+    en: 'An Instagram, LinkedIn or Facebook account shows as « @name » instead of its full web address. The link opens the same page.',
+  },
   // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
   wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
   wn_kaizen_sticky_d: {

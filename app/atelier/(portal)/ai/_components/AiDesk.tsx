@@ -23,6 +23,7 @@ import {
 } from '../actions'
 import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-suggestion'
 import StickyBar from '@/components/shared/StickyBar'
+import { socialDisplay } from '@/lib/contacts/contact-links'
 import { StreamGuesses } from '@/components/atelier/ai/StreamGuesses'
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
@@ -276,14 +277,14 @@ function WebFields({ c, people, socials, cited }: { c?: WebContact | null; peopl
       {c?.addresses.map((a, i) => (
         <Found key={i} label={t('ai_card_f_address')} value={[a.adresse, [a.code_postal, a.ville].filter(Boolean).join(' '), a.pays].filter(Boolean).join(', ')} source={a.source} />
       ))}
-      {soc.map((s) => <Found key={`${s.platform}-${s.handle}`} label={s.platform} value={s.handle} source={s.source} />)}
+      {soc.map((s) => <Found key={`${s.platform}-${s.handle}`} label={s.platform} value={socialDisplay(s.handle)} source={s.source} />)}
       {ppl.map((p) => <Found key={p.name} label={t('ai_web_person')} value={p.role ? `${p.name} — ${p.role}` : p.name} source={p.source} />)}
     </ul>
     {cit.length ? (
       <details data-testid="ai-desk-web-cited" style={{ marginTop: 4, fontSize: 13 }}>
         <summary style={{ cursor: 'pointer', color: 'var(--tx3)', minHeight: 32 }}>{t('ai_web_cited_fmt').replace('{n}', String(cit.length))}</summary>
         <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0', color: 'var(--tx3)' }}>
-          {cit.map((s) => <li key={`${s.platform}-${s.handle}`}>{s.platform} · {s.handle}</li>)}
+          {cit.map((s) => <li key={`${s.platform}-${s.handle}`}>{s.platform} · {socialDisplay(s.handle)}</li>)}
         </ul>
       </details>
     ) : null}

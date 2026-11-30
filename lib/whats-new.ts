@@ -145,6 +145,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
   { id: 'stream_colours_2', day: '2026-11-30', spot: 'journal' },
   { id: 'vault_subfolders', day: '2026-11-30', spot: 'vault' },
+  { id: 'contact_social_at', day: '2026-11-30', spot: 'contacts' },
   { id: 'kaizen_sticky', day: '2026-11-30', spot: 'kaizen' },
   { id: 'ai_desk_glance', day: '2026-11-30', spot: 'ai', admin: true },
   { id: 'contact_access_folded', day: '2026-11-30', admin: true },
