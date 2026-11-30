@@ -997,6 +997,7 @@ export type Database = {
       }
       document: {
         Row: {
+          acquisition: string | null
           cert_hash: string | null
           cert_id: string | null
           concept_id: string | null
@@ -1017,7 +1018,12 @@ export type Database = {
           notes: string | null
           oeuvre_id: number | null
           oeuvre_ids: number[] | null
+          page_count: number | null
           process_id: string | null
+          read_on: string | null
+          read_on_circa: boolean
+          read_on_precision: string | null
+          reading_status: string | null
           source: string
           stock_item_id: number | null
           storage_path: string | null
@@ -1025,6 +1031,7 @@ export type Database = {
           work_order_id: string | null
         }
         Insert: {
+          acquisition?: string | null
           cert_hash?: string | null
           cert_id?: string | null
           concept_id?: string | null
@@ -1045,7 +1052,12 @@ export type Database = {
           notes?: string | null
           oeuvre_id?: number | null
           oeuvre_ids?: number[] | null
+          page_count?: number | null
           process_id?: string | null
+          read_on?: string | null
+          read_on_circa?: boolean
+          read_on_precision?: string | null
+          reading_status?: string | null
           source?: string
           stock_item_id?: number | null
           storage_path?: string | null
@@ -1053,6 +1065,7 @@ export type Database = {
           work_order_id?: string | null
         }
         Update: {
+          acquisition?: string | null
           cert_hash?: string | null
           cert_id?: string | null
           concept_id?: string | null
@@ -1073,7 +1086,12 @@ export type Database = {
           notes?: string | null
           oeuvre_id?: number | null
           oeuvre_ids?: number[] | null
+          page_count?: number | null
           process_id?: string | null
+          read_on?: string | null
+          read_on_circa?: boolean
+          read_on_precision?: string | null
+          reading_status?: string | null
           source?: string
           stock_item_id?: number | null
           storage_path?: string | null
@@ -2231,6 +2249,7 @@ export type Database = {
           contact_id: number | null
           created_at: string
           created_by: string | null
+          document_id: string | null
           entry_id: number
           id: number
           oeuvre_id: number | null
@@ -2246,6 +2265,7 @@ export type Database = {
           contact_id?: number | null
           created_at?: string
           created_by?: string | null
+          document_id?: string | null
           entry_id: number
           id?: never
           oeuvre_id?: number | null
@@ -2261,6 +2281,7 @@ export type Database = {
           contact_id?: number | null
           created_at?: string
           created_by?: string | null
+          document_id?: string | null
           entry_id?: number
           id?: never
           oeuvre_id?: number | null
@@ -2285,6 +2306,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "Contact"
             referencedColumns: ["ContactID"]
+          },
+          {
+            foreignKeyName: "journal_entry_link_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "document"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "journal_entry_link_entry_id_fkey"
@@ -6971,6 +6999,10 @@ export type Database = {
       save_moment: { Args: { p: Json }; Returns: Json }
       save_person_link: { Args: { p: Json }; Returns: Json }
       save_provenance_step: { Args: { p: Json }; Returns: Json }
+      save_reading: {
+        Args: { p: Json; p_entry?: number; p_id: string }
+        Returns: Json
+      }
       save_recipe: { Args: { p: Json }; Returns: Json }
       save_stock_item: { Args: { p: Json }; Returns: Json }
       set_contact_spheres: {
