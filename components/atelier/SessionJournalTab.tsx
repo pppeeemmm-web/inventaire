@@ -1026,6 +1026,20 @@ function SessionJournalDayTab() {
           }}
         >
           <div style={{ padding: narrow ? '16px 16px 12px' : '20px 20px 14px', borderBottom: '1px solid var(--bd)' }}>
+            {/* The way back to the stream on the desk (Kaizen #64, Pem 2026-11-30: « Is that the proper journal screen? I've
+                been asking a few times »): a browser that once chose `?stream=0` kept this old screen with no visible way
+                out. A full load, so the switch keeper stores `1` (lib/journal/stream-switch.ts). The phone keeps its day page. */}
+            {!narrow ? (
+              <a
+                href="/atelier/journal?stream=1"
+                className="btn ghost sm"
+                data-testid="journal-back-to-stream"
+                title={t('jd_back_to_stream_sub')}
+                style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, borderRadius: 999, padding: '0 12px', marginBottom: 12, color: 'var(--ac)', border: '1px solid var(--ac)' }}
+              >
+                {t('jd_back_to_stream')}
+              </a>
+            ) : null}
             <h2 className="serif" style={{ margin: 0, fontSize: narrow ? 20 : 22 }}>
               {t('journal_tab_title')}
             </h2>
