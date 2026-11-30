@@ -7,7 +7,8 @@
  * job each. runStreamJob() reads the item's text, works out the signals it can read itself (a `#work` / `#idea` link,
  * words about the app…), asks the local model only when they do not settle it, checks the answer, and writes the
  * colour through the database door guess_stream_mark — which refuses when Pem (or a team member) has set a colour by
- * hand. « ? » (nothing points anywhere, or the model is not sure) writes no colour: the job alone records it.
+ * hand. « ? » (nothing points anywhere, the model is not sure, or its answer is not usable twice — the second time
+ * asked with a JSON schema) writes no colour: the job alone records it, as done.
  * Nothing leaves the PC: the reading is the local Ollama model.
  *
  *   node scripts/ai-agent/stream.mjs --try "<text>" [--work] [--idea]   signals + guess for one text, writes nothing
@@ -84,7 +85,19 @@ belongs to both. If nothing fits — personal reading unrelated to the work, the
 news, politics or general essays — or you are unsure, give no stream. Answer JSON only:
 {"streams": [..0 to 2 of "creation","business","operations", main first..], "sure": 0.0-1.0, "why": "<= 12 words"}`
 
-async function askModel(text, signals) {
+// The second ask, when the first answer was not usable: Ollama's structured output (a JSON schema as `format`) holds
+// the model to the object's shape.
+const ANSWER_SCHEMA = {
+  type: 'object',
+  properties: {
+    streams: { type: 'array', items: { type: 'string', enum: STREAMS }, maxItems: 2 },
+    sure: { type: 'number', minimum: 0, maximum: 1 },
+    why: { type: 'string' },
+  },
+  required: ['streams', 'sure', 'why'],
+}
+
+async function askModel(text, signals, { strict = false } = {}) {
   const hints = signals.map((s) => s.kind).join(', ') || 'none'
   const res = await fetch(`${ollamaBaseUrl()}/api/chat`, {
     method: 'POST',
@@ -93,8 +106,9 @@ async function askModel(text, signals) {
     body: JSON.stringify({
       model: STREAM_MODEL,
       stream: false,
-      format: 'json',
-      options: { temperature: 0 },
+      format: strict ? ANSWER_SCHEMA : 'json',
+      // Under the schema a small model stuck inside « why » would run to the timeout: the answer is short, cap it.
+      options: strict ? { temperature: 0, num_predict: 200 } : { temperature: 0 },
       messages: [
         { role: 'system', content: SYSTEM },
         { role: 'user', content: `${text.slice(0, MAX_TEXT)}\n\nHints: ${hints}` },
@@ -106,20 +120,61 @@ async function askModel(text, signals) {
   return String(body?.message?.content ?? '')
 }
 
-/** The check before anything is saved (StreamDecide §2). Throws with the reason when the answer is not usable. */
+/** An answer the check refuses (the model's fault, not Ollama's): asked once more, then « ? ». */
+export class AnswerNotUsable extends Error {}
+
+const FIELD_NAMES = new Set(['streams', 'sure', 'why'])
+
+/**
+ * The 4B model sometimes packs the whole answer into one list — `["creation","sure",0.95,"Diderot discusses…"]`, as
+ * the top-level answer or as « streams » (live jobs 56–103, 30/11). Read it when every item is a stream name (any case),
+ * a field name, one number from 0 to 1 (« sure », required) or one sentence (« why », optional); anything else, or a
+ * stream twice, is not usable.
+ */
+export function fromPackedList(list) {
+  const streams = []
+  let sure = null
+  let why = null
+  for (const x of list) {
+    const name = typeof x === 'string' ? x.trim().toLowerCase() : null
+    if (name && STREAMS.includes(name)) {
+      if (streams.includes(name)) return null
+      streams.push(name)
+    } else if (typeof x === 'string' && FIELD_NAMES.has(x.trim().toLowerCase())) {
+      continue
+    } else if (typeof x === 'number' && sure === null && x >= 0 && x <= 1) {
+      sure = x
+    } else if (typeof x === 'string' && why === null && x.trim()) {
+      why = x.trim()
+    } else {
+      return null
+    }
+  }
+  if (streams.length > 2 || sure === null) return null
+  return { streams, sure, why: why ?? '' }
+}
+
+/** The check before anything is saved (StreamDecide §2). Throws AnswerNotUsable with the reason. */
 export function checkAnswer(raw) {
   let j
   try {
     j = JSON.parse(raw)
   } catch {
-    throw new Error(`model answer is not JSON: ${raw.slice(0, 200)}`)
+    throw new AnswerNotUsable(`model answer is not JSON: ${raw.slice(0, 200)}`)
+  }
+  // The packed list: the whole answer, or « streams » holding the other fields too (and no « sure » beside it).
+  const packed = Array.isArray(j) ? j : Array.isArray(j?.streams) && j.sure === undefined && j.streams.some((s) => !STREAMS.includes(s)) ? j.streams : null
+  if (packed) {
+    const read = fromPackedList(packed)
+    if (!read) throw new AnswerNotUsable(`model streams not usable: ${JSON.stringify(packed)}`)
+    j = read
   }
   const streams = j?.streams
   if (!Array.isArray(streams) || streams.length > 2 || streams.some((s) => !STREAMS.includes(s)) || new Set(streams).size !== streams.length) {
-    throw new Error(`model streams not usable: ${JSON.stringify(streams)}`)
+    throw new AnswerNotUsable(`model streams not usable: ${JSON.stringify(streams)}`)
   }
   const sure = j?.sure
-  if (typeof sure !== 'number' || !(sure >= 0 && sure <= 1)) throw new Error(`model « sure » not a number from 0 to 1: ${JSON.stringify(sure)}`)
+  if (typeof sure !== 'number' || !(sure >= 0 && sure <= 1)) throw new AnswerNotUsable(`model « sure » not a number from 0 to 1: ${JSON.stringify(sure)}`)
   // The reason is shown in Bureau IA only: a long one is cut, never a reason to drop the guess.
   let why = typeof j?.why === 'string' ? j.why.trim() : ''
   if (why.length > 120) why = `${why.slice(0, 119)}…`
@@ -132,7 +187,19 @@ export async function suggestStreams(text, links = {}, folder = null) {
   const kinds = signals.map((s) => s.kind)
   const alone = settledAlone(signals)
   if (alone) return { streams: alone, sure: 1, why: `signals: ${kinds.join(', ')}`, by: 'rules', model: null, signals: kinds }
-  let { streams, sure, why } = checkAnswer(await askModel(text, signals))
+  let streams, sure, why
+  let unusable = null
+  try {
+    ;({ streams, sure, why } = await readModel(text, signals))
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: anything but an unusable answer is thrown again; that one is kept in `unusable`
+  } catch (e) {
+    if (!(e instanceof AnswerNotUsable)) throw e // Ollama down / timed out: the job fails and is asked again later
+    // Twice not usable: « ? », as for « not sure » — done, no colour (a `#work` / `#idea` link still gives Création).
+    streams = []
+    sure = 0
+    why = 'model answer not usable (asked twice)' // shown in Bureau IA when a link still gives a colour
+    unusable = e.message.slice(0, 300) // the model's answer, kept with the job
+  }
   if (sure < SURE_MIN) streams = []
   // A real `#work` / `#idea` link is the program's strongest signal: Création is always among the colours.
   if ((links.work || links.idea) && !streams.includes('creation')) {
@@ -143,7 +210,18 @@ export async function suggestStreams(text, links = {}, folder = null) {
   if (kinds.includes('word_auction') && streams.length && !streams.includes('creation')) {
     streams = ['creation', ...streams].slice(0, 2)
   }
-  return { streams, sure, why, by: 'model', model: STREAM_MODEL, signals: kinds }
+  return { streams, sure, why, by: 'model', model: STREAM_MODEL, signals: kinds, ...(unusable ? { unusable } : {}) }
+}
+
+/** Ask, check; a refused answer is asked once more with the schema. Throws AnswerNotUsable when both are refused. */
+async function readModel(text, signals) {
+  try {
+    return checkAnswer(await askModel(text, signals))
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: rethrown, or answered by the second ask (which throws in turn)
+  } catch (e) {
+    if (!(e instanceof AnswerNotUsable)) throw e
+    return checkAnswer(await askModel(text, signals, { strict: true }))
+  }
 }
 
 // ── The items ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -238,8 +316,9 @@ export async function runStreamJob(sb, job, log) {
     if (error) return { code: 1, out: `guess_stream_mark: ${error.message}` }
     mark = data?.ok ? 'written' : `refused: ${data?.refused ?? 'unknown'}`
   }
-  log(`stream ${job.target_id}: ${g.streams.join('+') || '?'} (${g.by}, sure ${g.sure}) — ${mark}`)
-  return { code: 0, out: `${g.streams.join('+') || '?'} (${g.by}) — ${mark}`, result: { ...g, mark } }
+  const note = g.unusable ? ' — answer not usable' : ''
+  log(`stream ${job.target_id}: ${g.streams.join('+') || '?'} (${g.by}, sure ${g.sure}) — ${mark}${note}`)
+  return { code: 0, out: `${g.streams.join('+') || '?'} (${g.by}) — ${mark}${note}`, result: { ...g, mark } }
 }
 
 // ── The sweep ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -365,6 +444,9 @@ const CASES = [
   [14, 'Restaurant vietnamien bd Libération', {}, ['creation']],
   [15, 'Liquid', {}, ['creation']],
   [17, 'Jg ft 28112026 — and in his breakthrough speech, Barack Obama said that "in no other country on Earth is my story even possible". He was a member of the Illinois Senate at the time. So, to be clear, nowhere else could someone from a minority background with a foreign parent get a law degree and join a regional legislature', {}, []],
+  // The model packed its answer into one list for these two (live jobs 56 / 79 and 103, 30/11): read since, not failed.
+  [18, "Light study figure sur cadre noir — Alors, sur cette peinture, il va falloir travailler sur un peu d'épaisseur, un peu de texture, sur les lignes plus fines en rapport au jaune pâle et au bleu aussi. Il y a cet effet de smudge un peu sec, qui est pas mal, mais il y a des couleurs qui ne fonctionnent pas. Par exemple, l'ocre et le bleu gris, avec le violet, il y a quelque chose de pas assez tranchant.", {}, ['creation']],
+  [19, "Chardin par Diderot — Post-scriptum, p. 322 — « Il faut apprendre à regarder.... » Diderot, à qui l'on doit les premiers grands textes de critique d'art, reprend les paroles de Chardin lui-même, rappelant à ceux qui jugent de l'art ce qu'il en coûte de peine au véritable artiste : « Rappelez-vous ce que Chardin nous disait au Salon : “Messieurs, messieurs, de la douceur. Entre tous les tableaux qui sont ici, cherchez le plus mauvais…”", {}, ['creation']],
 ]
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -378,7 +460,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const r = await suggestStreams(text, links).catch((e) => ({ streams: ['ERROR'], why: e.message, by: '-', sure: 0 }))
       const same = [...r.streams].sort().join('+') === [...expected].sort().join('+')
       if (same) hit++
-      console.log(`${same ? 'ok  ' : 'MISS'} #${n}  expected ${expected.join('+') || '?'}  got ${r.streams.join('+') || '?'}  (${r.by}, sure ${r.sure}) ${r.why}`)
+      console.log(`${same ? 'ok  ' : 'MISS'} #${n}  expected ${expected.join('+') || '?'}  got ${r.streams.join('+') || '?'}  (${r.by}, sure ${r.sure}${r.unusable ? ', answer not usable' : ''}) ${r.why}`)
     }
     console.log(`${hit}/${CASES.length} as expected (model ${STREAM_MODEL})`)
   } else {

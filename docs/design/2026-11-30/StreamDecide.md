@@ -95,9 +95,14 @@ news, politics or general essays — or you are unsure, give no stream. Answer J
 {"streams": [..0 to 2 of "creation","business","operations", main first..], "sure": 0.0-1.0, "why": "<= 12 words"}
 ```
 
-**The check before anything is saved** (in `stream.mjs`, the job fails with its reason otherwise): the answer parses
+**The check before anything is saved** (in `stream.mjs`): the answer parses
 as JSON; `streams` is a list of 0–2 distinct values from the three; `sure` is a number from 0 to 1; `why` is cut to 120
-characters (it is shown in Bureau IA only; a long one never drops the guess). `sure` under 0.6 → no colour. The
+characters (it is shown in Bureau IA only; a long one never drops the guess). `sure` under 0.6 → no colour.
+The 4B model sometimes packs the whole answer into one list — `["creation","sure",0.95,"…"]`, alone or as `streams`
+(about 1 job in 6 failed on it, 30/11): it is read when there is no `sure` beside the list and every item is a stream
+(any case), a field name, one number 0–1 (required) or one sentence (optional). An answer the check refuses is asked once more with a JSON schema as Ollama's `format`; refused again →
+« ? », the job done with the reason kept (`unusable`). The job fails only when Ollama itself does (asked again on a
+later pass, at most 3 times a day). The
 program's strong signals win: if a `#work` / `#idea` link is there and the model leaves Création out, Création is put
 first; an auction word with the model's colour but no Création → Création first, the market second (Pem on Torner). What is saved: the colour, marked « guessed », through the PC's own
 door — which writes nothing if a hand colour is there (Pem's, or a team member's waiting one).
