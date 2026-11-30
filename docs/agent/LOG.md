@@ -15,7 +15,13 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   cloud tidy-up (reminder 01/12), not the repo cleanup.
 - #43: each person can make their own items private; what is sent to Pem stays shared; shared by default; filter
   « Moi » + by team member. Design drawn (`design/2026-11-30/StreamPrivate.md` + mockup), 3 questions open.
-- Sale: Pem asks whether the address must be compulsory (buyer already is).
+- Sale: address stays optional (« you have to be discreet as well »), a non-binding warning → Kaizen session.
+- Descriptions put back on Pem's « Get it back » / « put it through » (live, Contact.Notes): 965 Eric Petr and 963
+  Sebastian Gladstone under the existing notes, 940 Ruth Borchard Collection into empty notes. Pem had accepted those
+  readings for their other changes. 963 is the gallery: line wording waits.
+- #43 answers: private hidden from Pem too; locked (not gone) elsewhere; ideas may be private; filter on the phone too.
+- Book bought from Eric Petr: no `#` (works / ideas only); a Journal line with `@Éric Petr` on the day, the book itself
+  in the Bibliothèque once built; date asked.
 
 ## 2026-11-30 night — Kaizen side session, stream colours landed, releases 3.12 → 3.16
 - Kaizen side session (Pem: « it would have been more clever if you had a Kaizen session that you would lead »): one

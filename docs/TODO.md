@@ -9,9 +9,9 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
-- Private items on the stream + « Moi / by person » filter (Kaizen #43, freeze exception on Pem's word): design drawn, 3 questions to Pem → [StreamPrivate](./design/2026-11-30/StreamPrivate.md).
-- Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card; 3 accepted descriptions never reached their card (Ruth Borchard Collection, Eric Petr, Sebastian Gladstone).
-- Sale « Emportée aujourd'hui »: the buyer is already required; whether the address must be too waits for Pem.
+- Private items on the stream + « Moi / by person » filter (Kaizen #43, freeze exception on Pem's word): designed, Pem's answers in; private = author only, locked (not gone) elsewhere, ideas too; three slices; scope sheet next → [StreamPrivate](./design/2026-11-30/StreamPrivate.md).
+- Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card. Card 963 Sebastian Gladstone is the gallery: its added line « Directeur de la galerie… » waits for Pem's wording.
+- Sale: the address stays optional; a non-binding « no address » warning (queued to the Kaizen session).
 - Team inputs: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — a remark adds to a work, a colour re-files it (Pem 30/11 leans « different »; reopen on his word) → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Journal stream (the only Journal screen; the `?stream=0` switch retired 30/11, `691b85b`; a day's work session opens by `?seance=`) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)

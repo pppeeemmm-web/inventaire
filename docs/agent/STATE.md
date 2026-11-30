@@ -103,11 +103,10 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
   reads Pem's open « App » flags, triages to the lead, builds only what the lead GO's, one item at a time; the lead
   lands each with `land.ps1`, writes What's new / TODO, pushes on Pem's word. Queue empty at c51b2f9. Stream-colours
   session done (worktree removed; an empty locked folder `app-worktrees/stream-colours-2-a0e022` is left).
-- **Waiting on Pem (asked in plain words 30/11 late):** #43 private items — 3 questions in
-  `design/2026-11-30/StreamPrivate.md` (does Pem still see a team member's private item; does the voice note / photo /
-  scan vanish elsewhere too; person filter on the phone); sale: must the address be compulsory; OK to add the 3 missing
-  descriptions (Ruth Borchard Collection, Eric Petr, Sebastian Gladstone) to their cards; *La pierre* = the stones book?
-  Answered 30/11: see LOG « late night ».
+- **Waiting on Pem (30/11 late):** confirm the #43 lock proposal (`design/2026-11-30/StreamPrivate.md` §6), then a
+  scope sheet for slice 1; card 963 line wording (« Galerie fondée et dirigée par Sebastian Gladstone » suggested);
+  the date of the Eric Petr book purchase (Journal line with `@`); *La pierre* = the stones book? « No address »
+  warning queued to the Kaizen session. Answers: LOG « late night ».
 - **Cleanup + backup (Pem « do the backup. Not now, but shortly »):** now unblocked (stream landed). List first, back up
   `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` (uncommitted) outside the repo, delete
   `app/.next` and the empty leftover folders; nothing removed without Pem's OK.

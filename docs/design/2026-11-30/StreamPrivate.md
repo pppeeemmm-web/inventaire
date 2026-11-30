@@ -1,6 +1,6 @@
 # Private items on the stream + « Moi / by person » filter (Kaizen #43)
 
-_Design for Pem, 30/11. Status: **draft, waiting on Pem's answers to §5.** Mockup: [`StreamPrivate.mockup.html`](./StreamPrivate.mockup.html).
+_Design for Pem, 30/11. Status: **Pem's answers in §6; a scope sheet comes before any code.** Mockup: [`StreamPrivate.mockup.html`](./StreamPrivate.mockup.html).
 Freeze exception on Pem's word (« design it first and then build it »)._
 
 ## 1. What Pem said (30/11)
@@ -47,3 +47,20 @@ PC readings (`ai_job_web_privacy`), exports. Phone and desk: same door, same men
 2. When an item is private, should the voice note / photo / scan behind it also vanish from the Vault, Idées and the
    other screens for others — or only from the stream?
 3. The filter by person: also on the phone (one row of names, scrolls sideways), or desk only?
+
+## 6. Pem's answers (30/11, late)
+
+1. A team member's private item is hidden from Pem too: « if they make it private, why should I see it? … as a principle, no. »
+2. Elsewhere it does not disappear, it is **locked**: « it shouldn't disappear, but it should be locked. » Ideas may need
+   to be private too: « This needs to be thought through. »
+3. The filter by person: on the phone too, « if possible, yes ».
+
+Lead's proposal from those answers (to confirm with Pem):
+- **Private = only its author**, Pem included.
+- **Locked, not gone:** where the item is attached to something shared (a work's documents, the Vault, an idea's links),
+  others see « 🔒 Privé · <name> »: no content, cannot be opened, changed or deleted.
+- **Stream:** a private item is absent from others' streams; its author sees it with 🔒.
+- **Idées:** an idea has no author today (`concept.sql`, team-wide read). A private idea first needs an author column,
+  then the same lock; it lives only in its author's Idées.
+- **Three slices**, each live on its own: (1) Journal lines + « Tous · Moi · <person> » filter, phone and desk;
+  (2) voice notes, photos, scans; (3) ideas.
