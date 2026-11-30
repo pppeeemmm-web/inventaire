@@ -1023,7 +1023,7 @@ function DayCards({
         </StreamEdge>
       ) : null}
       {researchEdges.some((r) => streamShown(r.edge.streams, streamsOn)) ? (
-        <JournalDayResearch notes={x.research?.filter((n) => streamShown(edgeById.get(n.id)?.streams ?? [], streamsOn))} wrap={(n, line) => wrapDoc(n.id, line)} />
+        <JournalDayResearch notes={x.research?.filter((n) => streamShown(edgeById.get(n.id)?.streams ?? [], streamsOn))} wrap={(n, line) => wrapDoc(n.id, line)} isAdmin={x.isAdmin} onChanged={() => void rf()} />
       ) : null}
       {scanEdges.some((r) => streamShown(r.edge.streams, streamsOn)) ? (
         <JournalDayScans scans={x.scans?.filter((sc) => streamShown(edgeById.get(sc.id)?.streams ?? [], streamsOn))} isAdmin={x.isAdmin} wrap={(sc, card) => wrapDoc(sc.id, card)} />

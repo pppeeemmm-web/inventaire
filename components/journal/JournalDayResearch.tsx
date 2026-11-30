@@ -2,21 +2,28 @@
 
 // Research notes of the day, in the Journal stream (docs/design/2026-11-29/ResearchEntries.md): one plain line per
 // note. A tap opens it in place, formatted; « Replier » folds it back; « Ouvrir dans un onglet » is the reading page.
-// On a desk, resting the pointer on the line shows the note's first lines. Read only.
-import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
+// On a desk, resting the pointer on the line shows the note's first lines. The idea it hangs from shows as a chip (it
+// opens the idea); Pem links or unlinks it with « → Idée » (AttachToIdea, Pem 30/11). Otherwise read only.
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import type { JournalDayResearch as Research } from '@/lib/journal/research'
 import { readResearchNote } from '@/app/atelier/(portal)/journal/research-actions'
+import { AttachToIdea, type AttachedIdea } from '@/components/journal/AttachToIdea'
 
 const MarkdownDoc = dynamic(() => import('@/components/shared/MarkdownDoc').then((m) => m.MarkdownDoc), { ssr: false })
 
 const btn: CSSProperties = { minHeight: 44 }
 
-function ResearchLine({ note }: { note: Research }) {
+function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: boolean; onChanged?: () => void }) {
   const { t } = useI18n()
+  const [idea, setIdea] = useState<AttachedIdea>(note.idea)
+  // The day read again (a save elsewhere, a return to the page): the card follows what the database says.
+  const readIdea = note.idea?.id ?? null
+  const readTitle = note.idea?.title ?? null
+  useEffect(() => setIdea(readIdea && readTitle ? { id: readIdea, title: readTitle } : null), [readIdea, readTitle])
   const [open, setOpen] = useState(false)
   const [peek, setPeek] = useState(false)
   const [markdown, setMarkdown] = useState<string | null>(null)
@@ -72,6 +79,26 @@ function ResearchLine({ note }: { note: Research }) {
         <span aria-hidden="true" style={{ color: 'var(--tx3)', flexShrink: 0 }}>{open ? '▴' : '▾'}</span>
       </button>
 
+      {idea || isAdmin ? (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8, padding: '0 12px 8px' }}>
+          {idea ? (
+            <a
+              href={`/atelier/concepts?concept=${idea.id}`}
+              title={t('research_idea_chip_title')}
+              data-testid="journal-research-idea"
+              style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 12px', border: '1px dashed var(--bd)', borderRadius: 22, color: 'var(--tx)', fontSize: 13, textDecoration: 'none', overflowWrap: 'anywhere' }}
+            >
+              ✦ {idea.title}
+            </a>
+          ) : null}
+          {isAdmin ? (
+            <div style={{ flex: '1 1 160px', minWidth: 0 }}>
+              <AttachToIdea docId={note.id} idea={idea} testId="journal-research-to-idea" onDone={(next) => { setIdea(next); onChanged?.() }} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       {peek && note.excerpt ? (
         <div
           data-testid="journal-research-peek"
@@ -108,12 +135,12 @@ function ResearchLine({ note }: { note: Research }) {
 }
 
 /** `wrap`: the stream draws each note inside its own colour edge (StreamDecide.md); without it, the lines alone. */
-export function JournalDayResearch({ notes, wrap }: { notes: Research[] | undefined; wrap?: (note: Research, line: ReactNode) => ReactNode }) {
+export function JournalDayResearch({ notes, wrap, isAdmin = false, onChanged }: { notes: Research[] | undefined; wrap?: (note: Research, line: ReactNode) => ReactNode; isAdmin?: boolean; /** After « → Idée »: the day is read again, so a remount never shows the old idea. */ onChanged?: () => void }) {
   if (!notes?.length) return null
   return (
     <section data-testid="journal-day-research" style={{ display: 'grid', gap: 6 }}>
       {notes.map((n) => (
-        <Fragment key={n.id}>{wrap ? wrap(n, <ResearchLine note={n} />) : <ResearchLine note={n} />}</Fragment>
+        <Fragment key={n.id}>{wrap ? wrap(n, <ResearchLine note={n} isAdmin={isAdmin} onChanged={onChanged} />) : <ResearchLine note={n} isAdmin={isAdmin} onChanged={onChanged} />}</Fragment>
       ))}
     </section>
   )

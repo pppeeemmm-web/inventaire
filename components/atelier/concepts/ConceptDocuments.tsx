@@ -135,6 +135,9 @@ export function ConceptDocuments({
     if (attachable === null) setAttachable(await fetchAttachableDocuments())
   }
 
+  /** The attach door's answers (setDocumentConcept tells the truth: a paper gone, an idea gone). */
+  const conceptErr = (code: string) => (code === 'gone' ? t('research_idea_err_gone') : code === 'idea_gone' ? t('research_idea_err_idea_gone') : code)
+
   async function submitAttach() {
     const doc = attachable?.find((d) => d.id === attachId)
     if (!doc) return
@@ -142,7 +145,7 @@ export function ConceptDocuments({
     const res = await setDocumentConcept(doc.id, conceptId)
     setBusy(false)
     if ('error' in res) {
-      toast.error(res.error)
+      toast.error(conceptErr(res.error))
       return
     }
     setAttachable((prev) => prev?.filter((d) => d.id !== doc.id) ?? null)
@@ -152,7 +155,7 @@ export function ConceptDocuments({
   async function detach(doc: ConceptDocument) {
     const res = await setDocumentConcept(doc.id, null)
     if ('error' in res) {
-      toast.error(res.error)
+      toast.error(conceptErr(res.error))
       return
     }
     setDocs((prev) => prev.filter((d) => d.id !== doc.id))

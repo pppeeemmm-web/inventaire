@@ -119,12 +119,44 @@ export async function addConceptDocumentReference(input: {
   return { ok: true, doc: asConceptDocument(data as Record<string, unknown>) }
 }
 
-/** Attach an existing Vault document to a concept, or detach it (conceptId null). The document stays in the Vault. */
-export async function setDocumentConcept(docId: string, conceptId: string | null): Promise<Result> {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Attach an existing Vault document to a concept, or detach it (conceptId null). The document stays in the Vault.
+ * Tells the truth (principle 3): `gone` when no row changed (the paper is gone, or not this reader's to change),
+ * `idea_gone` when the idea no longer exists. Used by the idea's page and the Journal's « → Idée » on a Recherche card.
+ */
+export async function setDocumentConcept(docId: string, conceptId: string | null): Promise<Result<{ conceptId: string | null }>> {
   const { error, supabase } = await guardAdmin()
   if (error || !supabase) return { error: error ?? 'Auth' }
-  const { error: dbErr } = await fromDocument(supabase).update({ concept_id: conceptId }).eq('id', docId)
-  if (dbErr) return { error: dbErr.message }
+  if (!UUID_RE.test(String(docId)) || (conceptId !== null && !UUID_RE.test(String(conceptId)))) return { error: 'bad_field' }
+  const { data, error: dbErr } = await fromDocument(supabase).update({ concept_id: conceptId }).eq('id', docId).select('id, concept_id')
+  if (dbErr) return { error: dbErr.code === '23503' ? 'idea_gone' : dbErr.message }
+  if (!data?.length) return { error: 'gone' }
   revalidatePath('/atelier/concepts')
-  return { ok: true }
+  return { ok: true, conceptId: ((data[0] as { concept_id: string | null }).concept_id ?? null) }
+}
+
+export type IdeaChoice = { id: string; title: string; maturity: string | null }
+
+/**
+ * « → Idée » (Journal Recherche card, Pem 30/11: « linking it to an idea is enough »): the ideas to pick from, A → Z,
+ * and the paper's current one. Admin only, as the attach door. 31 ideas live (30/11): read whole, capped.
+ */
+export async function ideaChoicesForDocument(docId: string): Promise<Result<{ choices: IdeaChoice[]; current: string | null }>> {
+  const { error, supabase } = await guardAdmin()
+  if (error || !supabase) return { error: error ?? 'Auth' }
+  if (!UUID_RE.test(String(docId))) return { error: 'bad_field' }
+  const [docRes, ideasRes] = await Promise.all([
+    fromDocument(supabase).select('id, concept_id').eq('id', docId).maybeSingle(),
+    supabase.from('concept').select('id, titre, maturity').order('titre', { ascending: true }).limit(500),
+  ])
+  if (docRes.error) return { error: docRes.error.message }
+  if (!docRes.data) return { error: 'gone' }
+  if (ideasRes.error) return { error: ideasRes.error.message }
+  const choices = (ideasRes.data ?? [])
+    .filter((c) => (c.titre ?? '').trim())
+    .map((c) => ({ id: String(c.id), title: String(c.titre).trim(), maturity: c.maturity ?? null }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base', numeric: true }))
+  return { ok: true, choices, current: ((docRes.data as { concept_id: string | null }).concept_id ?? null) }
 }

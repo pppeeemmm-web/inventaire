@@ -21,6 +21,8 @@ export type JournalDayResearch = {
   day: string
   /** Its first lines, for the line's preview (kept in `document.notes` by the filing script). */
   excerpt: string
+  /** The idea it hangs from (`document.concept_id`, « → Idée », Pem 30/11), with its title; null when none. */
+  idea: { id: string; title: string } | null
 }
 
 /** Notes dated in [fromDay, toDay], by day. Never throws: a failed read is an empty map (the stream goes on). */
@@ -28,7 +30,7 @@ export async function readResearchByDay(supabase: Supabase, fromDay: string, toD
   const out = new Map<string, JournalDayResearch[]>()
   const { data, error } = await supabase
     .from('document')
-    .select('id, name, doc_date, notes')
+    .select('id, name, doc_date, notes, concept_id')
     .eq('kind', RESEARCH_KIND)
     // The stream is by day: a paper dated to a month / year / decade has no day to sit on (« c. » dates, Pem §6).
     .or('doc_date_precision.is.null,doc_date_precision.eq.day')
@@ -37,11 +39,19 @@ export async function readResearchByDay(supabase: Supabase, fromDay: string, toD
     .order('name', { ascending: true })
     .limit(200)
   if (error || !data?.length) return out
+  // The ideas' titles, with the reader's own rights (an idea the reader cannot read shows no chip).
+  const ideaIds = [...new Set(data.map((d) => d.concept_id).filter((x): x is string => !!x))]
+  const titles = new Map<string, string>()
+  if (ideaIds.length) {
+    const { data: ideas } = await supabase.from('concept').select('id, titre').in('id', ideaIds)
+    for (const c of ideas ?? []) if ((c.titre ?? '').trim()) titles.set(String(c.id), String(c.titre).trim())
+  }
   for (const d of data) {
     const day = String(d.doc_date ?? '')
     if (!day) continue
     const list = out.get(day) ?? []
-    list.push({ id: String(d.id), name: String(d.name ?? ''), day, excerpt: String(d.notes ?? '') })
+    const ideaTitle = d.concept_id ? titles.get(String(d.concept_id)) : undefined
+    list.push({ id: String(d.id), name: String(d.name ?? ''), day, excerpt: String(d.notes ?? ''), idea: d.concept_id && ideaTitle ? { id: String(d.concept_id), title: ideaTitle } : null })
     out.set(day, list)
   }
   return out
