@@ -119,6 +119,7 @@ Speed and code health
 ## 5. Parked — no GO
 
 - [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
+- [ ] Working together (Trello, Teams, Zoom, kanban as the anchor): the survey is written — Pem answers its four questions, then pick what to design → [Survey_Collaboration](./design/2026-11-30/Survey_Collaboration.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
 Separate systems (another time, maybe another tool)
 - Budgets, forecasts, accountancy — VAT per sale from the transaction → [notes](./TODO_NOTES.md#vat)

@@ -6503,6 +6503,10 @@ export type Database = {
         Args: { p_decision: string; p_id: number }
         Returns: boolean
       }
+      decide_web_job: {
+        Args: { p_contact?: number; p_decision: string; p_id: number }
+        Returns: Json
+      }
       delete_lab_link: { Args: { p_id: number }; Returns: Json }
       edition_held: {
         Args: {
@@ -6687,6 +6691,10 @@ export type Database = {
       places_check: { Args: never; Returns: Json }
       private_link_count_open: { Args: { p_token: string }; Returns: undefined }
       private_link_count_pdf: { Args: { p_token: string }; Returns: undefined }
+      queue_name_lookup: {
+        Args: { p_context: string; p_entry: number; p_name: string }
+        Returns: Json
+      }
       receive_supply_order: {
         Args: { p_lines: Json; p_order_id: number }
         Returns: undefined
