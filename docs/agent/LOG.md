@@ -4,6 +4,19 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 late night — Pem's answers after 3.17
+
+- Pem asked for plain words: the « waiting on Pem » list was lead shorthand; questions now say what the thing is first.
+- Scans are usually photos (this time Markdown, Claude read them); PDFs should simply be read → after the test week.
+- PC colour guesses on: `AI_STREAM_GUESSES=1` in `.env.local` (Pem « local, yes »); the next PEM AI agent pass picks it up.
+- #56c: add the description under existing notes; make Notes easier to see. Live: 3 accepted descriptions not on their card.
+- « c. » papers of private people: Pem « I leave it to you » → lead: hide from the team.
+- « Retirer le texte »: dropped (TODO_REFUSED). Vault team guides: already gone. « Backup » = the iCloud + Lightroom
+  cloud tidy-up (reminder 01/12), not the repo cleanup.
+- #43: each person can make their own items private; what is sent to Pem stays shared; shared by default; filter
+  « Moi » + by team member. Design drawn (`design/2026-11-30/StreamPrivate.md` + mockup), 3 questions open.
+- Sale: Pem asks whether the address must be compulsory (buyer already is).
+
 ## 2026-11-30 night — Kaizen side session, stream colours landed, releases 3.12 → 3.16
 - Kaizen side session (Pem: « it would have been more clever if you had a Kaizen session that you would lead »): one
   side session triages and builds; the lead GO's, lands one item at a time, pushes on Pem's word. No second Kaizen

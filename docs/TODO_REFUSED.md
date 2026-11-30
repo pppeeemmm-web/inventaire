@@ -36,3 +36,7 @@ Reason: not done in four months, the field workflow moved on (the Journal day is
 ## 2026-11-29 — month / year bands in the Journal stream (owner)
 
 - **Notes placed on « un mois » / « une année », shown in their own band** (« Novembre 2026 — sans jour précis ») — refused 2026-11-29 (Pem « Yes, days only »): the stream is by day; what runs across days is an idea. The move panel and the desk composer offer a day only (docs/design/2026-11-29/StreamTiers.md).
+
+## 2026-11-30 — inputs review leftover
+
+- **« Retirer le texte » for a photo's text** — dropped 2026-11-30 (Pem « No idea what you're saying »): no one could say where the request came from.

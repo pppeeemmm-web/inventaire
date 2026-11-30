@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream — privé et filtre (maquette)</title>
+<style>
+  body{margin:0;background:#eee;font:15px/1.4 system-ui,sans-serif;color:#222;display:flex;gap:24px;flex-wrap:wrap;padding:16px;justify-content:center}
+  .phone{width:375px;background:#fff;border:1px solid #ccc;border-radius:18px;overflow:hidden}
+  .cap{font-size:12px;color:#666;padding:8px 12px;background:#fafafa;border-bottom:1px solid #eee}
+  header{padding:10px 12px;border-bottom:1px solid #ddd;position:sticky;top:0;background:#fff}
+  h1{font-size:17px;margin:0 0 8px}
+  .row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .chip{flex:none;min-height:36px;padding:0 12px;border:1px solid #bbb;border-radius:18px;display:flex;align-items:center;font-size:14px;background:#fff}
+  .chip.on{background:#222;color:#fff;border-color:#222}
+  .c{width:10px;height:10px;border-radius:50%;margin-right:6px}
+  .day{font-size:12px;color:#888;padding:10px 12px 4px}
+  .item{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+  .edge{width:4px;align-self:stretch;border-radius:2px}
+  .body{flex:1}
+  .meta{font-size:12px;color:#888}
+  .priv{background:#f6f3ff}
+  .lock{font-size:12px;color:#5a3fb0;font-weight:600}
+  .more{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;color:#888}
+  .menu{margin:0 12px 12px;border:1px solid #ccc;border-radius:12px;box-shadow:0 4px 14px #0002;overflow:hidden}
+  .menu div{padding:12px 14px;border-bottom:1px solid #eee;min-height:20px}
+  .menu .hl{font-weight:600;color:#5a3fb0}
+  .note{font-size:12px;color:#666;padding:6px 14px 12px}
+</style></head><body>
+
+<div class="phone">
+  <div class="cap">1 · Le flux, filtre « Moi » — mes lignes, partagées et privées</div>
+  <header>
+    <h1>Journal</h1>
+    <div class="row">
+      <span class="chip"><span class="c" style="background:#c0563a"></span>Création</span>
+      <span class="chip"><span class="c" style="background:#2f7d5b"></span>Affaires</span>
+      <span class="chip"><span class="c" style="background:#3a64b0"></span>Opér.</span>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span class="chip">Tous</span><span class="chip on">Moi</span><span class="chip">Ana</span><span class="chip">Léo</span><span class="chip">Sam</span>
+    </div>
+  </header>
+  <div class="day">Aujourd'hui</div>
+  <div class="item priv"><span class="edge" style="background:#c0563a"></span>
+    <div class="body">Idée pour la série bleue : reprendre le fond au couteau.<div class="meta"><span class="lock">🔒 privé</span> · 10:42</div></div><button class="more">⋯</button></div>
+  <div class="item"><span class="edge" style="background:#2f7d5b"></span>
+    <div class="body">Appel galerie Fernberger : visite jeudi.<div class="meta">équipe · 09:15</div></div><button class="more">⋯</button></div>
+  <div class="item priv"><span class="edge" style="background:#ddd"></span>
+    <div class="body">🎙 Note vocale · 1 min 20<div class="meta"><span class="lock">🔒 privé</span> · 08:03</div></div><button class="more">⋯</button></div>
+</div>
+
+<div class="phone">
+  <div class="cap">2 · « ⋯ » sur une de mes lignes</div>
+  <header><h1>Journal</h1></header>
+  <div class="day">Aujourd'hui</div>
+  <div class="item"><span class="edge" style="background:#2f7d5b"></span>
+    <div class="body">Appel galerie Fernberger : visite jeudi.<div class="meta">équipe · 09:15</div></div><button class="more">⋯</button></div>
+  <div class="menu">
+    <div>Couleur…</div>
+    <div>Corriger</div>
+    <div class="hl">🔒 Rendre privé</div>
+  </div>
+  <div class="note">Privé : vous seul la voyez — flux, jour, comptes, recherche, lectures du PC. Proposé seulement sur vos propres lignes. Une ligne adressée à Pem, une remarque ⚑ ou un rappel pour quelqu'un restent partagés.</div>
+</div>
+
+<div class="phone">
+  <div class="cap">3 · Filtre « Ana » — ce qu'Ana partage (jamais ses lignes privées)</div>
+  <header>
+    <h1>Journal</h1>
+    <div class="row"><span class="chip">Tous</span><span class="chip">Moi</span><span class="chip on">Ana</span><span class="chip">Léo</span><span class="chip">Sam</span></div>
+  </header>
+  <div class="day">Aujourd'hui</div>
+  <div class="item"><span class="edge" style="background:#3a64b0"></span>
+    <div class="body">Pour Pem : cadres livrés, 3 à reprendre.<div class="meta">Ana · équipe · 11:20</div></div><button class="more">⋯</button></div>
+  <div class="item"><span class="edge" style="background:#2f7d5b"></span>
+    <div class="body">Photo du stand, salon de mars.<div class="meta">Ana · équipe · 10:05</div></div><button class="more">⋯</button></div>
+</div>
+</body></html>

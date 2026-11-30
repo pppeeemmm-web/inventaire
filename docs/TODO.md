@@ -9,8 +9,10 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
+- Private items on the stream + « Moi / by person » filter (Kaizen #43, freeze exception on Pem's word): design drawn, 3 questions to Pem → [StreamPrivate](./design/2026-11-30/StreamPrivate.md).
+- Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card; 3 accepted descriptions never reached their card (Ruth Borchard Collection, Eric Petr, Sebastian Gladstone).
+- Sale « Emportée aujourd'hui »: the buyer is already required; whether the address must be too waits for Pem.
 - Team inputs: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — a remark adds to a work, a colour re-files it (Pem 30/11 leans « different »; reopen on his word) → [TeamInputs](./design/2026-11-29/TeamInputs.md).
-- Inputs review, open: « Retirer le texte » for a photo's text waits for Pem's word.
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
 - People: open — journal entries that name the person in the timeline, « feu » on papers for a deceased person → [People.md](./design/2026-11-22/People.md). (Birthday reminders and the two care rules: set aside by Pem 2026-11-28.)
 - Reverse pricing: first slice live (admin block on the work card); open: the contributions rate and how a consignment receipt is declared (accountant), a database sum for the running-cost rate.
@@ -37,13 +39,12 @@ Checks
 - [ ] Kaizen numbers elsewhere: an entry shows no « #id » in the Fil (FilClient, FilLog, OverviewFil), the Journal day (JournalDayExtras) and Reports; a number search only looks in the current section, with no hint when the entry is in another.
 - [ ] Bureau IA card over the desk (Kaizen #63): run once end to end on the first real reading — « Accepter » a name lookup and « Ouvrir et vérifier » a site re-read, Save, the reading leaves the list; the pop-up's close button is 36×44 at 375 px.
 - [ ] Desk scan (« Scanner un document », `cd37327`): run once end to end on the live site (back to the Journal, the card on today's page, a team member's held entry); a scan is filed on today (`document.created_at`), not on the day it was dropped on (needs SQL); the scan screen keeps 24 pages and drops the rest without a word; several images dropped on a text field inside the stream leave unsaved typing behind.
-- [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — waits for Pem: are his scans photos or PDFs.
+- [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — Pem: his scans are usually photos, PDFs should simply be read; after the test week.
 - [ ] Text drop on the desk Journal (`8dbd505`): run once end to end on live; Markdown shown as typed, not drawn; # / @ in a dropped text make no link rows; « Déjà dans le Journal » does not name the day; a text dropped outside a day is skipped silently; any text/plain file (.log) becomes a note.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem
 
-- [ ] **Stream colours, the PC's pass:** say yes and `AI_STREAM_GUESSES=1` goes in `.env.local`: the PC then colours every Journal item with none (20 a pass, never over your colour), the guesses listed in Bureau IA.
 - [ ] **iCloud + Lightroom cloud:** tidy them once your downloads are proven complete (counts, originals, two copies), then lower the plans — a reminder is set for 01/12 morning; nothing is deleted for you.
 - [ ] **Onglets — 30 jours:** its first 11 opens are test opens from localhost, counted before the dev skip: delete them, or keep them.
 - [ ] **A second Instagram post of the same work:** a work holds one post per platform (live key work × platform, Make's three routes rely on it); allowing more means dropping that key and changing Make's routes — SQL, your own OK.
@@ -52,7 +53,7 @@ Checks
 - [ ] **Site module:** fill email, phone and Instagram.
 - [ ] **Restore drill (O4):** run it once ([`BACKUP_RECOVERY.md`](./BACKUP_RECOVERY.md)) — 20 minutes together.
 - [ ] **A note's thread, a link to a day, a person's first trace:** look at the mockup, answer its five questions, say when to build (freeze) → [ThreadsDaysFirstTrace](./design/2026-11-30/ThreadsDaysFirstTrace.md).
-- [ ] **« c. » dates, two calls:** the « à préciser » list shows papers (Vault document names) with no private-people filter — keep or hide; a certificate after a « c. » date is firmed up (nothing built; « c. » stays « c. » until then).
+- [ ] **« c. » dates:** the « à préciser » list hides from the team the papers (Vault documents) of private people (Pem « I leave it to you » → hide; needs SQL); a certificate after a « c. » date is firmed up (nothing built; « c. » stays « c. » until then).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.
 - [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`AI_ENGINES.md`](./AI_ENGINES.md)); nothing permanent, no guessing of year or dimensions.
 - [ ] **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.
@@ -128,7 +129,6 @@ Speed and code health
 
 ## 5. Parked — no GO
 
-- Kaizen #43 (Pem, phone): a private switch to restrict what shows on the stream — lines can already be private; which more to hide (a kind, a person, everything not mine?) is Pem's call.
 
 - [ ] Accounts a contact's site only cites (Bureau IA « Comptes cités sur ces pages, pas à cette fiche », e.g. Therapeia's 8 resident artists) as potential leads: one tap makes a lead card (who, the site it came from), Pem decides each — kept apart from the contact they were found on.
 - [ ] A contact's own new account found by a site re-read never reaches the card: `cardChanges` (lib/ai-card-suggestion.ts) leaves socials out, so Bureau IA shows « Rien de nouveau » and no « Ouvrir et vérifier » for it.
