@@ -610,18 +610,24 @@ export function Vault({ oeuvres, tM }: Props) {
         <div style={{ flex: 1, overflow: 'auto' }}>
           {loading ? (
             <div style={{ padding: 40, textAlign: 'center', color: 'var(--tx3)' }} className="t-mono-sm">
-              Chargement…
+              {t('loading')}
             </div>
-          ) : filtered.length === 0 ? (
-            <div style={{ padding: 40, textAlign: 'center', color: 'var(--tx3)' }} className="t-mono-sm">
-              {docs.length === 0 ? 'Aucun document.' : 'Aucun résultat.'}
+          ) : filtered.length === 0 && (visibleFolders.length === 0 || search) ? (
+            // Kaizen #59: a folder holding only subfolders is not empty — they are listed below, like on the phone.
+            // A search reads documents only: no hit still says « Aucun résultat » rather than showing the folders.
+            <div data-testid="vault-desk-empty" style={{ padding: 40, textAlign: 'center', color: 'var(--tx3)' }} className="t-mono-sm">
+              {docs.length === 0
+                ? t('vault_phone_empty')
+                : currentFolderStr && !search && !kindFilter
+                  ? t('vault_folder_empty')
+                  : t('vault_phone_no_results')}
             </div>
           ) : view === 'list' ? (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--bd)' }}>
-                  <th className="t-label" style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 400 }}>Nom</th>
-                  <th className="t-label" style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 400 }}>Type / Taille</th>
+                  <th className="t-label" style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 400 }}>{t('vault_col_name')}</th>
+                  <th className="t-label" style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 400 }}>{t('vault_col_type_size')}</th>
                   <th className="t-label" style={{ padding: '8px 16px', textAlign: 'left', fontWeight: 400 }}></th>
                 </tr>
               </thead>
@@ -701,7 +707,7 @@ export function Vault({ oeuvres, tM }: Props) {
                         </div>
                       </div>
                     </td>
-                    <td style={{ padding: '10px 16px', color: 'var(--tx3)', fontSize: 12 }}>Dossier</td>
+                    <td style={{ padding: '10px 16px', color: 'var(--tx3)', fontSize: 12 }}>{t('vault_phone_folder')}</td>
                     <td></td>
                   </tr>
                   )

@@ -89,6 +89,18 @@ export const vaultUiMessages = defineMessages({
     fr: 'Aucun résultat.',
     en: 'No results.',
   },
+  vault_folder_empty: {
+    fr: 'Dossier vide.',
+    en: 'Empty folder.',
+  },
+  vault_col_name: {
+    fr: 'Nom',
+    en: 'Name',
+  },
+  vault_col_type_size: {
+    fr: 'Type / Taille',
+    en: 'Type / Size',
+  },
   vault_phone_folder: {
     fr: 'Dossier',
     en: 'Folder',
