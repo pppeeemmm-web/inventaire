@@ -109,15 +109,18 @@ test.describe('Stream marks @writes', () => {
       await expect(phone.getByTestId('stream-picker')).toBeVisible()
       await expect(phone.getByTestId('stream-picker-none')).toHaveCount(0) // « Aucune couleur » is Pem's
       await phone.screenshot({ path: 'test-results/stream-marks-phone-picker.png' })
+      // Kaizen #72: the tap saves at once; the box says it waits for Pem; « Fermer » closes it.
       await phone.getByTestId('stream-picker-business').click()
-      await phone.getByTestId('stream-picker-ok').click()
+      await expect(phone.getByTestId('stream-saved')).toContainText(/En attente de Pem|Waiting for Pem/)
+      await phone.getByTestId('stream-picker-close').click()
       await expect(phone.getByTestId('stream-picker')).toHaveCount(0)
       await expect(item(phone, plain).getByTestId('js-stream-waiting')).toBeVisible()
       await expect(item(phone, plain)).toHaveAttribute('data-stream', 'none')
-      // The picker reopens on their waiting change; Cancel changes nothing.
+      // The picker reopens on their waiting change; « Fermer » changes nothing.
       await longPress(phone, plain)
       await expect(phone.getByTestId('stream-picker-business')).toHaveAttribute('aria-pressed', 'true')
-      await phone.getByTestId('stream-picker-cancel').click()
+      await expect(phone.getByTestId('stream-saved')).toHaveCount(0)
+      await phone.getByTestId('stream-picker-close').click()
       await expect(phone.getByTestId('stream-picker')).toHaveCount(0)
       expect(await noSideScroll(phone)).toBeLessThanOrEqual(1)
       await item(phone, guessed).screenshot({ path: 'test-results/stream-marks-phone-guessed.png' })
@@ -136,9 +139,15 @@ test.describe('Stream marks @writes', () => {
       await item(desk, plain).screenshot({ path: 'test-results/stream-marks-desk-waiting.png' })
       await item(desk, guessed).getByTestId('js-stream-edge').click()
       await expect(desk.getByTestId('stream-picker')).toBeVisible()
-      await desk.getByTestId('stream-picker-operations').click() // off
+      // Each tap saves at once (Kaizen #72); the last lit colour cannot be turned off by a tap.
+      // The only one lit cannot be turned off by a tap: marked aria-disabled (and still lit).
+      await expect(desk.getByTestId('stream-picker-operations')).toHaveAttribute('aria-disabled', 'true')
+      await expect(desk.getByTestId('stream-picker-operations')).toHaveAttribute('aria-pressed', 'true')
       await desk.getByTestId('stream-picker-creation').click() // on
-      await desk.getByTestId('stream-picker-ok').click()
+      await desk.getByTestId('stream-picker-operations').click() // off
+      await expect(desk.getByTestId('stream-saved')).toContainText(/Création|Creation/)
+      await expect(desk.getByTestId('stream-saved')).not.toContainText(/Opérations|Operations/)
+      await desk.getByTestId('stream-picker-close').click()
       await expect(item(desk, guessed)).toHaveAttribute('data-stream', 'creation')
       await expect(item(desk, guessed)).not.toHaveAttribute('data-guessed', '1')
       // The research note: its own edge, guessed Création, Opérations added by hand.
@@ -146,7 +155,13 @@ test.describe('Stream marks @writes', () => {
       await expect(item(desk, research)).toHaveAttribute('data-guessed', '1')
       await item(desk, research).getByTestId('js-stream-edge').click()
       await desk.getByTestId('stream-picker-operations').click()
-      await desk.getByTestId('stream-picker-ok').click()
+      await expect(item(desk, research)).toHaveAttribute('data-stream', 'creation operations')
+      // « Annuler » puts back what there was (as Pem's own colour: the guess look is not brought back), then on again.
+      await desk.getByTestId('stream-saved-undo').click()
+      await expect(item(desk, research)).toHaveAttribute('data-stream', 'creation')
+      await expect(desk.getByTestId('stream-saved')).toHaveCount(0)
+      await desk.getByTestId('stream-picker-operations').click()
+      await desk.getByTestId('stream-picker-close').click()
       await expect(item(desk, research)).toHaveAttribute('data-stream', 'creation operations')
       // Kept: read again from the database. One timing of the stream's read with the colours in it.
       await desk.reload()

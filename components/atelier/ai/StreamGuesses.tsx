@@ -3,19 +3,23 @@
 // Bureau IA, « À vérifier » — the stream colours the PC guessed (StreamDecide.md §4; Pem 30/11: « I'll trust your
 // guesses, but I will be able to change them »; « everything the AI processes shows in the Bureau IA »). Nothing to
 // accept: a guess already counts. Each row: the item (a link to its day), what was guessed and why, the colour it shows
-// now (« changé » when Pem changed it), « Changer » — the same picker and door as the stream — and « Vu » (Kaizen #70,
-// Pem 2026-11-30: « I confirm, change, and it's done, we forget about it »): a reviewed guess leaves the list, its colour
-// stays. A « Changer » that saved counts as reviewed too. « Tout est vu » marks the rows shown, never the older pages.
+// now as three taps — the same chips and door as the stream's box; a tap saves at once with « Enregistré · Annuler »
+// (Kaizen #72, Pem 30/11: « Do I need a box… when I can do it inline with a confirmation ») — « Aucune couleur » and « Vu »
+// (Kaizen #70, Pem 2026-11-30: « I confirm, change, and it's done, we forget about it »): a reviewed guess leaves the list,
+// its colour stays. A change counts as reviewed too: the row leaves a few seconds after the last one (time to add a second
+// colour or undo). « Tout est vu » marks the rows shown, never the older pages.
 // Its own piece (the AI desk places it inside « À vérifier »): it reads its guesses itself (loadStreamGuesses), renders
 // nothing when there are none, and calls `onDone` after a change so the desk may read itself again.
-import { useCallback, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
 import { setStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
 import { loadStreamGuesses, markStreamGuessesSeen, type StreamGuess } from '@/app/atelier/(portal)/ai/stream-guess-actions'
-import { StreamPicker } from '@/components/journal/StreamPicker'
+import { StreamChips, StreamSavedLine, useInstantStreams, type StreamSaveResult } from '@/components/journal/StreamPicker'
+
+/** A changed row stays this long after the last change (a second colour, « Annuler »), then leaves as seen. */
+const LEAVE_MS = 5000
 
 const LABEL: Record<Stream, 'js_stream_creation' | 'js_stream_business' | 'js_stream_operations'> = {
   creation: 'js_stream_creation',
@@ -45,31 +49,45 @@ function Chips({ streams }: { streams: Stream[] }) {
 
 function Row({ g, onSaved, onSeen }: { g: StreamGuess; onSaved: (jobId: number, now: StreamGuess['now']) => void; onSeen: (jobId: number) => void }) {
   const { t, lang } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [seenBusy, setSeenBusy] = useState(false)
+  const markedSeen = useRef(false)
+  const leave = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (leave.current) clearTimeout(leave.current)
+  }, [])
   const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short' })
-  const changed = g.now && !g.now.guessed && !same(g.now.streams, g.guessed)
-  const pick = async (next: Stream[]) => {
-    setBusy(true)
-    const r = await setStreamMark(g.key, next)
-    if ('error' in r) {
-      setBusy(false)
-      toast.error(t(r.error === 'nothing' ? 'sm_err_nothing' : r.error === 'not_found' ? 'sm_err_not_found' : 'sm_err_other'))
-      return
-    }
-    setOpen(false)
-    onSaved(g.jobId, r.marks.shown)
-    // Changed = reviewed: it leaves the list. If that mark fails, the colour is saved all the same and the row stays.
-    // Still busy meanwhile, so « Vu » cannot be tapped twice.
-    const seen = await markStreamGuessesSeen([g.jobId])
-    setBusy(false)
-    if ('error' in seen && seen.error !== 'gone') toast.error(t('ai_stream_seen_err'))
-    else onSeen(g.jobId)
-  }
+  const save = useCallback(
+    async (next: Stream[]): Promise<StreamSaveResult> => {
+      // A tap while the row was about to leave: it stays until this save is told.
+      if (leave.current) clearTimeout(leave.current)
+      const r = await setStreamMark(g.key, next)
+      if ('error' in r) {
+        if (r.error === 'nothing') return 'nothing'
+        toast.error(t(r.error === 'not_found' ? 'sm_err_not_found' : 'sm_err_other'))
+        return null
+      }
+      onSaved(g.jobId, r.marks.shown)
+      // Changed = reviewed (#70). If that mark fails, the colour is saved all the same and the row stays.
+      if (!markedSeen.current) {
+        const seen = await markStreamGuessesSeen([g.jobId])
+        if ('error' in seen && seen.error !== 'gone') toast.error(t('ai_stream_seen_err'))
+        else markedSeen.current = true
+      }
+      if (leave.current) clearTimeout(leave.current)
+      if (markedSeen.current) leave.current = setTimeout(() => onSeen(g.jobId), LEAVE_MS)
+      return r.state
+    },
+    [g.key, g.jobId, onSaved, onSeen, t],
+  )
+  const s = useInstantStreams(g.now?.streams ?? g.guessed, save)
+  const busy = s.busy || seenBusy
+  const changed = !same(s.current, g.guessed)
   const seenOne = async () => {
-    setBusy(true)
+    if (leave.current) clearTimeout(leave.current)
+    if (markedSeen.current) return onSeen(g.jobId)
+    setSeenBusy(true)
     const r = await markStreamGuessesSeen([g.jobId])
-    setBusy(false)
+    setSeenBusy(false)
     if ('error' in r && r.error !== 'gone') {
       toast.error(t('ai_stream_seen_err'))
       return
@@ -88,10 +106,10 @@ function Row({ g, onSaved, onSeen }: { g: StreamGuess; onSaved: (jobId: number, 
         )}
         <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 12, color: 'var(--tx3)' }}>
           {g.item ? <span>{t(KIND[g.item.kind])}{g.item.day ? ` · ${day(g.item.day)}` : ''}</span> : null}
-          <Chips streams={g.guessed} />
-          {changed && g.now ? (
-            <span data-testid={`ai-guess-changed-${g.jobId}`} style={{ color: 'var(--ac)', display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-              {t('ai_stream_changed')} <Chips streams={g.now.streams} />
+          {!g.item ? <Chips streams={g.guessed} /> : null}
+          {changed && g.item ? (
+            <span data-testid={`ai-guess-changed-${g.jobId}`} style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+              {t('ai_stream_guessed')} <Chips streams={g.guessed} />
             </span>
           ) : null}
         </span>
@@ -100,20 +118,28 @@ function Row({ g, onSaved, onSeen }: { g: StreamGuess; onSaved: (jobId: number, 
         <button type="button" className="btn ghost sm" data-testid={`ai-guess-seen-${g.jobId}`} style={{ minHeight: 44 }} disabled={busy} onClick={() => void seenOne()}>
           {t('ai_stream_seen')}
         </button>
-        {g.item ? (
-          <button type="button" className="btn ghost sm" data-testid={`ai-guess-change-${g.jobId}`} style={{ minHeight: 44 }} disabled={busy} onClick={() => setOpen(true)}>
-            {t('ai_stream_change')}
-          </button>
-        ) : null}
       </div>
+      {g.item ? (
+        <div style={{ gridColumn: '1 / -1', display: 'grid', gap: 6 }}>
+          {/* The colours themselves are the control (#72): a tap saves at once. */}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ flex: '1 1 260px', minWidth: 0, maxWidth: 420 }}>
+              <StreamChips value={s.current} busy={busy} onChange={(next) => void s.change(next)} testId={`ai-guess-chip-${g.jobId}`} />
+            </div>
+            {s.current.length ? (
+              <button type="button" className="btn ghost sm" data-testid={`ai-guess-none-${g.jobId}`} style={{ minHeight: 44 }} disabled={busy} onClick={() => void s.change([])}>
+                {t('sm_none')}
+              </button>
+            ) : null}
+          </div>
+          <StreamSavedLine saved={s.saved} current={s.current} busy={busy} onUndo={() => void s.undo()} testId={`ai-guess-saved-${g.jobId}`} />
+        </div>
+      ) : null}
       {g.why ? (
         <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--tx3)', overflowWrap: 'anywhere' }}>
           {t('ai_stream_why')} {g.why}
         </div>
       ) : null}
-      {open
-        ? createPortal(<StreamPicker initial={g.now?.streams ?? g.guessed} isAdmin busy={busy} onPick={(s) => void pick(s)} onClose={() => setOpen(false)} />, document.body)
-        : null}
     </div>
   )
 }
@@ -131,14 +157,23 @@ export function StreamGuesses({ onDone }: { onDone?: () => void }) {
     setNext(r.next)
   }, [])
   useEffect(() => void load(), [load])
+  // From the latest list: a row's leave timer (#72) runs seconds after its render, while « Vu », another row or
+  // « Plus anciennes » may have changed the list meanwhile.
+  const gone = useCallback((id: number) => setItems((cur) => cur.filter((x) => x.jobId !== id)), [])
+  const emptied = useRef(false)
+  useEffect(() => {
+    if (items.length) {
+      emptied.current = false
+      return
+    }
+    if (next && !emptied.current) {
+      emptied.current = true
+      void load()
+    }
+  }, [items.length, next, load])
   if (!items.length) return null
   // A reviewed row leaves; no desk read again (no desk count holds a guess — principle 6). The last row shown gone
   // while older guesses wait → the next ones are read, so the fold never looks finished when it is not.
-  const gone = (id: number) => {
-    const left = items.filter((x) => x.jobId !== id)
-    setItems(left)
-    if (!left.length && next) void load()
-  }
   /** The rows shown (never the older pages not loaded), by 60 (the door's cap); then the first page is read again. */
   const allSeen = async () => {
     setBusy(true)

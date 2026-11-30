@@ -13,7 +13,7 @@ import { toast } from '@/lib/ui/toast'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { STREAM_COLOUR, streamShown, type Stream, type StreamItemKey, type StreamMarks } from '@/lib/journal/streams'
 import { setStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
-import { StreamPicker } from '@/components/journal/StreamPicker'
+import { StreamPicker, type StreamSaveResult } from '@/components/journal/StreamPicker'
 
 const LONG_PRESS_MS = 500
 const MOVE_PX = 8
@@ -48,7 +48,6 @@ export function StreamEdge({
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
   const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
   const fired = useRef(false)
   const narrow = useMediaQuery('(max-width: 767px)')
@@ -59,28 +58,24 @@ export function StreamEdge({
     if (press.current) clearTimeout(press.current.timer)
     press.current = null
   }
-  const pick = async (next: Stream[]) => {
-    if (!edit) return
+  /** Each tap in the box saves at once (Kaizen #72); the box stays open and says what was saved, with « Annuler ». */
+  const save = async (next: Stream[]): Promise<StreamSaveResult> => {
+    if (!edit) return null
     let send = next
     if (!edit.isAdmin && !edit.marked && same(next, edit.byKind)) {
       // The colour it already has by kind: nothing to ask Pem (a waiting change of theirs is withdrawn).
-      if (!mineWaiting) {
-        toast.error(t('sm_err_nothing'))
-        return
-      }
+      if (!mineWaiting) return 'nothing'
       send = []
     }
-    setBusy(true)
     const r = await setStreamMark(edit.itemKey, send)
-    setBusy(false)
     if ('error' in r) {
+      if (r.error === 'nothing') return 'nothing'
       toast.error(t(ERRORS.has(r.error) ? (`sm_err_${r.error}` as 'sm_err_other') : 'sm_err_other'))
-      return
+      return null
     }
-    setOpen(false)
     edit.onSaved(edit.itemKey, r.marks)
-    if (r.state === 'waiting') toast.success(t('sm_saved_waiting'))
-    else if (r.state === 'withdrawn') toast.success(t('sm_withdrawn'))
+    if (r.state === 'withdrawn') toast.success(t('sm_withdrawn'))
+    return r.state
   }
 
   const first = streams[0]
@@ -94,8 +89,9 @@ export function StreamEdge({
         edit
           ? (e) => {
               if (e.pointerType === 'mouse' || open) return
-              // Holding still in a text field is for its own selection, never the colours.
-              if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return
+              // Holding still in a text field is for its own selection, never the colours; a hold on a link (a work's or an
+              // idea's chip shows its card on hold: WorkRef, IdeaRef) or a button is that element's own, never the colours.
+              if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], a[href], button')) return
               fired.current = false
               const x = e.clientX
               const y = e.clientY
@@ -201,7 +197,7 @@ export function StreamEdge({
         ) : null}
       </div>
       {open && edit
-        ? createPortal(<StreamPicker initial={mineWaiting?.streams ?? streams} isAdmin={edit.isAdmin} busy={busy} onPick={(s) => void pick(s)} onClose={() => setOpen(false)} />, document.body)
+        ? createPortal(<StreamPicker initial={mineWaiting?.streams ?? streams} isAdmin={edit.isAdmin} save={save} onClose={() => setOpen(false)} />, document.body)
         : null}
     </div>
   )

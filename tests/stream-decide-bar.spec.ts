@@ -145,7 +145,7 @@ test.describe('Stream colours — À décider, Bureau IA, the bar @writes', () =
 
   // The guesses' review (components/atelier/ai/StreamGuesses.tsx) is placed inside Bureau IA's « À vérifier » by the AI
   // desk rebuild (Kaizen #52); until it is there, this test says so and skips.
-  test('Bureau IA: the guesses fold, why, « Changer » (then it leaves the list), « Vu », « Tout est vu »', async ({ browser }) => {
+  test('Bureau IA: the guesses fold, why, colours changed inline (then it leaves the list), « Vu », « Tout est vu »', async ({ browser }) => {
     const stamp = Date.now().toString(36)
     const guessed = `Note devinée bureau ${stamp}`
     const day = psql(`select ((now() at time zone 'Europe/Paris')::date)::text;`)
@@ -174,11 +174,17 @@ test.describe('Stream colours — À décider, Bureau IA, the bar @writes', () =
       const row = desk.getByTestId(`ai-guess-${job}`)
       await expect(row).toContainText(guessed)
       await expect(row).toContainText('words about the app')
-      await desk.getByTestId(`ai-guess-change-${job}`).click()
-      await desk.getByTestId('stream-picker-operations').click()
-      await desk.getByTestId('stream-picker-creation').click()
-      await desk.getByTestId('stream-picker-ok').click()
-      // A « Changer » that saved counts as reviewed (Kaizen #70): the row leaves the list, the colour is Pem's.
+      // Kaizen #72: the colours on the row are the control; each tap saves at once. The last lit colour cannot be
+      // turned off by a tap (« Aucune couleur » is its own button).
+      await expect(desk.getByTestId(`ai-guess-chip-${job}-operations`)).toHaveAttribute('aria-disabled', 'true')
+      await expect(desk.getByTestId(`ai-guess-chip-${job}-operations`)).toHaveAttribute('aria-pressed', 'true')
+      await desk.getByTestId(`ai-guess-chip-${job}-creation`).click()
+      await expect(desk.getByTestId(`ai-guess-saved-${job}`)).toContainText(/Création \+ Opérations|Creation \+ Operations/)
+      await desk.getByTestId(`ai-guess-chip-${job}-operations`).click()
+      await expect(desk.getByTestId(`ai-guess-saved-${job}`)).toContainText(/Création|Creation/)
+      await expect(desk.getByTestId(`ai-guess-saved-${job}`)).not.toContainText(/Opérations|Operations/)
+      await expect(desk.getByTestId(`ai-guess-changed-${job}`)).toBeVisible() // « deviné : Opérations »
+      // A change counts as reviewed (Kaizen #70): the row leaves a few seconds after the last tap, the colour is Pem's.
       await expect(row).toBeHidden({ timeout: 30_000 })
       expect(psql(`select state || ':' || array_to_string(streams, '+') from public.stream_mark where entry_id = ${gId} and removed_at is null;`)).toBe('set:creation')
       expect(psql(`select decision from public.ai_job where id = ${job};`)).toBe('accepted')
