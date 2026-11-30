@@ -9,8 +9,7 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
-- « c. » dates: fixed and rebased on `main` in the « c. » fixes session (`claude/circa-fixes-da6615`), Pem's four last choices being built; the lead's flow review, then Pem's OK on `circa_dates.sql` → see §3 « « c. » for every date ».
-- Provenance box: kept on branch `claude/provenance-box-c6ea58` (`d8702d8`, on the old « c. » commit); lands after « c. », with `provenance_step.sql` (Pem's SQL OK).
+- Provenance box: kept on branch `claude/provenance-box-c6ea58` (`d8702d8`, on the old « c. » commit); next, rebased on the landed « c. » (`0174122`), with `provenance_step.sql` (Pem's SQL OK).
 - Stream colours step 2: next, now that `@name` is in (same PC agent files).
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Inputs review, open: « Retirer le texte » for a photo's text waits for Pem's word.
@@ -23,6 +22,8 @@ The lead keeps this current; nothing here is landed until it moves to DONE.
 ## 1. Finish first — small, before anything new
 
 Small fixes
+- [ ] « À faire » leftovers: the Test purge sheet does not show the reminders (or `@name` lookups) count; « Annuler » after ✓ does not say when the door refuses; « + Rappel » « Pour X » from a team member does not say X sees it only once Pem accepts the line; the inbox reminder card opens the Overview, not its Journal day.
+- [ ] « c. » leftovers: the Overview count counts a decade-only work twice (its decade + its period to choose); Inventory « Périodes à trancher » also lists a decade work whose day is in no period; a decade start with no « Année » and a year-dated line: the database takes the line's year, the app asks by hand; `broadcast/actions.ts` (anneeYear), the complete queue order, `describe_batch.py` and the kits' numeric year still read the stored first year; server-built date labels stay French.
 
 Checks
 - [ ] « À faire »: adding, ticking and changing a reminder through the screens (card « + Rappel », Journal « → Rappel » / ⏰ chip, ✓ and ↩) is untried on the live site — proven only at the database level on the copy; try it once after landing, on a line marked Test, then purge.
@@ -41,6 +42,7 @@ Checks
 - [ ] **Site module:** fill email, phone and Instagram.
 - [ ] **Restore drill (O4):** run it once ([`BACKUP_RECOVERY.md`](./BACKUP_RECOVERY.md)) — 20 minutes together.
 - [ ] **A note's thread, a link to a day, a person's first trace:** look at the mockup, answer its five questions, say when to build (freeze) → [ThreadsDaysFirstTrace](./design/2026-11-30/ThreadsDaysFirstTrace.md).
+- [ ] **« c. » dates, two calls:** the « à préciser » list shows papers (Vault document names) with no private-people filter — keep or hide; a certificate after a « c. » date is firmed up (nothing built; « c. » stays « c. » until then).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.
 - [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`AI_ENGINES.md`](./AI_ENGINES.md)); nothing permanent, no guessing of year or dimensions.
 - [ ] **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.
@@ -58,12 +60,10 @@ Checks
 
 ## 3. Big designs — one at a time, design first (whole screen before code)
 
-- [ ] **« c. » for every date** (works, people, moments, journal, constats, stock, papers): one « c. » mark beside each precision, a `decade` precision (« années 1990 »), one formatter, one input piece, the Overview count « n dates c. à préciser » and its list — built on branch `claude/stoic-meitner-d90e45` (`6868a9a`, 90 files); lead review, then Pem's OK for `circa_dates.sql` (visitors read two more columns), then SQL live → `gen:types` → land; screens still printing a bare year are listed in its report → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §3, §6.
 - [ ] **Provenance box** (after « c. »; rules answered: a step alone sets owner / holder, no order; « noté le » beside the true date; a past gift → public): a work’s past steps as moments (`@` people, « c. » dates); first case #2410–#2412 (Maroselli) → [CircaAndProvenance](./design/2026-11-29/CircaAndProvenance.md) §4, [ProvenanceInput](./design/2026-11-27/ProvenanceInput.md).
 - [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed (`card`, `equipment`, `describe` still name `gemma3:4b`; a scan is read by Tesseract); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
 - [ ] **Document scan, what is left:** the end of a page that curves away comes out garbled; a misread letter is scored but not marked on the card; the heading is lost when printed over a picture; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
 - [ ] **`@name` lookup, what is left:** sites built in JavaScript (perrotin.com) read empty; Wikidata may refuse an agent with no contact address — watch for it on the first runs; the first real lookup end to end with Pem → [NameLookup](./design/2026-11-28/NameLookup.md).
-- [ ] **Reminders door and `@` links:** in the reminders worktree, `reminders-actions.ts` skips `insertPickedLinks` when an entry is given — its `@` names (and lookups) would be dropped; fix before it lands.
 - [ ] **Stream colours, step 2** (after `@name`, same PC agent files; SQL with its own OK): colours set by hand, suggested by the PC and confirmed by Pem, kept in one small table of marks; the count « à confirmer »; a team member's choice waits for Pem → [StreamColours](./design/2026-11-29/StreamColours.md) §4. Until then written notes, voice notes and scans have no colour.
 - [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
 

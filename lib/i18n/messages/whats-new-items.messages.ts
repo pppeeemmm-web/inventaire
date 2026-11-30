@@ -9,6 +9,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.8 (2026-11-30) — « À faire » and « c. » dates.
+  wn_todo_reminders_t: { fr: '« À faire » : un rappel sur une ligne du Journal', en: '« To do »: a reminder on a Journal line' },
+  wn_todo_reminders_d: {
+    fr: '« + Rappel » sur l’Aperçu, ou ⏰ sur une ligne du Journal : une date, « Pour » quelqu’un de l’équipe. La liste « À faire » est sur l’Aperçu et dans Aujourd’hui ; ✓ la coche et la ligne « ✓ Fait » reste sur le jour. Le rappel d’une ligne en attente se voit quand elle est acceptée.',
+    en: '« + Reminder » on the Overview, or ⏰ on a Journal line: a date, « For » someone in the team. The « To do » list is on the Overview and in Today; ✓ ticks it and a « ✓ Done » line stays on the day. A reminder on a line waiting for review shows once the line is accepted.',
+  },
+  wn_circa_dates_t: { fr: 'Dates « c. » et décennies', en: '« c. » dates and decades' },
+  wn_circa_dates_d: {
+    fr: 'Une date peut être « c. » (une estimation) ou une décennie (« années 1990 »), pour une œuvre, une personne, une note ou un document. Partout la même règle : « c. 1999 » se range en 1999 et se retrouve en cherchant 1996 à 2002 ; une décennie se range à son année de fin. L’Aperçu compte les dates à préciser.',
+    en: 'A date can be « c. » (an estimate) or a decade (« 1990s »), for a work, a person, a note or a document. The same rule everywhere: « c. 1999 » sorts in 1999 and is found by searching 1996 to 2002; a decade sorts at its finishing year. The Overview counts the dates to firm up.',
+  },
   // 3.7 (2026-11-30) — @name looked up by the studio PC.
   wn_name_lookup_t: { fr: '@nom sans fiche : cherché par le PC', en: '@name with no card: looked up by the PC' },
   wn_name_lookup_d: {

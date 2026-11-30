@@ -32,7 +32,13 @@ Repo guide. Conflict → ask owner before edit. Area rules live next to their co
 - Token budget (owner GO 2026-11-19; general-purpose agents inherit the top model and drove most of the spend): subagents only by name — `scout`, `builder`, `flow-reviewer` (`.claude/hooks/guard.mjs agent` denies general-purpose / Explore / Plan, which inherit Opus). At most 3 subagents at once. Main effort `medium` (`effortLevel` in settings); `high` only for design, SQL / RLS / grants, security. One batch = one session; start a fresh session after the batch lands. Long-running work → cloud session or a side session on a cheaper `model`.
 - **Flow trace before code** for any feat / fix that touches data: input → writers → triggers (`docs/ARCHITECTURE.md` + live DB) → every reader (screens, drawers, phone `/hub`, reports / pivots, PDFs, exports, public site, cron, routes) → which of them change. Shown to Pem in the plan. The usual failure here is a fix where the symptom shows, with the other readers left alone.
 - Feat / fix commit messages carry a `Flow:` line naming the readers checked (`Flow: none — copy only` is fine). `ship.ps1` refuses a push without it.
-- Before landing or committing a feat / fix: run the `flow-reviewer` agent on the diff + trace; fix every reader it reports « NOT updated », or say why not. `land.ps1` prints the diff it lands — read it.
+- **Review process — scope first, no review rounds (owner 2026-11-30, after « c. » went through round after round):**
+  1. Before any code, a **scope sheet**: `npm run scope -- <every name whose meaning changes> --out docs/design/<day>/<Name>.scope.md` lists every place in the code and the live database, generated, never from memory. Each line gets: today → must → its test. It replaces the Flow trace for that build.
+  2. The sheet is reviewed (`flow-reviewer` on the sheet, the lead, Pem for anything he decides) and agreed **before** the build. New rules from Pem during the build go to the next build unless he says otherwise.
+  3. The build covers every line; each line's test runs while building (copy SQL test, focused spec, 375 px). A failed test = fix that line and re-run its test, not a new review.
+  4. One final review **ticks the sheet** (pass / fail per line) and reads the diff for plain bugs. A place not on the sheet is a miss of the sheet: a TODO line, never a new round — unless it is a **blocker**: data lost or wrong, someone reads what they should not, a screen breaks.
+  5. Small slices, landed the same day; no branch drifts behind `main`.
+- Before landing or committing a feat / fix: run the `flow-reviewer` agent to tick the scope sheet against the diff (or, for a change with no sheet, on the diff + trace); fix every line it marks failed or « NOT updated », or say why not. `land.ps1` prints the diff it lands — read it.
 
 ## Building principles (owner 2026-11-21) — full text `docs/design/2026-11-21/BuildingPrinciples.md`
 Read that page before any plan, brief or proposal. A proposal answers first: which kind of thing is this, which home does it live in (page §2), what changes. A new table, store, door or screen says why no existing one fits — before building.
@@ -66,7 +72,7 @@ A kind is a label and a view is a read: a change of mind costs a label or a view
 - Image URLs only via `imageUrl()` / `thumbUrl()` from `lib/data.ts`; never hand-build R2 URLs.
 
 ## Data rules (anywhere in code)
-- Status: `Oeuvres.statusId` FK → `OeuvreStatus.id`. Themes: `oeuvre_theme` junction (`Oeuvres.theme` dead). Dates: `Oeuvres.Année` DATE `YYYY-01-01`, use `yearOf()`.
+- Status: `Oeuvres.statusId` FK → `OeuvreStatus.id`. Themes: `oeuvre_theme` junction (`Oeuvres.theme` dead). Dates: `Oeuvres.Année` DATE `YYYY-01-01` (a decade `YYY0-01-01`) + `annee_precision` + `annee_circa`: print with `formatAnnee` / `formatDated`, type with `DatedInput`, sort / match a work's year with `lib/dated.ts` (`workAnchorYear`, `workYearSpan`, `workYearMatch`); `yearOf()` only for a plain stored year.
 - Never write `Oeuvres.is_public` or `Oeuvres.txtImageNameLink` (triggers). `tblImage` trigger sets the cover.
 - Hard delete admin only: `purgeWorkPermanently`, `deleteWorkImage`. Non-admin edits of existing works → `pending_changes` (keys in `lib/work-pending-keys.ts`); approval replays `saveWork` + `__skip_review=1` (admins only). Versions: `oeuvre_versions` trigger; restore `restoreOeuvreVersion(versionId)`.
 - Sort UI dropdowns alphabetically.

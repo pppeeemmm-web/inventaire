@@ -447,6 +447,7 @@ export type Database = {
           action_status: string
           author_id: string | null
           created_at: string
+          event_circa: boolean
           event_on: string | null
           event_precision: string | null
           examined_on: string
@@ -464,6 +465,7 @@ export type Database = {
           action_status?: string
           author_id?: string | null
           created_at?: string
+          event_circa?: boolean
           event_on?: string | null
           event_precision?: string | null
           examined_on?: string
@@ -481,6 +483,7 @@ export type Database = {
           action_status?: string
           author_id?: string | null
           created_at?: string
+          event_circa?: boolean
           event_on?: string | null
           event_precision?: string | null
           examined_on?: string
@@ -551,11 +554,13 @@ export type Database = {
           archived_at: string | null
           archived_by: string | null
           auth_user_id: string | null
+          born_circa: boolean
           born_on: string | null
           born_precision: string | null
           CodePostal: string | null
           Connecté: boolean | null
           ContactID: number
+          died_circa: boolean
           died_on: string | null
           died_precision: string | null
           Email: string | null
@@ -594,11 +599,13 @@ export type Database = {
           archived_at?: string | null
           archived_by?: string | null
           auth_user_id?: string | null
+          born_circa?: boolean
           born_on?: string | null
           born_precision?: string | null
           CodePostal?: string | null
           Connecté?: boolean | null
           ContactID?: number
+          died_circa?: boolean
           died_on?: string | null
           died_precision?: string | null
           Email?: string | null
@@ -637,11 +644,13 @@ export type Database = {
           archived_at?: string | null
           archived_by?: string | null
           auth_user_id?: string | null
+          born_circa?: boolean
           born_on?: string | null
           born_precision?: string | null
           CodePostal?: string | null
           Connecté?: boolean | null
           ContactID?: number
+          died_circa?: boolean
           died_on?: string | null
           died_precision?: string | null
           Email?: string | null
@@ -994,6 +1003,8 @@ export type Database = {
           contact_id: number | null
           created_at: string
           doc_date: string | null
+          doc_date_circa: boolean
+          doc_date_precision: string | null
           expense_id: number | null
           external_url: string | null
           file_size: number | null
@@ -1020,6 +1031,8 @@ export type Database = {
           contact_id?: number | null
           created_at?: string
           doc_date?: string | null
+          doc_date_circa?: boolean
+          doc_date_precision?: string | null
           expense_id?: number | null
           external_url?: string | null
           file_size?: number | null
@@ -1046,6 +1059,8 @@ export type Database = {
           contact_id?: number | null
           created_at?: string
           doc_date?: string | null
+          doc_date_circa?: boolean
+          doc_date_precision?: string | null
           expense_id?: number | null
           external_url?: string | null
           file_size?: number | null
@@ -2025,6 +2040,7 @@ export type Database = {
           created_at: string
           document_id: string | null
           engine: string | null
+          event_circa: boolean
           event_on: string
           event_precision: string
           hidden_at: string | null
@@ -2050,6 +2066,7 @@ export type Database = {
           created_at?: string
           document_id?: string | null
           engine?: string | null
+          event_circa?: boolean
           event_on?: string
           event_precision?: string
           hidden_at?: string | null
@@ -2075,6 +2092,7 @@ export type Database = {
           created_at?: string
           document_id?: string | null
           engine?: string | null
+          event_circa?: boolean
           event_on?: string
           event_precision?: string
           hidden_at?: string | null
@@ -2127,9 +2145,11 @@ export type Database = {
           changed_at: string
           changed_by: string | null
           entry_id: number
+          from_circa: boolean
           from_day: string
           from_precision: string
           id: number
+          to_circa: boolean
           to_day: string
           to_precision: string
         }
@@ -2137,9 +2157,11 @@ export type Database = {
           changed_at?: string
           changed_by?: string | null
           entry_id: number
+          from_circa?: boolean
           from_day: string
           from_precision: string
           id?: never
+          to_circa?: boolean
           to_day: string
           to_precision: string
         }
@@ -2147,9 +2169,11 @@ export type Database = {
           changed_at?: string
           changed_by?: string | null
           entry_id?: number
+          from_circa?: boolean
           from_day?: string
           from_precision?: string
           id?: never
+          to_circa?: boolean
           to_day?: string
           to_precision?: string
         }
@@ -2554,6 +2578,7 @@ export type Database = {
       moment: {
         Row: {
           channel: string | null
+          circa: boolean
           corrects_id: number | null
           created_at: string
           created_by: string | null
@@ -2570,6 +2595,7 @@ export type Database = {
         }
         Insert: {
           channel?: string | null
+          circa?: boolean
           corrects_id?: number | null
           created_at?: string
           created_by?: string | null
@@ -2586,6 +2612,7 @@ export type Database = {
         }
         Update: {
           channel?: string | null
+          circa?: boolean
           corrects_id?: number | null
           created_at?: string
           created_by?: string | null
@@ -2963,6 +2990,8 @@ export type Database = {
           AcheteurID: number | null
           admin_override_anonymity: boolean | null
           Année: string | null
+          annee_circa: boolean
+          annee_precision: string | null
           anonymity_level: number | null
           broadcast_caption_seed: string | null
           broadcast_ready: boolean
@@ -2985,6 +3014,7 @@ export type Database = {
           Encadree: boolean | null
           Exposable: boolean | null
           fate: string | null
+          fate_circa: boolean
           fate_on: string | null
           fate_precision: string | null
           Format: number | null
@@ -3005,9 +3035,11 @@ export type Database = {
           PresentationID: number | null
           Prix: number | null
           PrixFinal: number | null
+          production_completed_circa: boolean
           production_completed_on: string | null
           production_completed_precision: string | null
           production_origin: string | null
+          production_started_circa: boolean
           production_started_on: string | null
           production_started_precision: string | null
           Profondeur: string | null
@@ -3024,6 +3056,8 @@ export type Database = {
           AcheteurID?: number | null
           admin_override_anonymity?: boolean | null
           Année?: string | null
+          annee_circa?: boolean
+          annee_precision?: string | null
           anonymity_level?: number | null
           broadcast_caption_seed?: string | null
           broadcast_ready?: boolean
@@ -3046,6 +3080,7 @@ export type Database = {
           Encadree?: boolean | null
           Exposable?: boolean | null
           fate?: string | null
+          fate_circa?: boolean
           fate_on?: string | null
           fate_precision?: string | null
           Format?: number | null
@@ -3066,9 +3101,11 @@ export type Database = {
           PresentationID?: number | null
           Prix?: number | null
           PrixFinal?: number | null
+          production_completed_circa?: boolean
           production_completed_on?: string | null
           production_completed_precision?: string | null
           production_origin?: string | null
+          production_started_circa?: boolean
           production_started_on?: string | null
           production_started_precision?: string | null
           Profondeur?: string | null
@@ -3085,6 +3122,8 @@ export type Database = {
           AcheteurID?: number | null
           admin_override_anonymity?: boolean | null
           Année?: string | null
+          annee_circa?: boolean
+          annee_precision?: string | null
           anonymity_level?: number | null
           broadcast_caption_seed?: string | null
           broadcast_ready?: boolean
@@ -3107,6 +3146,7 @@ export type Database = {
           Encadree?: boolean | null
           Exposable?: boolean | null
           fate?: string | null
+          fate_circa?: boolean
           fate_on?: string | null
           fate_precision?: string | null
           Format?: number | null
@@ -3127,9 +3167,11 @@ export type Database = {
           PresentationID?: number | null
           Prix?: number | null
           PrixFinal?: number | null
+          production_completed_circa?: boolean
           production_completed_on?: string | null
           production_completed_precision?: string | null
           production_origin?: string | null
+          production_started_circa?: boolean
           production_started_on?: string | null
           production_started_precision?: string | null
           Profondeur?: string | null
@@ -4256,6 +4298,7 @@ export type Database = {
       }
       stock_item: {
         Row: {
+          acquired_circa: boolean
           acquired_on: string | null
           acquired_precision: string | null
           category: string | null
@@ -4274,6 +4317,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          acquired_circa?: boolean
           acquired_on?: string | null
           acquired_precision?: string | null
           category?: string | null
@@ -4292,6 +4336,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          acquired_circa?: boolean
           acquired_on?: string | null
           acquired_precision?: string | null
           category?: string | null
@@ -5399,6 +5444,7 @@ export type Database = {
       work_creation_step: {
         Row: {
           created_at: string
+          date_circa: boolean
           date_precision: string | null
           id: number
           kind: string
@@ -5411,6 +5457,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          date_circa?: boolean
           date_precision?: string | null
           id?: never
           kind?: string
@@ -5423,6 +5470,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          date_circa?: boolean
           date_precision?: string | null
           id?: never
           kind?: string
@@ -6241,6 +6289,19 @@ export type Database = {
           },
         ]
       }
+      date_guesses: {
+        Row: {
+          circa: boolean | null
+          field: string | null
+          home: string | null
+          label: string | null
+          on_date: string | null
+          precision: string | null
+          record_id: string | null
+          work_id: number | null
+        }
+        Relationships: []
+      }
       edge_fact: {
         Row: {
           description: string | null
@@ -6583,7 +6644,12 @@ export type Database = {
       is_team: { Args: never; Returns: boolean }
       journal_entry_is_test: { Args: { p_id: number }; Returns: boolean }
       journal_move_entry: {
-        Args: { p_day: string; p_entry: number; p_precision?: string }
+        Args: {
+          p_circa?: boolean
+          p_day: string
+          p_entry: number
+          p_precision?: string
+        }
         Returns: number
       }
       journal_propose_links: {
@@ -6728,6 +6794,10 @@ export type Database = {
       }
       reminder_done: { Args: { p_done?: boolean; p_id: number }; Returns: Json }
       reminder_for_user: { Args: { p_contact: number }; Returns: string }
+      reminder_line_text: {
+        Args: { p_entry: number; p_fallback: string }
+        Returns: string
+      }
       reminder_row: {
         Args: { t: Database["public"]["Tables"]["studio_task"]["Row"] }
         Returns: Json
@@ -6779,6 +6849,11 @@ export type Database = {
         Args: { p_from: string; p_id: number; p_until: string }
         Returns: Json
       }
+      todo_done: {
+        Args: { p_from: string; p_limit?: number; p_to: string }
+        Returns: Json
+      }
+      todo_done_days: { Args: { p_n?: number; p_upper: string }; Returns: Json }
       todo_list: {
         Args: { p_filter?: string; p_limit?: number }
         Returns: Json

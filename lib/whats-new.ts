@@ -112,7 +112,8 @@
 // '3.6' (2026-11-29 evening): the big builds — editions copies in every order, the phone outbox, the « Test » stamp,
 // active studios, a new work's text as its first note line.
 // '3.7' (2026-11-30): an `@name` with no card is looked up by the studio PC; Bureau IA proposes the card with its sources.
-export const WHATS_NEW_RELEASE = '3.7'
+// '3.8' (2026-11-30): « À faire » — reminders on Journal lines; « c. » dates and decades everywhere.
+export const WHATS_NEW_RELEASE = '3.8'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -138,6 +139,8 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'todo_reminders', day: '2026-11-30', spot: 'overview' },
+  { id: 'circa_dates', day: '2026-11-30', spot: 'inventory' },
   { id: 'name_lookup', day: '2026-11-30', spot: 'journal' },
   { id: 'name_lookup_desk', day: '2026-11-30', spot: 'ai', admin: true },
   { id: 'test_stamp', day: '2026-11-29', spot: 'journal' },
