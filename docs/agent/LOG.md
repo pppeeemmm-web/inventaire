@@ -12,6 +12,12 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - `@name` lookup next (Pem « to build the next »); AI desk web addresses are part of it (Pem « part of the at lookup »).
 - Stream colours step 2 after `@name` (Pem « Yes, after @name »).
 - « c. » flow review: not landable yet; Pem's SQL OK not asked. Test entries 80–94 confirmed deleted (Pem was right).
+- Reminders: `reminders_todo.sql` live (Pem « OK, apply it », in the « Reminder organization system » session; migration
+  `reminders_todo`): `studio_task` gains `for_user_id` / `journal_entry_id`, doors `reminder_add` / `reminder_set` /
+  `reminder_done`, read `todo_list`; a browser can no longer write kind « rappel ». No app reader yet;
+  `reminders_todo_move_loose.sql` not run. Types regenerated on main. The session works in `app-worktrees/reminders`
+  (Pem « Move into a worktree »).
+- Thread / day link / first trace designed (`ThreadsDaysFirstTrace.md`, Pem's answers in, `/` for days); pushed `7ad97e6`.
 
 ## 2026-11-29 late — batch landed, release 3.6, pushed on Pem's « Push »
 - Landed after flow reviews (fixes applied): editions `6a6ed65`, outbox `a35e92f`, studios `459c591`, Commentaires

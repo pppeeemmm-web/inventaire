@@ -105,6 +105,11 @@ Last updated: 2026-11-30 (desk — four database rules live, « c. » flow revie
   slot frees; the provenance session works in the same worktree (`app-worktrees/stoic-meitner-d90e45`, branch
   `claude/provenance-box-c6ea58`), so the fixes wait for it. Then Pem's OK on `circa_dates.sql`. Pem's call asked: a
   certificate's check after a « c. » date is firmed up.
+- **Reminders (30/11, Pem's own session, worktree `app-worktrees/reminders`, uncommitted):** `reminders_todo.sql` live
+  (doors `reminder_add` / `reminder_set` / `reminder_done`, read `todo_list`); no app reader yet; the lead lands its
+  files. `reminders_todo_move_loose.sql` not run.
+- **Thread, day link `/`, first trace:** designed with Pem's answers (`design/2026-11-30/ThreadsDaysFirstTrace.md`);
+  one batch when the freeze allows or on Pem's word.
 - **Side sessions 30/11:** « Provenance box on the work card » (`local_d5559e65…`, on the « c. » branch, SQL on the copy
   only, Maroselli list for Pem) · « @name lookup by the PC » (`local_d9b3d27b…`, worktree `app-worktrees/name-lookup-79c13e`).
 - **Proofs waiting on Pem:** [`ToProve.md`](../design/2026-11-29/ToProve.md).

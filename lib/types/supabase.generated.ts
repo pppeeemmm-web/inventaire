@@ -4397,7 +4397,9 @@ export type Database = {
           created_at: string
           details: string | null
           due_at: string | null
+          for_user_id: string | null
           id: number
+          journal_entry_id: number | null
           kind: string
           oeuvre_id: number | null
           photo_r2_key: string | null
@@ -4416,7 +4418,9 @@ export type Database = {
           created_at?: string
           details?: string | null
           due_at?: string | null
+          for_user_id?: string | null
           id?: number
+          journal_entry_id?: number | null
           kind?: string
           oeuvre_id?: number | null
           photo_r2_key?: string | null
@@ -4435,7 +4439,9 @@ export type Database = {
           created_at?: string
           details?: string | null
           due_at?: string | null
+          for_user_id?: string | null
           id?: number
+          journal_entry_id?: number | null
           kind?: string
           oeuvre_id?: number | null
           photo_r2_key?: string | null
@@ -4448,6 +4454,13 @@ export type Database = {
           work_action_type_id?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "studio_task_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "studio_task_oeuvre_id_fkey"
             columns: ["oeuvre_id"]
@@ -6688,6 +6701,30 @@ export type Database = {
         }
         Returns: Json
       }
+      reminder_add: {
+        Args: {
+          p_due?: string
+          p_entry?: number
+          p_for_contact?: number
+          p_text?: string
+        }
+        Returns: Json
+      }
+      reminder_done: { Args: { p_done?: boolean; p_id: number }; Returns: Json }
+      reminder_for_user: { Args: { p_contact: number }; Returns: string }
+      reminder_row: {
+        Args: { t: Database["public"]["Tables"]["studio_task"]["Row"] }
+        Returns: Json
+      }
+      reminder_set: {
+        Args: {
+          p_due: string
+          p_for_contact: number
+          p_id: number
+          p_text?: string
+        }
+        Returns: Json
+      }
       replace_oeuvre_themes: {
         Args: { p_oeuvre_id: number; p_theme_ids: number[] }
         Returns: undefined
@@ -6724,6 +6761,10 @@ export type Database = {
       }
       set_place_active: {
         Args: { p_from: string; p_id: number; p_until: string }
+        Returns: Json
+      }
+      todo_list: {
+        Args: { p_filter?: string; p_limit?: number }
         Returns: Json
       }
     }
