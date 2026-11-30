@@ -12,7 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
-  // 3.20 (2026-11-30) — a scan's pages as images; spheres under the role.
+  // 3.20 (2026-11-30) — a scan's pages as images; spheres under the role; the contact editor fits.
+  wn_contact_editor_fits_t: { fr: 'Fiche contact : plus rien de coupé', en: 'Contact card: nothing cut off' },
+  wn_contact_editor_fits_d: {
+    fr: 'Fiche contact : sur l’ordinateur, la colonne de droite (Rôle, Nom, Naissance, Actif) n’est plus coupée.',
+    en: 'Contact card: on the computer, the right column (Role, Name, Birth, Active) is no longer cut off.',
+  },
   wn_contact_spheres_identity_t: { fr: 'Fiche contact : plusieurs sphères', en: 'Contact card: several spheres' },
   wn_contact_spheres_identity_d: {
     fr: 'Fiche contact : les sphères se choisissent sous le rôle, dans Identité — une fiche peut en avoir plusieurs (une galerie qui est aussi un atelier d’artiste).',
