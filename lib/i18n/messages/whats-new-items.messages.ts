@@ -11,6 +11,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
+  wn_desk_text_drop_t: { fr: 'Journal (ordinateur) : déposer un texte', en: 'Journal (computer): drop a text' },
+  wn_desk_text_drop_d: {
+    fr: 'Un fichier texte ou Markdown (.md, .txt) déposé sur un jour devient une note de ce jour, un par fichier. La mise en forme Markdown s’affiche telle quelle.',
+    en: 'A text or Markdown file (.md, .txt) dropped on a day becomes a note on that day, one per file. Markdown formatting shows as typed.',
+  },
   wn_desk_scan_t: { fr: 'Journal (ordinateur) : scanner un document', en: 'Journal (computer): scan a document' },
   wn_desk_scan_d: {
     fr: '« 📄 Scanner un document » en haut du Journal. Plusieurs pages déposées ensemble sur le Journal deviennent un seul document scanné ; une seule image reste une photo. Les PDF ne sont pas encore lus.',

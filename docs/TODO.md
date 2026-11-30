@@ -38,6 +38,7 @@ Checks
 - [ ] Bureau IA card over the desk (Kaizen #63): run once end to end on the first real reading — « Accepter » a name lookup and « Ouvrir et vérifier » a site re-read, Save, the reading leaves the list; the pop-up's close button is 36×44 at 375 px.
 - [ ] Desk scan (« Scanner un document », `cd37327`): run once end to end on the live site (back to the Journal, the card on today's page, a team member's held entry); a scan is filed on today (`document.created_at`), not on the day it was dropped on (needs SQL); the scan screen keeps 24 pages and drops the rest without a word; several images dropped on a text field inside the stream leave unsaved typing behind.
 - [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — waits for Pem: are his scans photos or PDFs.
+- [ ] Text drop on the desk Journal (`8dbd505`): run once end to end on live; Markdown shown as typed, not drawn; # / @ in a dropped text make no link rows; « Déjà dans le Journal » does not name the day; a text dropped outside a day is skipped silently; any text/plain file (.log) becomes a note.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem
