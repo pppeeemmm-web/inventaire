@@ -1,10 +1,11 @@
 /**
  * Shared column definitions + filtering for Atelier Reports tab and PDF export.
  */
+import { formatAnnee, workAnchorYear } from '@/lib/dated'
 import { whereOf, whereText, type WhereIndex } from '@/lib/places/work-where'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Oeuvre } from '@/lib/types/database'
-import { formatInventoryDims, statusOf, type StatusKey, yearOf } from '@/lib/data'
+import { formatInventoryDims, statusOf, type StatusKey } from '@/lib/data'
 
 /** Serverless-friendly cap for pdfkit table export */
 export const REPORT_PDF_MAX_ROWS = 1200
@@ -201,8 +202,8 @@ export function sortWorksForReport(
       va = (a.Titre ?? '').toLowerCase()
       vb = (b.Titre ?? '').toLowerCase()
     } else if (sortKey === 'year') {
-      va = yearOf(a.Année) ?? 0
-      vb = yearOf(b.Année) ?? 0
+      va = workAnchorYear(a) ?? 0
+      vb = workAnchorYear(b) ?? 0
     } else {
       va = Number(a.PrixFinal ?? a.Prix ?? 0)
       vb = Number(b.PrixFinal ?? b.Prix ?? 0)
@@ -251,7 +252,7 @@ export function formatReportCell(o: Oeuvre, col: ReportColumnId, maps: ReportMap
     case 'title':
       return (o.Titre ?? '').trim() || '—'
     case 'year':
-      return yearOf(o.Année) != null ? String(yearOf(o.Année)) : '—'
+      return formatAnnee(o.Année, o.annee_precision, o.annee_circa, locale) || '—'
     case 'technique':
       return o.Technique != null ? maps.tM[o.Technique] ?? '—' : '—'
     case 'support':

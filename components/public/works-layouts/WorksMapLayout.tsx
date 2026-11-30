@@ -1,5 +1,7 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
+import { useI18n } from '@/lib/i18n/context'
 import { useState } from 'react'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import type { Work, WorksMode, ForestPin } from '../works-utils'
@@ -25,6 +27,7 @@ const SCENE_PERSPECTIVE = 1400
  * 16:9 editor canvas (true WYSIWYG). Static — click a work to zoom.
  */
 export default function WorksMapLayout({ works, mode, forestPins }: Props) {
+  const { lang } = useI18n()
   const [zoomed, setZoomed] = useState<ZoomedWork | null>(null)
 
   const panoramaUrl = imageUrl(mode.forest_panorama_r2_key)
@@ -115,7 +118,7 @@ export default function WorksMapLayout({ works, mode, forestPins }: Props) {
           <img src={zoomed.src} alt={zoomed.work.Titre ?? ''} style={{ maxWidth: 'min(90vw, 90vh)', maxHeight: 'min(90vw, 90vh)', objectFit: 'contain', borderRadius: 2, boxShadow: '0 8px 40px rgba(0,0,0,0.7)' }} onClick={e => e.stopPropagation()} />
           <div style={{ position: 'fixed', bottom: 'max(24px, env(safe-area-inset-bottom, 0px))', left: '50%', transform: 'translateX(-50%)', fontSize: 9, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', textAlign: 'center', pointerEvents: 'none' }}>
             {zoomed.work.Titre && <span>{zoomed.work.Titre}</span>}
-            {zoomed.work.Annee && <span style={{ marginLeft: 12, opacity: 0.6 }}>{zoomed.work.Annee.slice(0, 4)}</span>}
+            {zoomed.work.Annee && <span style={{ marginLeft: 12, opacity: 0.6 }}>{publicYear(zoomed.work, lang)}</span>}
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import { isOutOfProduction, stageUnfinished } from '@/lib/production-scope'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { WorkLoupeThumb } from '@/components/atelier/WorkThumbLabel'
 import { untitledLine } from '@/lib/work-preview-cache'
+import { formatAnnee } from '@/lib/dated'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
@@ -1178,10 +1179,10 @@ export function SessionNewClient({ embed }: { embed?: SessionEmbed } = {}) {
                     <WorkLoupeThumb id={work.OeuvreID} image={work.txtImageNameLink ?? null} title={work.Titre} px={72} style={{ borderRadius: 4, border: '1px solid var(--bd)' }} />
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
                       <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                        <span style={{ fontWeight: 700 }}>#{work.OeuvreID}</span> · {work.Titre || untitledLine({ year: work.Année?.slice(0, 4) ?? null, technique: null }, t('untitled'))}
+                        <span style={{ fontWeight: 700 }}>#{work.OeuvreID}</span> · {work.Titre || untitledLine({ year: formatAnnee(work.Année, work.annee_precision, work.annee_circa, locale) || null, technique: null }, t('untitled'))}
                       </span>
                       <span style={{ color: 'var(--tx3)', fontSize: 10 }}>
-                        {work.Largeur || work.Hauteur ? `${work.Largeur ?? '?'} × ${work.Hauteur ?? '?'} cm` : work.Année?.slice(0, 4) ?? '—'}
+                        {work.Largeur || work.Hauteur ? `${work.Largeur ?? '?'} × ${work.Hauteur ?? '?'} cm` : formatAnnee(work.Année, work.annee_precision, work.annee_circa, locale) || '—'}
                         {workIsInProgress(work) ? ` · ${t('stage_wip')}` : ''}
                       </span>
                     </span>

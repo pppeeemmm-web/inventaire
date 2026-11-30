@@ -26,5 +26,19 @@
   "C5": {
     "components/atelier/work-drawer/WorkDrawerImageArea.tsx": "the drawer's image strip: a tap shows that image big right above it",
     "components/portals/PortalLayout.tsx": "collector / gallery portals: the picture is already big (Pem 29/11: leave out)"
+  },
+  "D1": {
+    "app/atelier/(portal)/fiscal/_components/FiscalSales.tsx": "reads annee_precision only to leave a decade out of the sale year (a decade is no year of sale); prints no record date",
+    "app/atelier/complete/page.tsx": "selects annee_precision / annee_circa for the Compléter pass (CompletePassClient prints them with formatAnnee) and leaves decades out of a theme's year range",
+    "app/atelier/sale/new/page.tsx": "selects annee_precision / annee_circa for the sale form; SaleNewClient prints them with formatAnnee",
+    "app/galerie/[gallery_id]/page.tsx": "reads annee_precision / annee_circa for the portal; PortalLayout prints them with formatAnnee",
+    "components/atelier/ContactsTab.tsx": "selects born / died circa for the editor and the person page, which print and type them through the shared pieces",
+    "components/atelier/PeriodSourceManager.tsx": "reads production precisions only to place works in periods (workWhen); prints no record date"
+  },
+  "D2": {
+    "components/atelier/PeriodSourceManager.tsx": "a period start / end is an exact day the studio sets (work_period.start_on / end_on), not a record date with precision",
+    "components/atelier/session/SessionNewClient.tsx": "the session's day is the exact day the work session happened (work_session), not a record date with precision; work years print with formatAnnee",
+    "components/atelier/supplies/EquipmentView.tsx": "a studio's in-use dates (place valid_from / valid_to) are exact days the studio sets, like a period; the acquired date uses DatedInput",
+    "components/atelier/work-drawer/ConditionReportsSection.tsx": "examined_on is the exact day the report is written; the event date (destroyed / lost) uses DatedInput"
   }
 }

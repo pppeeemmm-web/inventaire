@@ -1,3 +1,4 @@
+import { formatAnnee } from '@/lib/dated'
 /**
  * Label sheets for the selection export (B3 / D2, owner 2026-11-14: "Labels" tab). Browser-safe:
  * the dialog lists the presets, the server draws the PDF / HTML from the same numbers.
@@ -96,6 +97,8 @@ type LabelWork = {
   OeuvreID: number
   Titre?: string | null
   Année?: string | null
+  annee_precision?: string | null
+  annee_circa?: boolean | null
   Technique?: number | null
   Support?: number | null
   Hauteur?: string | number | null
@@ -115,7 +118,7 @@ export function labelText(
   sM: Record<number, string>,
   untitled: string,
 ): LabelText {
-  const year = f.year && o.Année ? o.Année.slice(0, 4) : ''
+  const year = f.year && o.Année ? formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR') : ''
   const medium = [f.technique && o.Technique != null ? tM[o.Technique] : '', f.support && o.Support != null ? sM[o.Support] : '']
     .filter(Boolean)
     .join(' · ')

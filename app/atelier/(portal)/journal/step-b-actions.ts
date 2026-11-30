@@ -6,6 +6,7 @@
 // tell the truth (refused or nothing changed is never « ok ») and refresh nothing wide: the stream reads the
 // changed day again itself.
 
+import { DATE_PRECISIONS, type DatePrecision } from '@/lib/dated'
 import { createClient } from '@/lib/supabase/server'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { JOURNAL_LABELS } from '@/lib/journal/labels'
@@ -82,13 +83,14 @@ export async function addJournalSuite(
 }
 
 /** « Placer sur un autre jour »: the author or an admin; the entry and its corrections move together. */
-export async function moveJournalEntry(entryId: number, day: string, precision: 'day' | 'month' | 'year' = 'day'): Promise<{ ok: true; moved: number } | Err> {
+/** `precision` / `circa` come from the shared date box (lib/dated.ts): a day, month, year or decade, « c. » or not. */
+export async function moveJournalEntry(entryId: number, day: string, precision: DatePrecision = 'day', circa = false): Promise<{ ok: true; moved: number } | Err> {
   if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'not_found' }
   if (!DAY_RE.test(day)) return { error: 'bad_day' }
-  if (!['day', 'month', 'year'].includes(precision)) return { error: 'bad_day' }
+  if (!(DATE_PRECISIONS as readonly string[]).includes(precision)) return { error: 'bad_day' }
   const { loose, user } = await who()
   if (!user) return { error: 'auth' }
-  const { data, error } = await loose.rpc('journal_move_entry', { p_entry: entryId, p_day: day, p_precision: precision })
+  const { data, error } = await loose.rpc('journal_move_entry', { p_entry: entryId, p_day: day, p_precision: precision, p_circa: !!circa })
   if (error) {
     const m = String(error.message ?? '')
     const known = ['not_found', 'not_allowed', 'is_correction', 'bad_day', 'same_day'].find((k) => m.includes(k))

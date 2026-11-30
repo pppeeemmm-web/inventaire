@@ -2,6 +2,10 @@ export interface Oeuvre {
   OeuvreID: number;
   Titre: string | null;
   Année: string | null;
+  /** null = year; 'decade' = « années 1990 » (Année = YYY0-01-01). Read with formatAnnee() (lib/dated.ts). */
+  annee_precision?: 'year' | 'decade' | null;
+  /** « c. »: the year is a guess. */
+  annee_circa?: boolean;
   Technique: number | null;
   Support: number | null;
   Format: number | null;
@@ -25,13 +29,16 @@ export interface Oeuvre {
   production_started_on?: string | null;
   production_completed_on?: string | null;
   /** 'year' | 'month' | 'day'; null = a full day. */
-  production_started_precision?: 'year' | 'month' | 'day' | null;
-  production_completed_precision?: 'year' | 'month' | 'day' | null;
+  production_started_precision?: 'decade' | 'year' | 'month' | 'day' | null;
+  production_completed_precision?: 'decade' | 'year' | 'month' | 'day' | null;
+  production_started_circa?: boolean;
+  production_completed_circa?: boolean;
   production_origin?: 'new' | 'found' | null;
   /** End of life, kept by trigger from destroyed / lost constats (supabase/sql/condition_report_fate.sql). Never write. */
   fate?: 'destroyed' | 'lost' | 'stolen' | null;
   fate_on?: string | null;
-  fate_precision?: 'year' | 'month' | 'day' | null;
+  fate_precision?: 'decade' | 'year' | 'month' | 'day' | null;
+  fate_circa?: boolean;
   AcheteurID?: number | null;
   Prix: number | null;
   Discount?: number | null;

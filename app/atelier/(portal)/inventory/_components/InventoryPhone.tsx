@@ -4,11 +4,11 @@
 // « Filtres » sheet, « n sur N », rows or a 3-column grid in pages of 40, a long press selects. Filter, sort and
 // selection state stay in Inventory; every write goes through the same calls as the desk.
 
+import { formatAnnee } from '@/lib/dated'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import type { Oeuvre } from '@/lib/types/database'
-import { yearOf } from '@/lib/data'
 import { batchEdit } from '@/app/atelier/selection/actions'
 import { toast } from '@/lib/ui/toast'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
@@ -61,7 +61,7 @@ export function InventoryPhone({
   deskOnly: number
   onClearDeskOnly: () => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const router = useRouter()
   const [sheet, setSheet] = useState<'filters' | 'more' | 'source' | null>(null)
   const [selecting, setSelecting] = useState(selection.size > 0)
@@ -202,7 +202,7 @@ export function InventoryPhone({
           {page.map((o) => {
             const sel = selection.has(o.OeuvreID)
             const live = bc[o.OeuvreID] ?? !!(o as { broadcast_ready?: boolean }).broadcast_ready
-            const sub = [o.Technique != null ? tM[o.Technique] ?? '' : '', yearOf(o.Année) ?? ''].filter(Boolean).join(' · ')
+            const sub = [o.Technique != null ? tM[o.Technique] ?? '' : '', formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR')].filter(Boolean).join(' · ')
             return (
               <li key={o.OeuvreID} data-testid={`inventory-phone-row-${o.OeuvreID}`} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 64, borderBottom: '1px solid var(--bd)', background: sel ? 'color-mix(in srgb, var(--ac) 14%, transparent)' : undefined }}>
                 <div style={{ width: 52, height: 52, flexShrink: 0, borderRadius: 8, overflow: 'hidden', background: 'var(--bg2)' }}>{thumb(o, 128)}</div>

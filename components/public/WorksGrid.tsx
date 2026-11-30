@@ -1,10 +1,11 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useEscapeClose, shouldIgnoreEscapeTarget } from '@/hooks/useEscapeClose'
 import { useI18n } from '@/lib/i18n/context'
-import { thumbUrl, imageUrl, yearOf } from '@/lib/data'
+import { thumbUrl, imageUrl } from '@/lib/data'
 import { WorksSectionTextCard } from './WorksSectionTextCard'
 import {
   collectionDisplayHeading,
@@ -300,7 +301,7 @@ export default function WorksGrid({
                   />
                   <figcaption className="wg-cell-info">
                     <p className="wg-cell-title">{w.Titre ?? t('pub_untitled')}</p>
-                    {yearOf(w.Annee) && <p className="wg-cell-year">{yearOf(w.Annee)}</p>}
+                    {publicYear(w, lang) && <p className="wg-cell-year">{publicYear(w, lang)}</p>}
                   </figcaption>
                 </figure>
               </div>
@@ -339,7 +340,7 @@ export default function WorksGrid({
             <div className="wg-lb-meta">
               <p className="wg-lb-title">{lightbox.Titre ?? t('pub_untitled')}</p>
               <div className="wg-lb-details">
-                {yearOf(lightbox.Annee) && <span>{yearOf(lightbox.Annee)}</span>}
+                {publicYear(lightbox, lang) && <span>{publicYear(lightbox, lang)}</span>}
                 {publicWorkMedium(lightbox, t) && <span>{publicWorkMedium(lightbox, t)}</span>}
                     {publicWorkEdition(lightbox, t) && <span data-testid="public-work-edition">{publicWorkEdition(lightbox, t)}</span>}
                 {lightbox.Hauteur && lightbox.Largeur && (

@@ -4,6 +4,7 @@
 // stored at a place, the label sheet, the list export and the tidy-up session's scans (`place_works`, live
 // 2026-11-28). Every export checks the team first (principle 4). Writes: `place.code` through the RLS-guarded table
 // (as `addStudioPlace`), works' places only through the `place_works` door.
+import { formatAnnee, formatDated } from '@/lib/dated'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter'
@@ -145,14 +146,14 @@ export async function listPlaceWorks(placeId: number, deep: boolean, offset = 0,
   const from = Math.max(0, Math.floor(offset))
   const size = Math.min(Math.max(1, Math.floor(limit)), 200)
   const { data, error, count } = await g.sb.from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", txtImageNameLink, place_id', { count: 'exact' })
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, txtImageNameLink, place_id', { count: 'exact' })
     .in('place_id', ids).is('deleted_at', null)
     // A work taken out of a box in scope sits at the studio: it shows once, under « Sorties » (listPlaceWorksOut).
     .or(`home_place_id.is.null,home_place_id.not.in.(${ids.join(',')})`)
     .order('OeuvreID').range(from, from + size - 1)
   if (error) return dbError('works', error)
-  const rows = (data ?? []).map((o: { OeuvreID: number; Titre: string | null; Année: string | null; txtImageNameLink: string | null; place_id: number }) => ({
-    id: o.OeuvreID, title: o.Titre, year: o.Année ? o.Année.slice(0, 4) : null, image: o.txtImageNameLink, placeId: o.place_id,
+  const rows = (data ?? []).map((o: { OeuvreID: number; Titre: string | null; Année: string | null; annee_precision: string | null; annee_circa: boolean | null; txtImageNameLink: string | null; place_id: number }) => ({
+    id: o.OeuvreID, title: o.Titre, year: o.Année ? formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR') : null, image: o.txtImageNameLink, placeId: o.place_id,
   }))
   return { rows, total: count ?? rows.length }
 }
@@ -302,29 +303,29 @@ export async function exportPlaceList(input: {
   const where = (id: number) => { const p = tree.find((x) => x.id === id); return { place: pathOf(tree, id).join(' › '), code: p?.code ?? '' } }
 
   if (input.kind !== 'works') {
-    const { data, error } = await g.sb.from('stock_item').select('name, category, quantity, unit, place_id, condition, acquired_on')
+    const { data, error } = await g.sb.from('stock_item').select('name, category, quantity, unit, place_id, condition, acquired_on, acquired_precision, acquired_circa')
       .in('place_id', ids).order('name').limit(5000)
     if (error) return dbError('export stock', error)
-    for (const s of (data ?? []) as { name: string; category: string | null; quantity: number; unit: string; place_id: number; condition: string | null; acquired_on: string | null }[]) {
+    for (const s of (data ?? []) as { name: string; category: string | null; quantity: number; unit: string; place_id: number; condition: string | null; acquired_on: string | null; acquired_precision: string | null; acquired_circa: boolean | null }[]) {
       const isEq = s.category === 'Équipement'
       if (input.kind === 'equipment' && !isEq) continue
       if (input.kind === 'material' && isEq) continue
       rows.push({ ...where(s.place_id), kind: isEq ? L.equipment : (s.category || L.material), name: s.name,
-        qty: `${s.quantity}${s.unit ? ` ${s.unit}` : ''}`, state: s.condition ? (L.conditions[s.condition] ?? s.condition) : '', year: s.acquired_on?.slice(0, 4) ?? '' })
+        qty: `${s.quantity}${s.unit ? ` ${s.unit}` : ''}`, state: s.condition ? (L.conditions[s.condition] ?? s.condition) : '', year: s.acquired_on ? formatDated(s.acquired_on, s.acquired_precision === 'day' || !s.acquired_precision ? 'year' : s.acquired_precision, s.acquired_circa, 'fr-FR') : '' })
     }
   }
   if (input.kind === 'all' || input.kind === 'works') {
     // Works stored here, and works taken out of a place here (« Sorties », listed under the box they left with
     // « sorti de … » in the state column) — the same split as the screen (listPlaceWorks / listPlaceWorksOut).
     const inList = `(${ids.join(',')})`
-    const { data, error } = await g.sb.from('Oeuvres').select('OeuvreID, Titre, "Année", place_id, home_place_id')
+    const { data, error } = await g.sb.from('Oeuvres').select('OeuvreID, Titre, "Année", annee_precision, annee_circa, place_id, home_place_id')
       .or(`place_id.in.${inList},home_place_id.in.${inList}`).is('deleted_at', null).order('OeuvreID').limit(5000)
     if (error) return dbError('export works', error)
-    for (const o of (data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; place_id: number | null; home_place_id: number | null }[]) {
+    for (const o of (data ?? []) as { OeuvreID: number; Titre: string | null; Année: string | null; annee_precision: string | null; annee_circa: boolean | null; place_id: number | null; home_place_id: number | null }[]) {
       const out = o.home_place_id != null && ids.includes(o.home_place_id)
       const at = out ? o.home_place_id! : o.place_id!
       rows.push({ ...where(at), kind: L.work, name: `#${o.OeuvreID} ${o.Titre || L.untitled}`, qty: out ? '' : '1',
-        state: out ? (L.out ?? '') : '', year: o.Année?.slice(0, 4) ?? '' })
+        state: out ? (L.out ?? '') : '', year: o.Année ? formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR') : '' })
     }
   }
   rows.sort((a, b) => a.place.localeCompare(b.place, 'fr') || a.kind.localeCompare(b.kind, 'fr') || a.name.localeCompare(b.name, 'fr', { numeric: true }))

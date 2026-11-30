@@ -38,6 +38,7 @@ import { r2GetObjectBuffer } from '@/lib/r2-s3-object-get'
 import { logSystemEvent } from '@/lib/utils/logging'
 import { r2S3Hostname } from '@/lib/r2-s3-host'
 import { markStorageObject, recordStorageObject } from '@/lib/storage-object-ledger'
+import { formatAnnee, parseDated } from '@/lib/dated'
 
 /** Returns null if caller is admin, else error string. Use for hard-destructive ops. */
 async function requireAdmin(supabase: SupabaseClient): Promise<string | null> {
@@ -456,12 +457,30 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
 
   // ── Date fallback system ──
   // If year is just YYYY, convert to YYYY-01-01. If YYYY-MM, convert to YYYY-MM-01.
+  // « c. » and decades (CircaAndProvenance.md §6): the box sends the stored date + annee_precision + annee_circa;
+  // older senders may still send typed text (« c. 1999 », « années 1990 »), read through the shared parser.
   let annéeFinal = année
+  let anneePrecision: 'decade' | null = null
+  let anneeCirca: boolean | undefined = formData.has('annee_circa') ? formData.get('annee_circa') === '1' : undefined
   if (année && /^\d{4}$/.test(année)) {
     annéeFinal = `${année}-01-01`
   } else if (année && /^\d{4}-\d{2}$/.test(année)) {
     annéeFinal = `${année}-01`
+  } else if (année && !/^\d{4}-\d{2}-\d{2}/.test(année)) {
+    const typed = parseDated(année)
+    if (typed && typed !== 'invalid' && typed.on) {
+      annéeFinal = typed.on
+      if (typed.precision === 'decade') anneePrecision = 'decade'
+      if (typed.circa) anneeCirca = true
+    }
   }
+  if (formData.get('annee_precision') === 'decade' && annéeFinal) {
+    anneePrecision = 'decade'
+    annéeFinal = `${Math.floor(Number(annéeFinal.slice(0, 4)) / 10) * 10}-01-01`
+  }
+  if (!annéeFinal) anneeCirca = false
+  const anneeCols: Record<string, unknown> = { annee_precision: anneePrecision }
+  if (anneeCirca !== undefined) anneeCols.annee_circa = anneeCirca
 
   // ── Image upload ─────────────────────────────────────────────────────
   const imageFile     = formData.get('image') as File | null
@@ -526,8 +545,10 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     // Provenance seeding. An old work entered now opens with the found line (FoundWorkFlow.md, Pem 2026-11-27) —
     // the same words the database writes when an existing work becomes « retrouvée » (oeuvre_history).
     const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '/')
+    // The year as known, like oeuvre_history writes it (circa_dates.sql): « (c. 1999) », « (années 1990) ».
+    const foundYearText = typedYear ? formatAnnee(annéeFinal, anneePrecision, anneeCirca ?? false, 'fr-FR') : ''
     const originEntry = productionOrigin === 'found'
-      ? `[${dateStr}] Retrouvée — œuvre oubliée, jamais cataloguée${typedYear ? ` (${typedYear})` : ''}`
+      ? `[${dateStr}] Retrouvée — œuvre oubliée, jamais cataloguée${foundYearText ? ` (${foundYearText})` : ''}`
       : `[${dateStr}] Atelier`
     const historiqueAppend = formData.get('historique_append') as string | null
     const initialHistorique = historiqueAppend
@@ -538,6 +559,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     const insertRes = await insertOeuvreRow(supabase, oid, {
       Titre:        titre,
       Année:        annéeFinal,
+      ...anneeCols,
       Technique:    techniqueId,
       Support:      supportId,
       Format:       formatId,
@@ -674,6 +696,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     const updatePayload: Record<string, unknown> = {
       Titre:        titre,
       Année:        annéeFinal,
+      ...anneeCols,
       Technique:    techniqueId,
       Support:      supportId,
       Format:       formatId,
@@ -739,6 +762,8 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     ) {
       updatePayload.production_origin = null
       updatePayload.production_started_on = null
+      updatePayload.production_started_precision = null
+      updatePayload.production_started_circa = false
     }
 
     if (formUploadedNewImage) {
@@ -1656,7 +1681,7 @@ export async function loadOeuvreLongText(
 }
 
 const OEUVRES_KEYSET_SELECT =
-  'OeuvreID, Titre, Technique, Support, "Année", Format, Hauteur, Largeur, Profondeur, Exposable, broadcast_ready, broadcast_caption_seed, Prix, PrixFinal, Discount, statusId, "Catalogué", txtImageNameLink, ContactID, LocalisationID, LocalisationDetail, place_id, home_place_id, is_public, Encadree, Montee, IsCommission, PresentationID, ReturnDate, DateLivraison, AcheteurID, NeedsPhotograph, anonymity_level, admin_override_anonymity, production_started_on, production_completed_on, production_origin, production_started_precision, production_completed_precision, fate, fate_on, fate_precision, tva_rate, is_paid, edited_at, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat'
+  'OeuvreID, Titre, Technique, Support, "Année", annee_precision, annee_circa, Format, Hauteur, Largeur, Profondeur, Exposable, broadcast_ready, broadcast_caption_seed, Prix, PrixFinal, Discount, statusId, "Catalogué", txtImageNameLink, ContactID, LocalisationID, LocalisationDetail, place_id, home_place_id, is_public, Encadree, Montee, IsCommission, PresentationID, ReturnDate, DateLivraison, AcheteurID, NeedsPhotograph, anonymity_level, admin_override_anonymity, production_started_on, production_completed_on, production_origin, production_started_precision, production_completed_precision, production_started_circa, production_completed_circa, fate, fate_on, fate_precision, fate_circa, tva_rate, is_paid, edited_at, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat'
 
 /**
  * PostgREST infers a partial-row shape from OEUVRES_KEYSET_SELECT that is missing

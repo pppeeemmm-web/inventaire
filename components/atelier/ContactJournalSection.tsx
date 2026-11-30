@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl } from '@/lib/data'
+import { formatDated } from '@/lib/dated'
 import { readContactJournalMentions, type ContactJournalMention } from '@/app/atelier/(portal)/contacts/journal-mentions'
 
 export function ContactJournalSection({ contactId }: { contactId: number }) {
@@ -72,7 +73,7 @@ export function ContactJournalSection({ contactId }: { contactId: number }) {
                   <img src={thumb} alt="" width={40} height={40} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 3, flexShrink: 0 }} />
                 ) : null}
                 <span style={{ minWidth: 0, flex: 1 }}>
-                  <span className="t-mono-sm" style={{ display: 'block', fontSize: 10, color: 'var(--tx3)' }}>{dayLabel(it.day)}</span>
+                  <span className="t-mono-sm" style={{ display: 'block', fontSize: 10, color: 'var(--tx3)' }}>{it.precision === 'day' && !it.circa ? dayLabel(it.day) : formatDated(it.day, it.precision, it.circa, locale, { monthStyle: 'short' })}</span>
                   <span style={{ display: 'block', fontSize: 12, overflowWrap: 'anywhere' }}>{it.snippet}</span>
                 </span>
               </a>

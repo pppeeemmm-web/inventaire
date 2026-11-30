@@ -27,7 +27,8 @@ export type PersonOrder = {
   priceFinal: number | null
   currency: string
 }
-export type PersonPaper = { id: string; name: string; kind: string | null; date: string | null }
+/** `date`: the paper's own date (with its precision and « c. ») else the day it was filed (a day, firm). */
+export type PersonPaper = { id: string; name: string; kind: string | null; date: string | null; precision: string | null; circa: boolean }
 
 type Page<T> = { ok: true; count: number; items: T[] } | { error: string }
 
@@ -143,7 +144,7 @@ export async function readPersonPapers(contactId: number, offset = 0): Promise<P
   const from = validOffset(offset)
   const { data, error, count } = await supabase
     .from('document')
-    .select('id, name, kind, doc_date, created_at', { count: 'exact' })
+    .select('id, name, kind, doc_date, doc_date_precision, doc_date_circa, created_at', { count: 'exact' })
     .eq('contact_id', contactId)
     .order('created_at', { ascending: false })
     .range(from, from + PERSON_LIST_PAGE - 1)
@@ -156,6 +157,8 @@ export async function readPersonPapers(contactId: number, offset = 0): Promise<P
       name: d.name,
       kind: d.kind,
       date: d.doc_date ?? String(d.created_at).slice(0, 10),
+      precision: d.doc_date ? d.doc_date_precision ?? 'day' : 'day',
+      circa: !!d.doc_date && !!d.doc_date_circa,
     })),
   }
 }

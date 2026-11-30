@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import Image from 'next/image'
 import { useI18n } from '@/lib/i18n/context'
+import { formatAnnee } from '@/lib/dated'
 import { RecordPostForm } from '@/components/atelier/posts/RecordPostForm'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -280,6 +281,7 @@ function QueueView({
   pending: boolean
   t: ReturnType<typeof useI18n>['t']
 }) {
+  const { lang } = useI18n()
   if (rows.length === 0) {
     return <div style={{ opacity: 0.5, fontStyle: 'italic' }}>{t('bc_queue_empty')}</div>
   }
@@ -300,7 +302,7 @@ function QueueView({
           <Thumb src={r.thumb} file={r.thumbKey} alt={r.titre} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="t-mono-sm" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              #{r.oeuvreId} {r.titre ?? '—'}{r.anneeYear ? ` · ${r.anneeYear}` : ''}
+              #{r.oeuvreId} {r.titre ?? '—'}{r.annee ? ` · ${formatAnnee(r.annee, r.anneePrecision, r.anneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR')}` : ''}
             </div>
             <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: 10, color: 'var(--tx3)' }}>
               <PlatformChip p={r.platform} />

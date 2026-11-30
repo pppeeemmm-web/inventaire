@@ -3,12 +3,12 @@
 // Atelier-side PDF preview drawer. Self-contained: server action loads
 // config + works internally — this component just collects user options.
 
+import { formatAnnee } from '@/lib/dated'
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useI18n } from '@/lib/i18n/context'
 import { generatePortfolioPdf, getPortfolioPdfGroups, getPortfolioPdfWorkCandidates } from '@/app/atelier/(portal)/portfolio/pdf-action'
 import { WorkThumb } from '@/components/atelier/WorkThumb'
-import { yearOf } from '@/lib/data'
 import {
   MAX_WORKS,
   PRESET_DEFAULTS,
@@ -540,7 +540,7 @@ export default function PdfExportDrawer({
                           {idx + 1}. {work.Titre ?? `#${work.OeuvreID}`}
                         </div>
                         <div style={{ fontSize: 8, color: '#aaa', marginTop: 2 }}>
-                          {yearOf(work.Annee)} {work.Hauteur && work.Largeur ? ` · ${work.Hauteur} × ${work.Largeur} cm` : ''}
+                          {formatAnnee(work.Annee, work.AnneePrecision, work.AnneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR')} {work.Hauteur && work.Largeur ? ` · ${work.Hauteur} × ${work.Largeur} cm` : ''}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 6 }}>
                           <select

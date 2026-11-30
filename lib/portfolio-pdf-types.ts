@@ -102,6 +102,9 @@ export interface PdfWork {
   OeuvreID:         number
   Titre:            string | null
   Annee:            string | null
+  /** 'decade' / « c. » on the year — printed through formatAnnee (lib/dated.ts). */
+  AnneePrecision?:  string | null
+  AnneeCirca?:      boolean
   Hauteur:          string | null
   Largeur:          string | null
   Profondeur:       string | null
@@ -116,6 +119,9 @@ export interface PdfWorkCandidate {
   OeuvreID:         number
   Titre:            string | null
   Annee:            string | null
+  /** 'decade' / « c. » on the year — printed through formatAnnee (lib/dated.ts). */
+  AnneePrecision?:  string | null
+  AnneeCirca?:      boolean
   Hauteur:          string | null
   Largeur:          string | null
   txtImageNameLink: string | null

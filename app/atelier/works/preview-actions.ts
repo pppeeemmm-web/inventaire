@@ -9,7 +9,10 @@ import { createClient } from '@/lib/supabase/server'
 export type WorkPreview = {
   id: number
   title: string | null
-  year: string | null
+  /** « Année » with its precision and « c. »: the screen prints it with `previewYear` (lib/work-preview-cache.ts). */
+  annee: string | null
+  anneePrecision: string | null
+  anneeCirca: boolean
   technique: string | null
   status: string | null
   image: string | null
@@ -18,12 +21,14 @@ export type WorkPreview = {
 }
 
 const MAX_IDS = 500
-const COLS = 'OeuvreID, Titre, "Année", Technique, statusId, txtImageNameLink, Hauteur, Largeur'
+const COLS = 'OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, statusId, txtImageNameLink, Hauteur, Largeur'
 
 type Row = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  annee_precision: string | null
+  annee_circa: boolean | null
   Technique: number | null
   statusId: number | null
   txtImageNameLink: string | null
@@ -60,7 +65,9 @@ export async function fetchWorkPreviews(ids: number[]): Promise<WorkPreview[]> {
     return {
       id: w.OeuvreID,
       title: w.Titre?.trim() || null,
-      year: w.Année ? String(w.Année).slice(0, 4) : null,
+      annee: w.Année ? String(w.Année).slice(0, 10) : null,
+      anneePrecision: w.annee_precision ?? null,
+      anneeCirca: !!w.annee_circa,
       technique: w.Technique != null ? (techName.get(w.Technique) ?? null) : null,
       status: w.statusId != null ? (statusName.get(w.statusId) ?? null) : null,
       image: w.txtImageNameLink,

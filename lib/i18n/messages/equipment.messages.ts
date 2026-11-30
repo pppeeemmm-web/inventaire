@@ -48,7 +48,7 @@ export const equipmentMessages = defineMessages({
   eq_cond_a_reparer: { fr: 'à réparer', en: 'to repair' },
   eq_cond_hors_service: { fr: 'hors service', en: 'out of order' },
   eq_cond_prete: { fr: 'prêté', en: 'lent' },
-  eq_acquired_year: { fr: 'Arrivé en (année)', en: 'Arrived in (year)' },
+  eq_acquired_year: { fr: 'Arrivé en', en: 'Arrived' },
   eq_place: { fr: 'Lieu', en: 'Place' },
   eq_notes: { fr: 'Notes', en: 'Notes' },
   eq_save: { fr: 'Enregistrer', en: 'Save' },

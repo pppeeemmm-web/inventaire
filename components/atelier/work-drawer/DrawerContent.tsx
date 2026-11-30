@@ -2,7 +2,7 @@
 
 import { useWhereIndex } from '@/lib/places/studio-places-context'
 import { whereOf, wherePlaceName, whereText } from '@/lib/places/work-where'
-import { imageUrl, thumbUrl, yearOf, PEM_CONTACT_ID } from '@/lib/data'
+import { imageUrl, thumbUrl, PEM_CONTACT_ID } from '@/lib/data'
 import { deleteWork, purgeWorkPermanently, restoreSoftDeletedWorks, revertWorkSnapshot, loadOeuvreLongText, type WorkRevertSnapshot } from '@/app/atelier/works/actions'
 import { createClient } from '@/lib/supabase/client'
 
@@ -79,7 +79,7 @@ import { WorkPeriodSourceSection } from './WorkPeriodSourceSection'
 import { WorkAiDescriptionSection } from './WorkAiDescriptionSection'
 import { workWhen } from '@/lib/work-periods'
 import { normalizeAnonymityLevel } from '@/lib/anonymity-level'
-import { formatPartialDate } from '@/lib/partial-date'
+import { anneeFromText, anneeToText, formatAnnee, formatDated } from '@/lib/dated'
 import { useConfirmStep } from '@/hooks/useConfirmStep'
 import { findOrderForWork, type ProcessOrderLink, type WorkOrderKind } from '@/app/atelier/(portal)/sales/orders-actions'
 import type { WorkSaleMoney } from '@/lib/sales/work-paid'
@@ -204,7 +204,7 @@ export function DrawerContent({
   // ── Form State (always editable) ───────────────────────
   const [isSaving, startSave] = useTransition()
   const [titre,       setTitre]       = useState(o.Titre ?? '')
-  const [annee,       setAnnee]       = useState(o.Année ?? '')
+  const [annee,       setAnnee]       = useState(anneeToText(o.Année, o.annee_precision, o.annee_circa))
   const [techniqueId, setTechniqueId] = useState(String(o.Technique ?? ''))
   const [supportId,   setSupportId]   = useState(String(o.Support ?? ''))
   const [formatId,    setFormatId]    = useState(String(o.Format ?? ''))
@@ -607,7 +607,7 @@ export function DrawerContent({
     setLongTextReady(false)
     setNoteBaseline({ h: '' })
     setTitre(o.Titre ?? '')
-    setAnnee(o.Année ?? '')
+    setAnnee(anneeToText(o.Année, o.annee_precision, o.annee_circa))
     setTechniqueId(String(o.Technique ?? ''))
     setSupportId(String(o.Support ?? ''))
     setFormatId(String(o.Format ?? ''))
@@ -681,7 +681,7 @@ export function DrawerContent({
       setEditorBaseline(
         normalizeWorkFormDraftContent({
           titre: o.Titre ?? '',
-          annee: o.Année ?? '',
+          annee: anneeToText(o.Année, o.annee_precision, o.annee_circa),
           techniqueId: String(o.Technique ?? ''),
           supportId: String(o.Support ?? ''),
           formatId: String(o.Format ?? ''),
@@ -959,6 +959,8 @@ export function DrawerContent({
     setLineFlag(false)
   }, [o.OeuvreID])
   const formDirtyRef = useRef(false)
+  const anneeOkRef = useRef(true)
+  useEffect(() => { anneeOkRef.current = true }, [o.OeuvreID])
   formDirtyRef.current = isDirty || extraDirty
   /** The form as the card shows it with nothing edited, as it would post it — sent with a save (`__base_form`), so the
    *  field-by-field check counts only what was really edited (an empty price is shown and posted as 0). Taken on
@@ -1071,7 +1073,14 @@ export function DrawerContent({
     const sid = computeWorkStatusId(ownStage, prodStage)
     fd.append('oeuvre_id', String(o.OeuvreID))
     fd.append('titre', titre)
-    fd.append('annee', annee)
+    // The year text carries « c. » / decade (lib/dated.ts anneeToText); saveWork gets the stored parts.
+    const yearParts = anneeFromText(annee)
+    if (yearParts === 'invalid') fd.append('annee', annee)
+    else {
+      fd.append('annee', yearParts.on ?? '')
+      fd.append('annee_precision', yearParts.precision === 'decade' ? 'decade' : '')
+      fd.append('annee_circa', yearParts.circa && yearParts.on ? '1' : '0')
+    }
     fd.append('technique', techniqueId)
     fd.append('support', supportId)
     fd.append('format', formatId)
@@ -1148,6 +1157,11 @@ export function DrawerContent({
 
   /* eslint-disable react-hooks/exhaustive-deps -- deps mirror inline buildFormData() captures */
   const performSave = useCallback(async (): Promise<boolean> => {
+    // A year the box does not understand (red) blocks the save: never the last valid value.
+    if (!anneeOkRef.current) {
+      toast.error(t('dt_invalid'))
+      return false
+    }
     const snapshot: WorkRevertSnapshot = {
       statusId: o.statusId ?? null,
       catalogued: !!(o as { Catalogué?: boolean }).Catalogué,
@@ -1615,8 +1629,8 @@ export function DrawerContent({
   const twoCol = !!wide && !narrow
   /** Parts stack their label over the content where the card is one narrow column. */
   const stacked = narrow || (isPanel && !twoCol)
-  const startedLabel = o.production_started_on ? formatPartialDate(o.production_started_on, o.production_started_precision, loc) : ''
-  const completedLabel = o.production_completed_on ? formatPartialDate(o.production_completed_on, o.production_completed_precision, loc) : ''
+  const startedLabel = o.production_started_on ? formatDated(o.production_started_on, o.production_started_precision, o.production_started_circa, loc) : ''
+  const completedLabel = o.production_completed_on ? formatDated(o.production_completed_on, o.production_completed_precision, o.production_completed_circa, loc) : ''
   const editedAt = editInfo?.at ?? (o as { edited_at?: string | null }).edited_at
   const editedLabel = editedAt
     ? new Date(editedAt).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -1626,8 +1640,11 @@ export function DrawerContent({
       ? t('wc_modified_by_fmt').replace('{who}', editInfo.who).replace('{date}', editedLabel)
       : t('wc_modified_fmt').replace('{date}', editedLabel)
     : ''
+  const whenYear = anneeFromText(annee)
   const when = workWhen({
-    Année: annee,
+    Année: whenYear === 'invalid' ? annee : whenYear.on,
+    annee_precision: whenYear === 'invalid' ? null : whenYear.precision,
+    annee_circa: whenYear !== 'invalid' && whenYear.circa,
     production_started_on: o.production_started_on,
     production_completed_on: o.production_completed_on,
     production_started_precision: o.production_started_precision,
@@ -1637,14 +1654,16 @@ export function DrawerContent({
     ? [
         (ownStage === 'sold' || ownStage === 'gift' ? `${statusLabelMap[o.statusId ?? 0] ?? ''} · ` : '')
           + t(o.fate === 'destroyed' ? 'fate_destroyed_fmt' : o.fate === 'stolen' ? 'fate_stolen_fmt' : 'fate_lost_fmt')
-            .replace('{date}', formatPartialDate(o.fate_on, o.fate_precision, loc)),
+            .replace('{date}', formatDated(o.fate_on, o.fate_precision, o.fate_circa, loc)),
         fateLastLocation ? t('fate_last_location_fmt').replace('{loc}', fateLastLocation) : '',
       ].filter(Boolean).join(' — ')
     : ''
   const isGiftStage = ownStage === 'gift'
+  const yearParsed = anneeFromText(annee)
+  const yearLabel = yearParsed === 'invalid' ? '' : formatAnnee(yearParsed.on, yearParsed.precision, yearParsed.circa, loc)
   const priceEmpty = prixVal === 0 && !isGiftStage
   const creationSummary = [
-    yearOf(annee) != null ? t('wc_sum_period_fmt').replace('{p}', String(yearOf(annee))) : '',
+    yearLabel ? t('wc_sum_period_fmt').replace('{p}', yearLabel) : '',
     voiceCount ? t('wc_sum_voice_fmt').replace('{n}', String(voiceCount)) : '',
     selThemes.size ? t('wc_sum_themes_fmt').replace('{n}', String(selThemes.size)) : '',
     stagedCount ? t('wc_session_photos_fmt').replace('{n}', String(stagedCount)) : '',
@@ -1855,6 +1874,8 @@ export function DrawerContent({
             folded={folded}
             annee={annee}
             setAnnee={setAnnee}
+            onYearValidity={(ok) => { anneeOkRef.current = ok }}
+            yearResetKey={longTextReloadNonce}
             techniqueId={techniqueId}
             setTechniqueId={setTechniqueId}
             supportId={supportId}
@@ -1926,15 +1947,20 @@ export function DrawerContent({
             editable={isAdmin}
             startedOn={o.production_started_on}
             startedPrecision={o.production_started_precision}
+            startedCirca={o.production_started_circa}
             completedOn={o.production_completed_on}
             completedPrecision={o.production_completed_precision}
+            completedCirca={o.production_completed_circa}
             origin={o.production_origin}
             year={o.Année}
+            yearPrecision={o.annee_precision}
+            yearCirca={o.annee_circa}
             inProduction={!o.Catalogué}
             canAnswerFound={() => !isDirtyRef.current}
             onSaved={(saved, opts) => {
-              // The found answers changed fields this card holds (year, stage): reload them from the saved row.
-              if (opts?.resync) resyncFromRowRef.current = o.OeuvreID
+              // The found answers / a production end changed fields this card holds (year, stage): reload them from the
+              // saved row — not over edits not saved yet (the year then follows on the next save: the database refills it).
+              if (opts?.resync && !isDirtyRef.current) resyncFromRowRef.current = o.OeuvreID
               onWorkSaved?.(o.OeuvreID, saved)
             }}
           />

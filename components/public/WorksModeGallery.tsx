@@ -1,7 +1,8 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
 import { useI18n } from '@/lib/i18n/context'
-import { imageUrl, yearOf } from '@/lib/data'
+import { imageUrl } from '@/lib/data'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useEscapeClose } from '@/hooks/useEscapeClose'
 import WorksGrid from './WorksGrid'
@@ -1136,7 +1137,7 @@ export default function WorksModeGallery({ works, mode, siteTheme, a11y, knobs =
                     {activeWork.Titre ?? t('pub_untitled')}
                   </h3>
                   <div className="w-work-details" style={{ fontSize: 7, letterSpacing: 2, textTransform: 'uppercase', color: '#6a6660', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-                    {yearOf(activeWork.Annee) && <span>{yearOf(activeWork.Annee)}</span>}
+                    {publicYear(activeWork, lang) && <span>{publicYear(activeWork, lang)}</span>}
                     {publicWorkMedium(activeWork, t) && <span>{publicWorkMedium(activeWork, t)}</span>}
                     {publicWorkEdition(activeWork, t) && <span data-testid="public-work-edition">{publicWorkEdition(activeWork, t)}</span>}
                     {activeWork.Hauteur && activeWork.Largeur && (

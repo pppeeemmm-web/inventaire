@@ -10,7 +10,7 @@ import Link from 'next/link'
 import { WorkLoupeThumb } from '@/components/atelier/WorkThumbLabel'
 import { useI18n } from '@/lib/i18n/context'
 import { useEventsSqlLive } from './events-sql-live'
-import { yearOf } from '@/lib/data'
+import { formatAnnee } from '@/lib/dated'
 import type { EventDetail } from '@/app/atelier/(portal)/exhibitions/event-actions'
 import {
   EVENT_CHIP, PHONE_MOMENTS, PHONE_MOMENT_LABEL, PHONE_MOMENT_TICKS, PREP_LABEL,
@@ -115,7 +115,7 @@ export function EventPhone({ event, contactsById, tM, statusLabelMap, onBack, h 
                   <span style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.title ?? t('ev_untitled')}</span>
                   {moment === 'salle' ? (
                     <span style={{ display: 'block', fontSize: 12, color: 'var(--tx2)' }}>
-                      {[yearOf(w.year), w.technique != null ? tM[w.technique] : null, w.height && w.width ? `${w.height} × ${w.width} cm` : null].filter(Boolean).join(' · ')}
+                      {[formatAnnee(w.year, w.yearPrecision, w.yearCirca, lang === 'en' ? 'en-GB' : 'fr-FR'), w.technique != null ? tM[w.technique] : null, w.height && w.width ? `${w.height} × ${w.width} cm` : null].filter(Boolean).join(' · ')}
                     </span>
                   ) : (
                     <span style={{ display: 'block', fontSize: 12, color: soldElsewhere ? 'var(--tx3)' : 'var(--tx2)' }}>

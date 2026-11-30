@@ -60,6 +60,8 @@ import { setProductionOrigin as saveFoundAnswers } from '@/app/atelier/works/pro
 import { LocationAddressPicker } from '@/components/atelier/LocationAddressPicker'
 import { normalizeAnonymityLevel } from '@/lib/anonymity-level'
 import { useConfirmStep } from '@/hooks/useConfirmStep'
+import DatedInput from '@/components/shared/DatedInput'
+import { anneeFromText, anneeToText, type Dated } from '@/lib/dated'
 
 // ── Props ─────────────────────────────────────────────────────────────────
 
@@ -168,6 +170,11 @@ export function WorkForm({
   // ── Identity ──────────────────────────────────────────────────────
   const [titre,       setTitre]       = useState(oeuvre?.Titre ?? shareInboxPrefill?.titre ?? '')
   const [annee,       setAnnee]       = useState(oeuvre?.Année ?? '')
+  /** « années 1990 » / « c. » on the year (CircaAndProvenance.md §6) — typed through the shared DatedInput. */
+  const [anneePrecision, setAnneePrecision] = useState<'' | 'decade'>(oeuvre?.annee_precision === 'decade' ? 'decade' : '')
+  const [anneeCirca,  setAnneeCirca]  = useState(!!oeuvre?.annee_circa)
+  // A year the box does not understand blocks Save (never saves the last valid value).
+  const [anneeOk,     setAnneeOk]     = useState(true)
   // New work only (TODO 4, like the session's choice): 'new' starts production today, 'found' = start unknown.
   const [productionOrigin, setProductionOrigin] = useState<'new' | 'found' | ''>('')
   /** « Terminée ? » (FoundWorkFlow.md): required when « Ancienne — retrouvée » is chosen on a new work. */
@@ -236,13 +243,13 @@ export function WorkForm({
   const [historique,   setHistorique]   = useState(oeuvre?.Historique ?? '')
 
   const draftSnapshot = useMemo((): WorkFormDraftContent => ({
-    titre, annee, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
+    titre, annee, anneePrecision, anneeCirca, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
     prodStage, needsPhoto, ownStage, contactId, placeId, anonymityLevel,
     prix, tvaRate, discount, paymentDone, exposable, broadcastReady,
     commentaires, historique,
     selThemes: Array.from(selThemes), selGroups: Array.from(selGroups),
   }), [
-    titre, annee, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
+    titre, annee, anneePrecision, anneeCirca, techniqueId, supportId, formatId, hauteur, largeur, profondeur,
     prodStage, needsPhoto, ownStage, contactId, placeId, anonymityLevel,
     prix, tvaRate, discount, paymentDone, exposable, broadcastReady,
     commentaires, historique, selThemes, selGroups,
@@ -253,6 +260,8 @@ export function WorkForm({
       return {
         titre: '',
         annee: '',
+        anneePrecision: '',
+        anneeCirca: false,
         techniqueId: '',
         supportId: '',
         formatId: '',
@@ -282,6 +291,8 @@ export function WorkForm({
     return {
       titre: oeuvre.Titre ?? '',
       annee: String(oeuvre.Année ?? ''),
+      anneePrecision: oeuvre.annee_precision === 'decade' ? 'decade' : '',
+      anneeCirca: !!oeuvre.annee_circa,
       techniqueId: String(oeuvre.Technique ?? ''),
       supportId: String(oeuvre.Support ?? ''),
       formatId: String(oeuvre.Format ?? ''),
@@ -354,6 +365,8 @@ export function WorkForm({
     }
     setTitre(d.titre ?? '')
     setAnnee(d.annee ?? '')
+    setAnneePrecision(d.anneePrecision === 'decade' ? 'decade' : '')
+    setAnneeCirca(!!d.anneeCirca)
     setTechniqueId(d.techniqueId ?? '')
     setSupportId(d.supportId ?? '')
     setFormatId(d.formatId ?? '')
@@ -481,6 +494,7 @@ export function WorkForm({
 
   async function handleSubmit(e: any) {
     if (e?.preventDefault) e.preventDefault()
+    if (!anneeOk) return void toast.error(t('dt_invalid'))
     if (!oeuvre && productionOrigin === 'found' && foundFinished == null) return void toast.error(t('wf_found_need_answer'))
     if (!oeuvre && productionOrigin === 'found' && /^\d{4}/.test(annee.trim())) {
       const y = Number(annee.trim().slice(0, 4))
@@ -488,6 +502,9 @@ export function WorkForm({
     }
     const fd = new FormData(formRef.current!)
 
+    fd.set('annee', annee)
+    fd.set('annee_precision', anneePrecision)
+    fd.set('annee_circa', anneeCirca && annee ? '1' : '0')
     fd.set('catalogued', (prodStage !== 'atelier') ? '1' : '0')
     fd.set('anonymity_level', String(anonymityLevel))
     fd.set('needs_photograph', needsPhoto ? '1' : '0')
@@ -572,7 +589,10 @@ export function WorkForm({
           }
           // « Terminée ? Oui » once the photos are in (FoundWorkFlow.md): end that year, catalogued when it has a photo.
           if (productionOrigin === 'found' && foundFinished) {
-            const year = /^\d{4}/.test(annee.trim()) ? Number(annee.trim().slice(0, 4)) : null
+            // The year as typed (a year or a decade, « c. » kept); a full day reads as its year.
+            const year: Dated | null = /^\d{4}/.test(annee.trim())
+              ? { on: anneePrecision === 'decade' ? annee.trim().slice(0, 10) : `${annee.trim().slice(0, 4)}-01-01`, precision: anneePrecision === 'decade' ? 'decade' : 'year', circa: anneeCirca }
+              : null
             const done = await saveFoundAnswers(res.newId, 'found', { finished: true, year })
             if ('error' in done) toast.error(`${t('error_prefix')} ${done.error}`)
             else if (done.needsPhoto) toast.info(t('wf_found_needs_photo'))
@@ -680,7 +700,15 @@ export function WorkForm({
           if (dr.origin || back) setProductionOrigin(dr.origin)
           if (dr.foundFinished != null || back) setFoundFinished(dr.foundFinished)
           // The year only when the drawer changed it (a full date typed here, e.g. 1999/10/31, is never cut to 1999).
-          if (back ? dr.origin === 'found' && dr.foundYear !== (carryBack?.foundYear ?? '') : !!dr.foundYear) setAnnee(dr.foundYear)
+          if (back ? dr.origin === 'found' && dr.foundYear !== (carryBack?.foundYear ?? '') : !!dr.foundYear) {
+            const fy = anneeFromText(dr.foundYear)
+            if (fy !== 'invalid') {
+              setAnnee(fy.on ?? '')
+              setAnneePrecision(fy.precision === 'decade' ? 'decade' : '')
+              setAnneeCirca(fy.circa && !!fy.on)
+              setAnneeOk(true)
+            }
+          }
           if (dr.files.length) setNewImageFiles((cur) => [...cur, ...dr.files])
           setLocalTechniques(dr.techniques); setLocalSupports(dr.supports); setLocalFormats(dr.formats)
           setLeftDrawer(true)
@@ -696,7 +724,7 @@ export function WorkForm({
   // Themes, comments, history and the other full-form fields stay here (this form stays mounted) — say so.
   function backToShortForm() {
     if (selThemes.size || commentaires.trim() || historique.trim()) toast.info(t('wf_short_form_kept'))
-    setCarryBack({ titre, techniqueId, supportId, formatId, h: hauteur, w: largeur, d: profondeur, origin: productionOrigin, foundYear: productionOrigin === 'found' && /^\d{4}/.test(annee.trim()) ? annee.trim().slice(0, 4) : '', foundFinished, files: newImageFiles })
+    setCarryBack({ titre, techniqueId, supportId, formatId, h: hauteur, w: largeur, d: profondeur, origin: productionOrigin, foundYear: productionOrigin === 'found' && /^\d{4}/.test(annee.trim()) ? anneeToText(anneePrecision === 'decade' ? annee : `${annee.trim().slice(0, 4)}-01-01`, anneePrecision || 'year', anneeCirca) : '', foundFinished, files: newImageFiles })
     setNewImageFiles([]) // they travel back with the drawer; « Tous les champs » brings them again
     setAllFields(false)
     setLeftDrawer(false)
@@ -815,7 +843,20 @@ export function WorkForm({
               <SectionHeader title={t('wf_section_identity')} />
               <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '3fr 1fr', gap: 20 }}>
                 <Field label={t('wf_field_title')}><input name="titre" value={titre} onChange={e => setTitre(cap(e.target.value))} style={FIS} /></Field>
-                <Field label={t('wf_field_year')}><input name="annee" value={annee} onChange={e => setAnnee(e.target.value)} style={FIS} placeholder="1999/10/31" /></Field>
+                <Field label={t('wf_field_year')}>
+                  <DatedInput
+                    label={t('wf_field_year')}
+                    testId="wf-year"
+                    precisions={['decade', 'year', 'day']}
+                    value={{ on: annee || null, precision: anneePrecision === 'decade' ? 'decade' : !annee ? null : annee.slice(5, 10) === '01-01' ? 'year' : 'day', circa: anneeCirca }}
+                    onValidity={setAnneeOk}
+                    onChange={(d) => {
+                      setAnnee(d.on ?? '')
+                      setAnneePrecision(d.precision === 'decade' ? 'decade' : '')
+                      setAnneeCirca(d.circa && !!d.on)
+                    }}
+                  />
+                </Field>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: narrow ? '1fr' : '1fr 1fr 1fr', gap: 20, marginTop: 16 }}>
                 <Field label={t('technique')}>

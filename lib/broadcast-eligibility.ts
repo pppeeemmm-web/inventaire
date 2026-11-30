@@ -1,6 +1,7 @@
 /** Inventory broadcast feed — eligibility + safe public payloads for middleware (Make/n8n). */
 
-import { imageUrl, thumbUrl, yearOf } from '@/lib/data'
+import { formatAnnee, workAnchorYear } from '@/lib/dated'
+import { imageUrl, thumbUrl } from '@/lib/data'
 
 /** Minimal Oeuvres columns needed for eligibility checks. */
 export type BroadcastOeuvreRow = {
@@ -34,6 +35,8 @@ export type BroadcastFeedItem = {
   /** ISO-ish Année from DB; year as integer in `anneeYear` when parsable */
   annee: string | null
   anneeYear: number | null
+  /** The year as a caption prints it: « 1999 », « c. 1999 », « années 1990 » (lib/dated.ts; Pem 29/11 §6.4). */
+  anneeLabel: string
   hauteur: string | null
   largeur: string | null
   profondeur: string | null
@@ -47,6 +50,8 @@ export type BroadcastFeedItem = {
 export type BroadcastFeedWorkRow = BroadcastOeuvreRow & {
   Titre: string | null
   Année: string | null
+  annee_precision?: string | null
+  annee_circa?: boolean | null
   Hauteur: string | null
   Largeur: string | null
   Profondeur: string | null
@@ -60,13 +65,15 @@ export function buildBroadcastFeedItem(
   supportLabel: string | null,
 ): BroadcastFeedItem {
   const file = row.txtImageNameLink
-  const y = yearOf(row.Année ?? undefined)
+  // The year a work is dated by (a decade → its last year; « c. 1999 » → 1999): lib/dated.ts workAnchorYear.
+  const y = workAnchorYear(row)
   const seed = (row.broadcast_caption_seed ?? '').toString().trim()
   return {
     oeuvreId: row.OeuvreID,
     titre: row.Titre ?? null,
     annee: row.Année ?? null,
     anneeYear: y,
+    anneeLabel: formatAnnee(row.Année, row.annee_precision, row.annee_circa, 'fr-FR'),
     hauteur: row.Hauteur ?? null,
     largeur: row.Largeur ?? null,
     profondeur: row.Profondeur ?? null,

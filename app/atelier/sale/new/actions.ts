@@ -87,7 +87,7 @@ export async function searchSaleWorks(q: string): Promise<MobileSaleWork[]> {
   if (!term) return []
   let query = supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, Technique, "Année", Prix, PrixFinal, Discount, statusId, "Catalogué", NeedsPhotograph, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat')
+    .select('OeuvreID, Titre, Technique, "Année", annee_precision, annee_circa, Prix, PrixFinal, Discount, statusId, "Catalogué", NeedsPhotograph, txtImageNameLink, tva_rate, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat')
     .is('deleted_at', null)
     .limit(14)
   query = /^-?\d+$/.test(term) ? query.eq('OeuvreID', Number(term)) : query.ilike('Titre', `%${term.replace(/[%_]/g, '')}%`)

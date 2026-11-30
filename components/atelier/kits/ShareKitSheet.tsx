@@ -375,7 +375,7 @@ function WorkRow({
   const { t } = useI18n()
   const w = row.work
   const title = w.title?.trim() || `#${w.oeuvreId}`
-  const meta = [w.title?.trim() ? `#${w.oeuvreId}` : null, w.year, w.size].filter(Boolean).join(' · ')
+  const meta = [w.title?.trim() ? `#${w.oeuvreId}` : null, w.yearLabel || w.year, w.size].filter(Boolean).join(' · ')
   const dim = !row.included
   const arrowBtn: React.CSSProperties = { width: 28, minHeight: 44, background: 'none', border: 'none', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: 0 }
 

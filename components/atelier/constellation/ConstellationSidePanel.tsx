@@ -10,6 +10,10 @@ import { ImageLoupe } from '../ImageLoupe'
 import { WorkCaption } from '../WorkChip'
 import { WorkRef } from '../WorkRef'
 import { untitledLine } from '@/lib/work-preview-cache'
+import { formatAnnee } from '@/lib/dated'
+
+/** A work's year as the shared formatter prints it (« 1999 », « c. 1999 », « années 1990 »); null when none. */
+const yearText = (o: Pick<Oeuvre, 'Année' | 'annee_precision' | 'annee_circa'>, locale: string) => formatAnnee(o.Année, o.annee_precision, o.annee_circa, locale) || null
 import { ConstellationJournalEntries } from './ConstellationJournalEntries'
 import { ConstellationHowTo } from './ConstellationHowTo'
 import { type GroupBy, type NodeMap, type Snapshot } from './constellation-shared'
@@ -83,9 +87,9 @@ export function ConstellationSidePanel(props: ConstellationSidePanelProps) {
                   </div>
                   <div style={{ fontSize: 14, color: 'var(--tx)', fontFamily: "'Instrument Serif', serif", lineHeight: 1.2, marginBottom: 4 }}>
                     <WorkRef id={panelNode.OeuvreID} thumb={false} style={{ color: 'var(--tx3)', fontSize: 12, fontFamily: 'var(--font-mono)', textDecoration: 'none' }}>#{panelNode.OeuvreID}</WorkRef>{' '}
-                    {panelNode.Titre?.trim() || <span style={{ color: 'var(--tx3)' }}>{untitledLine({ year: panelNode.Année?.slice(0, 4) ?? null, technique: panelNode.Technique != null ? (tM[panelNode.Technique] ?? null) : null }, t('wr_untitled'))}</span>}
+                    {panelNode.Titre?.trim() || <span style={{ color: 'var(--tx3)' }}>{untitledLine({ year: yearText(panelNode, locale), technique: panelNode.Technique != null ? (tM[panelNode.Technique] ?? null) : null }, t('wr_untitled'))}</span>}
                   </div>
-                  <div className="t-mono-sm">{panelNode.Année?.slice(0, 4) ?? '—'} · {(panelNode.Technique != null && tM[panelNode.Technique]) || '—'}</div>
+                  <div className="t-mono-sm">{yearText(panelNode, locale) ?? '—'} · {(panelNode.Technique != null && tM[panelNode.Technique]) || '—'}</div>
                   <ConstellationJournalEntries oeuvreId={panelNode.OeuvreID} />
                   <button
                     className={`btn ghost sm ${selection.has(panelNode.OeuvreID) ? 'primary' : ''}`}
@@ -160,7 +164,7 @@ export function ConstellationSidePanel(props: ConstellationSidePanelProps) {
                         {/* R4: hover the thumbnail → large with its caption; `#id` title, never the number alone. */}
                         <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 9, color: 'var(--tx)' }}>
                           <WorkThumbLabel id={o.OeuvreID} title={o.Titre} image={o.txtImageNameLink ?? null} px={24} idStyle={{ color: 'var(--tx3)', fontWeight: 400 }}
-                            sub={<span style={{ fontSize: 8 }}>{o.Année?.slice(0, 4) ?? '—'} · {tM[o.Technique ?? 0] ?? '—'}</span>} />
+                            sub={<span style={{ fontSize: 8 }}>{yearText(o, locale) ?? '—'} · {tM[o.Technique ?? 0] ?? '—'}</span>} />
                         </span>
                         <span style={{ fontSize: 11, color: 'var(--ac)', flexShrink: 0 }}>+</span>
                       </div>

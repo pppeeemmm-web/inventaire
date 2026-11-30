@@ -8,6 +8,9 @@
 
 import { yearOf } from '@/lib/data'
 import { isActiveOn, isUpcoming, localToday } from '@/lib/places/active-studio'
+import { datedSpan, workYearSpan, type DatePrecision } from '@/lib/dated'
+
+export type { DatePrecision }
 
 /** `start_on` / `end_on` (YYYY-MM-DD) are the truth; the years follow them (DB trigger). */
 export type WorkPeriod = {
@@ -43,7 +46,6 @@ export type Place = {
 /** Kinds of creation line, in the order they are offered. */
 export const CREATION_KINDS = ['started', 'worked', 'resumed', 'finished'] as const
 export type CreationKind = (typeof CREATION_KINDS)[number]
-export type DatePrecision = 'year' | 'month' | 'day'
 
 /** One line of a work's « Création » history (`work_creation_step`). */
 export type CreationStep = {
@@ -52,6 +54,8 @@ export type CreationStep = {
   /** YYYY-MM-DD; a year is stored as 1 Jan, a month as its 1st. Null = undated. */
   on_date: string | null
   date_precision: DatePrecision | null
+  /** « c. »: the line's date is a guess (lib/dated.ts). */
+  date_circa?: boolean
   kind: CreationKind
   place_id: number | null
   note: string | null
@@ -80,10 +84,14 @@ export function emptyPeriodSourceData(): PeriodSourceData {
 }
 
 /** When a work was made, as precisely as it is known: a day, else a year. */
-export type WorkWhen = { day: string | null; year: number | null }
+/** `wide`: the work is held to a decade with no finish date inside it — it has no automatic period (Pem 2026-11-30:
+ *  « made across periods… decide manually »); its year is the decade's last year (lib/dated.ts workYearSpan). */
+export type WorkWhen = { day: string | null; year: number | null; wide?: { from: number; to: number } }
 
 type WhenFields = {
   Année?: string | null
+  annee_precision?: string | null
+  annee_circa?: boolean | null
   production_started_on?: string | null
   production_completed_on?: string | null
   /** Null = a full day (TODO 3–4: start / end can be a year or a month). */
@@ -98,11 +106,13 @@ function dayOf(v: string | null | undefined): string | null {
   return ISO_DAY.test(s) ? s : null
 }
 
-/** A production date as a period day: a day as itself, a month as its 15th, a year → none. */
+/** A production date as a period day: a day (null precision) as itself, a month as its 15th; a year or a decade
+ * gives no day (same as SQL `oeuvre_search_text`). */
 function productionDayOf(v: string | null | undefined, precision: string | null | undefined): string | null {
   const d = dayOf(v)
-  if (!d || precision === 'year') return null
-  return precision === 'month' ? `${d.slice(0, 7)}-15` : d
+  if (!d) return null
+  if (precision == null || precision === 'day') return d
+  return precision === 'month' ? `${d.slice(0, 7)}-15` : null
 }
 
 /**
@@ -116,10 +126,26 @@ export function workWhen(w: WhenFields): WorkWhen {
     productionDayOf(w.production_completed_on, w.production_completed_precision)
     ?? productionDayOf(w.production_started_on, w.production_started_precision)
     ?? (annee && !annee.endsWith('-01-01') ? annee : null)
-  return {
-    day,
-    year: yearOf(w.Année) ?? yearOf(w.production_started_on) ?? (day ? Number(day.slice(0, 4)) : null),
+  // The year a work is dated by: « Année » (a decade → its finish year inside it, else its last year), else the
+  // production start, else the day. Same rule as SQL oeuvre_search_text (circa_dates.sql).
+  const span = workYearSpan(w)
+  if (span) {
+    return {
+      day,
+      year: span.anchor,
+      ...(span.decadeOnly ? { wide: { from: Math.floor(span.anchor / 10) * 10, to: span.anchor } } : {}),
+    }
   }
+  const startYear = yearOf(w.production_started_on)
+  // A decade production start gives no automatic period either (SQL: no year from a decade start).
+  if (startYear != null && w.production_started_precision === 'decade') return decadeWhen(day, startYear)
+  return { day, year: startYear ?? (day ? Number(day.slice(0, 4)) : null) }
+}
+
+/** A decade with no day: dated by its last year, its period chosen by hand (autoPeriodFor gives none). */
+function decadeWhen(day: string | null, year: number): WorkWhen {
+  const from = Math.floor(year / 10) * 10
+  return { day, year: from + 9, ...(day ? {} : { wide: { from, to: from + 9 } }) }
 }
 
 /** Kept for callers that only need the year (display). */
@@ -148,6 +174,8 @@ function better(p: WorkPeriod, best: WorkPeriod | null): boolean {
  */
 export function autoPeriodFor(when: WorkWhen | number | null, periods: WorkPeriod[]): WorkPeriod | null {
   const w: WorkWhen = typeof when === 'number' ? { day: null, year: when } : (when ?? { day: null, year: null })
+  // A decade with no day: no automatic period, chosen by hand (the card and « Périodes à trancher » ask).
+  if (w.wide && !w.day) return null
   let best: WorkPeriod | null = null
   for (const p of periods) {
     const hit = w.day ? containsDay(p, w.day) : w.year != null && containsYear(p, w.year)
@@ -156,9 +184,14 @@ export function autoPeriodFor(when: WorkWhen | number | null, periods: WorkPerio
   return best
 }
 
+/** Periods that overlap the years [from, to] (a decade work picks its period among them by hand). */
+export function periodsInYears(periods: WorkPeriod[], from: number, to: number): WorkPeriod[] {
+  return periods.filter((p) => p.start_year <= to && (p.end_year == null || p.end_year >= from))
+}
+
 /** A year alone that two periods share (2024: Galway then Marseille) — the drawer says so. */
 export function yearIsShared(when: WorkWhen, periods: WorkPeriod[]): boolean {
-  if (when.day || when.year == null) return false
+  if (when.day || when.year == null || when.wide) return false
   return periods.filter((p) => containsYear(p, when.year as number)).length > 1
 }
 
@@ -175,8 +208,13 @@ export function whenWithSteps(when: WorkWhen | number | null, steps: CreationSte
   if (w.day && w.year != null) return w
   const byDate = [...dated].sort((a, b) => (a.on_date as string).localeCompare(b.on_date as string) || a.id - b.id)
   const lastDay = [...byDate].reverse().find((s) => s.date_precision === 'day')?.on_date ?? null
-  const lastYear = Number((byDate[byDate.length - 1].on_date as string).slice(0, 4))
-  return { day: w.day ?? lastDay, year: w.year ?? lastYear }
+  const last = byDate[byDate.length - 1]
+  const lastYear = Number((last.on_date as string).slice(0, 4))
+  const day = w.day ?? lastDay
+  if (w.year != null) return { ...w, day }
+  // The last line dated to a decade gives no automatic period (SQL oeuvre_search_text: no year from it).
+  if (last.date_precision === 'decade') return { ...decadeWhen(day, lastYear) }
+  return { ...w, day, year: lastYear }
 }
 
 export function effectivePeriod(oeuvreId: number, when: WorkWhen | number | null, data: PeriodSourceData): EffectivePeriod {
@@ -193,6 +231,7 @@ export function stepWhen(s: CreationStep): WorkWhen | null {
   const year = Number(s.on_date.slice(0, 4))
   if (s.date_precision === 'day') return { day: s.on_date, year }
   if (s.date_precision === 'month') return { day: `${s.on_date.slice(0, 7)}-15`, year }
+  if (s.date_precision === 'decade') return decadeWhen(null, year)
   return { day: null, year }
 }
 
@@ -217,51 +256,6 @@ export function sortSteps(steps: CreationStep[]): CreationStep[] {
   })
 }
 
-/** "2021", "juin 2024", "22 août 2026". */
-export function stepDateLabel(s: Pick<CreationStep, 'on_date' | 'date_precision'>, locale?: string): string {
-  if (!s.on_date) return ''
-  const d = new Date(`${s.on_date}T12:00:00`)
-  if (s.date_precision === 'year') return s.on_date.slice(0, 4)
-  if (s.date_precision === 'month') return d.toLocaleDateString(locale ?? 'fr-FR', { month: 'long', year: 'numeric' })
-  return d.toLocaleDateString(locale ?? 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-/** The line's date as typed back into the field: "2021", "2024-06", "2026-08-22". */
-export function stepDateInput(s: Pick<CreationStep, 'on_date' | 'date_precision'>): string {
-  if (!s.on_date) return ''
-  if (s.date_precision === 'year') return s.on_date.slice(0, 4)
-  if (s.date_precision === 'month') return s.on_date.slice(0, 7)
-  return s.on_date
-}
-
-/**
- * "2021", "2024-06" / "06/2024" / "2024/06", "2026-08-22" / "22/08/2026" → a stored date + precision;
- * '' → undated; anything else → 'bad'.
- */
-export function parseStepDate(input: string): { on_date: string | null; date_precision: DatePrecision | null } | 'bad' {
-  const v = input.trim()
-  if (!v) return { on_date: null, date_precision: null }
-  const pad = (n: string) => n.padStart(2, '0')
-  const ok = (y: number) => y >= 1900 && y <= 2200
-  let m = v.match(/^(\d{4})$/)
-  if (m) return ok(+m[1]) ? { on_date: `${m[1]}-01-01`, date_precision: 'year' } : 'bad'
-  const ym = v.match(/^(\d{4})[-/.](\d{1,2})$/)
-  const my = v.match(/^(\d{1,2})[-/.](\d{4})$/)
-  const month = ym ? { y: ym[1], mo: ym[2] } : my ? { y: my[2], mo: my[1] } : null
-  if (month) {
-    const mo = Number(month.mo)
-    return ok(+month.y) && mo >= 1 && mo <= 12 ? { on_date: `${month.y}-${pad(month.mo)}-01`, date_precision: 'month' } : 'bad'
-  }
-  m = v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/)
-  const dmy = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/)
-  const parts = m ? [m[1], m[2], m[3]] : dmy ? [dmy[3], dmy[2], dmy[1]] : null
-  if (!parts) return 'bad'
-  const iso = `${parts[0]}-${pad(parts[1])}-${pad(parts[2])}`
-  const d = new Date(`${iso}T12:00:00Z`)
-  if (!ok(+parts[0]) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return 'bad'
-  return { on_date: iso, date_precision: 'day' }
-}
-
 /**
  * R3 rule: a creation-history place is only offered for dates when it existed. A line's date covers
  * its whole year / month / day; undated lines and places without dates always fit.
@@ -272,7 +266,7 @@ export function placeFitsDate(
   precision: DatePrecision | null,
 ): boolean {
   if (!on_date || (!place.valid_from && !place.valid_to)) return true
-  const end = precision === 'year' ? `${on_date.slice(0, 4)}-12-31` : precision === 'month' ? `${on_date.slice(0, 7)}-31` : on_date
+  const end = datedSpan(on_date, precision)[1]
   if (place.valid_from && end < place.valid_from) return false
   if (place.valid_to && on_date > place.valid_to) return false
   return true

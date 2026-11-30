@@ -59,7 +59,7 @@ export async function getSeeAgain(): Promise<SeeAgainSlots | Err> {
   const [entriesRes, worksRes, linksRes, relsRes, dismissedRes] = await Promise.all([
     // `review` (team_inputs.sql): a team input not accepted by Pem never comes back as a memory; nor a team scan's
     // stand-in entry (`document_id`: « 📄 Scan : … » is no moment to see again).
-    supabase.from('journal_entry').select('id, event_on, kind, body, corrects_id, created_at, hidden_at').is('hidden_at', null).is('review' as never, null).is('document_id' as never, null).lt('event_on', today).limit(5000),
+    supabase.from('journal_entry').select('id, event_on, event_precision, event_circa, kind, body, corrects_id, created_at, hidden_at').is('hidden_at', null).is('review' as never, null).is('document_id' as never, null).lt('event_on', today).limit(5000),
     supabase
       .from('Oeuvres')
       .select('OeuvreID, Titre, txtImageNameLink')
@@ -102,14 +102,20 @@ export async function getSeeAgain(): Promise<SeeAgainSlots | Err> {
     .map((e) => ({ ...e, body: fixes.get(e.id) ?? e.body }))
     // A voice-note placeholder (« rien entendu », « transcription à venir ») is no memory.
     .filter((e) => !isPlaceholderText(e.body))
+  // A memory shown « on this day » needs a real day: a month / year / decade or a « c. » date has none (circa_dates.sql).
+  const exactDay = (e: object) => {
+    const ex = e as { event_precision?: string | null; event_circa?: boolean | null }
+    return (ex.event_precision ?? 'day') === 'day' && !ex.event_circa
+  }
   const todayDoy = dayOfYear(today)
   const sameWeek = entries.filter((e) => {
     if (Number(e.event_on.slice(0, 4)) >= year) return false
+    if (!exactDay(e)) return false
     const diff = Math.abs(dayOfYear(e.event_on) - todayDoy)
     return Math.min(diff, 365 - diff) <= 3
   })
   const monthAgo = calendarDayInParisFromIso(new Date(Date.now() - 30 * 86_400_000).toISOString())
-  const thenEntry = pick(sameWeek, `${today}:then`) ?? pick(entries.filter((e) => e.event_on <= monthAgo), `${today}:then`)
+  const thenEntry = pick(sameWeek, `${today}:then`) ?? pick(entries.filter((e) => e.event_on <= monthAgo && exactDay(e)), `${today}:then`)
   const then = thenEntry
     ? {
         id: thenEntry.id,

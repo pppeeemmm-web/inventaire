@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { formatDated } from '@/lib/dated'
 import { useI18n } from '@/lib/i18n/context'
 import type { VaultDoc } from '@/app/atelier/(portal)/vault/actions'
 import { PhoneListToolbar, PhoneChip } from '@/components/shared/phone/PhoneListToolbar'
@@ -89,7 +90,7 @@ export function VaultPhoneList({
           <PhoneListRow
             key={d.id}
             title={d.name}
-            sub={[d.folder ?? '', new Date(d.doc_date || d.created_at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR')].filter(Boolean).join(' · ')}
+            sub={[d.folder ?? '', d.doc_date ? formatDated(d.doc_date, d.doc_date_precision ?? 'day', d.doc_date_circa, lang === 'en' ? 'en-GB' : 'fr-FR') : new Date(d.created_at).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR')].filter(Boolean).join(' · ')}
             value={formatSize(d.file_size ?? 0)}
             leading={<span aria-hidden="true">{mimeIcon(d.mime_type)}</span>}
             onClick={() => onOpen(d)}

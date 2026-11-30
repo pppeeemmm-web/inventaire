@@ -12,7 +12,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { useI18n } from '@/lib/i18n/context'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { dismissToast, toast } from '@/lib/ui/toast'
-import { formatPartialDate } from '@/lib/partial-date'
+import { formatDated, type Dated } from '@/lib/dated'
+import DatedInput from '@/components/shared/DatedInput'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
@@ -261,7 +262,8 @@ export function EntryCard({
   const suitePicker = useLinkPicker(suiteText, setSuiteText)
   // Empty until Pem picks a day (29/11: a field pre-filled with today was taken for the choice). Days only: the stream is
   // by day; what runs across days is an idea (StreamTiers.md).
-  const [moveDay, setMoveDay] = useState('')
+  const [moveDay, setMoveDay] = useState<Dated>({ on: null, precision: null, circa: false })
+  const [moveOk, setMoveOk] = useState(true)
   const [busy, setBusy] = useState(false)
   const errText = (code: string) =>
     code === 'not_allowed'
@@ -356,6 +358,9 @@ export function EntryCard({
       <div style={metaStyle}>
         <span>{time(e.created_at)}</span>
         {stamp ? <TestBadge testId={`js-test-${e.id}`} /> : null}
+        {e.event_precision !== 'day' || e.event_circa ? (
+          <span data-testid={`js-dated-${e.id}`}>{formatDated(e.event_on, e.event_precision, e.event_circa, locale)}</span>
+        ) : null}
         <ReviewMark review={e.review} testId={`js-review-${e.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t(noteId ? 'js_kind_voice' : 'js_kind_note')}</span>
         <span>{originLabel(e, t as never)}</span>
@@ -452,20 +457,21 @@ export function EntryCard({
         <div data-testid={`js-move-${e.id}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8, marginTop: 8 }}>
           <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }}>
             {t('js_move_which_day')}
-            <input type="date" className="input" data-testid={`js-move-day-${e.id}`} value={moveDay} max={today} onChange={(ev) => setMoveDay(ev.target.value)} style={{ minHeight: 44, fontSize: 16 }} />
+            <DatedInput label={t('js_move_which_day')} testId={`js-move-day-${e.id}`} precisions={['day']} value={moveDay} onChange={setMoveDay} onValidity={setMoveOk} inputStyle={{ fontSize: 16 }} />
           </label>
           <button
             type="button"
             className="btn sm"
             data-testid={`js-move-go-${e.id}`}
-            disabled={busy || !moveDay}
+            disabled={busy || !moveDay.on || !moveOk || moveDay.on > today}
             onClick={() => {
-              const day = moveDay
-              void step(() => moveJournalEntry(e.id, day, 'day'), null, async () => {
+              const target = moveDay
+              const day = target.on as string
+              void step(() => moveJournalEntry(e.id, day, target.precision ?? 'day', target.circa), null, async () => {
                 setPanel(null)
-                setMoveDay('')
+                setMoveDay({ on: null, precision: null, circa: false })
                 // Names the real place and stays until OK (29/11: « Déplacée au 29 nov. » vanished in a second).
-                const id: string = toast.success(t('js_move_placed').replace('{day}', formatPartialDate(day, 'day', locale)), {
+                const id: string = toast.success(t('js_move_placed').replace('{day}', formatDated(day, target.precision, target.circa, locale)), {
                   sticky: true,
                   action: { label: t('js_ok'), onClick: () => dismissToast(id) },
                 })
@@ -474,11 +480,11 @@ export function EntryCard({
                 else await reloadTop()
               })
             }}
-            style={{ minHeight: 44, ...(moveDay ? MAIN_ACTION_STYLE : {}) }}
+            style={{ minHeight: 44, ...(moveDay.on ? MAIN_ACTION_STYLE : {}) }}
           >
             {t('js_move_go')}
           </button>
-          <button type="button" className="btn ghost sm" onClick={() => { setPanel(null); setMoveDay('') }} style={{ minHeight: 44 }}>
+          <button type="button" className="btn ghost sm" onClick={() => { setPanel(null); setMoveDay({ on: null, precision: null, circa: false }) }} style={{ minHeight: 44 }}>
             {t('js_cancel')}
           </button>
         </div>

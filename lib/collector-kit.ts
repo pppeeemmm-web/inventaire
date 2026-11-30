@@ -30,6 +30,8 @@ export interface KitDraftWork {
   oeuvreId: number
   title: string | null
   year: number | null
+  /** As printed (lib/dated.ts formatAnnee): « c. 1999 », « années 1990 ». */
+  yearLabel?: string
   size: string
   thumb: string | null
   /** Pem 2026-11-18 (answer 8): public works only — a private work is listed but cannot be ticked. */

@@ -365,6 +365,9 @@ export type WorkSessionWorkOption = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  /** The year's decade and « c. » (lib/dated.ts formatAnnee). */
+  annee_precision: string | null
+  annee_circa: boolean | null
   Hauteur: string | null
   Largeur: string | null
   statusId: number | null
@@ -1382,7 +1385,7 @@ export async function searchWorksForSession(query: string, capEmpty = false): Pr
   for (let from = 0; ; from += SESSION_WORK_FETCH_PAGE_SIZE) {
     let req = supabase
       .from('Oeuvres')
-      .select('OeuvreID,Titre,"Année",Hauteur,Largeur,statusId,"Catalogué",NeedsPhotograph,txtImageNameLink')
+      .select('OeuvreID,Titre,"Année",annee_precision,annee_circa,Hauteur,Largeur,statusId,"Catalogué",NeedsPhotograph,txtImageNameLink')
       .is('deleted_at', null)
       .order('OeuvreID', { ascending: false })
       .range(from, from + SESSION_WORK_FETCH_PAGE_SIZE - 1)

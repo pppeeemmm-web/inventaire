@@ -1,6 +1,6 @@
 /** Constats (condition reports, owner 2026-11-02). Browser-safe; actions in `app/atelier/works/condition-actions.ts`. */
 import type { DictKey } from '@/lib/i18n/dictionary'
-import type { DatePrecision } from '@/lib/partial-date'
+import type { DatePrecision } from '@/lib/dated'
 
 export const CONDITION_GRADES = ['excellent', 'good', 'fair', 'poor', 'critical'] as const
 export type ConditionGrade = (typeof CONDITION_GRADES)[number]
@@ -85,6 +85,8 @@ export type ConditionReport = {
   /** Date of the destruction / loss (≠ report date); null = the report date. */
   event_on: string | null
   event_precision: DatePrecision | null
+  /** « c. »: the event date is a guess (lib/dated.ts). */
+  event_circa: boolean
   /** Lost work found again. */
   resolved_on: string | null
   issues: ConditionIssue[]
@@ -96,6 +98,7 @@ export type ConditionWorkPatch = {
   fate: WorkFate | null
   fate_on: string | null
   fate_precision: DatePrecision | null
+  fate_circa: boolean
   is_public: boolean | null
 }
 

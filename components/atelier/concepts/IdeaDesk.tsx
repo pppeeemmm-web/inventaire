@@ -27,6 +27,7 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { VoiceNoteSheet } from '@/components/shared/VoiceNoteSheet'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import type { IdeaDesk as Desk, IdeaHistory, IdeaListRow } from '@/lib/ideas/read'
+import { formatDated } from '@/lib/dated'
 
 type Seg = 'fil' | 'texte' | 'docs' | 'oeuvres' | 'branches'
 
@@ -136,7 +137,7 @@ export function IdeaDesk({
       node: (
         <div key={`e${e.id}`}>
           <div style={{ fontSize: 12, color: 'var(--ac)', margin: '0 0 4px 2px' }}>
-            <a href={`/atelier/journal?day=${e.event_on}`} style={{ color: 'inherit' }}>{shortDay(e.event_on)} ↗</a>
+            <a href={`/atelier/journal?day=${e.event_on}`} style={{ color: 'inherit' }}>{e.event_precision === 'day' && !e.event_circa ? shortDay(e.event_on) : formatDated(e.event_on, e.event_precision, e.event_circa, locale, { monthStyle: 'short' })} ↗</a>
           </div>
           {e.photo ? (
             <div style={{ border: '1px solid var(--bd)', borderRadius: 10, padding: '8px 12px', background: 'var(--bg1)' }}>

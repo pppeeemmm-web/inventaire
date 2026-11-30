@@ -10,7 +10,7 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { WorkCaption, useWorkPreview } from '@/components/atelier/WorkChip'
 import { thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
-import { untitledLine } from '@/lib/work-preview-cache'
+import { previewYear, untitledLine } from '@/lib/work-preview-cache'
 
 /** The thumbnail alone, with the loupe + caption on it (lists of thumbnails, number shown elsewhere). */
 export function WorkLoupeThumb({ id, image, title, px = 32, style, hoverOnly = false }: { id: number; image?: string | null; title?: string | null; px?: number; style?: CSSProperties; /** Desk hover only (a thumbnail you drag or pick). */ hoverOnly?: boolean }) {
@@ -51,7 +51,7 @@ export function WorkThumbLabel({
   wrap?: boolean
   idStyle?: CSSProperties
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const named = !!title?.trim()
   const p = useWorkPreview(id, named && image !== undefined)
   const name = title?.trim() || p?.title || null
@@ -62,7 +62,7 @@ export function WorkThumbLabel({
       <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: wrap ? undefined : 'ellipsis', whiteSpace: wrap ? undefined : 'nowrap', overflowWrap: wrap ? 'anywhere' : undefined }}>
         <span style={{ fontWeight: 700, color: 'var(--tx2)', ...idStyle }}>#{id}</span>{' '}
         {/* Title not given and preview still loading → « … », not a false « Sans titre ». */}
-        {name ? <span>{name}</span> : <span style={{ color: 'var(--tx3)' }}>{p === undefined && title === undefined ? '…' : untitledLine(p, t('wr_untitled'))}</span>}
+        {name ? <span>{name}</span> : <span style={{ color: 'var(--tx3)' }}>{p === undefined && title === undefined ? '…' : untitledLine(p ? { year: previewYear(p, lang), technique: p.technique } : null, t('wr_untitled'))}</span>}
         {sub ? <span style={{ display: 'block', fontSize: 11, color: 'var(--tx3)', whiteSpace: 'normal' }}>{sub}</span> : null}
       </span>
     </>

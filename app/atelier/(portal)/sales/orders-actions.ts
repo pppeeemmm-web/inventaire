@@ -4,6 +4,7 @@
 // One list for sale / consignment / loan / gift (`work_order` + `work_order_work`, SQL
 // supabase/sql/work_order.sql). Writes: create a draft, move a step, cancel (slice 2).
 
+import { formatAnnee } from '@/lib/dated'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { placeAddressLine } from '@/lib/places/place-address'
@@ -1262,7 +1263,7 @@ export async function makeOrderPaper(orderId: string): Promise<SimpleOrderResult
   const { data: lines } = await supabase.from('work_order_work').select('oeuvre_id, price, insurance_value, position, line_status, copy_set, copy_n, copies').eq('order_id', o.id).order('position')
   const ids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const [worksRes, partyRes, addrRes, pemRes, pemAddrRes] = await Promise.all([
-    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
+    ids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, Support, Hauteur, Largeur, Profondeur, Prix, txtImageNameLink, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', ids) : Promise.resolve({ data: [] as never[] }),
     supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', o.party_id).single(),
     o.place_id ? placeAddressLine(supabase, o.place_id).then((data) => ({ data })) : Promise.resolve({ data: null }),
     supabase.from('Contact').select('NomInstitution, Nom, "Prénom", Ville, Pays').eq('ContactID', PEM).single(),
@@ -1312,7 +1313,7 @@ export async function makeOrderPaper(orderId: string): Promise<SimpleOrderResult
       // An edition's copy: « Titre — épreuve 7/30 » (« 3 ép. » when counted).
       const copy = l.copy_set ? copyPhrase(l, editionOf(w), (k) => resolveMessage('fr', k)) : null
       const title = copy ? `${w?.Titre || 'Sans titre'} — ${copy}` : (w?.Titre ?? null)
-      return { id: l.oeuvre_id, title, year: w?.Année ? String(w.Année).slice(0, 4) : null, medium: medium || null, dims, value: lineValue, image: w?.txtImageNameLink ?? null }
+      return { id: l.oeuvre_id, title, year: w?.Année ? formatAnnee(String(w.Année), (w as { annee_precision?: string | null }).annee_precision, (w as { annee_circa?: boolean | null }).annee_circa, 'fr-FR') : null, medium: medium || null, dims, value: lineValue, image: w?.txtImageNameLink ?? null }
     }),
     currency: o.currency,
     priceCatalogue: o.price_catalogue,

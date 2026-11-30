@@ -30,6 +30,7 @@ import {
   buildThemeWorkFromRows, buildThemeWorkFromOeuvreMap, mergeThemeWorkMaps, themeWorkSize,
   buildGroupWorkFromRows, buildGroupWorkFromOeuvreMap, mergeGroupWorkMaps, groupWorkSize,
 } from './constellation/constellation-shared'
+import { formatAnnee, workYearMatch } from '@/lib/dated'
 export type { Pt, NodeMap } from './constellation/constellation-shared'
 import { ConstellationToolbar } from './constellation/ConstellationToolbar'
 import { ConstellationToolRail } from './constellation/ConstellationToolRail'
@@ -437,12 +438,15 @@ export function ConstellationCanvas({
   const filteredForPicker = useMemo(() => {
     if (groupBy !== 'custom') return []
     const sq = pickerQ.trim().toLowerCase()
+    // A year typed alone finds every work whose span holds it (« 1995 » → « années 1990 », « 1998 » → « c. 1999 »).
+    const askedYear = /^\d{4}$/.test(sq) ? Number(sq) : null
     return oeuvres.filter(o => {
       if (customIds.has(o.OeuvreID)) return false
       if (!sq) return true
-      return `${o.Titre ?? ''} ${tM[o.Technique ?? 0] ?? ''} ${o.Année?.slice(0, 4) ?? ''}`.toLowerCase().includes(sq)
+      if (askedYear != null && workYearMatch(o, askedYear) > 0) return true
+      return `${o.Titre ?? ''} ${tM[o.Technique ?? 0] ?? ''} ${formatAnnee(o.Année, o.annee_precision, o.annee_circa, locale)}`.toLowerCase().includes(sq)
     })
-  }, [groupBy, oeuvres, customIds, pickerQ, tM])
+  }, [groupBy, oeuvres, customIds, pickerQ, tM, locale])
 
   // ── Graph + junction data (reload after theme/group removal so UI matches DB) ─
   const reloadGraphData = useCallback(async (completeInitialLoad = false) => {

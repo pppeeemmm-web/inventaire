@@ -565,6 +565,7 @@ export async function readJournalDays(
       created_at: r.created_at,
       event_on: r.event_on,
       event_precision: r.event_precision,
+      event_circa: !!(r as { event_circa?: boolean }).event_circa,
       kind: r.kind,
       body: latestFix.get(r.id) ?? r.body,
       provenance: r.provenance,
@@ -721,7 +722,7 @@ export async function readJournalDays(
     const loose = supabase as unknown as { from: (t: string) => any }
     const momRes = await loose
       .from('moment')
-      .select('id, happened_on, kind, summary')
+      .select('id, happened_on, kind, summary, circa')
       .eq('precision', 'day')
       .is('replaced_by', null)
       .gte('happened_on', from)
@@ -732,7 +733,7 @@ export async function readJournalDays(
       await logError('journal read failed', momRes.error, { source: 'journal.readJournalDays', metadata: { table: 'moment', from, to } })
     } else {
       if ((momRes.data ?? []).length >= 400) await logError('journal read hit its row cap', new Error('moment'), { source: 'journal.readJournalDays', metadata: { table: 'moment', from, to, cap: 400 } })
-      const moms = (momRes.data ?? []) as Array<{ id: number; happened_on: string; kind: string; summary: string | null }>
+      const moms = (momRes.data ?? []) as Array<{ id: number; happened_on: string; kind: string; summary: string | null; circa: boolean | null }>
       const ids = moms.map((m) => m.id)
       if (ids.length) {
         const [mpRes, mwRes] = await Promise.all([
@@ -768,6 +769,8 @@ export async function readJournalDays(
           const item: JournalDayMoment = {
             id: m.id,
             kind: m.kind,
+            on: String(m.happened_on).slice(0, 10),
+            circa: !!m.circa,
             summary: m.summary,
             people: mp.filter((r) => r.moment_id === m.id && cNames.has(Number(r.contact_id))).map((r) => ({ id: Number(r.contact_id), name: cNames.get(Number(r.contact_id)) as string })),
             works: mw

@@ -4,6 +4,8 @@ import { defineMessages } from '../message-core'
 export const versionFieldsMessages = defineMessages({
   vf_title: { fr: 'Titre', en: 'Title' },
   vf_year: { fr: 'Année', en: 'Year' },
+  vf_year_precision: { fr: 'Année — décennie', en: 'Year — decade' },
+  vf_year_circa: { fr: 'Année — c.', en: 'Year — c.' },
   vf_technique: { fr: 'Technique', en: 'Technique' },
   vf_support: { fr: 'Support', en: 'Support' },
   vf_format: { fr: 'Format', en: 'Format' },

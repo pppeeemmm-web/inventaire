@@ -2,6 +2,7 @@
  * Server-only COA verification (uses service role to read `document` + `Oeuvres`).
  * Must only be imported from Server Components / Route Handlers.
  */
+import { formatAnnee } from '@/lib/dated'
 import { createHash } from 'crypto'
 import { createServiceClient } from '@/lib/supabase/server'
 import type { CoaVerifyOutcome } from '@/lib/types/coa-verify'
@@ -47,7 +48,7 @@ export async function verifyCoaByCertId(rawCertId: string): Promise<CoaVerifyOut
   }
 
   const { data: o, error: oErr } = await supabase.from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur')
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, Support, Hauteur, Largeur, Profondeur')
     .eq('OeuvreID', doc.oeuvre_id)
     .single()
 
@@ -83,7 +84,7 @@ export async function verifyCoaByCertId(rawCertId: string): Promise<CoaVerifyOut
     return { ok: false, reason: 'tampered' }
   }
 
-  const anneeDisplay = o.Année ? String(o.Année).slice(0, 4) : '—'
+  const anneeDisplay = o.Année ? formatAnnee(String(o.Année), (o as { annee_precision?: string | null }).annee_precision, (o as { annee_circa?: boolean | null }).annee_circa, 'fr-FR') : '—'
   return {
     ok: true,
     certId,

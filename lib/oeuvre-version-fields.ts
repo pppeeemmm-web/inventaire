@@ -9,6 +9,8 @@ import type { DictKey } from '@/lib/i18n/dictionary'
 export const OEUVRE_VERSION_FIELDS = [
   'Titre',
   'Année',
+  'annee_precision',
+  'annee_circa',
   'Technique',
   'Support',
   'Format',
@@ -40,6 +42,8 @@ export type OeuvreVersionField = (typeof OEUVRE_VERSION_FIELDS)[number]
 const LABEL_KEYS = {
   Titre: 'vf_title',
   Année: 'vf_year',
+  annee_precision: 'vf_year_precision',
+  annee_circa: 'vf_year_circa',
   Technique: 'vf_technique',
   Support: 'vf_support',
   Format: 'vf_format',

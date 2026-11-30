@@ -1,8 +1,9 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { imageUrl, thumbUrl, yearOf } from '@/lib/data'
+import { imageUrl, thumbUrl } from '@/lib/data'
 import type { PublicSiteTheme } from '@/lib/public-site-theme'
 import type { Work, WorksMode } from '@/components/public/works-utils'
 import type { WorksLightResolved } from '@/lib/works-mode-light'
@@ -152,7 +153,7 @@ export default function WorksLetterLayout({ works, mode, bevelShadow, light, sit
             </div>
             <h2 className="w-letter-title">{current.Titre ?? t('pub_untitled')}</h2>
             <div className="w-letter-meta">
-              {[yearOf(current.Annee), publicWorkMedium(current, t), publicWorkEdition(current, t), current.Hauteur && current.Largeur ? `${current.Hauteur} × ${current.Largeur} cm` : null]
+              {[publicYear(current, lang), publicWorkMedium(current, t), publicWorkEdition(current, t), current.Hauteur && current.Largeur ? `${current.Hauteur} × ${current.Largeur} cm` : null]
                 .filter(Boolean).join(' · ')}
             </div>
             <div className="w-letter-nav">

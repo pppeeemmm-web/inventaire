@@ -1,0 +1,117 @@
+'use client'
+
+// « Dates c. à préciser » (CircaAndProvenance.md §3.4): the list behind the Overview line, grouped by home, each row
+// opening its record. Pages of 50 from the database (principle 5). Firming a date up = open the record, change the
+// date, untick « c. » (the record's own door saves it).
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useI18n } from '@/lib/i18n/context'
+import type { DictKey } from '@/lib/i18n/dictionary'
+import { PemModalOverlay } from '@/components/shared/PemModalOverlay'
+import { formatDated } from '@/lib/dated'
+import { listDateGuesses, type DateGuess } from '@/app/atelier/date-guesses-actions'
+
+/** Where a row opens its record (existing deep links). A Journal day page shows only the moments held to that day:
+ * a moment held to a month / year / decade opens on its person's page (whose timeline shows it), else its work's card. */
+function hrefOf(r: DateGuess): string {
+  switch (r.home) {
+    case 'work':
+    case 'creation_step':
+    case 'condition':
+      return `/atelier/inventory?work=${r.workId ?? r.recordId}`
+    case 'person':
+      return `/atelier/contacts?contact=${r.recordId}`
+    case 'moment':
+      if (r.precision !== 'day') {
+        if (r.personId != null) return `/atelier/contacts?contact=${r.personId}`
+        if (r.workId != null) return `/atelier/inventory?work=${r.workId}`
+      }
+      return `/atelier/journal?day=${r.on.slice(0, 10)}`
+    case 'journal':
+      return `/atelier/journal?day=${r.on.slice(0, 10)}`
+    case 'stock':
+      return '/atelier/stock?view=equipment'
+    case 'paper':
+      return '/atelier/vault'
+  }
+}
+
+export function DateGuessesSheet({ onClose }: { onClose: () => void }) {
+  const { t, lang } = useI18n()
+  const router = useRouter()
+  const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
+  const [rows, setRows] = useState<DateGuess[] | null>(null)
+  const [more, setMore] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  const load = async (offset: number) => {
+    setBusy(true)
+    const res = await listDateGuesses(offset)
+    setBusy(false)
+    if ('error' in res) return setErr(res.error)
+    setRows((cur) => [...(offset ? cur ?? [] : []), ...res.rows])
+    setMore(res.more)
+  }
+  useEffect(() => {
+    void load(0)
+  }, [])
+
+  let lastHome: string | null = null
+  return (
+    <PemModalOverlay onClose={onClose} panelStyle={{ width: 'min(640px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', overflow: 'auto' }}>
+      <div data-testid="date-guesses-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 17, flex: 1, minWidth: 0 }}>{t('dt_guesses_title')}</h2>
+          <button type="button" className="btn ghost sm" onClick={onClose} aria-label={t('close')} style={{ minHeight: 44, minWidth: 44 }}>
+            ✕
+          </button>
+        </div>
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{t('dt_guesses_hint')}</p>
+        {err ? <p role="alert" style={{ color: 'var(--rust)', fontSize: 13 }}>{err}</p> : null}
+        {rows == null ? <p style={{ fontSize: 13, color: 'var(--tx3)' }}>…</p> : null}
+        {rows && rows.length === 0 ? <p style={{ fontSize: 13 }}>{t('dt_guesses_empty')}</p> : null}
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {(rows ?? []).map((r) => {
+            const head = r.home !== lastHome ? r.home : null
+            lastHome = r.home
+            return (
+              <li key={`${r.home}:${r.recordId}:${r.field}`}>
+                {head ? (
+                  <div className="t-eyebrow" style={{ color: 'var(--tx3)', padding: '12px 0 4px', borderBottom: '1px solid var(--bd2)' }}>
+                    {t(`dt_home_${head}` as DictKey)}
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  data-testid={`date-guess-${r.home}-${r.recordId}`}
+                  onClick={() => {
+                    onClose()
+                    router.push(hrefOf(r))
+                  }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: '6px 0', textAlign: 'left',
+                    background: 'none', border: 'none', borderBottom: '1px solid var(--bd)', color: 'var(--tx)', font: 'inherit', cursor: 'pointer', minWidth: 0,
+                  }}
+                >
+                  <span style={{ flex: '0 0 auto', fontStyle: r.circa ? 'italic' : undefined, minWidth: 96 }}>{formatDated(r.on, r.precision, r.circa, locale)}</span>
+                  <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13 }}>
+                    {r.workId != null ? `#${r.workId} ` : ''}
+                    {r.label ?? ''}
+                  </span>
+                  <span style={{ flex: '0 0 auto', fontSize: 11, color: 'var(--tx3)' }}>{t(`dt_field_${r.field}` as DictKey)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {more ? (
+          <button type="button" className="btn sm" disabled={busy} onClick={() => void load(rows?.length ?? 0)} style={{ minHeight: 44 }}>
+            {t('dt_guesses_more')}
+          </button>
+        ) : null}
+      </div>
+    </PemModalOverlay>
+  )
+}

@@ -21,6 +21,7 @@ const PAGE = 20
 type Row = {
   OeuvreID: number; Titre: string | null; Hauteur: string | null; Largeur: string | null; Profondeur: string | null
   txtImageNameLink: string | null; Technique: number | null; Support: number | null; Année: string | null
+  annee_precision: string | null; annee_circa: boolean | null
 }
 
 export default async function CompletePage({ searchParams }: { searchParams: Promise<{ field?: string; skip?: string }> }) {
@@ -31,7 +32,7 @@ export default async function CompletePage({ searchParams }: { searchParams: Pro
   const { data: isAdmin } = await supabase.rpc('is_admin')
   if (isAdmin !== true) return <CompletePassClient field={field} works={[]} remaining={0} skipped={skip} techniques={[]} supports={[]} adminOnly />
 
-  const cols = 'OeuvreID, Titre, Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, Support, "Année"'
+  const cols = 'OeuvreID, Titre, Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, Support, "Année", annee_precision, annee_circa'
   const base = () => {
     let q = whereGap(supabase.from('Oeuvres').select(cols).is('deleted_at', null), field)
     if (skip.length) q = q.not('OeuvreID', 'in', `(${skip.join(',')})`)
@@ -82,8 +83,10 @@ export default async function CompletePage({ searchParams }: { searchParams: Pro
     const memberIds = [...new Set((members ?? []).map((m) => m.oeuvre_id as number))]
     const yearOfWork = new Map<number, number>()
     for (let k = 0; k < memberIds.length; k += 500) {
-      const { data: ys } = await supabase.from('Oeuvres').select('OeuvreID, "Année"').in('OeuvreID', memberIds.slice(k, k + 500)).not('Année', 'is', null).is('deleted_at', null)
+      const { data: ys } = await supabase.from('Oeuvres').select('OeuvreID, "Année", annee_precision').in('OeuvreID', memberIds.slice(k, k + 500)).not('Année', 'is', null).is('deleted_at', null)
       for (const y of ys ?? []) {
+        // A decade (« années 1990 ») is no year to suggest: only real years make a theme's range.
+        if ((y as { annee_precision?: string | null }).annee_precision === 'decade') continue
         const n = Number(String((y as { Année: string | null }).Année ?? '').slice(0, 4))
         if (n) yearOfWork.set(y.OeuvreID as number, n)
       }
@@ -108,6 +111,8 @@ export default async function CompletePage({ searchParams }: { searchParams: Pro
       support: r.Support != null ? supName.get(r.Support) ?? '' : '',
       h: r.Hauteur, w: r.Largeur, d: r.Profondeur,
       annee: r.Année,
+      anneePrecision: r.annee_precision,
+      anneeCirca: !!r.annee_circa,
       inSelection: field === 'year' && SELECTION.includes(r.OeuvreID),
       themeIds: own.map((l) => l.theme_id as number),
       groupIds: (groupLinks ?? []).filter((g) => g.oeuvre_id === r.OeuvreID).map((g) => String(g.group_id)),

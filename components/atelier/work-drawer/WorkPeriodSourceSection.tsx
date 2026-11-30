@@ -18,6 +18,7 @@ import {
   sortPeriods,
   whenWithSteps,
   yearIsShared,
+  periodsInYears,
   type PeriodChoice,
   type WorkWhen,
 } from '@/lib/work-periods'
@@ -167,6 +168,20 @@ export function WorkPeriodSourceSection({ oeuvreId, when, historyApart = false }
             {spanned.map((p) => (
               <button key={p.id} type="button" className="btn ghost sm" style={{ minHeight: 44 }} disabled={busy}
                 data-testid="work-period-split-pick" onClick={() => void choose(p.id)}>
+                {p.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {!eff.overridden && !eff.period && when.wide && !when.day ? (
+          // A decade work has no automatic period (Pem 2026-11-30): pick it here, among those of its years.
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 6 }} data-testid="work-period-wide">
+            <span className="t-mono-sm" style={{ fontSize: 11, color: 'var(--yellow)' }}>
+              {t('dt_period_choose_fmt').replace('{from}', String(when.wide.from)).replace('{to}', String(when.wide.to))}
+            </span>
+            {periodsInYears(periods, when.wide.from, when.wide.to).map((p) => (
+              <button key={p.id} type="button" className="btn ghost sm" style={{ minHeight: 44 }} disabled={busy}
+                data-testid="work-period-wide-pick" onClick={() => void choose(p.id)}>
                 {p.name}
               </button>
             ))}

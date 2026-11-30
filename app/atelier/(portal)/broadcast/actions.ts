@@ -24,6 +24,10 @@ export type BroadcastQueueRow = {
   /** The work's image key, for the shared preview (hover / hold). */
   thumbKey: string | null
   anneeYear: number | null
+  /** « Année » with its precision and « c. »: printed with formatAnnee (lib/dated.ts). */
+  annee: string | null
+  anneePrecision: string | null
+  anneeCirca: boolean
   platform: string
   status: 'queued' | 'posted'
   queuedAt: string | null
@@ -129,20 +133,22 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
     if (id != null) oeuvreIds.add(id)
   }
 
-  let works: Array<{ OeuvreID: number; Titre: string | null; Année: string | null; txtImageNameLink: string | null }> = []
+  let works: Array<{ OeuvreID: number; Titre: string | null; Année: string | null; annee_precision: string | null; annee_circa: boolean | null; txtImageNameLink: string | null }> = []
   if (oeuvreIds.size > 0) {
     const { data: wRows, error: wErr } = await sb
       .from('Oeuvres')
-      .select('OeuvreID, Titre, "Année", txtImageNameLink')
+      .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, txtImageNameLink')
       .in('OeuvreID', [...oeuvreIds])
     if (wErr) return { error: wErr.message }
     works = wRows ?? []
   }
-  const workMap = new Map<number, { titre: string | null; annee: string | null; thumb: string | null; thumbKey: string | null }>()
+  const workMap = new Map<number, { titre: string | null; annee: string | null; anneePrecision: string | null; anneeCirca: boolean; thumb: string | null; thumbKey: string | null }>()
   for (const w of works) {
     workMap.set(w.OeuvreID, {
       titre: w.Titre,
       annee: w.Année,
+      anneePrecision: w.annee_precision ?? null,
+      anneeCirca: !!w.annee_circa,
       thumb: thumbUrl(w.txtImageNameLink ?? undefined),
       thumbKey: w.txtImageNameLink ?? null,
     })
@@ -160,6 +166,9 @@ export async function listBroadcastDashboard(): Promise<BroadcastDashboardResult
       thumb: w?.thumb ?? null,
       thumbKey: w?.thumbKey ?? null,
       anneeYear: yearFromAnnee(w?.annee),
+      annee: w?.annee ?? null,
+      anneePrecision: w?.anneePrecision ?? null,
+      anneeCirca: !!w?.anneeCirca,
       platform: row.platform,
       status: row.status,
       queuedAt: row.queued_at,

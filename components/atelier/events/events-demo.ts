@@ -18,7 +18,7 @@ export function buildEventsDemo(oeuvres: Oeuvre[], contacts: EventContact[]): { 
   const venue = contacts.find((c) => c.NomInstitution && c.ContactID !== 13) ?? contacts[0]
   const printer = contacts.filter((c) => c.ContactID !== 13 && c.ContactID !== venue?.ContactID)[0] ?? venue
   const work = (o: Oeuvre) => ({
-    id: o.OeuvreID, title: o.Titre ?? null, year: (o as { Année?: string | null }).Année ?? null,
+    id: o.OeuvreID, title: o.Titre ?? null, year: (o as { Année?: string | null }).Année ?? null, yearPrecision: o.annee_precision ?? null, yearCirca: !!o.annee_circa,
     technique: (o as { Technique?: number | null }).Technique ?? null,
     height: (o as { Hauteur?: string | null }).Hauteur ?? null, width: (o as { Largeur?: string | null }).Largeur ?? null,
     price: o.Prix == null ? null : Number(o.Prix), statusId: o.statusId ?? null, image: o.txtImageNameLink ?? null,

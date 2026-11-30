@@ -43,6 +43,8 @@ export type ContactFields = Partial<
     | 'born_precision'
     | 'died_on'
     | 'died_precision'
+    | 'born_circa'
+    | 'died_circa'
     | 'Actif'
     | 'is_private'
     | 'is_team_member'

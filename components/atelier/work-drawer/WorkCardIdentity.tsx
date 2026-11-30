@@ -7,7 +7,9 @@
 
 import { useState, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { DIAMETER_SIGN, isCircularSupport, yearOf } from '@/lib/data'
+import DatedInput from '@/components/shared/DatedInput'
+import { anneeFromText, anneeToText, formatAnnee } from '@/lib/dated'
+import { DIAMETER_SIGN, isCircularSupport } from '@/lib/data'
 import { CreatableSelect, FIS } from './drawer-widgets'
 import { TapEdit, TopLabel, EmptyValue, chipH } from './WorkCardParts'
 
@@ -20,6 +22,8 @@ export function WorkCardIdentity({
   folded,
   annee,
   setAnnee,
+  onYearValidity,
+  yearResetKey,
   techniqueId,
   setTechniqueId,
   supportId,
@@ -43,6 +47,10 @@ export function WorkCardIdentity({
   folded: boolean
   annee: string
   setAnnee: (v: string) => void
+  /** False while the year box holds text it does not understand: the card refuses to save. */
+  onYearValidity?: (ok: boolean) => void
+  /** Changes on Discard: the year box goes back to the stored year, red text cleared. */
+  yearResetKey?: number
   techniqueId: string
   setTechniqueId: (v: string) => void
   supportId: string
@@ -62,7 +70,7 @@ export function WorkCardIdentity({
   startedLabel: string
   completedLabel: string
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [dimsOpen, setDimsOpen] = useState(false)
   const techLabel = localTechniques.find((r) => String(r.TechniqueID) === techniqueId)?.Technique ?? ''
   const supportLabel = localSupports.find((r) => String(r.SupportID) === supportId)?.Support ?? ''
@@ -76,9 +84,11 @@ export function WorkCardIdentity({
     ? [`${DIAMETER_SIGN} ${h || w}`, d].filter((x) => x && x.trim() !== DIAMETER_SIGN).join(' × ')
     : [h, w, d].filter(Boolean).join(' × ')
   const dimsEmpty = !h && !w && !d
-  const year = yearOf(annee)
+  const yearParts = anneeFromText(annee)
+  const yearText = yearParts === 'invalid' ? annee : formatAnnee(yearParts.on, yearParts.precision, yearParts.circa, lang === 'en' ? 'en-GB' : 'fr-FR')
+  const year = yearText ? yearText : null
   const periodBits = [
-    year != null ? String(year) : '',
+    year ?? '',
     startedLabel ? t('wc_stage_started_fmt').replace('{date}', startedLabel) : '',
     completedLabel ? t('wc_completed_fmt').replace('{date}', completedLabel) : '',
   ].filter(Boolean)
@@ -182,7 +192,16 @@ export function WorkCardIdentity({
           display={<>{periodBits[0]}{periodBits.length > 1 ? <span style={{ color: 'var(--tx3)' }}> · {periodBits.slice(1).join(' · ')}</span> : null}</>}
         >
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
-            <input className="input" value={annee} onChange={(e) => setAnnee(e.target.value)} style={{ ...inp, width: 130 }} placeholder="YYYY-MM-DD" aria-label={t('wc_year')} />
+            <DatedInput
+              label={t('wc_year')}
+              testId="wc-year-input"
+              precisions={['decade', 'year', 'month', 'day']}
+              value={yearParts === 'invalid' ? { on: null, precision: null, circa: false } : yearParts}
+              onChange={(d) => setAnnee(anneeToText(d.on, d.precision, d.circa))}
+              onValidity={onYearValidity}
+              resetKey={yearResetKey}
+              inputStyle={{ width: 150, flex: '0 1 150px' }}
+            />
             {periodBits.slice(year != null ? 1 : 0).length ? (
               <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{periodBits.slice(year != null ? 1 : 0).join(' · ')}</span>
             ) : null}
@@ -215,6 +234,6 @@ export function emptyIdentityLabels(
   if (!v.techniqueId) out.push(t('technique').toLowerCase())
   if (!v.supportId) out.push(t('support').toLowerCase())
   if (!v.hauteur.trim() && !v.largeur.trim() && !v.profondeur.trim() && !v.formatId) out.push(t('wc_dims').toLowerCase())
-  if (yearOf(v.annee) == null && !v.hasSpan) out.push(t('wc_year').toLowerCase())
+  if (!/\d{4}/.test(v.annee) && !v.hasSpan) out.push(t('wc_year').toLowerCase())
   return out
 }

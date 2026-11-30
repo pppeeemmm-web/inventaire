@@ -2,6 +2,7 @@
 // (one render of a list) go to the server in one call (R4, Pem 2026-11-17).
 
 import { fetchWorkPreviews, type WorkPreview } from '@/app/atelier/works/preview-actions'
+import { formatAnnee } from '@/lib/dated'
 
 const cache = new Map<number, Promise<WorkPreview | null>>()
 let pending: { id: number; resolve: (p: WorkPreview | null) => void }[] = []
@@ -46,7 +47,13 @@ export function primeWorkPreview(p: WorkPreview) {
   if (!cache.has(p.id)) cache.set(p.id, Promise.resolve(p))
 }
 
-/** « Sans titre · 2024 · huile » — never the number alone (912 works have no title). */
-export function untitledLine(p: Pick<WorkPreview, 'year' | 'technique'> | null | undefined, untitled: string): string {
+/** A preview's year as the shared formatter prints it (« 2024 », « c. 2024 », « années 1990 »); null when none. */
+export function previewYear(p: Pick<WorkPreview, 'annee' | 'anneePrecision' | 'anneeCirca'> | null | undefined, lang: string): string | null {
+  return p ? formatAnnee(p.annee, p.anneePrecision, p.anneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR') || null : null
+}
+
+/** « Sans titre · 2024 · huile » — never the number alone (912 works have no title). `year` = text already printed
+ * through the shared formatter (`previewYear`, `formatAnnee`). */
+export function untitledLine(p: { year?: string | null; technique?: string | null } | null | undefined, untitled: string): string {
   return [untitled, p?.year, p?.technique?.toLowerCase()].filter(Boolean).join(' · ')
 }

@@ -6,6 +6,8 @@
 // Layout: one artwork per page, with orientation-aware A4 portrait handling.
 // Vercel free function timeout 60s — sufficient for ≤16 works at full quality.
 
+import { byWorkYearDesc, type WorkYearFields } from '@/lib/dated'
+import { formatAnnee } from '@/lib/dated'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { buildOeuvreThemeNamesMap } from '@/lib/public-oeuvre-themes'
 import {
@@ -66,10 +68,6 @@ function dims(w: PdfWork): string {
   return p.length ? p.join(' × ') + ' cm' : ''
 }
 
-function yearOf(a: string | null | undefined): string {
-  const y = parseInt(String(a ?? '').slice(0, 4))
-  return Number.isFinite(y) && y > 1900 && y < 2100 ? String(y) : ''
-}
 
 function translateTechnique(name: string | null | undefined, lang: Lang): string {
   if (!name) return ''
@@ -290,6 +288,8 @@ export async function getPortfolioPdfWorkCandidates(
         OeuvreID: w.OeuvreID,
         Titre: w.Titre,
         Annee: w.Annee,
+        AnneePrecision: w.AnneePrecision,
+        AnneeCirca: w.AnneeCirca,
         Hauteur: w.Hauteur,
         Largeur: w.Largeur,
         txtImageNameLink: w.txtImageNameLink,
@@ -366,7 +366,7 @@ async function loadPublicWorks(): Promise<
       { data: oeuvreThemes },
     ] = await Promise.all([
       sb.from('Oeuvres')
-        .select('OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId')
+        .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId')
         .is('deleted_at', null)
         .eq('is_public', true)
         .order('Année', { ascending: false }),
@@ -376,6 +376,8 @@ async function loadPublicWorks(): Promise<
     ])
 
     if (eWorks) return { error: eWorks.message ?? String(eWorks) }
+    // The year a work is dated by (a decade on its last year, « c. » on its year): lib/dated.ts, Pem 2026-11-30.
+    if (Array.isArray(rawWorks)) (rawWorks as WorkYearFields[]).sort(byWorkYearDesc)
 
     const tMap: Record<number, string> = {}
     for (const t of (rawTech ?? [])) {
@@ -393,6 +395,8 @@ async function loadPublicWorks(): Promise<
         OeuvreID:         o.OeuvreID as number,
         Titre:            o.Titre as string | null,
         Annee:            o['Année'] as string | null,
+        AnneePrecision:   (o as { annee_precision?: string | null }).annee_precision ?? null,
+        AnneeCirca:       !!(o as { annee_circa?: boolean | null }).annee_circa,
         Hauteur:          o.Hauteur as string | null,
         Largeur:          o.Largeur as string | null,
         Profondeur:       o.Profondeur as string | null,
@@ -1033,7 +1037,7 @@ function pdfKitValign(pos: PdfWorkLayout['y'] | undefined): 'top' | 'center' | '
 }
 
 function workMeta(w: PdfWork, lang: Lang): string {
-  return [yearOf(w.Annee), translateTechnique(w.techniqueName, lang), dims(w)].filter(Boolean).join('  ·  ')
+  return [formatAnnee(w.Annee, w.AnneePrecision, w.AnneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR'), translateTechnique(w.techniqueName, lang), dims(w)].filter(Boolean).join('  ·  ')
 }
 
 function drawWorkMetaBlock(

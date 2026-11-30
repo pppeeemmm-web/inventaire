@@ -4,6 +4,8 @@
  * (`slideshow.settings`). Browser-safe.
  */
 
+import { formatAnnee } from '@/lib/dated'
+
 export const SLIDESHOW_BACKGROUNDS = ['black', 'grey', 'white'] as const
 export type SlideshowBackground = (typeof SLIDESHOW_BACKGROUNDS)[number]
 
@@ -116,6 +118,10 @@ export type SlideWork = {
   file: string | null
   title: string | null
   year: number | null
+  /** « Année » as stored with its decade and « c. »: the caption prints it with formatAnnee (lib/dated.ts). */
+  annee?: string | null
+  anneePrecision?: string | null
+  anneeCirca?: boolean
   technique: string | null
   support: string | null
   height: number | null
@@ -130,7 +136,7 @@ export function captionText(w: SlideWork, fields: readonly CaptionField[], lang:
   const parts: string[] = []
   for (const f of fields) {
     if (f === 'title') parts.push(w.title?.trim() || untitled)
-    else if (f === 'year' && w.year) parts.push(String(w.year))
+    else if (f === 'year' && w.year) parts.push(formatAnnee(w.annee, w.anneePrecision, w.anneeCirca, lang === 'fr' ? 'fr-FR' : 'en-GB') || String(w.year))
     else if (f === 'technique' && w.technique) parts.push(w.technique)
     else if (f === 'support' && w.support) parts.push(w.support)
     else if (f === 'dimensions' && dims.length >= 2) parts.push(`${dims.map(fmt).join(' × ')} cm`)

@@ -297,7 +297,7 @@ export function usePortfolioConfig({
     return orderedIds.flatMap(id => {
       const work = workById.get(id)
       if (!work?.txtImageNameLink) return []
-      return [{ OeuvreID: work.OeuvreID, Titre: work.Titre, Annee: work.Année,
+      return [{ OeuvreID: work.OeuvreID, Titre: work.Titre, Annee: work.Année, AnneePrecision: work.annee_precision ?? null, AnneeCirca: !!work.annee_circa,
                 Hauteur: work.Hauteur, Largeur: work.Largeur, txtImageNameLink: work.txtImageNameLink }]
     })
   }, [themes, themePrivateWorks, oeuvreThemeLite, workById])

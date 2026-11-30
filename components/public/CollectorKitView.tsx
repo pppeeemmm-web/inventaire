@@ -68,7 +68,7 @@ export function CollectorKitView({ token, lang, copy, name, message, expiresAt, 
           {works.map((w) => {
             const gone = w.availability === 'sold' || w.availability === 'unavailable'
             const title = w.title?.trim() || copy.ckp_untitled
-            const line = [w.year, w.technique, w.size].filter(Boolean).join(' · ')
+            const line = [w.yearLabel[lang], w.technique, w.size].filter(Boolean).join(' · ')
             return (
               <article key={w.oeuvreId} className={`ck-work${gone ? ' ck-work--gone' : ''}`} data-testid="ck-work">
                 {w.image ? (

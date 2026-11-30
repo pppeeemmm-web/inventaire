@@ -1,4 +1,5 @@
 // Collector portal — /collection/:collector_id
+import { byWorkYearDesc, type WorkYearFields } from '@/lib/dated'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import PortalLayout from '@/components/portals/PortalLayout'
@@ -26,10 +27,12 @@ export default async function CollectionPage({
 
   const { data: works } = await supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink')
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, Profondeur, txtImageNameLink')
     .is('deleted_at', null)
     .eq('AcheteurID', parseInt(collector_id))
     .order('Année', { ascending: false })
+  // The year a work is dated by (a decade on its last year, « c. » on its year): lib/dated.ts, Pem 2026-11-30.
+  if (Array.isArray(works)) (works as WorkYearFields[]).sort(byWorkYearDesc)
 
   return (
     <PortalLayout 

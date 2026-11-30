@@ -8,6 +8,7 @@
 // (supabase/sql/journal_entry.sql): append only, never deleted, hide = admin.
 
 import { linkErrorText } from '@/lib/journal/link-error-text'
+import { formatDated } from '@/lib/dated'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { LookupChips } from '@/components/journal/LookupChips'
 import { TEST_CARD_STYLE, TestBadge, TestStampButton } from '@/components/journal/TestSwitch'
@@ -576,8 +577,7 @@ export function JournalDayExtras({
                 <span>
                   {e.author} · {time(e.created_at)}
                 </span>
-                {e.event_precision === 'month' ? <span>{t('je_roughly_month')}</span> : null}
-                {e.event_precision === 'year' ? <span>{t('je_roughly_year')}</span> : null}
+                {e.event_precision !== 'day' || e.event_circa ? <span>{formatDated(e.event_on, e.event_precision, e.event_circa, locale)}</span> : null}
                 {e.visibility === 'private' ? <span>{t('je_private_label')}</span> : null}
                 {e.original && e.verification !== 'unverified' ? (
                   <span data-testid={`journal-entry-corrected-${e.id}`}>{t('je_fix_corrected')} · {t('je_verified_label')}</span>

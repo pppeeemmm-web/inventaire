@@ -1,4 +1,4 @@
-import { yearOf } from '@/lib/data'
+import { workAnchorYear } from '@/lib/dated'
 import type { Oeuvre } from '@/lib/types/database'
 import type { SlideWork } from '@/lib/slideshow'
 
@@ -25,7 +25,10 @@ export function slideWorksFromOeuvres(
       id,
       file: o.txtImageNameLink ?? null,
       title: o.Titre ?? null,
-      year: yearOf(o.Année),
+      year: workAnchorYear(o),
+      annee: o.Année ?? null,
+      anneePrecision: o.annee_precision ?? null,
+      anneeCirca: !!o.annee_circa,
       technique: o.Technique != null ? tM[o.Technique] ?? null : null,
       support: o.Support != null ? sM[o.Support] ?? null : null,
       height: num(o.Hauteur),

@@ -17,7 +17,9 @@ import { batchEdit, createTheme, createWorkingGroup, type BatchChanges } from '@
 import { reloadAtelierAfterBatchSuccess } from '@/lib/atelier/reload-after-batch'
 import { gateErrorKey } from '@/lib/work-save-error'
 import { surfaceError } from '@/lib/error-reporter/client'
-import { PEM_CONTACT_ID, yearOf } from '@/lib/data'
+import { PEM_CONTACT_ID } from '@/lib/data'
+import DatedInput from '@/components/shared/DatedInput'
+import { anneeFromText, anneeToText, formatAnnee, workAnchorYear, EMPTY_DATED } from '@/lib/dated'
 import { usePeriodSource } from '@/lib/atelier/use-period-source'
 import { placeLabel, sortPeriods, sortPlaces } from '@/lib/work-periods'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -55,7 +57,7 @@ export function BatchEditModal({
   ids, oeuvres = [], themeIdsByWork, isAdmin, techniques, supports, formats, addresses = [],
   themes: initialThemes, groups: initialGroups = [], statusLabelMap, tM = {}, onClose, onDone,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const fmt = (key: Parameters<typeof t>[0], vars: Record<string, string | number>) => interpolateMessage(t(key), vars)
   const narrow = useMediaQuery('(max-width: 767px)')
   const [pending, startEdit] = useTransition()
@@ -75,7 +77,10 @@ export function BatchEditModal({
   const [format,    setFormat]    = useState('')
   const [prix,      setPrix]      = useState('')
   const [discount,  setDiscount]  = useState('')
+  // The year as the year text of lib/dated.ts (« 1999 », « c. 1999 », « années 1990 »); '' = untouched, ' ' = remove.
   const [annee,     setAnnee]     = useState('')
+  const [anneeOk,   setAnneeOk]   = useState(true)
+  const [yearBoxKey, setYearBoxKey] = useState(0)
   const [addressId, setAddressId] = useState('')
   const [note,      setNote]      = useState('')
   /** '' unchanged · 'auto' · 'none' · period id */
@@ -107,7 +112,7 @@ export function BatchEditModal({
 
   function resetAll() {
     setTitre(''); setStatusId(''); setTechnique(''); setSupport(''); setFormat('')
-    setPrix(''); setDiscount(''); setAnnee(''); setAddressId(''); setNote(''); setPeriod(''); setPlace('')
+    setPrix(''); setDiscount(''); setAnnee(''); setAnneeOk(true); setYearBoxKey((k) => k + 1); setAddressId(''); setNote(''); setPeriod(''); setPlace('')
     for (const s of [setExposable, setMontee, setEncadree, setCatalogued, setIsCommission, setIsPaid, setNeedsPhoto, setBroadcastReady]) s(null)
     setThemeSel(EMPTY_SEL as JunctionSel<number>); setGroupSel(EMPTY_SEL as JunctionSel<string>)
     setError(null)
@@ -161,7 +166,7 @@ export function BatchEditModal({
   }, [ids, oeuvres])
   const summary = useMemo(() => {
     const techs = new Set(selected.map(o => o.Technique).filter((x): x is number => x != null))
-    const years = selected.map(o => yearOf(o.Année)).filter((y): y is number => y != null)
+    const years = selected.map(o => workAnchorYear(o)).filter((y): y is number => y != null)
     const st = new Map<string, number>()
     for (const o of selected) {
       const l = o.statusId != null ? statusLabelMap[o.statusId] : null
@@ -172,7 +177,10 @@ export function BatchEditModal({
     else if (techs.size > 1) parts.push(fmt('bm_techniques_n', { n: techs.size }))
     if (years.length) {
       const lo = Math.min(...years); const hi = Math.max(...years)
-      parts.push(lo === hi ? String(lo) : `${lo} – ${hi}`)
+      // One year shared by all: as the shared formatter prints it when they all read the same (« c. 1999 », « années
+      // 1990 »); else the span of the years they are dated by (lib/dated.ts workAnchorYear).
+      const labels = new Set(selected.filter(o => o.Année).map(o => formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR')))
+      parts.push(lo === hi ? (labels.size === 1 ? [...labels][0] : String(lo)) : `${lo} – ${hi}`)
     }
     const mix = [...st.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([l, n]) => `${n} ${l}`)
     if (mix.length) parts.push(mix.join(', '))
@@ -208,7 +216,7 @@ export function BatchEditModal({
   const changes: { k: string; text: string }[] = []
   const add = (on: boolean, k: string, label: string, value?: string) => { if (on) changes.push({ k, text: value != null ? `${label} → ${value}` : label }) }
   add(statusId !== '', 'status', t('status'), statusLabelMap[Number(statusId)])
-  add(annee !== '', 'year', t('year'), annee.trim() || t('remove'))
+  add(annee !== '', 'year', t('year'), annee.trim() ? (() => { const d = anneeFromText(annee); return d === 'invalid' ? annee : formatAnnee(d.on, d.precision, d.circa, lang === 'en' ? 'en-GB' : 'fr-FR') })() : t('remove'))
   add(titre !== '', 'title', t('title'), titre.trim() || t('remove'))
   add(technique !== '', 'technique', t('technique'), optLabel(sortedTechniques, technique, x => x.TechniqueID, x => x?.Technique ?? null))
   add(support !== '', 'support', t('support'), optLabel(sortedSupports, support, x => x.SupportID, x => x?.Support ?? null))
@@ -225,6 +233,7 @@ export function BatchEditModal({
   const K = changes.length
 
   function handleSubmit() {
+    if (!anneeOk) return void surfaceError(t('dt_invalid'))
     const c: BatchChanges = {}
     if (titre      !== '') c.Titre      = titre.trim() || null
     if (statusId   !== '') c.statusId   = statusId  === 'null' ? null : Number(statusId)
@@ -319,8 +328,11 @@ export function BatchEditModal({
               {sortedStatuses.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </Select>
           </Row>
-          <Row {...rowProps} label={t('year')} active={annee !== ''} onReset={() => setAnnee('')} htmlFor="bm-year">
-            <Text narrow={narrow} id="bm-year" value={annee} onChange={setAnnee} />
+          <Row {...rowProps} label={t('year')} active={annee !== ''} onReset={() => { setAnnee(''); setAnneeOk(true); setYearBoxKey((k) => k + 1) }} htmlFor="bm-year">
+            <DatedInput key={yearBoxKey} id="bm-year" label={t('year')} precisions={['decade', 'year']} testId="bm-year"
+              value={(() => { const d = anneeFromText(annee); return d === 'invalid' ? EMPTY_DATED : d })()}
+              onChange={(d) => setAnnee(d.on ? anneeToText(d.on, d.precision, d.circa) : ' ')}
+              onValidity={setAnneeOk} inputStyle={{ ...ctlStyle(annee !== '', narrow), minHeight: narrow ? 44 : undefined }} />
           </Row>
           <Row {...rowProps} label={t('title')} active={titre !== ''} onReset={() => setTitre('')} htmlFor="bm-title">
             <Text narrow={narrow} id="bm-title" value={titre} onChange={setTitre} placeholder={fmt('bm_title_ph', { n: N })} />

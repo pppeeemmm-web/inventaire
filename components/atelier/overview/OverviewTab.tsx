@@ -19,6 +19,8 @@ import { TodoAddForm } from '@/components/atelier/todo/TodoAddForm'
 import { toast } from '@/lib/ui/toast'
 import { getOverviewCatalogueCounts, getOverviewHealthCounts, type OverviewHealthCounts } from '@/app/atelier/overview-stats-actions'
 import type { CompleteField } from '@/lib/atelier/health-gaps'
+import { getDateGuessCount } from '@/app/atelier/date-guesses-actions'
+import { DateGuessesSheet } from '@/components/atelier/overview/DateGuessesSheet'
 import { getOverviewBusiness, type OverviewBusiness } from '@/app/atelier/overview-business-actions'
 import { computeOverviewCounts, type OverviewCounts } from '@/lib/atelier/overview-counts'
 import Link from 'next/link'
@@ -138,6 +140,15 @@ export function OverviewTab({
   useEffect(() => {
     let cancelled = false
     void getOverviewHealthCounts().then((h) => { if (!cancelled) setHealth(h) }).catch(() => { /* the lines show « … » */ })
+    return () => { cancelled = true }
+  }, [])
+  // « n dates c. à préciser » (CircaAndProvenance.md §6.5): « c. » dates and decades in every home, counted by the
+  // database (view date_guesses). Apart from the « Année » gap above (works with no year at all, §6.6).
+  const [guessCount, setGuessCount] = useState<number | null>(null)
+  const [guessesOpen, setGuessesOpen] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    void getDateGuessCount().then((n) => { if (!cancelled) setGuessCount(n) }).catch(() => { /* the line shows « … » */ })
     return () => { cancelled = true }
   }, [])
   const loadedCounts = useMemo(() => computeOverviewCounts(oeuvres, thisYear), [oeuvres, thisYear])
@@ -454,6 +465,16 @@ export function OverviewTab({
       </span>
     )
   }
+  const guessRow: CardRow = guessCount == null
+    ? { key: 'circa', label: fmt('dt_guesses_line_fmt', { n: '…' }), value: '…', dim: true }
+    : {
+      key: 'circa',
+      label: guessCount === 1 ? t('dt_guesses_line_one') : fmt('dt_guesses_line_fmt', { n: num(guessCount) }),
+      value: num(guessCount),
+      kind: guessCount > 0 ? 'attention' : 'ok',
+      dim: guessCount === 0,
+      go: guessCount > 0 ? () => setGuessesOpen(true) : undefined,
+    }
   const cards: Card[] = []
   cards.push({
     id: 'needs', sig: sig('needs'),
@@ -480,13 +501,13 @@ export function OverviewTab({
     id: 'catalogue', sig: sig('catalogue'),
     viz: bars(gapRows.map((r) => r.count ?? 0), 3),
     head: fmt('od_gaps_of', { n: num(worksTotal) }),
-    rows: gapRows.map(gapRow),
+    rows: [...gapRows.map(gapRow), guessRow],
     // Phone, admin: a typed gap opens the « Compléter » pass for that field (one work at a time); a photo, a place
     // or an address keep their screen (2026-11-28, Pem « OK »). The desk keeps the filtered Inventory.
-    phoneRows: gapRows.map((r) => {
+    phoneRows: [...gapRows.map((r) => {
       const row = gapRow(r)
       return isAdmin && r.complete && row.go ? { ...row, go: () => router.push(`/atelier/complete?field=${r.complete}`) } : row
-    }),
+    }), guessRow],
   })
   if (isAdmin) {
     cards.push({
@@ -824,6 +845,7 @@ export function OverviewTab({
         <span style={{ ...ELLIPSIS, flex: 1 }}>{t('od_status_hint')}</span>
         {now && <span style={{ whiteSpace: 'nowrap' }}>{fmt('od_loaded_at', { time: now.toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit' }) })}</span>}
       </footer>
+      {guessesOpen ? <DateGuessesSheet onClose={() => setGuessesOpen(false)} /> : null}
     </div>
   )
 }

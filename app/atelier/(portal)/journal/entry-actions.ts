@@ -31,6 +31,8 @@ export type JournalDayEntry = {
   created_at: string
   event_on: string
   event_precision: string
+  /** « c. » on the entry's day (moves with it, journal_move_entry). */
+  event_circa?: boolean
   kind: string
   body: string
   provenance: string
@@ -157,6 +159,9 @@ export type JournalDayRemark = {
 export type JournalDayMoment = {
   id: number
   kind: string
+  /** The day it happened (moments shown on a day page are held to the day) and its « c. » (a guess). */
+  on?: string
+  circa?: boolean
   summary: string | null
   people: Array<{ id: number; name: string }>
   /** `origin` = the work's « nouvelle / retrouvée » (read from the work, shown on « Œuvres ajoutées »). */
@@ -591,7 +596,7 @@ export async function correctJournalEntry(
 
   const { data: target, error: tErr } = await supabase
     .from('journal_entry')
-    .select('id, kind, body, event_on, event_precision, visibility, voice_note_id, corrects_id, provenance')
+    .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance')
     .eq('id', id)
     .maybeSingle()
   if (tErr) return { error: tErr.message }
@@ -601,7 +606,7 @@ export async function correctJournalEntry(
   if (target.corrects_id != null) {
     const r = await supabase
       .from('journal_entry')
-      .select('id, kind, body, event_on, event_precision, visibility, voice_note_id, corrects_id, provenance')
+      .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance')
       .eq('id', target.corrects_id)
       .maybeSingle()
     if (r.error) return { error: r.error.message }
@@ -632,6 +637,7 @@ export async function correctJournalEntry(
       body,
       event_on: root.event_on,
       event_precision: root.event_precision,
+      event_circa: !!root.event_circa,
       visibility: root.visibility,
       voice_note_id: root.voice_note_id,
       corrects_id: root.id,

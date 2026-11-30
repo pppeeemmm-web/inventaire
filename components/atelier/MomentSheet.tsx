@@ -2,6 +2,8 @@
 
 // « + Moment » sheet (People.md §6): dictate first, kind chips, date, the line with @ / #. Saves through saveMoment.
 
+import DatedInput from '@/components/shared/DatedInput'
+import type { Dated } from '@/lib/dated'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { saveMoment, type MomentKind } from '@/app/atelier/(portal)/contacts/moment-actions'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
@@ -11,7 +13,6 @@ import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 
 const KINDS: MomentKind[] = ['call', 'studio_visit', 'meeting', 'mail_in', 'mail_out', 'introduction', 'press', 'thanks', 'other']
-type Precision = 'day' | 'month' | 'year'
 const REFUSALS = ['forbidden', 'admin_only', 'bad_field', 'not_found', 'stale']
 
 function localToday(): string {
@@ -20,11 +21,6 @@ function localToday(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-function applyPrecision(date: string, precision: Precision): string {
-  if (precision === 'month') return `${date.slice(0, 7)}-01`
-  if (precision === 'year') return `${date.slice(0, 4)}-01-01`
-  return date
-}
 
 export function MomentSheet({
   open,
@@ -43,8 +39,8 @@ export function MomentSheet({
 }) {
   const { t, tDynamic, lang } = useI18n()
   const [kind, setKind] = useState<MomentKind>('call')
-  const [date, setDate] = useState(localToday)
-  const [precision, setPrecision] = useState<Precision>('day')
+  const [when, setWhen] = useState<Dated>(() => ({ on: localToday(), precision: 'day', circa: false }))
+  const [whenOk, setWhenOk] = useState(true)
   const [summary, setSummary] = useState('')
   const [saving, setSaving] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -74,8 +70,8 @@ export function MomentSheet({
 
   const reset = useCallback(() => {
     setKind('call')
-    setDate(localToday())
-    setPrecision('day')
+    setWhen({ on: localToday(), precision: 'day', circa: false })
+    setWhenOk(true)
     setSummary('')
     setRefusal(null)
     picker.clear()
@@ -122,14 +118,15 @@ export function MomentSheet({
   }
 
   async function save() {
-    if (saving || allPeople.length + works.length === 0) return
+    if (saving || allPeople.length + works.length === 0 || !whenOk || !when.on) return
     stopDictation()
     setSaving(true)
     setRefusal(null)
     try {
       const res = await saveMoment({
-        happenedOn: applyPrecision(date, precision),
-        precision,
+        happenedOn: when.on as string,
+        precision: when.precision ?? 'day',
+        circa: when.circa,
         kind,
         summary: summary.trim(),
         people: allPeople.map((id) => ({ contactId: id })),
@@ -157,7 +154,7 @@ export function MomentSheet({
     : { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'calc(100% - 32px)', maxWidth: 560, maxHeight: '85vh', paddingBottom: 16, borderRadius: 12 }
   const field: CSSProperties = { minHeight: 44, boxSizing: 'border-box', border: '1px solid var(--bd2, var(--bd))', background: 'var(--bg0)', color: 'var(--tx)', font: 'inherit', fontSize: 15, padding: '6px 10px', borderRadius: 8 }
   const lbl: CSSProperties = { fontSize: 12, color: 'var(--tx3)' }
-  const canSave = !saving && allPeople.length + works.length > 0
+  const canSave = !saving && allPeople.length + works.length > 0 && whenOk && !!when.on
 
   return (
     <>
@@ -200,20 +197,10 @@ export function MomentSheet({
           })}
         </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '1 1 140px', minWidth: 0 }}>
-            <span style={lbl}>{t('mm_date')}</span>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} style={field} />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: '1 1 120px', minWidth: 0 }}>
-            <span style={lbl}>{t('mm_precision')}</span>
-            <select value={precision} onChange={(e) => setPrecision(e.target.value as Precision)} style={field}>
-              <option value="day">{t('mm_precision_day')}</option>
-              <option value="month">{t('mm_precision_month')}</option>
-              <option value="year">{t('mm_precision_year')}</option>
-            </select>
-          </label>
-        </div>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+          <span style={lbl}>{t('mm_date')}</span>
+          <DatedInput label={t('mm_date')} value={when} onChange={setWhen} onValidity={setWhenOk} testId="moment-date" />
+        </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={lbl}>{t('mm_summary')}</span>

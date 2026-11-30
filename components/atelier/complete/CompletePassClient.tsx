@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { imageUrl } from '@/lib/data'
+import { formatAnnee } from '@/lib/dated'
 import { saveWork, createLookup } from '@/app/atelier/works/actions'
 import { LookupSelect } from '@/components/atelier/WorkRecordPhone'
 import { workSaveErrorToastMessage } from '@/lib/work-save-error'
@@ -32,6 +33,9 @@ export type CompleteWork = {
   d: string | null
   /** `Oeuvres."Année"` as stored (YYYY-01-01) or null. */
   annee: string | null
+  /** The year's decade and « c. » (lib/dated.ts): shown with formatAnnee. */
+  anneePrecision?: string | null
+  anneeCirca?: boolean
   inSelection: boolean
   themeIds: number[]
   groupIds: string[]
@@ -70,7 +74,7 @@ export function CompletePassClient({ field, works, remaining, skipped, technique
   supports: Lookup[]
   adminOnly?: boolean
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const router = useRouter()
   const [i, setI] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -226,7 +230,7 @@ export function CompletePassClient({ field, works, remaining, skipped, technique
             <a href={`/atelier/inventory?work=${work.id}`} style={{ fontSize: 16, color: 'var(--tx)', overflowWrap: 'anywhere' }}>#{work.id} {work.titre?.trim() || t('cp_untitled')}</a>
             {work.inSelection ? <span className="t-mono-sm" style={{ marginLeft: 8, color: 'var(--ac)' }}>{t('cp_in_selection')}</span> : null}
             <div className="t-mono-sm" style={{ color: 'var(--tx2)', marginTop: 2, overflowWrap: 'anywhere' }}>
-              {[work.annee?.slice(0, 4), work.technique, work.support, size].filter(Boolean).join(' · ')}
+              {[formatAnnee(work.annee, work.anneePrecision, work.anneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR'), work.technique, work.support, size].filter(Boolean).join(' · ')}
             </div>
             {work.themes.map((th) => (
               <div key={th.name} className="t-mono-sm" style={{ color: 'var(--tx3)' }}>

@@ -102,6 +102,7 @@ export async function restoreOeuvreVersion(versionId: number): Promise<VersionRe
     'fate',
     'fate_on',
     'fate_precision',
+    'fate_circa',
     'status_before_fate',
     // Dropped columns still present in older snapshots (work_state_drop_duplicates.sql, 2026-11-17).
     'is_gift',
@@ -128,6 +129,11 @@ export async function restoreOeuvreVersion(versionId: number): Promise<VersionRe
   for (const [k, v] of Object.entries(snap)) {
     if (skip.has(k)) continue
     payload[k] = v
+  }
+  // A snapshot older than « c. » / decades (circa_dates.sql) has no such keys: its dates were firm years / days, so they
+  // come back without « c. » and without a decade (else today's flags would sit on the old dates and the CHECKs refuse).
+  for (const [k, v] of [['annee_precision', null], ['annee_circa', false], ['production_started_circa', false], ['production_completed_circa', false]] as const) {
+    if (!(k in snap) && !skip.has(k)) payload[k] = v
   }
 
   // Places phase B: a snapshot older than the switch names an address row; the map turns it into its place.

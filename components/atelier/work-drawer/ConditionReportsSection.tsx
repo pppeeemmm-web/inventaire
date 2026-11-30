@@ -27,7 +27,8 @@ import {
   type ConditionWorkPatch,
   type ReportKind,
 } from '@/lib/condition'
-import { formatPartialDate, parsePartialDate, partialDateInput } from '@/lib/partial-date'
+import DatedInput from '@/components/shared/DatedInput'
+import { formatDated, EMPTY_DATED, type Dated } from '@/lib/dated'
 import {
   addConditionIssue,
   createConditionReport,
@@ -45,8 +46,9 @@ type Draft = {
   action: string
   action_status: ActionStatus
   kind: ReportKind
-  /** Destroyed / lost event date as typed (`2019`, `03/2019`, `12/03/2019`); empty = report date. */
-  event: string
+  /** Destroyed / lost event date (shared date box: decade / year / month / day + « c. »); empty = report date. */
+  event: Dated
+  eventOk: boolean
 }
 
 function today(): string {
@@ -55,7 +57,7 @@ function today(): string {
 }
 
 const emptyDraft = (): Draft => ({
-  examined_on: today(), examiner: '', grade: '', notes: '', action: '', action_status: 'none', kind: 'examination', event: '',
+  examined_on: today(), examiner: '', grade: '', notes: '', action: '', action_status: 'none', kind: 'examination', event: EMPTY_DATED, eventOk: true,
 })
 
 /** `onWorkPatched`: a destroyed / lost constat changes the work (status, fate) — keep the list row in step. */
@@ -131,15 +133,16 @@ export function ConditionReportsSection({
       action: r.action ?? '',
       action_status: r.action_status,
       kind: r.kind,
-      event: partialDateInput(r.event_on, r.event_precision),
+      event: { on: r.event_on, precision: r.event_precision, circa: !!r.event_circa },
+      eventOk: true,
     })
     setEditing(r.id)
   }
 
   async function save() {
     const fate = draft.kind !== 'examination'
-    const event = fate ? parsePartialDate(draft.event) : null
-    if (event === 'invalid') { toast.error(t('cond_event_date_invalid')); return }
+    if (fate && !draft.eventOk) { toast.error(t('cond_event_date_invalid')); return }
+    const event = fate && draft.event.on ? draft.event : null
     setBusy(true)
     const input = {
       examined_on: draft.examined_on,
@@ -150,8 +153,9 @@ export function ConditionReportsSection({
       grade: fate ? null : draft.grade || null,
       action: fate ? '' : draft.action,
       action_status: fate ? 'none' : draft.action_status,
-      event_on: event?.date ?? null,
+      event_on: event?.on ?? null,
       event_precision: event?.precision ?? null,
+      event_circa: !!event?.circa,
     }
     if (editing === 'new') {
       const res = await createConditionReport(oeuvreId, input)
@@ -245,14 +249,12 @@ export function ConditionReportsSection({
         <>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, color: 'var(--tx3)' }}>
             {t('cond_event_date')}
-            <input
-              className="input"
-              style={inputH}
-              inputMode="numeric"
+            <DatedInput
+              label={t('cond_event_date')}
               value={draft.event}
-              placeholder={t('cond_event_date_ph')}
-              data-testid="cond-event-date"
-              onChange={(e) => setDraft({ ...draft, event: e.target.value })}
+              testId="cond-event-date"
+              onChange={(d) => setDraft({ ...draft, event: d, eventOk: true })}
+              onValidity={(ok) => setDraft((cur) => ({ ...cur, eventOk: ok }))}
             />
           </label>
           <div style={{ fontSize: 12, color: 'var(--tx2)' }}>{t('cond_fate_note')}</div>
@@ -342,12 +344,12 @@ export function ConditionReportsSection({
                 </span>
                 {r.kind !== 'examination' ? (
                   <span data-testid={`cond-fate-${r.id}`} style={{ fontSize: 11, padding: '1px 8px', color: 'var(--bg1)', background: 'var(--tx3)' }}>
-                    {t(REPORT_KIND_KEY[r.kind])} · {formatPartialDate(r.event_on ?? r.examined_on, r.event_on ? r.event_precision : 'day', loc)}
+                    {t(REPORT_KIND_KEY[r.kind])} · {formatDated(r.event_on ?? r.examined_on, r.event_on ? r.event_precision : 'day', r.event_on ? r.event_circa : false, loc)}
                   </span>
                 ) : null}
                 {(r.kind === 'lost' || r.kind === 'stolen') && r.resolved_on ? (
                   <span style={{ fontSize: 11, padding: '1px 8px', border: '1px solid var(--sage)', color: 'var(--sage)' }}>
-                    {t('cond_found_fmt').replace('{date}', formatPartialDate(r.resolved_on, 'day', loc))}
+                    {t('cond_found_fmt').replace('{date}', formatDated(r.resolved_on, 'day', false, loc))}
                   </span>
                 ) : null}
                 {r.grade ? (

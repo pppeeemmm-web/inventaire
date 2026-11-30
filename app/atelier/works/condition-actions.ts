@@ -19,7 +19,7 @@ import {
   type ConditionReport,
   type ConditionWorkPatch,
 } from '@/lib/condition'
-import { DATE_PRECISIONS, type DatePrecision } from '@/lib/partial-date'
+import { DATE_PRECISIONS, type DatePrecision } from '@/lib/dated'
 
 type Err = { error: string }
 type Supa = Awaited<ReturnType<typeof createClient>>
@@ -29,7 +29,7 @@ const MAX_SHORT = 300
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024
 
 const REPORT_COLS =
-  'id, oeuvre_id, created_at, updated_at, author_id, examined_on, examiner, grade, notes, action, action_status, kind, event_on, event_precision, resolved_on'
+  'id, oeuvre_id, created_at, updated_at, author_id, examined_on, examiner, grade, notes, action, action_status, kind, event_on, event_precision, event_circa, resolved_on'
 const ISSUE_COLS = 'id, report_id, created_at, author_id, description, location, photo_key'
 
 async function teamUser(supabase: Supa): Promise<{ id: string } | null> {
@@ -98,6 +98,8 @@ export type ConditionReportInput = {
   /** Destroyed / lost: event date as first day of the period + precision; null = report date. */
   event_on?: string | null
   event_precision?: string | null
+  /** « c. » on the event date. */
+  event_circa?: boolean
   /** Lost work found again (YYYY-MM-DD), null = still lost. */
   resolved_on?: string | null
 }
@@ -135,11 +137,13 @@ function cleanInput(input: ConditionReportInput): { values: Record<string, unkno
     if (input.event_on === null || input.event_on === '') {
       out.event_on = null
       out.event_precision = null
+      out.event_circa = false
     } else {
       const prec = input.event_precision as DatePrecision
       if (!ISO_DAY.test(input.event_on) || !(DATE_PRECISIONS as readonly string[]).includes(prec)) return { error: 'bad_event_date' }
       out.event_on = input.event_on
       out.event_precision = prec
+      out.event_circa = !!input.event_circa
     }
   }
   if (input.resolved_on !== undefined) {
@@ -150,6 +154,7 @@ function cleanInput(input: ConditionReportInput): { values: Record<string, unkno
   if (out.kind === 'examination') {
     out.event_on = null
     out.event_precision = null
+    out.event_circa = false
     out.resolved_on = null
   }
   return { values: out }
@@ -159,7 +164,7 @@ function cleanInput(input: ConditionReportInput): { values: Record<string, unkno
 async function workPatch(supabase: Supa, oeuvreId: number): Promise<ConditionWorkPatch | undefined> {
   const { data } = await supabase
     .from('Oeuvres')
-    .select('statusId, fate, fate_on, fate_precision, is_public')
+    .select('statusId, fate, fate_on, fate_precision, fate_circa, is_public')
     .eq('OeuvreID', oeuvreId)
     .maybeSingle()
   return (data ?? undefined) as ConditionWorkPatch | undefined

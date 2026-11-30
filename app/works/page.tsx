@@ -1,3 +1,4 @@
+import { byWorkYearDesc, type WorkYearFields } from '@/lib/dated'
 import type { Metadata } from 'next'
 import { createPublicAnonClient, createServiceClient } from '@/lib/supabase/server'
 import WorksClient from '@/components/public/WorksClient'
@@ -98,6 +99,8 @@ type WorksPublicRow = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  annee_precision: string | null
+  annee_circa: boolean | null
   Hauteur: string | null
   Largeur: string | null
   txtImageNameLink: string | null
@@ -239,10 +242,12 @@ export default async function WorksPage() {
   // 2. Works — fetch ALL public works, not just those with a theme assignment
   const { data: rawWorks } = await supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", Hauteur, Largeur, txtImageNameLink, Support')
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, txtImageNameLink, Support')
     .is('deleted_at', null)
     .eq('is_public', true)
     .order('Année', { ascending: false })
+  // The year a work is dated by (a decade on its last year, « c. » on its year): lib/dated.ts, Pem 2026-11-30.
+  if (Array.isArray(rawWorks)) (rawWorks as WorkYearFields[]).sort(byWorkYearDesc)
 
   const [oeuvreThemeMap, { data: supportRows }] = await Promise.all([
     fetchPublicOeuvreThemeNamesMap(supabase),
@@ -287,6 +292,8 @@ export default async function WorksPage() {
           OeuvreID: w.OeuvreID,
           Titre: w.Titre ?? null,
           Annee: w['Année'] ?? null,
+          AnneePrecision: w.annee_precision ?? null,
+          AnneeCirca: !!w.annee_circa,
           Hauteur: w.Hauteur ?? null,
           Largeur: w.Largeur ?? null,
           txtImageNameLink: w.txtImageNameLink ?? null,

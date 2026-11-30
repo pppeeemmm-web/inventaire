@@ -3,6 +3,7 @@
 // Selection actions — batch edit and export (HTML / PDF).
 // Called from BatchEditModal and ExportModal via useTransition.
 
+import { formatAnnee, parseDated } from '@/lib/dated'
 import { qrModules } from '@/lib/export/qr-modules'
 import { clampLabelStart, labelLayout, labelPadding, labelPreset, labelSlot, labelText, type LabelPresetId } from '@/lib/export/labels'
 import { workPhysicalBridgeUrl } from '@/lib/atelier/work-physical-bridge-url'
@@ -152,9 +153,14 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
   if (changes.PrixFinal         !== undefined) update.PrixFinal         = changes.PrixFinal
   if (changes.Année             !== undefined) {
     let a = changes.Année
+    // « c. 1999 », « années 1990 » typed in the batch box: the shared parser (lib/dated.ts) sets the decade / « c. » too.
+    const typed = a ? parseDated(a) : null
     if (a && /^\d{4}$/.test(a)) a = `${a}-01-01`
     else if (a && /^\d{4}-\d{2}$/.test(a)) a = `${a}-01`
+    else if (typed && typed !== 'invalid' && typed.on) a = typed.on
     update['Année'] = a
+    update.annee_precision = typed && typed !== 'invalid' && typed.precision === 'decade' ? 'decade' : null
+    update.annee_circa = !!a && !!typed && typed !== 'invalid' && typed.circa
   }
   if (changes.place_id !== undefined) update.place_id = changes.place_id
   if (changes.is_paid           !== undefined) update.is_paid           = changes.is_paid
@@ -674,7 +680,7 @@ export async function generateExport(
   // Fetch selected works
   const { data: oeuvres, error: fetchErr } = await supabase
     .from('Oeuvres')
-    .select('OeuvreID, Titre, "Année", Technique, Support, Format, Hauteur, Largeur, Profondeur, Prix, PrixFinal, Discount, statusId, Exposable, "Catalogué", txtImageNameLink, is_public')
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, Support, Format, Hauteur, Largeur, Profondeur, Prix, PrixFinal, Discount, statusId, Exposable, "Catalogué", txtImageNameLink, is_public')
     .in('OeuvreID', ids)
     .is('deleted_at', null)
     .order('OeuvreID', { ascending: false })
@@ -810,7 +816,7 @@ function exportFontFaceCss(origin: string): string {
 }
 
 type Oeuvre = {
-  OeuvreID: number; Titre?: string | null; Année?: string | null
+  OeuvreID: number; Titre?: string | null; Année?: string | null; annee_precision?: string | null; annee_circa?: boolean | null
   Technique?: number | null; Support?: number | null
   Hauteur?: string | null; Largeur?: string | null; Profondeur?: string | null
   Prix?: number | null; PrixFinal?: number | null; Discount?: number | null
@@ -861,7 +867,7 @@ function buildHtml(
         ${f.id        ? `<td>${o.OeuvreID}</td>` : ''}
         ${f.image     ? `<td>${img ? `<img src="${img}" style="width:48px;height:48px;object-fit:cover">` : ''}</td>` : ''}
         ${f.title     ? `<td class="title">${o.Titre ?? '—'}${npBadge}</td>` : ''}
-        ${f.year      ? `<td>${o.Année?.slice(0,4) ?? '—'}</td>` : ''}
+        ${f.year      ? `<td>${(yearText(o) || '—')}</td>` : ''}
         ${f.technique ? `<td>${tech}${supp ? `, ${supp}` : ''}</td>` : ''}
         ${f.dims      ? `<td>${dims ?? '—'}</td>` : ''}
         ${f.price     ? `<td>${price ? `€\u202f${price.toLocaleString('fr-FR')}` : '—'}</td>` : ''}
@@ -887,7 +893,7 @@ function buildHtml(
     // Cards: full metadata table
     const meta = [
       f.id        && `<tr><td class="lbl">Réf.</td><td>#${o.OeuvreID}</td></tr>`,
-      f.year      && o.Année && `<tr><td class="lbl">Année</td><td>${o.Année.slice(0,4)}</td></tr>`,
+      f.year      && o.Année && `<tr><td class="lbl">Année</td><td>${yearText(o)}</td></tr>`,
       f.technique && tech    && `<tr><td class="lbl">Technique</td><td>${tech}${supp ? `, ${supp}` : ''}</td></tr>`,
       f.dims      && dims    && `<tr><td class="lbl">${L.dimensions}</td><td>${dims}</td></tr>`,
       f.price     && price   && `<tr><td class="lbl">Prix</td><td>€\u202f${price.toLocaleString('fr-FR')}</td></tr>`,
@@ -922,7 +928,7 @@ function buildHtml(
       + (f.id        ? '<td>#' + o.OeuvreID + '</td>' : '')
       + (f.image     ? '<td>' + (imageMap.get(o.OeuvreID) ? '<img src="' + imageMap.get(o.OeuvreID) + '" style="width:48px;height:48px;object-fit:cover">' : '') + '</td>' : '')
       + (f.title     ? '<td class="title">' + (o.Titre ?? '—') + '</td>' : '')
-      + (f.year      ? '<td>' + (o.Année?.slice(0,4) ?? '—') + '</td>' : '')
+      + (f.year      ? '<td>' + ((yearText(o) || '—')) + '</td>' : '')
       + (f.technique ? '<td>' + tech + '</td>' : '')
       + (f.dims      ? '<td>' + dims + '</td>' : '')
       + (f.price     ? '<td>' + (price ? ('€\u202f' + price.toLocaleString('fr-FR')) : '—') + '</td>' : '')
@@ -1356,7 +1362,7 @@ async function buildPdf(
         const vals: string[] = [
           f.id        ? String(o.OeuvreID)    : '',
           f.title     ? `${o.Titre ?? '—'}${(o.anonymity_level === 2) ? ' ⚠' : ''}` : '',
-          f.year      ? (o.Année?.slice(0,4) ?? '—') : '',
+          f.year      ? ((yearText(o) || '—')) : '',
           f.technique ? tech                  : '',
           f.dims      ? dims                  : '',
           f.price     ? (price ? `€${price.toLocaleString('fr-FR')}` : '—') : '',
@@ -1425,7 +1431,7 @@ async function buildPdf(
 
         doc.fontSize(fSmall).fillColor('#666666')
         const metaLines: string[] = []
-        if (f.year && o.Année) metaLines.push(o.Année.slice(0, 4))
+        if (f.year && o.Année) metaLines.push(yearText(o))
         const techPart = [f.technique && (o.Technique != null ? tM[o.Technique] : null), f.support && (o.Support != null ? sM[o.Support] : null)].filter(Boolean).join(', ')
         if (techPart) metaLines.push(techPart)
         if (f.dims) {
@@ -1489,7 +1495,7 @@ async function buildPdf(
 
         if (f.title) { doc.fontSize(14).fillColor('#1a1a1a').text(o.Titre ?? 'Sans titre', tx, ty, { width: tw }); ty += 20 }
         if (o.anonymity_level === 2) { doc.fontSize(7).fillColor(accent).text('⚠ NON PUBLIC', tx, ty, { width: tw }); ty += 11 }
-        if (f.year && o.Année) { doc.fontSize(9).fillColor('#666666').text(o.Année.slice(0, 4), tx, ty, { width: tw }); ty += 13 }
+        if (f.year && o.Année) { doc.fontSize(9).fillColor('#666666').text(yearText(o), tx, ty, { width: tw }); ty += 13 }
         if (f.technique && tech) { doc.fontSize(8).fillColor('#888888').text(tech + (supp ? `, ${supp}` : ''), tx, ty, { width: tw }); ty += 12 }
         if (f.dims && dims) { doc.fontSize(8).fillColor('#888888').text(dims, tx, ty, { width: tw }); ty += 12 }
         if (f.price && price) { doc.fontSize(9).fillColor('#444444').text(`€\u202f${price.toLocaleString('fr-FR')}`, tx, ty, { width: tw }); ty += 12 }
@@ -1528,4 +1534,9 @@ async function buildPdf(
 
     doc.end()
   })
+}
+
+/** A work's year as exports and labels print it: « 1999 », « c. 1999 », « années 1990 » (lib/dated.ts). */
+function yearText(o: { Année?: string | null; annee_precision?: string | null; annee_circa?: boolean | null }): string {
+  return o.Année ? formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR') : ''
 }

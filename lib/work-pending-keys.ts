@@ -9,6 +9,8 @@ export const PENDING_SCALAR_FORM_KEYS = [
   'oeuvre_id',
   'titre',
   'annee',
+  /** '' | 'decade' (« années 1990 ») — lib/dated.ts */
+  'annee_precision',
   'technique',
   'support',
   'format',
@@ -52,6 +54,8 @@ export const PENDING_CHECKBOX_KEYS = [
   'is_paid',
   'payment_received',
   'is_anonymous',
+  /** « c. » on the year */
+  'annee_circa',
 ] as const
 
 export const PENDING_MULTI_APPEND_KEYS = ['themes', 'groups'] as const
@@ -187,6 +191,8 @@ export function formDataFromPendingPayload(payload: Record<string, string>): For
 export const PENDING_FORM_KEY_TO_COLUMN: Record<string, string> = {
   titre: 'Titre',
   annee: 'Année',
+  annee_precision: 'annee_precision',
+  annee_circa: 'annee_circa',
   technique: 'Technique',
   support: 'Support',
   format: 'Format',
@@ -304,6 +310,8 @@ export function diffPendingPayload(
  */
 const PENDING_LINKED_KEY_GROUPS: readonly (readonly string[])[] = [
   ['prix', 'discount', 'prix_final'],
+  /** The year and how it is known (« c. », decade, CircaAndProvenance.md §6): one date, three columns. */
+  ['annee', 'annee_precision', 'annee_circa'],
   /** Stage: status and the pipeline flags that follow it. */
   ['status_id', 'catalogued', 'needs_photograph', 'exposable'],
   /** Custody (docs/WORK_CUSTODY_MODEL.md): owner, custodian, address, buyer — set by the stage. */
@@ -482,6 +490,12 @@ export function formDataForPendingEdit(
     if (key === 'historique' || key === 'themes' || key === 'groups') continue
     const v = take.has(key) ? payload[key] : pendingFormValueFromColumn(key, current[column])
     if (v != null) fd.append(key, v)
+  }
+  // A proposal written before « c. » / decades (CircaAndProvenance.md §6) carries a year only: it is a firm year,
+  // never the decade or the « c. » the work holds today (a proposed 1995 must not snap to 1990).
+  if (take.has('annee')) {
+    if (!('annee_precision' in payload)) fd.set('annee_precision', '')
+    if (!('annee_circa' in payload)) fd.set('annee_circa', '0')
   }
   if (take.has('historique')) {
     fd.set('historique', payload.historique ?? '')

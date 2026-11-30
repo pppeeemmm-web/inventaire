@@ -271,7 +271,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
           .select('ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, archived_at')
           .order('ContactID'),
         sb.from('Contact')
-          .select('ContactID, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, died_on, died_precision'),
+          .select('ContactID, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, born_circa, died_on, died_precision, died_circa'),
         sb.from('contact_place_lines')
           .select(ADDRESS_LINE_COLS)
           .order('position'),

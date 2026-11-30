@@ -3,6 +3,7 @@
 // Inventory — filter bar + three views: list (table+preview), grid, graph placeholder.
 // Mirrors source/team/inventory.jsx.
 
+import { formatAnnee, workAnchorYear, workYearMatch, workYearSpan } from '@/lib/dated'
 import { useWhereIndex } from '@/lib/places/studio-places-context'
 import { whereOf, whereText, type WhereIndex } from '@/lib/places/work-where'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
@@ -115,6 +116,12 @@ const buildFieldLabels = (t: (k: DictKey) => string): Record<string, string> => 
   production_origin: t('inv_fl_production_origin'),
 })
 
+/** A work's year as the list shows and exports it: « 1999 », « c. 1999 », « années 1990 » (lib/dated.ts). The list
+ *  sorts by the year the work is dated by (workAnchorYear: a decade → its finish year inside it, else its last). */
+function invYear(o: Pick<Oeuvre, 'Année' | 'annee_precision' | 'annee_circa'>, lang: string): string {
+  return formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR')
+}
+
 /** Columns the « + filter » list never offers: storage keys, ids behind a shown field, date precisions. */
 const FILTER_HIDDEN_FIELDS = new Set([
   'txtImageNameLink',
@@ -125,6 +132,11 @@ const FILTER_HIDDEN_FIELDS = new Set([
   'production_started_precision',
   'production_completed_precision',
   'fate_precision',
+  'annee_precision',
+  'annee_circa',
+  'production_started_circa',
+  'production_completed_circa',
+  'fate_circa',
 ])
 
 /** The stages in their real order (Pem 2026-11-14): sorting État follows the pipeline, not the label. */
@@ -196,6 +208,27 @@ function matchesCriterion(o: Oeuvre, c: Criterion, allFields: FieldDef[]): boole
   // 2. Empty / Not Empty (all types)
   if (c.op === 'est vide')       return raw == null || raw === ''
   if (c.op === "n'est pas vide") return raw != null && raw !== ''
+
+  // 3a. « Année » (Pem 2026-11-30): a work answers to every year of its span (a decade, a production start), a « c. »
+  // year to CIRCA_REACH more each side; « > / < » compare the year it is dated by (lib/dated.ts).
+  if (fld.t === 'year' && c.field === 'Année') {
+    const v1 = Number(cv)
+    const v2 = Number(c.value2 ?? cv)
+    const anchor = workAnchorYear(o)
+    if (c.op === '=') return workYearMatch(o, v1) > 0
+    if (c.op === '≠') return anchor != null && workYearMatch(o, v1) === 0
+    if (c.op === 'between') {
+      const span = workYearSpan(o)
+      return !!span && Number.isFinite(v1) && span.from <= Math.max(v1, v2) && span.to >= Math.min(v1, v2)
+    }
+    if (anchor == null || !Number.isFinite(v1)) return false
+    switch (c.op) {
+      case '>': return anchor > v1
+      case '<': return anchor < v1
+      case '≥': return anchor >= v1
+      case '≤': return anchor <= v1
+    }
+  }
 
   // 3. Numeric & Year types
   if (fld.t === 'num' || fld.t === 'year') {
@@ -374,7 +407,7 @@ export function Inventory({
 }) {
   /** Holder lines + the studio tree, for the custodian · address column (Places phase B, WorksInBoxes.md §2). */
   const addrMap = useWhereIndex(addresses)
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const embeddingStatusMap = useNonOkEmbeddingStatuses()
 
   const router = useRouter()
@@ -762,6 +795,8 @@ export function Inventory({
   }, [oeuvres, stateKeyOf, t])
 
   const filtered = useMemo(() => {
+    const yearCrit = criteria.find((c) => c.field === 'Année' && c.op === '=' && /^\d{4}$/.test(String(c.value ?? '').trim()))
+    const yearAsked = yearCrit ? Number(String(yearCrit.value).trim()) : null
     const trimmedQ = q.trim()
     const sq = trimmedQ.toLowerCase()
     
@@ -809,9 +844,11 @@ export function Inventory({
       if (filterPeriod !== 'all') {
         const pid = periodOf(o)?.id ?? null
         if (filterPeriod === 'split') {
-          // « Périodes à trancher »: lines in two periods or more, no period chosen by hand.
+          // « Périodes à trancher »: lines in two periods or more, or a decade work with no day (no automatic period,
+          // Pem 2026-11-30) — no period chosen by hand.
           if (Object.prototype.hasOwnProperty.call(periodSource.overrides, o.OeuvreID)) return false
-          if (periodsOfSteps(periodSource.creation[o.OeuvreID], periodSource.periods).length < 2) return false
+          const wide = pid == null && !!workWhen(o).wide
+          if (!wide && periodsOfSteps(periodSource.creation[o.OeuvreID], periodSource.periods).length < 2) return false
         } else if (filterPeriod === 'none' ? pid != null : pid !== Number(filterPeriod)) return false
       }
 
@@ -879,12 +916,19 @@ export function Inventory({
         if (colourRank === 'mono' && sa && sb && sa.monoStrength !== sb.monoStrength) return sb.monoStrength - sa.monoStrength
       }
 
+      // ── A year asked (« Année = 1998 »): the works of that year first, then « c. » years by closeness ──
+      if (yearAsked != null) {
+        const ma = workYearMatch(a, yearAsked)
+        const mb = workYearMatch(b, yearAsked)
+        if (ma !== mb) return mb - ma
+      }
+
       // ── Sorting Logic ──
       const dir = sortDir === 'asc' ? 1 : -1
       
       if (sortKey === 'OeuvreID') return (a.OeuvreID - b.OeuvreID) * dir
       if (sortKey === 'Titre') return (a.Titre || '').localeCompare(b.Titre || '') * dir
-      if (sortKey === 'Année') return ((extractYear(a.Année) || 0) - (extractYear(b.Année) || 0)) * dir
+      if (sortKey === 'Année') return ((workAnchorYear(a) ?? 0) - (workAnchorYear(b) ?? 0)) * dir
       if (sortKey === 'Prix') return ((a.Prix || 0) - (b.Prix || 0)) * dir
       if (sortKey === 'Period') {
         const pa = periodOf(a)
@@ -924,7 +968,12 @@ export function Inventory({
       {
         id: 'year',
         label: t('year'),
-        get: (o) => (yearOf(o.Année) != null ? String(yearOf(o.Année)) : '—'),
+        // One rule (Pem 2026-11-30): grouped by the year a work is dated by — « c. 1999 » with 1999, a decade with its
+        // finish year else its last year (lib/dated.ts workAnchorYear); the cells print « c. » / « années 1990 ».
+        get: (o) => {
+          const y = workAnchorYear(o)
+          return y == null ? '—' : String(y)
+        },
       },
       {
         id: 'status',
@@ -980,7 +1029,7 @@ export function Inventory({
             .join(', ') || '—',
       },
     ],
-    [t, tM, thM, groupNameMap, oeuvreThemeMap, oeuvreGroupMap, cM, locMap, addrMap, statusLabelMap, periodOf, placeOf, periodSource, sourceNameMap],
+    [t, lang, tM, thM, groupNameMap, oeuvreThemeMap, oeuvreGroupMap, cM, locMap, addrMap, statusLabelMap, periodOf, placeOf, periodSource, sourceNameMap],
   )
 
   const invPivotValues: Agg<Oeuvre>[] = useMemo(
@@ -2397,13 +2446,13 @@ function InvList({
                   {tight ? (
                     <td title={dims || undefined} style={{ padding: '0 4px', opacity: 0.8, fontSize: 12, lineHeight: 1.25, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', ...cellDivider, verticalAlign: 'middle' }}>
                       <div style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{dims || '—'}</div>
-                      <div style={{ color: 'var(--tx3)' }} title={yearOf(o.Année) == null && !o.Catalogué ? t('inv_year_in_progress_title') : undefined}>{yearOf(o.Année) ?? (o.Catalogué ? '—' : t('inv_year_in_progress'))}</div>
+                      <div style={{ color: 'var(--tx3)' }} title={yearOf(o.Année) == null && !o.Catalogué ? t('inv_year_in_progress_title') : undefined}>{invYear(o, lang) || (o.Catalogué ? '—' : t('inv_year_in_progress'))}</div>
                     </td>
                   ) : (
                     <>
                       <td style={{ padding: '0 4px', whiteSpace: 'nowrap', opacity: 0.8, ...cellDivider, verticalAlign: 'middle' }}>{dims}</td>
                       <td style={{ padding: '0 4px', opacity: 0.8, ...cellDivider, verticalAlign: 'middle' }} title={yearOf(o.Année) == null && !o.Catalogué ? t('inv_year_in_progress_title') : undefined}>
-                        {yearOf(o.Année) ?? (o.Catalogué ? '—' : <div style={{ ...INV_CLAMP2, fontSize: 12 }}>{t('inv_year_in_progress')}</div>)}
+                        {invYear(o, lang) || (o.Catalogué ? '—' : <div style={{ ...INV_CLAMP2, fontSize: 12 }}>{t('inv_year_in_progress')}</div>)}
                       </td>
                     </>
                   )}

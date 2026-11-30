@@ -23,6 +23,7 @@ import { nearestPlace } from '@/lib/work-periods'
 import { untitledLine } from '@/lib/work-preview-cache'
 import { FIELD_PLACE_COLOR, inSpan, monthKey, parseMonthKey, placeColor, studioOrder } from '@/lib/time-place'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { formatAnnee } from '@/lib/dated'
 
 interface ContactRow {
   ContactID:      number
@@ -693,7 +694,7 @@ export function WorldMapTab({
           ? interpolateMessage(t('map_creation_gps_fmt'), { day: s.day, place: near.name })
           : interpolateMessage(t('map_creation_gps_none_fmt'), { day: s.day }),
         // R4: never the number alone — an untitled work reads « Sans titre · year · technique ».
-        sub: ws.map((w) => `#${w.id} ${w.title?.trim() || untitledLine({ year: w.year != null ? String(w.year) : null, technique: w.technique != null ? (tM[w.technique] ?? null) : null }, t('wr_untitled'))}`).join(' · '),
+        sub: ws.map((w) => `#${w.id} ${w.title?.trim() || untitledLine({ year: formatAnnee(w.annee, w.anneePrecision, w.anneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR') || (w.year != null ? String(w.year) : null), technique: w.technique != null ? (tM[w.technique] ?? null) : null }, t('wr_untitled'))}`).join(' · '),
         color: FIELD_PLACE_COLOR,
         count: ws.length,
         radius: 5,

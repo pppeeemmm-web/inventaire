@@ -9,6 +9,11 @@ import { useMemo } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { statusOf, yearOf, type StatusKey } from '@/lib/data'
 import type { Oeuvre } from '@/lib/types/database'
+
+/** The sale's year: the delivery, else the work's own year when it is a year (« c. 1999 » counts with 1999); a
+ * decade is not a year of sale, so it reads as unknown. */
+const saleYear = (o: Oeuvre): number | null =>
+  o.DateLivraison ? Number(o.DateLivraison.slice(0, 4)) : o.annee_precision === 'decade' ? null : yearOf(o.Année)
 import type { Agg, Dim } from '@/lib/pivot'
 import { PivotPanel } from '@/components/atelier/PivotPanel'
 import { ReportLinkButton } from '@/components/atelier/ReportLinkButton'
@@ -37,7 +42,7 @@ export function FiscalSales({ oeuvres, statusLabelMap, cM, tM }: Props) {
     const avg = sold.length > 0 ? Math.round(rev / sold.length) : 0
     const yearMap: Record<string, { count: number; revenue: number }> = {}
     for (const o of sold) {
-      const yr = String(o.DateLivraison ? o.DateLivraison.slice(0, 4) : yearOf(o.Année) ?? '?')
+      const yr = String(saleYear(o) ?? '?')
       if (!yearMap[yr]) yearMap[yr] = { count: 0, revenue: 0 }
       yearMap[yr].count++
       yearMap[yr].revenue += (o.PrixFinal ?? o.Prix ?? 0)
@@ -55,7 +60,7 @@ export function FiscalSales({ oeuvres, statusLabelMap, cM, tM }: Props) {
   const fmt = (n: number) => (n === 0 ? '—' : `€ ${n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB')}`)
 
   const dims: Dim<Oeuvre>[] = useMemo(() => [
-    { id: 'year', label: t('year'), get: (o) => String(o.DateLivraison ? o.DateLivraison.slice(0, 4) : yearOf(o.Année) ?? '—') },
+    { id: 'year', label: t('year'), get: (o) => String(saleYear(o) ?? '—') },
     { id: 'buyer', label: t('buyer'), get: (o) => (o.AcheteurID != null ? (cM[o.AcheteurID] ?? `#${o.AcheteurID}`) : '—') },
     { id: 'technique', label: t('technique'), get: (o) => (o.Technique != null ? (tM[o.Technique] ?? String(o.Technique)) : '—') },
   ], [t, cM, tM])

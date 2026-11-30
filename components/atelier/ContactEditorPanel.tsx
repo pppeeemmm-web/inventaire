@@ -1,5 +1,7 @@
 'use client'
 
+import DatedInput from '@/components/shared/DatedInput'
+import { asPrecision } from '@/lib/dated'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import {
   useState,
@@ -148,6 +150,8 @@ type FormState = {
   born_precision: string
   died_on: string
   died_precision: string
+  born_circa: boolean
+  died_circa: boolean
   Actif: boolean
   is_private: boolean
 }
@@ -304,6 +308,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       born_precision: contact?.born_precision ?? 'year',
       died_on: contact?.died_on ?? '',
       died_precision: contact?.died_precision ?? 'year',
+      born_circa: !!contact?.born_circa,
+      died_circa: !!contact?.died_circa,
       Actif: contact?.Actif ?? true,
       is_private: contact?.is_private ?? false,
     })
@@ -436,54 +442,25 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       }
     }
 
-    function b(k: keyof Omit<FormState, 'Actif' | 'Email' | 'Notes' | 'born_on' | 'born_precision' | 'died_on' | 'died_precision'>) {
+    function b(k: keyof Omit<FormState, 'Actif' | 'Email' | 'Notes' | 'born_on' | 'born_precision' | 'died_on' | 'died_precision' | 'born_circa' | 'died_circa' | 'is_private'>) {
       return (e: React.FocusEvent<HTMLInputElement>) => {
         setForm((p) => ({ ...p, [k]: cap(e.target.value) }))
       }
     }
 
-    /** Precision select + an input whose type follows it; stored 'YYYY-01-01' / 'YYYY-MM-01' / 'YYYY-MM-DD'. */
+    /** The shared date box (decade / year / month / day + « c. »), stored as the period's first day. */
     function dateField(dk: 'born_on' | 'died_on', pk: 'born_precision' | 'died_precision') {
-      const prec = form[pk] || 'year'
+      const ck = dk === 'born_on' ? 'born_circa' : 'died_circa'
       const val = form[dk]
-      const h = narrow ? 44 : undefined
-      const toInput = (v: string) => (prec === 'year' ? v.slice(0, 4) : prec === 'month' ? v.slice(0, 7) : v)
-      const fromInput = (v: string) => {
-        if (!v) return ''
-        if (prec === 'year') return /^\d{4}$/.test(v) ? `${v}-01-01` : ''
-        if (prec === 'month') return /^\d{4}-\d{2}$/.test(v) ? `${v}-01` : ''
-        return v
-      }
       return (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <select
-            value={prec}
-            onChange={(e) => {
-              const np = e.target.value
-              setForm((p) => {
-                const cur = p[dk]
-                const next = !cur ? '' : np === 'year' ? `${cur.slice(0, 4)}-01-01` : np === 'month' ? `${cur.slice(0, 7)}-01` : cur
-                return { ...p, [pk]: np, [dk]: next }
-              })
-            }}
-            style={{ ...FIS, width: narrow ? '100%' : 90, minHeight: h }}
-          >
-            <option value="day">{t('contact_editor_prec_day')}</option>
-            <option value="month">{t('contact_editor_prec_month')}</option>
-            <option value="year">{t('contact_editor_prec_year')}</option>
-          </select>
-          <input
-            key={prec}
-            type={prec === 'year' ? 'number' : prec === 'month' ? 'month' : 'date'}
-            {...(prec === 'year' ? { min: 1000, max: 9999, step: 1, inputMode: 'numeric' as const } : {})}
-            value={toInput(val)}
-            onChange={(e) => {
-              const v = e.target.value
-              setForm((p) => ({ ...p, [dk]: fromInput(v) }))
-            }}
-            style={{ ...FIS, flex: 1, minWidth: 0, width: narrow ? '100%' : undefined, minHeight: h }}
-          />
-        </div>
+        <DatedInput
+          label={t(dk === 'born_on' ? 'contact_editor_born' : 'contact_editor_died')}
+          testId={`contact-${dk}`}
+          value={{ on: val || null, precision: val ? asPrecision(form[pk]) ?? 'day' : null, circa: !!val && form[ck] }}
+          onChange={(d) => setForm((p) => ({ ...p, [dk]: d.on ?? '', [pk]: d.precision ?? 'year', [ck]: d.circa && !!d.on }))}
+          onValidity={(ok) => { datesOkRef.current[dk] = ok }}
+          inputStyle={{ width: narrow ? '100%' : undefined }}
+        />
       )
     }
 
@@ -526,6 +503,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
 
     // A private card is the admin's (the contact door answers « not found » to anyone else): say so, don't send.
     const lockedPrivate = !isNew && !isAdminUser && !!contact?.is_private
+    const datesOkRef = useRef({ born_on: true, died_on: true })
     const handleSave = useCallback(async (): Promise<boolean> => {
       if (lockedPrivate) {
         setErr(t('contact_private_admin_only'))
@@ -536,6 +514,13 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       if (relationsPendingRef.current) {
         setTab('relations')
         setErr(t('contact_editor_relations_pending'))
+        setBusy(false)
+        return false
+      }
+      // A born / died date the box does not understand (red) blocks the save: never the last valid value.
+      if (!datesOkRef.current.born_on || !datesOkRef.current.died_on) {
+        setTab('identity')
+        setErr(t('dt_invalid'))
         setBusy(false)
         return false
       }
@@ -572,6 +557,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
           born_precision: form.born_on ? form.born_precision : null,
           died_on: form.died_on || null,
           died_precision: form.died_on ? form.died_precision : null,
+          born_circa: !!form.born_on && form.born_circa,
+          died_circa: !!form.died_on && form.died_circa,
           Actif: form.Actif,
           // With email rows the door writes `Email` from the primary row; without any, the old single field is kept.
           ...(emailList.length === 0 ? { Email: form.Email } : {}),
@@ -598,6 +585,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               born_precision: contact!.born_precision ?? null,
               died_on: contact!.died_on ?? null,
               died_precision: contact!.died_precision ?? null,
+              born_circa: contact!.born_circa ?? false,
+              died_circa: contact!.died_circa ?? false,
               Actif: contact!.Actif ?? null,
               Email: contact!.Email ?? null,
               is_private: contact!.is_private ?? null,

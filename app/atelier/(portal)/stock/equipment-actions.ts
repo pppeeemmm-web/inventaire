@@ -26,7 +26,7 @@ export type StudioPlace = {
 }
 export type EquipmentItem = {
   id: number; name: string; category: string | null; quantity: number; unit: string; place_id: number | null
-  condition: EquipmentCondition | null; acquired_on: string | null; acquired_precision: string | null; notes: string | null
+  condition: EquipmentCondition | null; acquired_on: string | null; acquired_precision: string | null; acquired_circa?: boolean; notes: string | null
   /** R2 key of the item's photo (`stock/S_…avif`; thumb under `thumbs/`); read through `thumbUrl` / `imageUrl`. */
   photo_key: string | null
   updated_at: string
@@ -74,7 +74,7 @@ export async function listEquipment(): Promise<{ places: StudioPlace[]; items: E
   const [places, i, admin] = await Promise.all([
     studioTree(g.sb),
     g.sb.from('stock_item')
-      .select('id, name, category, quantity, unit, place_id, condition, acquired_on, acquired_precision, notes, photo_key, updated_at')
+      .select('id, name, category, quantity, unit, place_id, condition, acquired_on, acquired_precision, acquired_circa, notes, photo_key, updated_at')
       .or('place_id.not.is.null,category.eq.Équipement').order('name').limit(1000),
     // Pem alone sets a studio's dates (ActiveStudios.md): the view shows « Dates » to the admin only.
     g.sb.rpc('is_admin'),

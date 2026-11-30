@@ -16,13 +16,10 @@ import {
   effectivePlace,
   nearestPlace,
   parsePlaceCoords,
-  parseStepDate,
   placeFitsDate,
   placeLabel,
   sortPlaces,
   sortSteps,
-  stepDateInput,
-  stepDateLabel,
   type CreationKind,
   type CreationStep,
   type Place,
@@ -36,8 +33,10 @@ import {
   savePlace,
   type SessionLocation,
 } from '@/app/atelier/works/period-source-actions'
+import DatedInput from '@/components/shared/DatedInput'
+import { formatDated, EMPTY_DATED, type Dated } from '@/lib/dated'
 
-type Draft = { id?: number; date: string; kind: CreationKind; placeId: string; note: string }
+type Draft = { id?: number; date: Dated; dateOk: boolean; kind: CreationKind; placeId: string; note: string }
 type NewPlace = { name: string; address: string; town: string; country: string; coords: string }
 
 const emptyNewPlace: NewPlace = { name: '', address: '', town: '', country: '', coords: '' }
@@ -56,9 +55,8 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
   /** R3 « place vs date »: only places that existed at the line's date (keeps the one already chosen). */
   const placesForDraft = useMemo(() => {
     if (!draft) return places
-    const d = parseStepDate(draft.date)
-    if (d === 'bad') return places
-    return places.filter((p) => String(p.id) === draft.placeId || placeFitsDate(p, d.on_date, d.date_precision))
+    const d = draft.date
+    return places.filter((p) => String(p.id) === draft.placeId || placeFitsDate(p, d.on, d.precision))
   }, [places, draft])
   const [newPlace, setNewPlace] = useState<NewPlace | null>(null)
 
@@ -86,7 +84,7 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
   }, [sessionLocs, data.places, steps])
 
   function dayLabel(iso: string | null): string {
-    return iso ? stepDateLabel({ on_date: iso, date_precision: 'day' }, locale) : ''
+    return iso ? formatDated(iso, 'day', false, locale, { monthStyle: 'short' }) : ''
   }
 
   function putStep(step: CreationStep) {
@@ -98,8 +96,8 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
 
   async function save() {
     if (!draft) return
-    const date = parseStepDate(draft.date)
-    if (date === 'bad') return void toast.error(t('cr_err_date'))
+    if (!draft.dateOk) return void toast.error(t('cr_err_date'))
+    const date = { on_date: draft.date.on, date_precision: draft.date.on ? draft.date.precision : null, date_circa: draft.date.circa }
     const placeId = draft.placeId ? Number(draft.placeId) : null
     if (!date.on_date && placeId == null && !draft.note.trim()) return void toast.error(t('cr_err_empty'))
     setBusy(true)
@@ -180,12 +178,12 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
 
   function openNew() {
     setNewPlace(null)
-    setDraft({ date: '', kind: steps.length ? 'worked' : 'started', placeId: '', note: '' })
+    setDraft({ date: EMPTY_DATED, dateOk: true, kind: steps.length ? 'worked' : 'started', placeId: '', note: '' })
   }
 
   function openEdit(s: CreationStep) {
     setNewPlace(null)
-    setDraft({ id: s.id, date: stepDateInput(s), kind: s.kind, placeId: s.place_id == null ? '' : String(s.place_id), note: s.note ?? '' })
+    setDraft({ id: s.id, date: { on: s.on_date, precision: s.date_precision, circa: !!s.date_circa }, dateOk: true, kind: s.kind, placeId: s.place_id == null ? '' : String(s.place_id), note: s.note ?? '' })
   }
 
   const kindLabel = (k: CreationKind) => t(`cr_kind_${k}` as 'cr_kind_worked')
@@ -218,7 +216,7 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
                 <button
                   type="button"
                   data-testid="work-creation-line"
-                  aria-label={t('cr_edit_aria_fmt').replace('{date}', stepDateLabel(s, locale) || t('cr_undated'))}
+                  aria-label={t('cr_edit_aria_fmt').replace('{date}', formatDated(s.on_date, s.date_precision, s.date_circa, locale, { monthStyle: 'short' }) || t('cr_undated'))}
                   aria-expanded={editing}
                   disabled={busy}
                   onClick={() => (editing ? setDraft(null) : openEdit(s))}
@@ -239,7 +237,7 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
                   }}
                 >
                   <span className="t-mono-sm" style={{ fontSize: 12, color: s.on_date ? 'var(--tx2)' : 'var(--tx3)', fontStyle: s.on_date ? 'normal' : 'italic' }}>
-                    {stepDateLabel(s, locale) || t('cr_undated')}
+                    {formatDated(s.on_date, s.date_precision, s.date_circa, locale, { monthStyle: 'short' }) || t('cr_undated')}
                   </span>
                   <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                     <span style={{ color: 'var(--tx2)' }}>{kindLabel(s.kind)}</span>
@@ -256,19 +254,15 @@ export function WorkCreationHistory({ oeuvreId, when }: { oeuvreId: number; when
 
       {draft ? (
         <div data-testid="work-creation-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 8, maxWidth: 560 }}>
-          <input
-            className="input"
+          <DatedInput
             autoFocus
-            inputMode="numeric"
-            style={{ minHeight: 44, fontSize: 13 }}
-            placeholder={t('cr_date_ph')}
-            aria-label={t('cr_date_label')}
-            data-testid="work-creation-date"
+            label={t('cr_date_label')}
+            testId="work-creation-date"
             value={draft.date}
-            onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void save()
-            }}
+            onChange={(d) => setDraft({ ...draft, date: d, dateOk: true })}
+            onValidity={(ok) => setDraft((cur) => (cur ? { ...cur, dateOk: ok } : cur))}
+            onEnter={() => void save()}
+            inputStyle={{ fontSize: 13 }}
           />
           <select className="input" style={{ minHeight: 44, fontSize: 13 }} aria-label={t('cr_kind_label')} data-testid="work-creation-kind"
             value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as CreationKind })}>

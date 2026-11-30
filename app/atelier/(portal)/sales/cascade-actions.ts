@@ -6,6 +6,7 @@
 // Tables: supabase/sql/r7b_order_cascade.sql (applied 2026-11-18). Shipment step dates are stamped
 // by the database; moving an order on (custody, 14 days) stays in advanceWorkOrder.
 
+import { formatAnnee } from '@/lib/dated'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { placeAddressLine } from '@/lib/places/place-address'
@@ -610,7 +611,7 @@ export async function issueInvoice(orderIds: string[]): Promise<{ ok: true; numb
   const oids = [...new Set((lines ?? []).map((l) => l.oeuvre_id))]
   const lineIds = (lines ?? []).map((l) => l.id)
   const [worksRes, demandsRes, paysRes] = await Promise.all([
-    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", Hauteur, Largeur, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[] }),
+    oids.length ? supabase.from('Oeuvres').select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, edition_kind, edition_size, edition_ea, edition_hc, edition_pp, edition_bat').in('OeuvreID', oids) : Promise.resolve({ data: [] as { OeuvreID: number; Titre: string | null; Année: string | null; Hauteur: number | null; Largeur: number | null; edition_kind: string | null; edition_size: number | null; edition_ea: number | null; edition_hc: number | null; edition_pp: number | null; edition_bat: number | null }[] }),
     lineIds.length ? supabase.from('work_order_demand').select('line_id, kind, note, price').in('line_id', lineIds) : Promise.resolve({ data: [] as { line_id: string; kind: string; note: string | null; price: number | null }[] }),
     supabase.from('payments').select('amount, work_order_id, refunded_at').in('work_order_id', ids),
   ])
@@ -621,7 +622,7 @@ export async function issueInvoice(orderIds: string[]): Promise<{ ok: true; numb
   for (const o of orders) {
     for (const l of (lines ?? []).filter((x) => x.order_id === o.id)) {
       const w = work.get(l.oeuvre_id)
-      const year = w?.Année ? String(w.Année).slice(0, 4) : null
+      const year = w?.Année ? formatAnnee(String(w.Année), (w as { annee_precision?: string | null }).annee_precision, (w as { annee_circa?: boolean | null }).annee_circa, 'fr-FR') : null
       const dims = w?.Hauteur && w?.Largeur ? `${w.Hauteur} × ${w.Largeur} cm` : null
       const copy = l.copy_set ? copyPhrase(l, editionOf(w), (k) => resolveMessage('fr', k)) : null
       invLines.push({ type: 'work', orderRef: o.ref, label: `#${l.oeuvre_id} ${w?.Titre ?? 'Sans titre'}${year ? ` (${year})` : ''}${copy ? ` — ${copy}` : ''}`, detail: dims, amount: null })

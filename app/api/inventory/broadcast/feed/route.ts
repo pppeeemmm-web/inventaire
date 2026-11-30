@@ -1,3 +1,4 @@
+import { byWorkYearDesc, type WorkYearFields } from '@/lib/dated'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import {
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
   let q = sb
     .from('Oeuvres')
     .select(
-      'OeuvreID, Titre, Année, Hauteur, Largeur, Profondeur, Technique, Support, txtImageNameLink, deleted_at, is_public, broadcast_ready, broadcast_caption_seed',
+      'OeuvreID, Titre, Année, annee_precision, annee_circa, Hauteur, Largeur, Profondeur, Technique, Support, txtImageNameLink, deleted_at, is_public, broadcast_ready, broadcast_caption_seed',
     )
     .is('deleted_at', null)
     .eq('is_public', true)
@@ -84,6 +85,8 @@ export async function GET(req: NextRequest) {
     console.error('[broadcast-feed] Oeuvres', wErr.message)
     return NextResponse.json({ error: wErr.message }, { status: 500 })
   }
+  // The year a work is dated by (a decade on its last year, « c. » on its year): lib/dated.ts, Pem 2026-11-30.
+  if (Array.isArray(works)) (works as WorkYearFields[]).sort(byWorkYearDesc)
 
   const [{ data: techRows }, { data: supRows }] = await Promise.all([
     sb.from('Technique').select('TechniqueID, Technique'),

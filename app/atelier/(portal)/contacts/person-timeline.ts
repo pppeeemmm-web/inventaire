@@ -23,6 +23,8 @@ export type TimelineItem = {
   status: string | null
   amount: number | null
   href: string | null
+  /** A dated fact held to less than a day, or marked « c. » (life, moments): the page prints it with formatDated. */
+  dated?: { precision: string | null; circa: boolean }
 }
 
 type Source = 'moment' | 'order' | 'payment' | 'shipment' | 'event' | 'process' | 'kit' | 'paper' | 'enquiry' | 'custody' | 'life'
@@ -99,18 +101,18 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
   switch (src) {
     case 'moment':
       res = await after(
-        db.from('moment').select('id, happened_on, kind, summary, moment_person!inner(contact_id, role)').eq('moment_person.contact_id', contactId).is('replaced_by', null),
+        db.from('moment').select('id, happened_on, precision, circa, kind, summary, moment_person!inner(contact_id, role)').eq('moment_person.contact_id', contactId).is('replaced_by', null),
         'happened_on',
         'id',
         cur,
       ).limit(limit)
       if (res.error) return { error: res.error.message }
-      return (res.data as { id: number; happened_on: string; kind: string; summary: string | null; moment_person: { role: string | null }[] }[]).map((m) => {
+      return (res.data as { id: number; happened_on: string; precision: string | null; circa: boolean | null; kind: string; summary: string | null; moment_person: { role: string | null }[] }[]).map((m) => {
         const s = (m.summary ?? '').replace(/\s+/g, ' ').trim()
         return {
           source: src,
           key: { at: day(m.happened_on), id: String(m.id) },
-          item: { kind: 'moment', id: String(m.id), at: day(m.happened_on), title: m.kind, detail: s.length > 140 ? `${s.slice(0, 139).trimEnd()}…` : s || null, status: m.moment_person?.[0]?.role ?? null, amount: null, href: null },
+          item: { kind: 'moment', id: String(m.id), at: day(m.happened_on), title: m.kind, detail: s.length > 140 ? `${s.slice(0, 139).trimEnd()}…` : s || null, status: m.moment_person?.[0]?.role ?? null, amount: null, href: null, dated: { precision: m.precision, circa: !!m.circa } },
         }
       })
     case 'order':
@@ -237,22 +239,22 @@ async function readSource(db: Loose, src: Source, contactId: number, cur: { at: 
       })
     }
     case 'life': {
-      const q = (await db.from('Contact').select('born_on, born_precision, died_on, died_precision').eq('ContactID', contactId).maybeSingle()) as {
-        data: { born_on: string | null; born_precision: string | null; died_on: string | null; died_precision: string | null } | null
+      const q = (await db.from('Contact').select('born_on, born_precision, born_circa, died_on, died_precision, died_circa').eq('ContactID', contactId).maybeSingle()) as {
+        data: { born_on: string | null; born_precision: string | null; born_circa: boolean | null; died_on: string | null; died_precision: string | null; died_circa: boolean | null } | null
         error: { message: string } | null
       }
       if (q.error) return { error: q.error.message }
       const d = q.data
-      const all: { id: 'died' | 'born'; at: string; precision: string | null }[] = []
-      if (d?.died_on) all.push({ id: 'died', at: day(d.died_on), precision: d.died_precision })
-      if (d?.born_on) all.push({ id: 'born', at: day(d.born_on), precision: d.born_precision })
+      const all: { id: 'died' | 'born'; at: string; precision: string | null; circa: boolean }[] = []
+      if (d?.died_on) all.push({ id: 'died', at: day(d.died_on), precision: d.died_precision, circa: !!d.died_circa })
+      if (d?.born_on) all.push({ id: 'born', at: day(d.born_on), precision: d.born_precision, circa: !!d.born_circa })
       return all
         .filter((x) => !cur || x.at < cur.at || (x.at === cur.at && x.id < cur.id))
         .slice(0, limit)
         .map((x) => ({
           source: src,
           key: { at: x.at, id: x.id },
-          item: { kind: 'life', id: x.id, at: x.at, title: x.id, detail: null, status: x.precision, amount: null, href: null },
+          item: { kind: 'life', id: x.id, at: x.at, title: x.id, detail: null, status: x.precision, amount: null, href: null, dated: { precision: x.precision, circa: x.circa } },
         }))
     }
     case 'enquiry': {

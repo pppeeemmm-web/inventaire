@@ -7,6 +7,10 @@ export const WORK_FORM_DRAFT_PREFIX = 'pem-workform-draft-v2:'
 export type WorkFormDraftPayload = {
   titre: string
   annee: string
+  /** '' (year) | 'decade' — « années 1990 » (lib/dated.ts). Optional in old drafts. */
+  anneePrecision?: string
+  /** « c. » on the year. Optional in old drafts. */
+  anneeCirca?: boolean
   techniqueId: string
   supportId: string
   formatId: string
@@ -55,6 +59,8 @@ export function normalizeWorkFormDraftContent(
   return {
     titre: String(p.titre ?? ''),
     annee: String(p.annee ?? ''),
+    anneePrecision: p.anneePrecision === 'decade' ? 'decade' : '',
+    anneeCirca: !!p.anneeCirca,
     techniqueId: String(p.techniqueId ?? ''),
     supportId: String(p.supportId ?? ''),
     formatId: String(p.formatId ?? ''),
@@ -87,6 +93,8 @@ export function workFormDraftContentEquals(a: WorkFormDraftContent, b: WorkFormD
   const nb = normalizeWorkFormDraftContent(b)
   if (na.titre !== nb.titre) return false
   if (na.annee !== nb.annee) return false
+  if (na.anneePrecision !== nb.anneePrecision) return false
+  if (na.anneeCirca !== nb.anneeCirca) return false
   if (na.techniqueId !== nb.techniqueId) return false
   if (na.supportId !== nb.supportId) return false
   if (na.formatId !== nb.formatId) return false

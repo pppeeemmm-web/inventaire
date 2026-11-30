@@ -1,5 +1,6 @@
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Oeuvre } from '@/lib/types/database'
+import { workAnchorYear } from '@/lib/dated'
 import type { ConstellationMapEdgeSnapshot } from '@/lib/constellation-map-document'
 
 export type Pt = { x: number; y: number }
@@ -233,11 +234,21 @@ export function persistSnapshots(s: Snapshot[]) { try { localStorage.setItem(SNA
 export function posToObj(m: NodeMap): Record<string, Pt> { const o: Record<string, Pt> = {}; m.forEach((v, k) => { o[k] = v }); return o }
 export function objToPos(o: Record<string, Pt>): NodeMap  { return new Map(Object.entries(o).map(([k, v]) => [+k, v])) }
 
+/**
+ * A work's year band — one rule (Pem 2026-11-30): the year it is dated by (lib/dated.ts workAnchorYear: « c. 1999 »
+ * on 1999, a decade on its finish year else its last year). The layout and the drawn bands use the same key; the side
+ * panel prints the work's own « c. » / « années 1990 ».
+ */
+export function yearBandOf(o: Pick<Oeuvre, 'Année' | 'annee_precision' | 'annee_circa' | 'production_started_on' | 'production_completed_on' | 'production_completed_precision'>): { key: string; label: string } {
+  const y = workAnchorYear(o)
+  return y == null ? { key: '?', label: '?' } : { key: String(y), label: String(y) }
+}
+
 // ── Layout algorithms ──────────────────────────────────────────────────────
 export function layoutYear(oeuvres: Oeuvre[]): NodeMap {
   const by = new Map<string, Oeuvre[]>()
   for (const o of oeuvres) {
-    const y = o.Année?.slice(0, 4) ?? '?'
+    const y = yearBandOf(o).key
     if (!by.has(y)) by.set(y, [])
     by.get(y)!.push(o)
   }

@@ -22,6 +22,8 @@ export interface ContactRow {
   born_precision?: string | null
   died_on?: string | null
   died_precision?: string | null
+  born_circa?: boolean | null
+  died_circa?: boolean | null
   PersonneResponsable?: string | null
   RoleResponsable?: string | null
   Actif?: boolean | null

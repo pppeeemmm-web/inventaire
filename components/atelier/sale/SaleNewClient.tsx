@@ -10,6 +10,7 @@ import { WorkThumb } from '@/components/atelier/WorkThumb'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { WorkCaption } from '@/components/atelier/WorkChip'
 import { untitledLine } from '@/lib/work-preview-cache'
+import { formatAnnee } from '@/lib/dated'
 import { FieldHubBackLink } from '@/components/shared/FieldHubBackLink'
 import { orderErrorText } from '@/app/atelier/(portal)/sales/_components/NewOrderForm'
 import { completeMobileSale, searchSaleWorks, type CompleteMobileSaleResult } from '@/app/atelier/sale/new/actions'
@@ -20,6 +21,9 @@ export type MobileSaleWork = {
   Titre: string | null
   Technique: number | null
   Année: string | null
+  /** The year's decade and « c. » (lib/dated.ts formatAnnee). */
+  annee_precision?: string | null
+  annee_circa?: boolean | null
   Prix: number | null
   PrixFinal: number | null
   Discount: number | null
@@ -512,7 +516,8 @@ function StepTitle({ label }: { label: string }) {
 }
 
 function WorkMini({ work, technique }: { work: MobileSaleWork; technique: string | null | undefined }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const year = formatAnnee(work.Année, work.annee_precision, work.annee_circa, lang === 'fr' ? 'fr-FR' : 'en-GB') || null
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
       <span style={{ width: 44, height: 44, position: 'relative', flexShrink: 0, overflow: 'hidden', background: 'var(--bg0)' }}>
@@ -525,9 +530,9 @@ function WorkMini({ work, technique }: { work: MobileSaleWork; technique: string
       </span>
       <span style={{ display: 'grid', gap: 3, minWidth: 0 }}>
         <strong style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          #{work.OeuvreID} · {work.Titre || <span style={{ fontWeight: 400, color: 'var(--tx3)' }}>{untitledLine({ year: work.Année?.slice(0, 4) ?? null, technique: technique ?? null }, t('wr_untitled'))}</span>}
+          #{work.OeuvreID} · {work.Titre || <span style={{ fontWeight: 400, color: 'var(--tx3)' }}>{untitledLine({ year, technique: technique ?? null }, t('wr_untitled'))}</span>}
         </strong>
-        <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{technique || work.Année || '—'}</span>
+        <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{technique || year || '—'}</span>
       </span>
     </span>
   )

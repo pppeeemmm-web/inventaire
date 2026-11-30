@@ -1,5 +1,6 @@
 // Shared types and pure helpers for /works views (carousel + grid).
 
+import { formatAnnee } from '@/lib/dated'
 import type { ThemeWork, WorksLayout } from '@/lib/portfolio-config-types'
 import type { CollectionHeadingSource } from '@/lib/collection-display'
 export {
@@ -15,6 +16,9 @@ export interface Work {
   OeuvreID: number
   Titre: string | null
   Annee: string | null
+  /** 'decade' = « années 1990 »; « c. » = a guessed year — shown as typed (CircaAndProvenance.md §6.4). */
+  AnneePrecision?: string | null
+  AnneeCirca?: boolean
   Hauteur: string | null
   Largeur: string | null
   txtImageNameLink: string | null
@@ -226,4 +230,9 @@ export function worksForCollection(col: Collection, works: Work[]): Work[] {
     seenHere.add(w.OeuvreID)
     return true
   })
+}
+
+/** The year a visitor reads: « 1999 », « c. 1999 », « années 1990 » / « 1990s » — the shared formatter (lib/dated.ts). */
+export function publicYear(w: Pick<Work, 'Annee' | 'AnneePrecision' | 'AnneeCirca'>, lang: string): string {
+  return formatAnnee(w.Annee, w.AnneePrecision, w.AnneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR')
 }

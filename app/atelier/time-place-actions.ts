@@ -27,7 +27,12 @@ export type TPWork = {
   statusId: number | null
   /** As precise as known (production dates, a real day in `Année`, else « Création » lines). */
   day: string | null
+  /** The year it is dated by (one rule, lib/dated.ts workAnchorYear: « c. 1999 » → 1999, a decade → its finish year
+   *  inside it, else its last year). The year as written comes with it, printed with formatAnnee. */
   year: number | null
+  annee: string | null
+  anneePrecision: string | null
+  anneeCirca: boolean
   periodId: number | null
   /** Where made: last « Création » line's place, else the period's atelier (`effectivePlace`). */
   placeId: number | null
@@ -64,6 +69,8 @@ type WorkRow = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  annee_precision: string | null
+  annee_circa: boolean | null
   Technique: number | null
   statusId: number | null
   txtImageNameLink: string | null
@@ -73,7 +80,7 @@ type WorkRow = {
   production_completed_precision: string | null
 }
 const WORK_COLS =
-  'OeuvreID, Titre, "Année", Technique, statusId, txtImageNameLink, production_started_on, production_completed_on, production_started_precision, production_completed_precision'
+  'OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, statusId, txtImageNameLink, production_started_on, production_completed_on, production_started_precision, production_completed_precision'
 
 const day10 = (v: unknown): string | null => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null)
 
@@ -122,6 +129,9 @@ export async function loadTimePlaceData(): Promise<TimePlaceData | Err> {
       statusId: o.statusId,
       day: w.day,
       year: w.year,
+      annee: o.Année ? String(o.Année).slice(0, 10) : null,
+      anneePrecision: o.annee_precision,
+      anneeCirca: !!o.annee_circa,
       periodId: effectivePeriod(o.OeuvreID, workWhen(o), ps).period?.id ?? null,
       placeId: ep.place?.id ?? null,
       precise: !!ep.place && !ep.fromPeriod,

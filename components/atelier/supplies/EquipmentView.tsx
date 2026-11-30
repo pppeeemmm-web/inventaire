@@ -1,5 +1,7 @@
 'use client'
 
+import DatedInput from '@/components/shared/DatedInput'
+import { asPrecision, formatDated, EMPTY_DATED, type Dated } from '@/lib/dated'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useI18n } from '@/lib/i18n/context'
@@ -35,7 +37,7 @@ const WORKS_PAGE = 24
 /** One sheet for all place labels (QrLabels.md §8): Avery J8160 / L7160, 3 × 7. */
 const LABELS_PER_SHEET = 21
 
-type Draft = { id: number | null; readUpdatedAt: string | null; name: string; condition: EquipmentCondition | null; year: string; placeId: number | null; notes: string }
+type Draft = { id: number | null; readUpdatedAt: string | null; name: string; condition: EquipmentCondition | null; acquired: Dated; acquiredOk: boolean; placeId: number | null; notes: string }
 type Proposed = { name: string; quantity: number; keep: boolean }
 type Show = 'all' | 'equipment' | 'material' | 'works'
 const ERR_CODES = new Set(['auth', 'forbidden', 'bad_field', 'not_found', 'db', 'empty', 'already', 'unchanged', 'too_large', 'invalid_format', 'upload', 'stale', 'code_taken', 'bad_code'])
@@ -212,7 +214,8 @@ export function EquipmentView() {
 
   const openItem = (it: EquipmentItem) => setDraft({
     id: it.id, readUpdatedAt: it.updated_at, name: it.name, condition: it.condition,
-    year: it.acquired_on ? it.acquired_on.slice(0, 4) : '', placeId: it.place_id, notes: it.notes ?? '',
+    acquired: { on: it.acquired_on, precision: it.acquired_on ? asPrecision(it.acquired_precision) ?? 'day' : null, circa: !!it.acquired_circa && !!it.acquired_on },
+    acquiredOk: true, placeId: it.place_id, notes: it.notes ?? '',
   })
 
   const pickPhoto = async (file: File | undefined) => {
@@ -233,14 +236,15 @@ export function EquipmentView() {
 
   const saveDraft = async () => {
     if (!draft || !draft.name.trim()) return
+    if (!draft.acquiredOk) { toast.error(t('dt_invalid')); return }
     setBusy(true)
-    const year = /^\d{4}$/.test(draft.year.trim()) ? draft.year.trim() : null
+    const acq = draft.acquired
     const r = await saveStockItem({
       id: draft.id,
       readUpdatedAt: draft.readUpdatedAt,
       fields: {
         name: draft.name.trim(), condition: draft.condition, place_id: draft.placeId, notes: draft.notes.trim() || null,
-        acquired_on: year ? `${year}-01-01` : null, acquired_precision: year ? 'year' : null,
+        acquired_on: acq.on, acquired_precision: acq.on ? acq.precision : null, acquired_circa: !!acq.on && acq.circa,
         ...(draft.id == null ? { category: 'Équipement', quantity: 1, unit: '' } : {}),
       },
     })
@@ -488,7 +492,7 @@ export function EquipmentView() {
       {inPlace || here === UNPLACED ? (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
           <button type="button" className="btn primary sm" data-testid="equipment-say" style={{ minHeight: 44 }} onClick={() => void startWalk()}>{t('eq_say')}</button>
-          <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setDraft({ id: null, readUpdatedAt: null, name: '', condition: 'bon', year: '', placeId: inPlace ? here : null, notes: '' })}>{t('eq_add_item')}</button>
+          <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => setDraft({ id: null, readUpdatedAt: null, name: '', condition: 'bon', acquired: EMPTY_DATED, acquiredOk: true, placeId: inPlace ? here : null, notes: '' })}>{t('eq_add_item')}</button>
           {inPlace ? <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={openNewPlace}>{t('eq_add_place')}</button> : null}
         </div>
       ) : null}
@@ -536,7 +540,7 @@ export function EquipmentView() {
             title={it.quantity > 1 ? `${it.name} ×${it.quantity}` : it.name}
             sub={[
               deep && it.place_id != null && it.place_id !== here ? (byId.get(it.place_id)?.code ?? byId.get(it.place_id)?.name ?? '') : '',
-              it.condition ? condLabel(it.condition) : '', it.acquired_on ? it.acquired_on.slice(0, 4) : '',
+              it.condition ? condLabel(it.condition) : '', formatDated(it.acquired_on, it.acquired_precision, it.acquired_circa, lang === 'en' ? 'en-GB' : 'fr-FR'),
             ].filter(Boolean).join(' · ')}
             alert={it.condition === 'hors_service' || it.condition === 'a_reparer'}
             value={it.condition && it.condition !== 'bon' ? condLabel(it.condition) : undefined}
@@ -621,7 +625,9 @@ export function EquipmentView() {
             {CONDITIONS.map((c) => <PhoneChip key={c} label={condLabel(c)} active={draft.condition === c} onClick={() => setDraft({ ...draft, condition: draft.condition === c ? null : c })} />)}
           </div>
           <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 12 }}>{t('eq_acquired_year')}</label>
-          <input value={draft.year} inputMode="numeric" maxLength={4} onChange={(e) => setDraft({ ...draft, year: e.target.value.replace(/\D/g, '') })} style={{ ...field, width: 120 }} />
+          <DatedInput label={t('eq_acquired_year')} testId="equipment-acquired" value={draft.acquired}
+            onChange={(d) => setDraft({ ...draft, acquired: d, acquiredOk: true })}
+            onValidity={(ok) => setDraft((cur) => (cur ? { ...cur, acquiredOk: ok } : cur))} />
           <label className="t-eyebrow" style={{ color: 'var(--tx3)', display: 'block', marginTop: 12 }}>{t('eq_place')}</label>
           <select value={draft.placeId ?? ''} onChange={(e) => setDraft({ ...draft, placeId: e.target.value ? Number(e.target.value) : null })} style={field}>
             <option value="">{t('eq_unplaced')}</option>

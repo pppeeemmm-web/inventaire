@@ -4,7 +4,7 @@ import {
   NW, NH, NR, RING,
   drawContain, thumbTier,
   type Pt, type NodeMap, type GroupBy, type LinkType, type VP, type Edge, type Shape,
-  LINK_VIS, LINK_DEF, LINK_DIRECTED, drawArrowHead, drawShape,
+  LINK_VIS, LINK_DEF, LINK_DIRECTED, drawArrowHead, drawShape, yearBandOf,
 } from './constellation-shared'
 
 export type ConstellationDrawFrameRefs = {
@@ -95,8 +95,11 @@ export function drawConstellationFrame(
   // ── Year band backgrounds + labels ──────────────────────────
   if (groupBy === 'year') {
     const byY = new Map<string, Oeuvre[]>()
+    const bandLabel = new Map<string, string>()
     for (const o of oeuvres) {
-      const y = o.Année?.slice(0, 4) ?? '?'
+      const band = yearBandOf(o)
+      const y = band.key
+      bandLabel.set(y, band.label)
       if (!byY.has(y)) byY.set(y, [])
       byY.get(y)!.push(o)
     }
@@ -110,7 +113,7 @@ export function drawConstellationFrame(
       ctx.fillRect(minX, -20, maxX - minX, ch / vp.z + 40)
       ctx.fillStyle = 'rgba(200,168,110,0.55)'
       ctx.font = `${Math.max(7, 10 / vp.z)}px "Sofia Sans", sans-serif`
-      ctx.fillText(yr, minX + 4, minY - 10)
+      ctx.fillText(bandLabel.get(yr) ?? yr, minX + 4, minY - 10)
     }
   }
 

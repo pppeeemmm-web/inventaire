@@ -13,6 +13,11 @@
  *   WorkChip, WorkRef). The public site keeps its own lightbox and is not checked (Pem 29/11).
  * Rule C5 — <WorkThumb> carries `loupe` (or `loupe="hover"` where it is dragged / picked), unless the file wraps it in
  *   ImageLoupe itself.
+ * Rule D1 — a date of a record (decade / year / month / day + « c. », CircaAndProvenance.md §3, Pem 2026-11-29) is shown
+ *   and typed through THE shared pieces: a screen (.tsx under app/ or components/) that names a dated column
+ *   (`born_precision`, `event_circa`, `acquired_precision`…) imports `@/lib/dated` (formatDated / formatAnnee) or
+ *   `@/components/shared/DatedInput`.
+ * Rule D2 — such a screen has no raw <input type="date" | "month">: its dates go through DatedInput.
  *
  * Exceptions are written, with their reason, in scripts/shared-pieces-allow.json ({ rule: { file: reason } }).
  * A file listed that no longer breaks the rule is reported so the list shrinks.
@@ -66,7 +71,11 @@ async function walk(dir) {
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 const inScope = (f) => SCOPE.some((s) => (s.endsWith('/') ? f.startsWith(s) : f === s))
 
-const found = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {} }
+const found = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {}, D1: {}, D2: {} }
+/** A dated column of a record (its precision or its « c. »): the screens that name one go through the shared date pieces. */
+const DATED_COL = /\b(born|died|event|acquired|fate|date|doc_date|production_started|production_completed|annee|from|to)_(precision|circa)\b/
+const DATED_PIECES = /from\s+['"]@\/(lib\/dated|components\/shared\/DatedInput)['"]/
+const RAW_DATE_BOX = /<input\b[^>]*\btype=["'{]+(date|month)["'}]/g
 const PREVIEW = /\b(ImageLoupe|WorkLoupeThumb|WorkThumbLabel|WorkChip|WorkRef)\b/
 const NOT_C4 = ['components/public/', 'components/atelier/ImageLoupe.tsx', 'components/atelier/WorkThumb.tsx']
 for (const dir of ['app', 'components', 'hooks', 'lib']) {
@@ -83,10 +92,15 @@ for (const dir of ['app', 'components', 'hooks', 'lib']) {
       const bare = (src.match(/<WorkThumb\b[^>]*>/g) || []).filter((tag) => !/\bloupe\b/.test(tag)).length
       if (bare && !/\bImageLoupe\b/.test(src)) found.C5[file] = bare
     }
+    if (file.endsWith('.tsx') && (file.startsWith('app/') || file.startsWith('components/')) && DATED_COL.test(src)) {
+      if (!DATED_PIECES.test(src)) found.D1[file] = 1
+      const raw = (src.match(RAW_DATE_BOX) || []).length
+      if (raw) found.D2[file] = raw
+    }
   }
 }
 
-let allow = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {} }
+let allow = { C1: {}, C2: {}, C3: {}, C4: {}, C5: {}, D1: {}, D2: {} }
 try {
   allow = JSON.parse(await fs.readFile(allowPath, 'utf8'))
 } catch {
@@ -100,10 +114,12 @@ const what = {
   C3: `<EntryText>/<WorkRefText> used directly — use LinkedText (${HOME.C3})`,
   C4: 'a work picture (thumbUrl / imageUrl) without the shared preview — wrap it in ImageLoupe, or use WorkLoupeThumb / WorkChip',
   C5: '<WorkThumb> without `loupe` — add loupe (or loupe="hover" where it is dragged or picked)',
+  D1: 'a dated column (…_precision / …_circa) on a screen without the shared date pieces — print with formatDated / formatAnnee (lib/dated.ts), type with DatedInput',
+  D2: 'a raw <input type="date" | "month"> on a screen that holds record dates — use DatedInput (components/shared/DatedInput.tsx)',
 }
 const fails = []
 const stale = []
-for (const rule of ['C1', 'C2', 'C3', 'C4', 'C5']) {
+for (const rule of ['C1', 'C2', 'C3', 'C4', 'C5', 'D1', 'D2']) {
   const ok = allow[rule] || {}
   for (const [file, n] of Object.entries(found[rule])) if (!(file in ok)) fails.push(`${file}: ${n} — ${what[rule]}`)
   for (const file of Object.keys(ok)) if (!(file in found[rule])) stale.push(`${rule} ${file}`)
@@ -114,5 +130,5 @@ if (fails.length) {
   process.exit(1)
 }
 const count = (o) => Object.keys(o || {}).length
-console.log(`shared-pieces check OK — exceptions written: C1 ${count(allow.C1)}, C2 ${count(allow.C2)}, C3 ${count(allow.C3)}, C4 ${count(allow.C4)}, C5 ${count(allow.C5)}`)
+console.log(`shared-pieces check OK — exceptions written: C1 ${count(allow.C1)}, C2 ${count(allow.C2)}, C3 ${count(allow.C3)}, C4 ${count(allow.C4)}, C5 ${count(allow.C5)}, D1 ${count(allow.D1)}, D2 ${count(allow.D2)}`)
 if (stale.length) console.log('Exceptions no longer needed — remove them from scripts/shared-pieces-allow.json:\n' + stale.map((s) => '  ' + s).join('\n'))

@@ -5,6 +5,7 @@
 // A kit = one Contact + a frozen list of public works (answer 8) + a private link /c/<token> + a PDF in the Vault.
 // The app sends nothing: the team copies / shares the link through their own channel.
 
+import { formatAnnee } from '@/lib/dated'
 import { createHash } from 'crypto'
 import { nanoid } from 'nanoid'
 import { revalidatePath } from 'next/cache'
@@ -44,12 +45,14 @@ async function guardTeam(): Promise<{ supabase: Supa; userId: string } | { error
   return { supabase, userId: user.id }
 }
 
-const WORK_COLS = 'OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink, Prix, PrixFinal, tva_rate, statusId, is_public, deleted_at'
+const WORK_COLS = 'OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, Profondeur, txtImageNameLink, Prix, PrixFinal, tva_rate, statusId, is_public, deleted_at'
 
 type WorkRow = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  annee_precision: string | null
+  annee_circa: boolean | null
   Hauteur: string | null
   Largeur: string | null
   Profondeur: string | null
@@ -67,6 +70,7 @@ function draftWork(o: WorkRow): KitDraftWork {
     oeuvreId: o.OeuvreID,
     title: o.Titre,
     year: yearOf(o.Année),
+    yearLabel: formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR'),
     size: kitSize(o),
     thumb: thumbUrl(o.txtImageNameLink),
     isPublic: Boolean(o.is_public) && !o.deleted_at,

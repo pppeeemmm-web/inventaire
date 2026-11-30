@@ -8,6 +8,7 @@
 // the selection (HTML in a sandboxed frame, PDF in the browser's viewer). CSV / XLSX are built here
 // from the rows already loaded.
 
+import { formatAnnee } from '@/lib/dated'
 import { emitCatalogueListsChanged } from '@/lib/atelier/catalogue-lists-bus'
 import { useState, useTransition, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as XLSX from 'xlsx'
@@ -252,7 +253,7 @@ export function ExportModal({
     const cols: { label: string; get: (o: Oeuvre) => string | number | null }[] = []
     if (f.id) cols.push({ label: FIELD_LABELS.id, get: (o) => o.OeuvreID })
     if (f.title) cols.push({ label: FIELD_LABELS.title, get: (o) => o.Titre ?? '' })
-    if (f.year) cols.push({ label: FIELD_LABELS.year, get: (o) => (o.Année ? o.Année.slice(0, 4) : '') })
+    if (f.year) cols.push({ label: FIELD_LABELS.year, get: (o) => (o.Année ? formatAnnee(o.Année, o.annee_precision, o.annee_circa, 'fr-FR') : '') })
     if (f.technique) cols.push({ label: FIELD_LABELS.technique, get: (o) => (o.Technique != null ? tM[o.Technique] ?? '' : '') })
     if (f.support) cols.push({ label: FIELD_LABELS.support, get: (o) => (o.Support != null ? sM[o.Support] ?? '' : '') })
     if (f.dims) cols.push({ label: FIELD_LABELS.dims, get: (o) => (o.Hauteur && o.Largeur ? `${o.Hauteur} × ${o.Largeur}${o.Profondeur ? ` × ${o.Profondeur}` : ''}` : '') })

@@ -3,12 +3,15 @@
 // One door for a touch (« moment », People.md §4): save_moment writes all or nothing and tells the truth.
 
 import { createClient } from '@/lib/supabase/server'
+import type { DatePrecision } from '@/lib/dated'
 
 export type MomentKind = 'call' | 'studio_visit' | 'meeting' | 'mail_in' | 'mail_out' | 'introduction' | 'press' | 'thanks' | 'other'
 export type MomentInput = {
   corrects?: number | null
   happenedOn: string
-  precision?: 'day' | 'month' | 'year'
+  precision?: DatePrecision
+  /** « c. »: the day is a guess (lib/dated.ts). */
+  circa?: boolean
   kind: MomentKind
   channel?: string | null
   summary: string
@@ -27,6 +30,7 @@ export async function saveMoment(input: MomentInput): Promise<MomentSaveResult> 
       corrects: input.corrects ?? null,
       happened_on: input.happenedOn,
       precision: input.precision ?? 'day',
+      circa: !!input.circa,
       kind: input.kind,
       channel: input.channel ?? null,
       summary: input.summary,

@@ -4,6 +4,7 @@ import 'server-only'
 // Token check with the SERVICE ROLE (anon reads nothing on private_link). Never send the collector's email
 // to the page: anyone holding the link would see it.
 
+import { formatAnnee } from '@/lib/dated'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { thumbUrl, imageUrl, yearOf } from '@/lib/data'
 import {
@@ -45,6 +46,8 @@ export interface KitPageWork {
   oeuvreId: number
   title: string | null
   year: number | null
+  /** The year as printed: « 1999 », « c. 1999 », « années 1990 » / « 1990s » in the kit's language (lib/dated.ts). */
+  yearLabel: { fr: string; en: string }
   technique: string | null
   size: string
   image: string | null
@@ -59,6 +62,8 @@ type KitWorkRow = {
   OeuvreID: number
   Titre: string | null
   Année: string | null
+  annee_precision: string | null
+  annee_circa: boolean | null
   Hauteur: string | null
   Largeur: string | null
   Profondeur: string | null
@@ -82,7 +87,7 @@ export async function readKitWorks(token: string): Promise<KitPageWork[]> {
   if (!ids.length) return []
   const [{ data: works }, { data: techs }]: [{ data: KitWorkRow[] | null }, { data: { TechniqueID: number; Technique: string | null }[] | null }] = await Promise.all([
     sb.from('Oeuvres')
-      .select('OeuvreID, Titre, "Année", Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId, is_public, deleted_at, edition_kind')
+      .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Hauteur, Largeur, Profondeur, txtImageNameLink, Technique, statusId, is_public, deleted_at, edition_kind')
       .in('OeuvreID', ids),
     sb.from('Technique').select('TechniqueID, Technique'),
   ])
@@ -104,6 +109,10 @@ export async function readKitWorks(token: string): Promise<KitPageWork[]> {
       oeuvreId: w.OeuvreID,
       title: w.Titre,
       year: yearOf(w['Année']),
+      yearLabel: {
+        fr: formatAnnee(w['Année'], w.annee_precision, w.annee_circa, 'fr-FR'),
+        en: formatAnnee(w['Année'], w.annee_precision, w.annee_circa, 'en-GB'),
+      },
       technique: w.Technique != null ? (techName.get(w.Technique) ?? null) : null,
       size: kitSize(w),
       image: imageUrl(w.txtImageNameLink),

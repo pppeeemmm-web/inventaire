@@ -1,8 +1,8 @@
 'use client'
 
+import { formatAnnee } from '@/lib/dated'
 import React from 'react'
 import Link from 'next/link'
-import { yearOf } from '@/lib/data'
 import { WorkThumb } from '../atelier/WorkThumb'
 import { useI18n } from '@/lib/i18n/context'
 
@@ -10,6 +10,8 @@ interface Work {
   OeuvreID:         number
   Titre:            string | null
   Année:            string | null
+  annee_precision?: string | null
+  annee_circa?:     boolean | null
   Hauteur:          string | null
   Largeur:          string | null
   Profondeur:       string | null
@@ -74,7 +76,7 @@ export default function PortalLayout({ title, subtitle, works, userName }: Props
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                    <div className="serif" style={{ fontFamily: 'var(--font-serif)', fontSize: 18, color: '#3a3834', lineHeight: 1.2 }}>{w.Titre || 'Sans titre'}</div>
                    <div style={{ fontSize: 9, letterSpacing: 1.5, color: '#b0aca6', display: 'flex', gap: 12 }}>
-                     <span>{yearOf(w.Année)}</span>
+                     <span>{formatAnnee(w.Année, w.annee_precision, w.annee_circa, 'fr-FR')}</span>
                      <span>{w.Hauteur}x{w.Largeur}{w.Profondeur ? `x${w.Profondeur}` : ''} cm</span>
                    </div>
                 </div>

@@ -11,7 +11,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
-import { loadWorkPreview, untitledLine } from '@/lib/work-preview-cache'
+import { loadWorkPreview, previewYear, untitledLine } from '@/lib/work-preview-cache'
 import type { WorkPreview } from '@/app/atelier/works/preview-actions'
 
 /**
@@ -19,12 +19,12 @@ import type { WorkPreview } from '@/app/atelier/works/preview-actions'
  * open; with no preview passed it reads its own (rows that already know title + image fetch nothing until then).
  */
 export function WorkCaption({ p: given, id }: { p?: WorkPreview | null; id: number }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const own = useWorkPreview(id, given !== undefined)
   const p = given !== undefined ? given : own
   if (p === undefined) return <span style={{ color: 'var(--tx3)' }}>#{id} …</span>
   if (p === null) return <span style={{ color: 'var(--tx3)' }}>#{id} · {t('wr_not_found')}</span>
-  const sub = [p.year, p.technique, p.size ? `${p.size} cm` : null, p.status].filter(Boolean).join(' · ')
+  const sub = [previewYear(p, lang), p.technique, p.size ? `${p.size} cm` : null, p.status].filter(Boolean).join(' · ')
   return (
     <>
       <b>#{p.id}</b> {p.title ?? <span style={{ color: 'var(--tx2)' }}>{t('wr_untitled')}</span>}
@@ -72,7 +72,7 @@ export function WorkChip({
   testId?: string
   style?: CSSProperties
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   // Known title + image: nothing to fetch until the loupe opens. Untitled works still fetch (one batched
   // call) for « Sans titre · year · technique ».
   const known = title !== undefined && image !== undefined && !!title?.trim()
@@ -92,7 +92,7 @@ export function WorkChip({
   const label = (
     <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: size === 'chip' ? 'ellipsis' : undefined, whiteSpace: size === 'chip' ? 'nowrap' : undefined }}>
       <span style={{ color: 'var(--tx3)', fontWeight: 600 }}>#{id}</span>{' '}
-      {name ? <span>{name}</span> : <span style={{ color: 'var(--tx3)' }}>{untitledLine(p, t('wr_untitled'))}</span>}
+      {name ? <span>{name}</span> : <span style={{ color: 'var(--tx3)' }}>{untitledLine(p ? { year: previewYear(p, lang), technique: p.technique } : null, t('wr_untitled'))}</span>}
       {sub && size === 'row' ? <span style={{ display: 'block', fontSize: 11, color: 'var(--tx3)' }}>{sub}</span> : null}
     </span>
   )

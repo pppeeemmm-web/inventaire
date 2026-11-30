@@ -5,6 +5,7 @@
 // where it has a pending (done=false) work_action.
 // Works that are Catalogué or sold/lost/destroyed are excluded.
 
+import { formatAnnee } from '@/lib/dated'
 import { useMemo, useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -16,7 +17,7 @@ import type { DictKey } from '@/lib/i18n/dictionary'
 import { createClient } from '@/lib/supabase/client'
 import { getWorkActionTypes, invalidateWorkActionTypesCache } from '@/lib/work-action-type-cache'
 import { workActionTypeDisplayLabel } from '@/lib/work-action-type-label'
-import { imageUrl, thumbUrl, yearOf, statusOf } from '@/lib/data'
+import { imageUrl, thumbUrl, statusOf } from '@/lib/data'
 import { isInProduction } from '@/lib/production-scope'
 import { addBoardTask, completeBoardTask, moveBoardTask, type BoardResult } from '@/app/atelier/works/production-board-actions'
 import { addActionType, deleteActionType } from '@/app/atelier/works/production-type-actions'
@@ -667,7 +668,7 @@ function WorkCard({ o, tM, entrusted, onMarkDone, onOpen, draggable = false, onD
 }) {
   const { t, lang } = useI18n()
   const techLabel  = o.Technique != null ? tM[o.Technique] : null
-  const year       = yearOf(o.Année)
+  const year       = formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR') || null
   const isCommission = o.IsCommission
   const isFramed     = o.Encadree
   const deadline     = o.DateLivraison ? o.DateLivraison.slice(0, 10) : null

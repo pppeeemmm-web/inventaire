@@ -1,5 +1,7 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
+import { useI18n } from '@/lib/i18n/context'
 import { useState } from 'react'
 import { imageUrl, thumbUrl, r2PublicPath } from '@/lib/data'
 import type { PublicSiteTheme } from '@/lib/public-site-theme'
@@ -23,6 +25,7 @@ function buildVideoUrl(key: string | undefined): string | null {
 }
 
 export default function WorksMotionInteriorLayout({ works, mode, siteTheme }: Props) {
+  const { lang } = useI18n()
   const videoUrl = buildVideoUrl(mode.motion_interior_r2_key)
   const [zoomed, setZoomed] = useState<ZoomedWork | null>(null)
 
@@ -179,7 +182,7 @@ export default function WorksMotionInteriorLayout({ works, mode, siteTheme }: Pr
           />
           <div className="wmi-zoom-caption">
             {zoomed.work.Titre && <span>{zoomed.work.Titre}</span>}
-            {zoomed.work.Annee && <span style={{ marginLeft: 12, opacity: 0.6 }}>{zoomed.work.Annee.slice(0, 4)}</span>}
+            {zoomed.work.Annee && <span style={{ marginLeft: 12, opacity: 0.6 }}>{publicYear(zoomed.work, lang)}</span>}
           </div>
         </div>
       )}

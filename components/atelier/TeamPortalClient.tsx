@@ -5,6 +5,7 @@
 // Manages global state: active tab, work drawer, selection, working groups.
 // Heavy tab panels load on demand (next/dynamic). SystemTab + ContactsTab eager-loaded to avoid dev ChunkLoadError on those chunks.
 
+import { formatAnnee } from '@/lib/dated'
 import { afterForeground, holdBackground } from '@/lib/atelier/foreground-gate'
 import { bumpTabUse } from '@/app/atelier/tab-use-actions'
 import { hasOpenRead, openReadOr, primeAtelierShellOpen } from '@/lib/atelier/open-reads'
@@ -24,7 +25,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { WorkThumb } from './WorkThumb'
 import type { Oeuvre, SuiviReminderListRow } from '@/lib/types/database'
 import type { TeamPortalClientProps, AtelierOverviewBootstrap } from '@/components/atelier/team-portal-types'
-import { yearOf, formatInventoryDims } from '@/lib/data'
+import { formatInventoryDims } from '@/lib/data'
 import { daysUntil } from '@/lib/pipeline-deadlines'
 import { atelierTabHref, isSegmentedAtelierTab } from '@/lib/atelier/tab-routes'
 import type { SegmentedAtelierTab } from '@/lib/atelier/tab-routes'
@@ -1697,7 +1698,7 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
   statusLabelMap:  Record<number, string>
   onClose:         () => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   useEscapeClose(true, onClose)
   const works = oeuvres.filter(o => ids.includes(o.OeuvreID))
 
@@ -1759,7 +1760,7 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
   const fields = [
     { l: 'ID',             k: (o: any) => `#${o.OeuvreID}` },
     { l: t('title'),       k: (o: any) => o.Titre || '—' },
-    { l: t('year'),        k: (o: any) => yearOf(o.Année) || '—' },
+    { l: t('year'),        k: (o: any) => formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR') || '—' },
     { l: t('technique'),   k: (o: any) => o.Technique != null ? tM[o.Technique] : '—' },
     { l: t('support'),     k: (o: any) => o.Support != null ? sM[o.Support] : '—' },
     { l: 'Format',         k: (o: any) => o.Format || '—' },

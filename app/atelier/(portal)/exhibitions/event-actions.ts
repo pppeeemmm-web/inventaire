@@ -181,7 +181,10 @@ export interface EventOrder {
 export interface EventWork {
   id: number
   title: string | null
+  /** « Année » as stored, with its precision and « c. » (printed with formatAnnee, lib/dated.ts). */
   year: string | null
+  yearPrecision?: string | null
+  yearCirca?: boolean
   technique: number | null
   height: string | null
   width: string | null
@@ -224,14 +227,14 @@ export interface EventDetail {
 
 export type EventDetailResult = { ok: true; event: EventDetail } | Err
 
-const WORK_COLS = 'OeuvreID, Titre, "Année", Technique, Hauteur, Largeur, Prix, statusId, txtImageNameLink, LocalisationID, Encadree'
+const WORK_COLS = 'OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, Hauteur, Largeur, Prix, statusId, txtImageNameLink, LocalisationID, Encadree'
 
 async function fetchWorks(supabase: Supa, ids: number[]): Promise<EventWork[] | Err> {
   if (ids.length === 0) return []
   const { data, error } = await supabase.from('Oeuvres').select(WORK_COLS).in('OeuvreID', ids).is('deleted_at', null)
   if (error) return { error: error.message }
   return (data ?? []).map((w) => ({
-    id: w.OeuvreID, title: w.Titre, year: w.Année, technique: w.Technique, height: w.Hauteur, width: w.Largeur,
+    id: w.OeuvreID, title: w.Titre, year: w.Année, yearPrecision: w.annee_precision, yearCirca: !!w.annee_circa, technique: w.Technique, height: w.Hauteur, width: w.Largeur,
     price: w.Prix == null ? null : Number(w.Prix), statusId: w.statusId, image: w.txtImageNameLink,
     holderId: w.LocalisationID, framed: w.Encadree,
   }))

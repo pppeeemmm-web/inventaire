@@ -23,7 +23,7 @@ const MIN_YEAR = 1900
 const MAX_YEAR = 2200
 const PERIOD_COLS = 'id, name, start_year, end_year, start_on, end_on, default_place_id'
 const PLACE_COLS = 'id, name, address, town, country, latitude, longitude'
-const STEP_COLS = 'id, oeuvre_id, on_date, date_precision, kind, place_id, note, work_session_id'
+const STEP_COLS = 'id, oeuvre_id, on_date, date_precision, date_circa, kind, place_id, note, work_session_id'
 const MAX_STEP_NOTE = 500
 
 type PlaceValidity = { id: number; valid_from: string | null; valid_to: string | null }
@@ -406,13 +406,15 @@ export type CreationStepInput = {
   oeuvre_id: number
   on_date: string | null
   date_precision: DatePrecision | null
+  /** « c. » on the line's date (lib/dated.ts). */
+  date_circa?: boolean
   kind: CreationKind
   place_id: number | null
   note: string | null
   work_session_id?: string | null
 }
 
-const PRECISIONS: DatePrecision[] = ['year', 'month', 'day']
+const PRECISIONS: DatePrecision[] = ['decade', 'year', 'month', 'day']
 
 /** Add or edit one line of a work's « Création » history. */
 export async function saveCreationStep(input: CreationStepInput): Promise<{ ok: true; step: CreationStep } | Err> {
@@ -426,6 +428,7 @@ export async function saveCreationStep(input: CreationStepInput): Promise<{ ok: 
   if (on != null && (precision == null || !PRECISIONS.includes(precision))) return { error: 'bad_date' }
   if (precision === 'year' && !on!.endsWith('-01-01')) return { error: 'bad_date' }
   if (precision === 'month' && !on!.endsWith('-01')) return { error: 'bad_date' }
+  if (precision === 'decade' && !(on!.endsWith('-01-01') && Number(on!.slice(0, 4)) % 10 === 0)) return { error: 'bad_date' }
   const place = input.place_id
   if (place != null && !(Number.isInteger(place) && place > 0)) return { error: 'bad_place' }
   const note = (input.note ?? '').trim().slice(0, MAX_STEP_NOTE) || null
@@ -434,7 +437,7 @@ export async function saveCreationStep(input: CreationStepInput): Promise<{ ok: 
     const v = (await placeValidity(supabase, place))?.[0]
     if (v && !placeFitsDate(v, on, precision)) return { error: 'place_date' }
   }
-  const values = { on_date: on, date_precision: precision, kind: input.kind, place_id: place, note }
+  const values = { on_date: on, date_precision: precision, date_circa: on != null && !!input.date_circa, kind: input.kind, place_id: place, note }
   const q =
     input.id != null
       ? supabase.from('work_creation_step').update(values).eq('id', input.id).eq('oeuvre_id', input.oeuvre_id)

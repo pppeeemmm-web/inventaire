@@ -5,11 +5,12 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
+import { formatDated } from '@/lib/dated'
 import type { JournalDayMoment } from '@/app/atelier/(portal)/journal/entry-actions'
 
 /** Touches of the day (People.md §4), read from `moment`: read-only, never copied into the notebook. */
 export function JournalDayMoments({ moments }: { moments: JournalDayMoment[] | undefined }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   if (!moments?.length) return null
   // « Œuvre ajoutée » moments (WorksAddedMoments.md): one card for the day, not one per work.
   const added = moments.filter((m) => m.kind === 'work_added').flatMap((m) => m.works)
@@ -45,6 +46,11 @@ export function JournalDayMoments({ moments }: { moments: JournalDayMoment[] | u
               style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', minHeight: 44, padding: '6px 12px', border: '1px dashed var(--bd2)', borderRadius: 10, fontSize: 13, color: 'var(--tx3)' }}
             >
               <span style={{ color: 'var(--ac)' }}>{t(`pp_tl_moment_${m.kind}` as never)}</span>
+              {m.circa && m.on ? (
+                <span data-testid={`journal-day-moment-circa-${m.id}`} style={{ fontStyle: 'italic' }}>
+                  {formatDated(m.on, 'day', true, lang === 'en' ? 'en-GB' : 'fr-FR')}
+                </span>
+              ) : null}
               {m.people.length ? (
                 <span>
                   ·{' '}

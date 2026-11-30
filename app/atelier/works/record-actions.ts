@@ -11,7 +11,10 @@ export type RecordWorkHit = {
   title: string | null
   /** Cover file (`txtImageNameLink`) — the client builds the URL with `thumbUrl()`. */
   cover: string | null
+  /** « Année » as the shared formatter prints it needs its parts: stored date, precision, « c. ». */
   year: string | null
+  yearPrecision: string | null
+  yearCirca: boolean
 }
 
 export async function searchWorksForRecord(query: string): Promise<{ hits: RecordWorkHit[] } | { error: string }> {
@@ -22,7 +25,7 @@ export async function searchWorksForRecord(query: string): Promise<{ hits: Recor
   if (!user) return { error: 'auth' }
   const q = query.trim().replace(/^#/, '').slice(0, 80)
   if (!q) return { hits: [] }
-  const base = supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, "Année"').is('deleted_at', null)
+  const base = supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink, "Année", annee_precision, annee_circa').is('deleted_at', null)
   const res = /^\d{1,7}$/.test(q)
     ? await base.eq('OeuvreID', Number(q)).limit(1)
     : await base.ilike('Titre', `%${q.replace(/[%_]/g, '')}%`).order('OeuvreID', { ascending: false }).limit(12)
@@ -32,7 +35,9 @@ export async function searchWorksForRecord(query: string): Promise<{ hits: Recor
       id: r.OeuvreID as number,
       title: (r.Titre as string | null) ?? null,
       cover: (r.txtImageNameLink as string | null) ?? null,
-      year: r['Année'] ? String(r['Année']).slice(0, 4) : null,
+      year: r['Année'] ? String(r['Année']).slice(0, 10) : null,
+      yearPrecision: (r.annee_precision as string | null) ?? null,
+      yearCirca: !!r.annee_circa,
     })),
   }
 }

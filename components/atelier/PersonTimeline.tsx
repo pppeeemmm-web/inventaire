@@ -14,7 +14,7 @@ import {
   type TimelineCursor,
   type TimelineItem,
 } from '@/app/atelier/(portal)/contacts/person-timeline'
-import { byPrecision } from '@/lib/contacts/date-precision'
+import { formatDated } from '@/lib/dated'
 import { TIMELINE_KINDS, type TimelineKind } from '@/lib/contacts/person-timeline-kinds'
 
 const KIND_COLOUR: Record<TimelineKind, string> = {
@@ -123,7 +123,7 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
         return { main: it.title, side: sideText, node: <>{before}{link}{after}</> }
       }
       case 'life':
-        return { main: `${t(it.title === 'died' ? 'pp_tl_life_died' : 'pp_tl_life_born')} · ${byPrecision(it.at, it.status, locale)}`, side: '' }
+        return { main: `${t(it.title === 'died' ? 'pp_tl_life_died' : 'pp_tl_life_born')} · ${formatDated(it.at, it.dated?.precision ?? it.status, it.dated?.circa, locale)}`, side: '' }
       case 'enquiry':
         return { main: [it.title, it.detail].filter(Boolean).join(' · ') || t('pp_tl_kind_enquiry'), side: it.status ?? '' }
     }
@@ -208,7 +208,7 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
             <div key={`${it.kind}:${it.id}`}>
               {divider ? (
                 <div className="t-mono-sm" style={{ fontSize: 10, color: 'var(--tx2)', padding: '10px 0 4px', borderBottom: '1px solid var(--bd2)' }}>
-                  {it.kind === 'life' && it.status && it.status !== 'day' ? byPrecision(it.at, it.status, locale) : dayLabel(d)}
+                  {it.dated && ((it.dated.precision ?? 'day') !== 'day' || it.dated.circa) ? formatDated(it.at, it.dated.precision, it.dated.circa, locale) : dayLabel(d)}
                 </div>
               ) : null}
               {it.href ? (

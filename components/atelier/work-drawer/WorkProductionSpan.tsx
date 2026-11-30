@@ -4,17 +4,20 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { setProductionDate, setProductionOrigin } from '@/app/atelier/works/production-actions'
-import { stepDateInput, stepDateLabel, type DatePrecision } from '@/lib/work-periods'
+import DatedInput from '@/components/shared/DatedInput'
+import { asPrecision, formatDated, EMPTY_DATED, type Dated } from '@/lib/dated'
 
 /** What the origin door returns (app/atelier/works/production-actions.ts › setProductionOrigin). */
 type SavedOrigin = Extract<Awaited<ReturnType<typeof setProductionOrigin>>, { ok: true }>['saved']
 
-type PDate = { on: string | null; precision: DatePrecision }
+type PDate = Dated
 
-function toPartial(on: string | null | undefined, precision: string | null | undefined): PDate {
-  const p: DatePrecision = precision === 'year' || precision === 'month' ? precision : 'day'
-  return { on: on?.slice(0, 10) || null, precision: p }
+/** Stored → the box's value; a null precision is a full day (as the trigger writes it). */
+function toPartial(on: string | null | undefined, precision: string | null | undefined, circa?: boolean | null): PDate {
+  const day = on?.slice(0, 10) || null
+  return { on: day, precision: day ? asPrecision(precision) ?? 'day' : null, circa: !!circa && !!day }
 }
+const sameDate = (a: PDate, b: PDate) => a.on === b.on && (a.on ? a.precision === b.precision && a.circa === b.circa : true)
 
 /** 'YYYY-MM-DD' as a local calendar day (no UTC shift). */
 function parseDay(day: string | null | undefined): Date | null {
@@ -26,8 +29,6 @@ function daysBetween(a: Date, b: Date): number {
   return Math.max(0, Math.round((b.getTime() - a.getTime()) / 86400000))
 }
 
-const asField = (d: PDate) => stepDateInput({ on_date: d.on, date_precision: d.precision })
-
 /**
  * Production span for a work. Ticking Catalogué or Archive artiste ends production (trigger,
  * supabase/sql/oeuvres_production_span.sql), un-ticking reopens it. Start and end can be set by hand
@@ -38,10 +39,14 @@ export function WorkProductionSpan({
   oeuvreId,
   startedOn,
   startedPrecision,
+  startedCirca,
   completedOn,
   completedPrecision,
+  completedCirca,
   origin,
   year,
+  yearPrecision,
+  yearCirca,
   inProduction,
   editable = false,
   canAnswerFound,
@@ -50,43 +55,55 @@ export function WorkProductionSpan({
   oeuvreId: number
   startedOn: string | null | undefined
   startedPrecision?: string | null
+  startedCirca?: boolean | null
   completedOn: string | null | undefined
   completedPrecision?: string | null
+  completedCirca?: boolean | null
   origin: 'new' | 'found' | null | undefined
-  /** The work's « Année » (YYYY-MM-DD or YYYY…): prefills the found year. */
+  /** The work's « Année » (YYYY-MM-DD or YYYY…) with its precision and « c. »: prefills the found year. */
   year?: string | null
+  yearPrecision?: string | null
+  yearCirca?: boolean | null
   inProduction: boolean
   editable?: boolean
   /** False while the card has unsaved edits: the found answers change the stage and the year, so save the card first. */
   canAnswerFound?: () => boolean
   /** The new / found door's saved fields, for the open work's list (no page refresh). `resync`: the card reloads
    *  its fields from the saved row (the found answers changed fields the card holds: year, stage). */
-  onSaved?: (saved: SavedOrigin, opts?: { resync?: boolean }) => void
+  onSaved?: (saved: Partial<SavedOrigin>, opts?: { resync?: boolean }) => void
 }) {
   const { t, lang } = useI18n()
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
-  const [start, setStart] = useState<PDate>(() => toPartial(startedOn, startedPrecision))
-  const [end, setEnd] = useState<PDate>(() => toPartial(completedOn, completedPrecision))
-  const [startDraft, setStartDraft] = useState(() => asField(toPartial(startedOn, startedPrecision)))
-  const [endDraft, setEndDraft] = useState(() => asField(toPartial(completedOn, completedPrecision)))
+  const [start, setStart] = useState<PDate>(() => toPartial(startedOn, startedPrecision, startedCirca))
+  const [end, setEnd] = useState<PDate>(() => toPartial(completedOn, completedPrecision, completedCirca))
+  const [startDraft, setStartDraft] = useState<PDate>(() => toPartial(startedOn, startedPrecision, startedCirca))
+  const [endDraft, setEndDraft] = useState<PDate>(() => toPartial(completedOn, completedPrecision, completedCirca))
+  const [draftOk, setDraftOk] = useState({ start: true, end: true })
   const [busy, setBusy] = useState(false)
   const [org, setOrg] = useState(origin ?? null)
   useEffect(() => setOrg(origin ?? null), [oeuvreId, origin])
   // « Ancienne — retrouvée » on a work that was not (FoundWorkFlow.md): ask the year and « Terminée ? » first.
   const [askFound, setAskFound] = useState(false)
-  const [foundYear, setFoundYear] = useState('')
-  useEffect(() => { setAskFound(false); setFoundYear(/^\d{4}/.test(year ?? '') ? String(year).slice(0, 4) : '') }, [oeuvreId, year])
+  // The found year: a year or a decade, « c. » allowed, through the shared box (CircaAndProvenance.md §6).
+  const [foundYear, setFoundYear] = useState<Dated>(EMPTY_DATED)
+  const [foundYearOk, setFoundYearOk] = useState(true)
+  useEffect(() => {
+    setAskFound(false)
+    const m = /^(\d{4})/.exec(year ?? '')
+    setFoundYear(m ? { on: `${m[1]}-01-01`, precision: asPrecision(yearPrecision) === 'decade' ? 'decade' : 'year', circa: !!yearCirca } : EMPTY_DATED)
+    setFoundYearOk(true)
+  }, [oeuvreId, year, yearPrecision, yearCirca])
 
   useEffect(() => {
-    const s = toPartial(startedOn, startedPrecision)
-    const e = toPartial(completedOn, completedPrecision)
+    const s = toPartial(startedOn, startedPrecision, startedCirca)
+    const e = toPartial(completedOn, completedPrecision, completedCirca)
     setStart(s)
     setEnd(e)
-    setStartDraft(asField(s))
-    setEndDraft(asField(e))
-  }, [oeuvreId, startedOn, startedPrecision, completedOn, completedPrecision])
+    setStartDraft(s)
+    setEndDraft(e)
+  }, [oeuvreId, startedOn, startedPrecision, startedCirca, completedOn, completedPrecision, completedCirca])
 
-  const label = (d: PDate) => stepDateLabel({ on_date: d.on, date_precision: d.precision }, locale)
+  const label = (d: PDate) => formatDated(d.on, d.precision, d.circa, locale, { monthStyle: 'short' })
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const startDay = start.precision === 'day' ? parseDay(start.on) : null
@@ -112,19 +129,19 @@ export function WorkProductionSpan({
     const answers = next === 'found' && finished != null
     if (answers) {
       if (canAnswerFound && !canAnswerFound()) return void toast.error(t('wf_found_save_card_first'))
-      if (foundYear && !/^\d{4}$/.test(foundYear)) return void toast.error(t('wf_found_year_bad'))
+      if (!foundYearOk) return void toast.error(t('wf_found_year_bad'))
     }
     setBusy(true)
     try {
-      const res = await setProductionOrigin(oeuvreId, next, answers ? { finished: !!finished, year: foundYear ? Number(foundYear) : null } : undefined)
+      const res = await setProductionOrigin(oeuvreId, next, answers ? { finished: !!finished, year: foundYear.on ? foundYear : null } : undefined)
       if ('error' in res) return void toast.error(`${t('error_prefix')} ${res.error}`)
       setOrg(res.saved.production_origin)
-      const s = toPartial(res.saved.production_started_on, res.saved.production_started_precision)
+      const s = toPartial(res.saved.production_started_on, res.saved.production_started_precision, res.saved.production_started_circa)
       setStart(s)
-      setStartDraft(asField(s))
-      const e = toPartial(res.saved.production_completed_on, res.saved.production_completed_precision)
+      setStartDraft(s)
+      const e = toPartial(res.saved.production_completed_on, res.saved.production_completed_precision, res.saved.production_completed_circa)
       setEnd(e)
-      setEndDraft(asField(e))
+      setEndDraft(e)
       setAskFound(false)
       onSaved?.(res.saved, { resync: answers })
       toast.success(t('wf_origin_saved'))
@@ -146,13 +163,26 @@ export function WorkProductionSpan({
         toast.error(msg)
         return
       }
-      const saved: PDate = { on: res.on, precision: res.precision ?? 'day' }
+      const saved = toPartial(res.on, res.precision, res.circa)
+      // The end may have filled an empty « Année » (database rule): the card and the list row take the year now.
+      const yearPatch = { Année: res.annee, annee_precision: res.annee_precision, annee_circa: res.annee_circa }
+      onSaved?.(
+        which === 'start'
+          ? { ...yearPatch, production_started_on: res.on, production_started_precision: res.precision === 'day' ? null : res.precision, production_started_circa: res.circa }
+          : { ...yearPatch, production_completed_on: res.on, production_completed_precision: res.precision === 'day' ? null : res.precision, production_completed_circa: res.circa },
+        {
+          resync:
+            (year ?? null) !== (res.annee ?? null)
+            || (yearPrecision ?? null) !== (res.annee_precision ?? null)
+            || !!yearCirca !== !!res.annee_circa,
+        },
+      )
       if (which === 'start') {
         setStart(saved)
-        setStartDraft(asField(saved))
+        setStartDraft(saved)
       } else {
         setEnd(saved)
-        setEndDraft(asField(saved))
+        setEndDraft(saved)
       }
       toast.success(t(which === 'start' ? 'wf_production_start_saved' : 'wf_production_end_saved'))
     } finally {
@@ -162,27 +192,20 @@ export function WorkProductionSpan({
 
   const field = (which: 'start' | 'end') => {
     const draft = which === 'start' ? startDraft : endDraft
-    const dirty = draft.trim() !== asField(which === 'start' ? start : end)
+    const dirty = draftOk[which] && !sameDate(draft, which === 'start' ? start : end)
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <label className="t-mono-sm" style={{ fontSize: 10, color: 'var(--tx3)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <span style={{ minWidth: 110 }}>{t(which === 'start' ? 'wf_production_start_label' : 'wf_production_end_label')}</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="input"
+          <DatedInput
+            label={t(which === 'start' ? 'wf_production_start_label' : 'wf_production_end_label')}
             value={draft}
-            placeholder={t('wf_production_date_ph')}
             disabled={busy}
-            onChange={(e) => (which === 'start' ? setStartDraft : setEndDraft)(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && dirty) {
-                e.preventDefault()
-                void save(which)
-              }
-            }}
-            data-testid={which === 'start' ? 'work-production-start' : 'work-production-end'}
-            style={{ fontSize: 12, minHeight: 44, width: 170 }}
+            onChange={(d) => (which === 'start' ? setStartDraft : setEndDraft)(d)}
+            onValidity={(ok) => setDraftOk((v) => ({ ...v, [which]: ok }))}
+            onEnter={() => { if (dirty) void save(which) }}
+            testId={which === 'start' ? 'work-production-start' : 'work-production-end'}
+            inputStyle={{ fontSize: 12, width: 170, flex: '0 1 170px' }}
           />
         </label>
         {dirty ? (
@@ -232,9 +255,9 @@ export function WorkProductionSpan({
             <div data-testid="work-production-found" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, maxWidth: 520 }}>
               <label className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, minWidth: 0 }}>
                 {t('wf_found_year')}
-                <input inputMode="numeric" maxLength={4} placeholder="1999" value={foundYear} disabled={busy}
-                  onChange={(ev) => setFoundYear(ev.target.value.replace(/\D/g, ''))}
-                  data-testid="work-production-found-year" style={{ minHeight: 44, fontSize: 16, padding: '6px 8px' }} />
+                <DatedInput label={t('wf_found_year')} value={foundYear} disabled={busy} precisions={['decade', 'year']}
+                  onChange={setFoundYear} onValidity={setFoundYearOk}
+                  testId="work-production-found-year" inputStyle={{ minHeight: 44, fontSize: 16, padding: '6px 8px', width: '100%' }} />
               </label>
               <div role="group" aria-label={t('wf_found_finished')} className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, minWidth: 0 }}>
                 {t('wf_found_finished')}

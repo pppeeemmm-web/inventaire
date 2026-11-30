@@ -21,6 +21,8 @@ import { stringifyError } from '@/lib/error'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
+import { DatedFormField } from '@/components/shared/DatedInput'
+import { asPrecision, formatAnnee, formatDated } from '@/lib/dated'
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
@@ -49,7 +51,7 @@ interface Props {
 // ── Component ─────────────────────────────────────────────────────────────
 
 export function Vault({ oeuvres, tM }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [docs,     setDocs]     = useState<VaultDoc[]>([])
   const [loading,  setLoading]  = useState(true)
@@ -884,7 +886,7 @@ export function Vault({ oeuvres, tM }: Props) {
               <Row label="Œuvre" value={<WorkChip id={linkedWork.OeuvreID} size="chip" title={linkedWork.Titre} image={linkedWork.txtImageNameLink} />} />
             )}
             {selected.doc_date && (
-              <Row label="Date" value={new Date(selected.doc_date).toLocaleDateString('fr-FR')} />
+              <Row label="Date" value={formatDated(selected.doc_date, selected.doc_date_precision ?? 'day', selected.doc_date_circa, lang === 'en' ? 'en-GB' : 'fr-FR')} />
             )}
             {selected.file_size && (
               <Row label="Taille" value={formatSize(selected.file_size)} />
@@ -1693,7 +1695,10 @@ function UploadModal({
           />
         </div>
 
-        <Field label="Date du document" name="doc_date" type="date" />
+        <div>
+          <label className="t-label" style={{ display: 'block', marginBottom: 6 }}>{t('dt_field_doc_date')}</label>
+          <DatedFormField name="doc_date" label={t('dt_field_doc_date')} testId="vault-doc-date" />
+        </div>
         <Field label="Notes" name="notes" placeholder="Instructions, histoire ou détails additionnels…" />
 
         {error && <div className="t-mono-sm" style={{ color: '#c0392b' }}>{error}</div>}
@@ -1719,7 +1724,8 @@ function CoaModal({
   onClose:     () => void
   onGenerated: (doc: VaultDoc) => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const yearText = (o: Oeuvre) => formatAnnee(o.Année, o.annee_precision, o.annee_circa, lang === 'en' ? 'en-GB' : 'fr-FR')
   const [oeuvreId, setOeuvreId] = useState<number | null>(null)
   const [pending,  startGen]    = useTransition()
   const [error,    setError]    = useState<string | null>(null)
@@ -1754,7 +1760,7 @@ function CoaModal({
             <option value="">— Choisir une œuvre —</option>
             {oeuvres.slice(0, 500).map((o) => (
               <option key={o.OeuvreID} value={o.OeuvreID}>
-                {o.Titre ?? `#${o.OeuvreID}`} {o.Année ? `(${o.Année.slice(0, 4)})` : ''}
+                {o.Titre ?? `#${o.OeuvreID}`} {o.Année ? `(${yearText(o)})` : ''}
               </option>
             ))}
           </select>
@@ -1768,7 +1774,7 @@ function CoaModal({
             <div className="t-label" style={{ marginBottom: 4 }}>{t('vault_coa_preview_heading')}</div>
             <WorkChip id={work.OeuvreID} title={work.Titre} image={work.txtImageNameLink} />
             <Row label="Titre"    value={work.Titre ?? 'Sans titre'} />
-            <Row label="Année"    value={work.Année?.slice(0, 4) ?? '—'} />
+            <Row label="Année"    value={yearText(work) || '—'} />
             {work.Technique != null && <Row label="Technique" value={tM[work.Technique] ?? '—'} />}
             {work.Hauteur && work.Largeur && (
               <Row label="Dimensions" value={`${work.Hauteur} × ${work.Largeur} cm`} />
@@ -1935,7 +1941,15 @@ function EditModal({ doc, oeuvres, onClose, onUpdated }: { doc: VaultDoc; oeuvre
           </div>
         </div>
 
-        <Field label="Date" name="doc_date" type="date" defaultValue={doc.doc_date ?? undefined} />
+        <div>
+          <label className="t-label" style={{ display: 'block', marginBottom: 6 }}>{t('dt_field_doc_date')}</label>
+          <DatedFormField
+            name="doc_date"
+            label={t('dt_field_doc_date')}
+            testId="vault-doc-date"
+            defaultValue={{ on: doc.doc_date ?? null, precision: doc.doc_date ? asPrecision(doc.doc_date_precision) ?? 'day' : null, circa: !!doc.doc_date && !!doc.doc_date_circa }}
+          />
+        </div>
         <Field label="Notes" name="notes" defaultValue={doc.notes ?? ''} />
 
         {error && <div className="t-mono-sm" style={{ color: '#c0392b' }}>{error}</div>}

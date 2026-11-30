@@ -7,7 +7,8 @@
 
 import { createClient } from '@/lib/supabase/server'
 
-export type ContactJournalMention = { entryId: number; day: string; snippet: string; photoKey: string | null }
+/** `day` = the entry's first day; `precision` / `circa` say how it is known (printed with formatDated, lib/dated.ts). */
+export type ContactJournalMention = { entryId: number; day: string; precision: string; circa: boolean; snippet: string; photoKey: string | null }
 
 type Loose = { from: (t: string) => any }
 
@@ -38,7 +39,7 @@ export async function readContactJournalMentions(
 
   const { data: entries, error: entErr } = await loose
     .from('journal_entry')
-    .select('id, event_on, body, photo_id, hidden_at')
+    .select('id, event_on, event_precision, event_circa, body, photo_id, hidden_at')
     .in('id', entryIds)
   if (entErr) return { error: entErr.message }
 
@@ -56,7 +57,7 @@ export async function readContactJournalMentions(
     if (!latestFix.has(k)) latestFix.set(k, f.body)
   }
 
-  type Entry = { id: number; event_on: string; body: string | null; photo_id: string | null; hidden_at: string | null }
+  type Entry = { id: number; event_on: string; event_precision: string | null; event_circa: boolean | null; body: string | null; photo_id: string | null; hidden_at: string | null }
   const visible = ((entries ?? []) as Entry[]).filter((e) => !e.hidden_at)
   const photoIds = Array.from(new Set(visible.map((e) => e.photo_id).filter((p): p is string => !!p)))
   const photoKey = new Map<string, string>()
@@ -79,6 +80,8 @@ export async function readContactJournalMentions(
     items.push({
       entryId: id,
       day: String(e.event_on).slice(0, 10),
+      precision: e.event_precision ?? 'day',
+      circa: !!e.event_circa,
       snippet: snippetOf(latestFix.get(id) ?? e.body ?? ''),
       photoKey: e.photo_id ? (photoKey.get(e.photo_id) ?? null) : null,
     })

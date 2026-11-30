@@ -7,7 +7,7 @@ import { kaizenStateOf, type KaizenItem } from '@/lib/kaizen'
 import { ACTION_STATUS_KEY, GRADE_KEY, type ConditionReport } from '@/lib/condition'
 import type { ReportSaleOrder } from '@/app/atelier/(portal)/sales/orders-actions'
 import type { ReportContactRow } from '@/app/atelier/(portal)/reports/source-actions'
-import { yearOf } from '@/lib/data'
+import { workAnchorYear } from '@/lib/dated'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import type { ReportConfig, ReportField } from '@/lib/reports/engine'
 import { REPORT_COLUMN_HEADER_KEY, formatReportCell, type ReportMaps } from '@/lib/reports/works-table'
@@ -90,7 +90,9 @@ function workFields(c: SourceCtx): ReportField<Oeuvre>[] {
   return [
     { id: 'id', label: h('id'), kind: 'number', value: (o) => o.OeuvreID },
     { id: 'title', label: h('title'), kind: 'text', value: (o) => orNull(o.Titre) },
-    { id: 'year', label: h('year'), kind: 'number', value: (o) => yearOf(o.Année) ?? null },
+    // Sorts, filters and groups by the year the work is dated by (lib/dated.ts workAnchorYear: « c. 1999 » with 1999,
+    // a decade with its finish year else its last year); shows « c. 1999 » / « années 1990 ».
+    { id: 'year', label: h('year'), kind: 'number', value: (o) => workAnchorYear(o), display: (o) => cell(o, 'year') },
     { id: 'technique', label: h('technique'), kind: 'enum', value: (o) => (o.Technique != null ? orNull(maps.tM[o.Technique]) : null) },
     { id: 'support', label: h('support'), kind: 'enum', value: (o) => (o.Support != null ? orNull(maps.sM[o.Support]) : null) },
     { id: 'format', label: h('format'), kind: 'enum', value: (o) => (o.Format != null ? orNull(maps.fM[o.Format]) : null) },

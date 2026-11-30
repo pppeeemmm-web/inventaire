@@ -267,7 +267,7 @@ async function correctVoiceNoteEntry(
 ): Promise<{ ok: true } | { error: string }> {
   const { data: rows, error } = await supabase
     .from('journal_entry')
-    .select('id, kind, event_on, event_precision, body, corrects_id, created_at, hidden_at')
+    .select('id, kind, event_on, event_precision, event_circa, body, corrects_id, created_at, hidden_at')
     .eq('voice_note_id', noteId)
     .order('created_at', { ascending: true })
   if (error) return { error: error.message }
@@ -280,6 +280,7 @@ async function correctVoiceNoteEntry(
     body: text.slice(0, 20_000),
     event_on: root.event_on,
     event_precision: root.event_precision,
+    event_circa: !!root.event_circa,
     author_id: userId,
     provenance: 'typed',
     verification: 'verified',

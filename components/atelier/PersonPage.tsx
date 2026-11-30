@@ -14,7 +14,7 @@ import { thumbUrl } from '@/lib/data'
 import { formatPriceFull } from '@/lib/format-price'
 import { contactPersonProseName } from '@/lib/contacts/contact-display'
 import { contactLinks, LINK_GLYPH } from '@/lib/contacts/contact-links'
-import { byPrecision } from '@/lib/contacts/date-precision'
+import { formatDated } from '@/lib/dated'
 import { ContactJournalSection } from '@/components/atelier/ContactJournalSection'
 import {
   readPersonOrders,
@@ -294,10 +294,10 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
   const phone = phones.find((p) => p.is_primary && p.phone.trim()) ?? phones.find((p) => p.phone.trim())
   const links = contactLinks(websites, socials)
   const day = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
-  const dated = contact as ContactRow & { born_on?: string | null; born_precision?: string | null; died_on?: string | null; died_precision?: string | null }
-  const bornText = dated.born_on ? t('pp_born_fmt').replace('{d}', byPrecision(dated.born_on, dated.born_precision, locale)) : ''
-  const diedText = dated.died_on ? t('pp_died_fmt').replace('{d}', byPrecision(dated.died_on, dated.died_precision, locale)) : ''
-  const diedYear = dated.died_on ? t('pp_died_fmt').replace('{d}', String(new Date(`${dated.died_on.slice(0, 10)}T12:00:00`).getFullYear())) : ''
+  const dated = contact as ContactRow & { born_on?: string | null; born_precision?: string | null; born_circa?: boolean | null; died_on?: string | null; died_precision?: string | null; died_circa?: boolean | null }
+  const bornText = dated.born_on ? t('pp_born_fmt').replace('{d}', formatDated(dated.born_on, dated.born_precision, dated.born_circa, locale)) : ''
+  const diedText = dated.died_on ? t('pp_died_fmt').replace('{d}', formatDated(dated.died_on, dated.died_precision, dated.died_circa, locale)) : ''
+  const diedYear = dated.died_on ? t('pp_died_fmt').replace('{d}', formatDated(dated.died_on, dated.died_precision === 'decade' ? 'decade' : 'year', dated.died_circa, locale)) : ''
   const key = (prefix: string, v: string, list: string[]) => (list.includes(v) ? t(`${prefix}${v}` as DictKey) : v)
 
   const detailRows = (
@@ -492,7 +492,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
         empty={t('pp_papers_none')}
         row={(p) => (
           <Link key={p.id} href="/atelier/vault" style={ROW}>
-            <span className="t-mono-sm" style={{ color: 'var(--tx3)', width: 78, flexShrink: 0 }}>{p.date ? day(p.date) : ''}</span>
+            <span className="t-mono-sm" style={{ color: 'var(--tx3)', minWidth: 78, flexShrink: 0 }}>{p.date ? formatDated(p.date, p.precision, p.circa, locale, { monthStyle: 'short' }) : ''}</span>
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
             {p.kind ? <span style={{ color: 'var(--tx3)', flexShrink: 0 }}>{p.kind}</span> : null}
           </Link>

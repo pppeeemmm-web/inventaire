@@ -5,6 +5,7 @@
 // COA uses pdfkit + qrcode (run: npm install pdfkit qrcode @types/pdfkit @types/qrcode)
 // R2:  npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
 
+import { asPrecision, formatAnnee } from '@/lib/dated'
 import { createClient } from '@/lib/supabase/server'
 import { nanoid }       from 'nanoid'
 import { createHash }   from 'crypto'
@@ -27,6 +28,17 @@ import {
   resolveVaultFolder,
   VAULT_ROUTED_FOLDERS,
 } from '@/lib/vault/folder-routing'
+/** « c. » and decades on a paper's date (CircaAndProvenance.md §6): the shared box posts doc_date_precision / doc_date_circa.
+ *  A form without them (older senders) leaves both alone. */
+function paperDated(formData: FormData, docDate: string | null): Record<string, unknown> {
+  if (!formData.has('doc_date_precision') && !formData.has('doc_date_circa')) return docDate ? {} : { doc_date_precision: null, doc_date_circa: false }
+  const p = asPrecision(String(formData.get('doc_date_precision') ?? ''))
+  return {
+    doc_date_precision: docDate && p && p !== 'day' ? p : null,
+    doc_date_circa: !!docDate && formData.get('doc_date_circa') === '1',
+  }
+}
+
 
 function asVaultDoc(row: DocumentRow): VaultDoc {
   return row
@@ -113,6 +125,9 @@ export interface VaultDoc {
   file_size:    number | null
   mime_type:    string | null
   doc_date:     string | null
+  /** null = day; month / year / decade (lib/dated.ts). */
+  doc_date_precision?: string | null
+  doc_date_circa?: boolean
   cert_id:      string | null
   cert_hash:    string | null
   process_id:   string | null
@@ -169,6 +184,7 @@ export async function uploadDocument(formData: FormData): Promise<UploadResult> 
   const customKind  = (formData.get('custom_kind') as string | null)?.trim() || null
   const notes       = (formData.get('notes') as string | null)?.trim()     || null
   const doc_date    = (formData.get('doc_date') as string | null)?.trim()  || null
+  const docDated    = paperDated(formData, doc_date)
   const folder      = (formData.get('folder') as string | null)?.trim()    || null
   const oeuvre_ids_str = (formData.get('oeuvre_ids') as string | null)    || ''
   
@@ -206,6 +222,7 @@ export async function uploadDocument(formData: FormData): Promise<UploadResult> 
       kind:         typeStr,
       notes,
       doc_date:     doc_date || null,
+      ...docDated,
       oeuvre_id:    primaryOeuvreId,
       oeuvre_ids:   ids, // Multi-link support
       storage_path: finalPath,
@@ -234,6 +251,7 @@ export async function updateDocument(id: string, formData: FormData): Promise<Up
   const customKind  = (formData.get('custom_kind') as string | null)?.trim() || null
   const notes       = (formData.get('notes') as string | null)?.trim()     || null
   const doc_date    = (formData.get('doc_date') as string | null)?.trim()  || null
+  const docDated    = paperDated(formData, doc_date)
   const folder      = (formData.get('folder') as string | null)?.trim()    || null
   const oeuvre_ids_str = (formData.get('oeuvre_ids') as string | null)    || ''
 
@@ -262,6 +280,7 @@ export async function updateDocument(id: string, formData: FormData): Promise<Up
       kind:      typeStr,
       notes,
       doc_date:  doc_date || null,
+      ...docDated,
       oeuvre_id: primary,
       oeuvre_ids: ids,
       ...(folderToSave !== undefined ? { folder: folderToSave } : {}),
@@ -616,10 +635,17 @@ export async function generateCOA(oeuvreId: number, copy?: string | null): Promi
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
 
   // Fetch work data
-  const { data: o, error: fetchErr } = await fromOeuvres(supabase)
-    .select('OeuvreID, Titre, "Année", Technique, Support, Hauteur, Largeur, Profondeur, txtImageNameLink')
+  // annee_precision / annee_circa come with circa_dates.sql: typed by hand until gen:types runs after it is live.
+  type CoaWork = {
+    OeuvreID: number; Titre: string | null; Année: string | null; annee_precision: string | null; annee_circa: boolean | null
+    Technique: number | null; Support: number | null; Hauteur: string | null; Largeur: string | null; Profondeur: string | null
+    txtImageNameLink: string | null
+  }
+  const { data: oRow, error: fetchErr } = await fromOeuvres(supabase)
+    .select('OeuvreID, Titre, "Année", annee_precision, annee_circa, Technique, Support, Hauteur, Largeur, Profondeur, txtImageNameLink' as 'OeuvreID')
     .eq('OeuvreID', oeuvreId)
     .single()
+  const o = oRow as unknown as CoaWork | null
 
   if (fetchErr || !o) return { error: 'Œuvre introuvable' }
 
@@ -668,7 +694,9 @@ export async function generateCOA(oeuvreId: number, copy?: string | null): Promi
     pdfBuffer = await buildCoaPdf({
       certId, certHash, imageBuffer,
       titre:     copy ? `${o.Titre ?? 'Sans titre'} — ${copy}` : (o.Titre ?? 'Sans titre'),
-      année:     o.Année ?? '',
+      // Printed as the catalogue reads it (« c. 1999 », « années 1990 »); the hash above keeps the raw « Année »
+      // (lib/coa-verify.ts recomputes it from the stored value).
+      année:     o.Année ? formatAnnee(o.Année, (o as { annee_precision?: string | null }).annee_precision, (o as { annee_circa?: boolean | null }).annee_circa, 'fr-FR') : '',
       technique: techLabel,
       support:   suppLabel,
       dims:      dims ?? '',
@@ -707,7 +735,7 @@ export async function generateCOA(oeuvreId: number, copy?: string | null): Promi
       mime_type:    'application/pdf',
       cert_id:      certId,
       cert_hash:    certHash,
-      notes:        `Certificat d'authenticité — ${o.Titre ?? 'Sans titre'}${copy ? ` — ${copy}` : ''} (${o.Année ?? ''})`,
+      notes:        `Certificat d'authenticité — ${o.Titre ?? 'Sans titre'}${copy ? ` — ${copy}` : ''} (${o.Année ? formatAnnee(o.Année, (o as { annee_precision?: string | null }).annee_precision, (o as { annee_circa?: boolean | null }).annee_circa, 'fr-FR') : ''})`,
     })
     .select()
     .single()

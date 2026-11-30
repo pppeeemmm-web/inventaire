@@ -9,6 +9,8 @@
 //    Historique de création (`work_creation_step`, kind `resumed`), place, note. The stage does not move.
 // Pictures: one button, no `capture` (CLAUDE.md: Lightroom → Share → PEM is the canonical path).
 
+import DatedInput from '@/components/shared/DatedInput'
+import { anneeFromText, anneeToText, formatAnnee, type Dated } from '@/lib/dated'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useRouter } from 'next/navigation'
@@ -25,7 +27,7 @@ import { attachShareInboxToWork, type ShareInboxWorkPrefill } from '@/app/atelie
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { workSaveErrorToastMessage } from '@/lib/work-save-error'
 import { patchPeriodSource, usePeriodSource } from '@/lib/atelier/use-period-source'
-import { autoPeriodFor, nearestPlace, parseStepDate, placeFitsDate, placeLabel, sortPlaces } from '@/lib/work-periods'
+import { autoPeriodFor, nearestPlace, placeFitsDate, placeLabel, sortPlaces } from '@/lib/work-periods'
 import { VoiceNoteSheet } from '@/components/shared/VoiceNoteSheet'
 
 type Row = { id: number; label: string }
@@ -74,7 +76,8 @@ export type WorkRecordHandoff = {
   titre: string; techniqueId: string; supportId: string; formatId: string
   h: string; w: string; d: string
   origin: '' | 'new' | 'found'
-  /** « Ancienne — retrouvée » answers (FoundWorkFlow.md): year typed (may be empty), « Terminée ? ». */
+  /** « Ancienne — retrouvée » answers (FoundWorkFlow.md): year typed (may be empty) as the year text of
+   *  lib/dated.ts `anneeToText` (« 1999 », « c. 1999 », « années 1990 »), « Terminée ? ». */
   foundYear: string
   foundFinished: boolean | null
   files: File[]
@@ -138,7 +141,8 @@ export function LookupSelect({ value, rows, onChange, onAdd, label, newLabel, te
 
 /** Pick a work by #id or title (Reprise; « peinte sur l'ancien support de… »). */
 function WorkPicker({ value, onPick, label, testId }: { value: RecordWorkHit | null; onPick: (w: RecordWorkHit | null) => void; label: string; testId: string }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const yearText = (h: RecordWorkHit) => formatAnnee(h.year, h.yearPrecision, h.yearCirca, lang === 'en' ? 'en-GB' : 'fr-FR')
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<RecordWorkHit[]>([])
   const [busy, setBusy] = useState(false)
@@ -165,7 +169,7 @@ function WorkPicker({ value, onPick, label, testId }: { value: RecordWorkHit | n
         {src ? <ImageLoupe file={value.cover ?? ''} alt="" style={{ display: 'inline-flex', flexShrink: 0 }}><img src={src} alt="" width={44} height={44} style={{ objectFit: 'cover', flexShrink: 0, borderRadius: 2 }} /></ImageLoupe> : <span style={{ width: 44, height: 44, flexShrink: 0, background: 'var(--bg3)' }} />}
         <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 14 }}>
           <b>#{value.id}</b> {value.title || t('wr_untitled')}
-          {value.year ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {value.year}</span> : null}
+          {value.year && yearText(value) ? <span style={{ color: 'var(--tx3)', fontSize: 12 }}> · {yearText(value)}</span> : null}
         </div>
         <button type="button" className="btn ghost sm" style={{ minHeight: 44, flexShrink: 0 }} onClick={() => { onPick(null); setQ('') }}>{t('wr_change')}</button>
       </div>
@@ -181,7 +185,7 @@ function WorkPicker({ value, onPick, label, testId }: { value: RecordWorkHit | n
           {hits.map((h) => (
             <button key={h.id} type="button" role="option" aria-selected={false} onClick={() => onPick(h)}
               style={{ display: 'block', width: '100%', minHeight: 44, textAlign: 'left', padding: '8px 12px', background: 'var(--bg1)', border: 'none', borderBottom: '1px solid var(--bd)', color: 'var(--tx)', fontFamily: 'inherit', fontSize: 14, overflowWrap: 'anywhere' }}>
-              <b>#{h.id}</b> {h.title || t('wr_untitled')}{h.year ? <span style={{ color: 'var(--tx3)' }}> · {h.year}</span> : null}
+              <b>#{h.id}</b> {h.title || t('wr_untitled')}{h.year && yearText(h) ? <span style={{ color: 'var(--tx3)' }}> · {yearText(h)}</span> : null}
             </button>
           ))}
         </div>
@@ -210,6 +214,7 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
   // « Nouvelle / Ancienne — retrouvée » (same choice as the desk form); none = the server's rule.
   const [origin, setOrigin] = useState<'' | 'new' | 'found'>(carryBack?.origin ?? '')
   const [foundYear, setFoundYear] = useState(carryBack?.foundYear ?? '')
+  const [foundYearOk, setFoundYearOk] = useState(true)
   const [foundFinished, setFoundFinished] = useState<boolean | null>(carryBack?.foundFinished ?? null)
   const [techniqueId, setTechniqueId] = useState(carryBack?.techniqueId ?? '')
   const [supportId, setSupportId] = useState(carryBack?.supportId ?? '')
@@ -230,7 +235,8 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
   const [paintedOn, setPaintedOn] = useState<RecordWorkHit | null>(null)
 
   const [work, setWork] = useState<RecordWorkHit | null>(null)
-  const [stepDate, setStepDate] = useState(todayIso())
+  const [stepDate, setStepDate] = useState<Dated>(() => ({ on: todayIso(), precision: 'day', circa: false }))
+  const [stepDateOk, setStepDateOk] = useState(true)
   const [note, setNote] = useState('')
 
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
@@ -238,9 +244,9 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
 
   // Places offered for the line's date (R3 « place vs date »: no-op until places carry dates).
   const lineDate = useMemo(() => {
-    const p = mode === 'reprise' ? parseStepDate(stepDate) : { on_date: todayIso(), date_precision: 'day' as const }
-    return p === 'bad' ? { on_date: null, date_precision: null } : p
-  }, [mode, stepDate])
+    if (mode !== 'reprise') return { on_date: todayIso(), date_precision: 'day' as const }
+    return stepDateOk ? { on_date: stepDate.on, date_precision: stepDate.on ? stepDate.precision : null } : { on_date: null, date_precision: null }
+  }, [mode, stepDate, stepDateOk])
   const places = useMemo(
     () => sortPlaces(ps.places).filter((p) => String(p.id) === placeId || placeFitsDate(p, lineDate.on_date, lineDate.date_precision)),
     [ps.places, placeId, lineDate],
@@ -395,16 +401,21 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
   }
 
   function submitNew() {
-    // « Ancienne — retrouvée » (FoundWorkFlow.md): « Terminée ? » is required; the year, when typed, is 4 digits.
-    const year = origin === 'found' ? foundYear.trim() : ''
+    // « Ancienne — retrouvée » (FoundWorkFlow.md): « Terminée ? » is required; the year, when typed, is a year or a
+    // decade, « c. » allowed (CircaAndProvenance.md §6), never after this year.
+    const yearText = origin === 'found' ? foundYear.trim() : ''
     if (origin === 'found' && foundFinished == null) return void toast.error(t('wf_found_need_answer'))
-    if (year && (!/^\d{4}$/.test(year) || Number(year) < 1900 || Number(year) > new Date().getFullYear())) return void toast.error(t('wf_found_year_bad'))
+    const yearParsed = yearText ? anneeFromText(yearText) : null
+    if (origin === 'found' && (!foundYearOk || yearParsed === 'invalid')) return void toast.error(t('wf_found_year_bad'))
+    const year: Dated | null = yearParsed && yearParsed !== 'invalid' && yearParsed.on ? yearParsed : null
+    if (year?.on && (Number(year.on.slice(0, 4)) < 1000 || Number(year.on.slice(0, 4)) > new Date().getFullYear())) return void toast.error(t('wf_found_year_bad'))
     const pem = String(pemContactId ?? PEM_CONTACT_ID)
     const fd = new FormData()
     const set = (k: string, v: string) => fd.set(k, v)
     set('oeuvre_id', '')
     set('titre', titre.trim())
-    set('annee', year)
+    // saveWork reads the year text with anneeFromText: « c. » and the decade travel with it.
+    set('annee', year ? anneeToText(year.on, year.precision, year.circa) : '')
     set('technique', techniqueId)
     set('support', supportId)
     set('format', formatId)
@@ -446,7 +457,7 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
       // « Terminée ? Oui » once the photos are in: end that year, catalogued when it has a photo (the year itself
       // went in with the work, its Historique line too).
       if (origin === 'found' && foundFinished) {
-        const done = await setProductionOrigin(oid, 'found', { finished: true, year: year ? Number(year) : null })
+        const done = await setProductionOrigin(oid, 'found', { finished: true, year })
         if ('error' in done) toast.error(`${t('error_prefix')} ${done.error}`)
         else if (done.needsPhoto) toast.info(t('wf_found_needs_photo'))
       }
@@ -465,8 +476,8 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
 
   function submitReprise() {
     if (!work) return void toast.error(t('wr_pick_first'))
-    const date = parseStepDate(stepDate)
-    if (date === 'bad') return void toast.error(t('cr_err_date'))
+    if (!stepDateOk) return void toast.error(t('cr_err_date'))
+    const date = { on_date: stepDate.on, date_precision: stepDate.on ? stepDate.precision : null, date_circa: stepDate.circa && !!stepDate.on }
     startTransition(async () => {
       const line = await saveCreationStep({
         oeuvre_id: work.id,
@@ -612,8 +623,10 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
                 <div data-testid="work-record-found" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8, marginTop: 8 }}>
                   <div style={{ minWidth: 0 }}>
                     <span style={lbl}>{t('wf_found_year')}</span>
-                    <input aria-label={t('wf_found_year')} inputMode="numeric" maxLength={4} placeholder="1999" value={foundYear}
-                      onChange={(e) => setFoundYear(e.target.value.replace(/\D/g, ''))} style={field} data-testid="work-record-found-year" />
+                    <DatedInput label={t('wf_found_year')} precisions={['decade', 'year']} testId="work-record-found-year"
+                      value={(() => { const d = anneeFromText(foundYear); return d === 'invalid' ? { on: null, precision: null, circa: false } : d })()}
+                      onChange={(d) => setFoundYear(anneeToText(d.on, d.precision, d.circa))} onValidity={setFoundYearOk}
+                      inputStyle={{ width: '100%', fontSize: 16 }} />
                   </div>
                   <div role="group" aria-label={t('wf_found_finished')} style={{ minWidth: 0 }}>
                     <span style={lbl}>{t('wf_found_finished')}</span>
@@ -680,7 +693,7 @@ export function WorkRecordPhone({ techniques, supports, formats, action, shareIn
             <span style={lbl}>{t('wr_history_line')}</span>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
               <span style={{ flexShrink: 0, fontSize: 14 }}>{t('cr_kind_resumed')} —</span>
-              <input aria-label={t('wr_history_date')} value={stepDate} onChange={(e) => setStepDate(e.target.value)} style={{ ...field, flex: 1 }} data-testid="work-record-reprise-date" />
+              <DatedInput label={t('wr_history_date')} value={stepDate} onChange={setStepDate} onValidity={setStepDateOk} testId="work-record-reprise-date" />
             </div>
             {placeField}
             <span style={lbl}>{t('wr_field_note')}</span>

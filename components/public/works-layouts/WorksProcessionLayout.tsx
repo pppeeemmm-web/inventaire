@@ -1,8 +1,9 @@
 'use client'
 
+import { publicYear } from '@/components/public/works-utils'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { imageUrl, yearOf } from '@/lib/data'
+import { imageUrl } from '@/lib/data'
 import type { PublicSiteTheme } from '@/lib/public-site-theme'
 import type { Work, WorksMode } from '@/components/public/works-utils'
 import type { WorksLightResolved } from '@/lib/works-mode-light'
@@ -27,7 +28,7 @@ interface Props {
  * image content exactly — no letterboxing artifacts.
  */
 export default function WorksProcessionLayout({ works, mode, bevelShadow, light, siteTheme }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [lightbox, setLightbox] = useState<Work | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const wallRef = useRef<HTMLDivElement>(null)
@@ -265,7 +266,7 @@ export default function WorksProcessionLayout({ works, mode, bevelShadow, light,
                 <div className="w-proc-caps">
                   <div className="w-proc-cap">{w.Titre ?? t('pub_untitled')}</div>
                   <div className="w-proc-cap-sub" aria-hidden={!w.Annee}>
-                    {w.Annee ? yearOf(w.Annee) : ' '}
+                    {w.Annee ? publicYear(w, lang) : ' '}
                   </div>
                 </div>
               </button>

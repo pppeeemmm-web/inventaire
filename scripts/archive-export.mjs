@@ -102,6 +102,24 @@ async function mirrorBucket(bucket, relDir) {
 }
 
 const year = (d) => (d ? Number(String(d).slice(0, 4)) : null)
+/**
+ * A date with its precision and « c. » — the rules of lib/dated.ts `formatDated` (CircaAndProvenance.md §3 + §6), in
+ * French like the rest of the archive: « c. 1999 », « années 1990 », « c. mars 1999 »; a firm day stays ISO (sortable).
+ * Keep in step with lib/dated.ts (a .mjs script cannot import it).
+ */
+function dated(on, precision, circa) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(on ?? ''))
+  if (!m) return ''
+  const p = precision === 'decade' || precision === 'year' || precision === 'month' ? precision : 'day'
+  const text =
+    p === 'decade' ? `années ${Math.floor(+m[1] / 10) * 10}`
+    : p === 'year' ? m[1]
+    : p === 'month' ? new Date(+m[1], +m[2] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    : m[0]
+  return circa ? `c. ${text}` : text
+}
+/** A work's « Année »: a year, or a decade when `annee_precision` says so. */
+const anneeText = (w) => dated(w['Année'], w.annee_precision === 'decade' ? 'decade' : 'year', w.annee_circa)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 async function main() {
@@ -147,7 +165,19 @@ async function main() {
   const periodById = label(db.work_period, 'id', 'name')
   const periodOf = (w) => {
     if (override.has(w.OeuvreID)) return periodById.get(override.get(w.OeuvreID)) ?? ''
-    const y = year(w['Année']) ?? year(w.production_started_on)
+    // A decade work has no automatic period (Pem 2026-11-30, lib/work-periods.ts): only one chosen by hand.
+    // ... unless its production ended inside the decade (to the year, month or day): that year dates it (workYearSpan).
+    let y
+    if (w.annee_precision === 'decade') {
+      const d = year(w['Année'])
+      const end = w.production_completed_precision === 'decade' ? null : year(w.production_completed_on)
+      if (d == null || end == null || end < d || end > d + 9) return ''
+      y = end
+    } else if (w['Année'] == null && w.production_started_precision === 'decade') {
+      return ''
+    } else {
+      y = year(w['Année']) ?? year(w.production_started_on)
+    }
     if (y == null) return ''
     const hit = db.work_period
       .filter((p) => p.start_year <= y && (p.end_year == null || p.end_year >= y))
@@ -158,7 +188,7 @@ async function main() {
   const works = db.Oeuvres.filter((w) => !w.deleted_at).map((w) => ({
     number: w.OeuvreID,
     title: w.Titre ?? '',
-    year: year(w['Année']) ?? '',
+    year: anneeText(w),
     technique: tech.get(w.Technique) ?? '',
     support: sup.get(w.Support) ?? '',
     height_cm: w.Hauteur ?? '',
@@ -169,8 +199,8 @@ async function main() {
     period: periodOf(w),
     themes: (themesBy.get(w.OeuvreID) ?? []).map((t) => themeName.get(t.theme_id)).filter(Boolean).join(', '),
     sources: (sourcesBy.get(w.OeuvreID) ?? []).map((s) => [sourceName.get(s.source_id), s.note].filter(Boolean).join(' — ')).join(', '),
-    production_start: w.production_started_on ?? '',
-    production_end: w.production_completed_on ?? '',
+    production_start: dated(w.production_started_on, w.production_started_precision, w.production_started_circa),
+    production_end: dated(w.production_completed_on, w.production_completed_precision, w.production_completed_circa),
     owner: contactName.get(w.ContactID) ?? '',
     held_by: contactName.get(w.LocalisationID) ?? '',
     price: w.Prix ?? '',
@@ -225,16 +255,16 @@ async function main() {
         .map((l) => (l.oeuvre_id ? `#${l.oeuvre_id}` : l.contact_id ? (contactName.get(l.contact_id) ? `@${contactName.get(l.contact_id)}` : null) : l.target_entry_id ? `${l.relation === 'suite' ? 'suite of' : 'cites'} entry ${l.target_entry_id}` : conceptName.get(l.concept_id)))
         .filter(Boolean)
       const labels = (labelsBy.get(e.id) ?? []).map((l) => l.label)
-      const moved = (movesBy.get(e.id) ?? []).map((m) => `moved from ${m.from_day} on ${String(m.changed_at).slice(0, 10)}`)
+      const moved = (movesBy.get(e.id) ?? []).map((m) => `moved from ${dated(m.from_day, m.from_precision, m.from_circa)} on ${String(m.changed_at).slice(0, 10)}`)
       const meta = [e.kind, e.provenance, e.verification === 'unverified' ? 'unverified' : null, e.engine ? `machine transcript: ${e.engine}` : null, e.visibility === 'private' ? 'private' : null, e.corrects_id ? `corrects entry ${e.corrects_id}` : null, ...moved].filter(Boolean).join(' · ')
-      return `## ${e.event_on} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${links.length ? `\nLinked: ${links.join(', ')}` : ''}${(remindersBy.get(e.id) ?? []).length ? `\n${(remindersBy.get(e.id) ?? []).map(reminderLine).join('\n')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
+      return `## ${dated(e.event_on, e.event_precision, e.event_circa)} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${links.length ? `\nLinked: ${links.join(', ')}` : ''}${(remindersBy.get(e.id) ?? []).length ? `\n${(remindersBy.get(e.id) ?? []).map(reminderLine).join('\n')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
     }).join('\n---\n\n')
     await writeText(`journal/${y}.md`, `# Journal ${y}\n\n${text}${photoText ? `${text ? '\n---\n\n' : ''}${photoText}` : ''}`)
   }
 
   // ── Offline browser page ────────────────────────────────────────────────────────────────────
   const entriesByWork = new Map()
-  for (const e of entries) for (const l of linksBy.get(e.id) ?? []) if (l.oeuvre_id) entriesByWork.set(l.oeuvre_id, [...(entriesByWork.get(l.oeuvre_id) ?? []), { on: e.event_on, body: e.body }])
+  for (const e of entries) for (const l of linksBy.get(e.id) ?? []) if (l.oeuvre_id) entriesByWork.set(l.oeuvre_id, [...(entriesByWork.get(l.oeuvre_id) ?? []), { on: dated(e.event_on, e.event_precision, e.event_circa), body: e.body }])
   const pageData = works.map((w) => ({ ...w, price: undefined, owner: undefined, held_by: undefined, journal: entriesByWork.get(w.number) ?? [] }))
   await writeText('data/works.js', `window.WORKS=${JSON.stringify(pageData)};`)
   await writeText('index.html', `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

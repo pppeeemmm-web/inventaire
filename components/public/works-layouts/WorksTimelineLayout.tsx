@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { imageUrl, yearOf } from '@/lib/data'
+import { imageUrl } from '@/lib/data'
+import { workAnchorYear } from '@/lib/dated'
 import type { PublicSiteTheme } from '@/lib/public-site-theme'
-import type { Work, WorksMode } from '@/components/public/works-utils'
+import { publicYear, type Work, type WorksMode } from '@/components/public/works-utils'
 import type { WorksLightResolved } from '@/lib/works-mode-light'
 import OutroCard from './OutroCard'
 
@@ -20,7 +21,7 @@ interface Props {
  *  years expand to fit. ← → arrows + keyboard scroll the axis. Click a tile
  *  → lightbox. Bevel + light + wall tint applied per-mode. */
 export default function WorksTimelineLayout({ works, mode, bevelShadow, light, siteTheme }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [lightbox, setLightbox] = useState<Work | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const wallRef = useRef<HTMLDivElement>(null)
@@ -33,11 +34,14 @@ export default function WorksTimelineLayout({ works, mode, bevelShadow, light, s
       + `drop-shadow(0 ${Math.round(castDistance / 3.75)}px ${Math.round(castBlur / 3.14)}px rgba(15,15,20,${(0.22 * intensity).toFixed(3)}))`
     : 'none'
 
+  // One rule (Pem 2026-11-30): a work sits on the year it is dated by — « c. 1999 » on 1999, « années 1990 » on 1999
+  // (lib/dated.ts workAnchorYear; the public site has no finish date, so a decade sits on its last year). The band
+  // reads the year; the tile says « c. 1999 » / « années 1990 » itself (§6.4).
   const buckets = useMemo(() => {
     const map = new Map<number, Work[]>()
     for (const w of works) {
       if (!w.txtImageNameLink) continue
-      const y = yearOf(w.Annee)
+      const y = workAnchorYear({ Année: w.Annee, annee_precision: w.AnneePrecision, annee_circa: w.AnneeCirca })
       if (!y) continue
       const arr = map.get(y) ?? []
       arr.push(w)
@@ -258,7 +262,10 @@ export default function WorksTimelineLayout({ works, mode, bevelShadow, light, s
                         decoding="async"
                       />
                     </span>
-                    <div className="w-tl-tile-cap">{w.Titre || ' '}</div>
+                    <div className="w-tl-tile-cap">
+                      {w.Titre || ' '}
+                      {w.AnneeCirca || w.AnneePrecision === 'decade' ? <span style={{ opacity: 0.7 }}> · {publicYear(w, lang)}</span> : null}
+                    </div>
                   </button>
                 ))}
               </div>

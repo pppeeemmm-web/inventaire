@@ -165,6 +165,8 @@ export async function fetchRunningCostRate(year?: number): Promise<RunningCostRa
     .select('OeuvreID', { count: 'exact', head: true })
     .gte('Année', `${y}-01-01`)
     .lte('Année', `${y}-12-31`)
+    // A decade (« années 1990 », stored 1990-01-01) is not a year the work was made.
+    .or('annee_precision.is.null,annee_precision.neq.decade')
   const works = count ?? 0
   if (works <= 0 || pool <= 0) return null
   return { year: y, pool: Math.round(pool), works, perWork: Math.round(pool / works) }

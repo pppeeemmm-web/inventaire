@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { loadTimePlaceData, type TimePlaceData, type TPWork } from '@/app/atelier/time-place-actions'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { useI18n } from '@/lib/i18n/context'
+import { formatAnnee } from '@/lib/dated'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { interpolateMessage } from '@/lib/i18n/message-core'
 import { inSpan, monthKey, monthOf, parseMonthKey, placeColor, studioOrder } from '@/lib/time-place'
@@ -439,7 +440,7 @@ function SelectionPanel({
   sel: Sel | null
   monthLabel: (mi: number, long?: boolean) => string
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const section = { padding: '12px 28px', borderTop: '1px solid var(--bd)' } as const
   const h = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--tx3)', margin: '0 0 8px', fontWeight: 600 } as const
   const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '2px 16px' } as const
@@ -447,7 +448,8 @@ function SelectionPanel({
     <>
       <div style={grid}>
         {ws.slice(0, MAX_LIST).map((w) => (
-          <WorkChip key={w.id} id={w.id} title={w.title} image={w.image} />
+          <WorkChip key={w.id} id={w.id} title={w.title} image={w.image}
+            sub={w.anneeCirca || w.anneePrecision === 'decade' ? formatAnnee(w.annee, w.anneePrecision, w.anneeCirca, lang === 'en' ? 'en-GB' : 'fr-FR') : undefined} />
         ))}
       </div>
       {ws.length > MAX_LIST ? <p style={{ fontSize: 12, color: 'var(--tx3)', margin: '6px 0 0' }}>{interpolateMessage(t('chrono_more_fmt'), { count: String(ws.length - MAX_LIST) })}</p> : null}
