@@ -79,15 +79,15 @@ Source: two pages Pem saved from his Alcazar account (Bibliothèque municipale d
 ## From Pem's photos (`Desktop\Sync once for claude\Books`, 30/11)
 
 Read from 26 photos (the short video IMG_0239.MOV not read). Most were taken in the Alcazar or in bookshops (« vu »), three
-at home (« chez Pem ? » — Pem to confirm). Already in the lists above: *La peinture nordique* (wishlist), *Atlas des
+on a sofa (seen, not Pem's — Pem 30/11). Already in the lists above: *La peinture nordique* (wishlist), *Atlas des
 saveurs* (wishlist), *Le monde des galeries* (wishlist), *Cezanne : Les Lauves* (wishlist), *Les formes de la nature*
 (loan), Philosophie Magazine « Les idées de demain » 2026 (Journal #102).
 
 | Title | Author | Publisher | Where seen | Photo |
 |---|---|---|---|---|
-| The Moral Arc: How Science and Reason Lead Humanity toward Truth, Justice, and Freedom | Michael Shermer |  | chez Pem ? | IMG_0157 |
-| Kafka on the Shore | Haruki Murakami |  | chez Pem ? | IMG_0157 |
-| The Swerve: How the World Became Modern | Stephen Greenblatt |  | chez Pem ? | IMG_0157 |
+| The Moral Arc: How Science and Reason Lead Humanity toward Truth, Justice, and Freedom | Michael Shermer |  | seen (not Pem's) | IMG_0157 |
+| Kafka on the Shore | Haruki Murakami |  | seen (not Pem's) | IMG_0157 |
+| The Swerve: How the World Became Modern | Stephen Greenblatt |  | seen (not Pem's) | IMG_0157 |
 | Le Grand Livre des Pierres (nouvelle édition augmentée) | Josy Marty-Dufaut | Ouest-France | Alcazar | IMG_1088 |
 | La lecture des pierres | Roger Caillois |  | bookshop | IMG_0512 |
 | Tintoret | Guillaume Cassegrain | Hazan | Alcazar, 709.23 TINT (nouveauté printemps 2026) | IMG_0661 |
