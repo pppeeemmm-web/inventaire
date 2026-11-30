@@ -45,3 +45,16 @@ export function summaryLang(text) {
 export function summaryOk(text) {
   return summaryLang(text) !== 'other'
 }
+
+// A sentence about the web page rather than its subject (Kaizen #67, Pem 2026-11-30: « That note doesn't explain what
+// Evans is » — the model wrote « Contact page for Evans, providing contact information and links to other sections of
+// the website. »). « page » / « pages » count only in lower case: « Page » is a name (Jimmy Page, Page Gallery).
+const ABOUT_PAGE_CI = /(^|[^\p{L}])(web ?sites?|web ?pages?|home ?pages?|sites? web|sites? internet|page d['’]accueil|page de contact|contact pages?|landing pages?)([^\p{L}]|$)/iu
+const ABOUT_PAGE_LC = /(^|[^\p{L}])([Tt]his|[Tt]hese|[Cc]ette|[Cc]es) (page|pages)([^\p{L}]|$)/u
+
+/** True when the summary describes the web page itself (its links, its sections) instead of who or what it is about. */
+export function summaryAboutPage(text) {
+  const s = String(text ?? '').trim()
+  if (!s) return false
+  return ABOUT_PAGE_CI.test(s) || ABOUT_PAGE_LC.test(s)
+}

@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url'
 // Loads .env.local (Ollama port, MOJEEK_API_KEY) before anything below reads it.
 import '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
-import { summaryOk } from './summary-lang.mjs'
+import { summaryAboutPage, summaryOk } from './summary-lang.mjs'
 
 export const WEB_MODEL = process.env.AI_WEB_MODEL?.trim() || 'gemma3:4b'
 const MOJEEK_KEY = process.env.MOJEEK_API_KEY?.trim() || null
@@ -581,7 +581,7 @@ async function requireModel() {
 const PROMPT = `You fill a contact card for an artist's studio from official web pages about one subject.
 Answer with JSON only, in this exact shape (null or [] when absent):
 {"kind": "person" | "institution" | "gallery" | "museum" | "other",
- "summary": "one short sentence in French or English (never another language): who or what it is",
+ "summary": "one short sentence in French or English (never another language): who or what the SUBJECT is — its trade or field and its town (« <trade or field> in <town>. »); never a description of the web pages themselves",
  "prenom": string|null, "nom": string|null, "institution": string|null,
  "emails": [string], "phones": [string],
  "addresses": [{"adresse": string|null, "code_postal": string|null, "ville": string|null, "pays": string|null}],
@@ -626,10 +626,17 @@ async function askModel(subject, facts, pages) {
 /**
  * The card's one-line description in French or English (Kaizen #56, Pem 2026-11-30: « English or French are both fine »;
  * the 4B model once answered in Spanish). Another language → the model is asked once to put it in French; still not
- * French or English → no description (logged), never a sentence Pem cannot read.
+ * French or English → no description (logged), never a sentence Pem cannot read. A sentence about the web page instead
+ * of the subject (Kaizen #67) → no description (logged).
  */
 async function summaryFrEn(summary, log) {
-  if (!summary || summaryOk(summary)) return summary
+  if (!summary) return summary
+  // Kaizen #67: « Contact page for Evans, providing contact information… » says nothing about the shop → no description.
+  if (summaryAboutPage(summary)) {
+    log?.(`description dropped: it describes the web page, not the subject (« ${summary.slice(0, 80)} »)`)
+    return null
+  }
+  if (summaryOk(summary)) return summary
   try {
     const res = await fetch(`${ollamaBaseUrl()}/api/chat`, {
       method: 'POST',
@@ -648,7 +655,7 @@ async function summaryFrEn(summary, log) {
     })
     if (!res.ok) throw new Error(`Ollama ${res.status}`)
     const again = str(JSON.parse((await res.json())?.message?.content || '{}')?.summary, 400)
-    if (again && summaryOk(again)) return again
+    if (again && summaryOk(again) && !summaryAboutPage(again)) return again
     log?.(`description dropped: not French or English (« ${summary.slice(0, 80)} »)`)
   // eslint-disable-next-line pem-i18n/no-silent-catch -- logged to the job's output; the card is still proposed, without a description
   } catch (e) {
