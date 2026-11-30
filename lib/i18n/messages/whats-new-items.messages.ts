@@ -27,8 +27,8 @@ export const whatsNewItemMessages = defineMessages({
   },
   wn_ai_summary_fr_en_t: { fr: 'Bureau IA : descriptions en français ou en anglais', en: 'AI desk: descriptions in French or English' },
   wn_ai_summary_fr_en_d: {
-    fr: 'La description proposée pour une fiche est en français ou en anglais. Une autre langue est traduite une fois, sinon laissée vide.',
-    en: 'The description proposed for a card is in French or English. Another language is translated once, otherwise left empty.',
+    fr: 'La description proposée pour une fiche est en français ou en anglais. Une autre langue est traduite une fois, sinon laissée vide. En acceptant, elle remplit les notes vides de la fiche ; un point sur « À propos » le signale.',
+    en: 'The description proposed for a card is in French or English. Another language is translated once, otherwise left empty. On accepting, it fills the card’s empty notes; a dot on « About » shows it.',
   },
   // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
   wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
