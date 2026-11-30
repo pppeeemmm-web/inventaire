@@ -227,6 +227,7 @@ export function JournalDesk() {
         requestAnimationFrame(() => setJump(day))
       }
     }, [onPhotoSaved]),
+    onNoteSaved: useCallback((day: string) => setRefreshDaySignal({ day }), []),
   })
 
   useEffect(() => {

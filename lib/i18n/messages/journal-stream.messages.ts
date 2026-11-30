@@ -99,6 +99,16 @@ export const journalStreamMessages = defineMessages({
   jd_drop_scan: { fr: '{n} pages → un document scanné (classé aujourd’hui)', en: '{n} pages → one scanned document (filed today)' },
   jd_drop_scan_hint: { fr: 'Plusieurs pages déposées ensemble = un document scanné', en: 'Several pages dropped together = one scanned document' },
   jd_pdf_soon: { fr: 'Les PDF arrivent bientôt — scannez les pages comme photos', en: 'PDFs are coming soon — scan the pages as photos' },
+  // A text file dropped on a day (Kaizen #65): one note per file.
+  jd_drop_text: { fr: 'Texte → une note sur {day}', en: 'Text → a note on {day}' },
+  jd_drop_mixed_hint: { fr: 'Images comme d’habitude ; chaque texte devient une note', en: 'Images as usual; each text becomes a note' },
+  jd_note_saved: { fr: 'Note ajoutée sur {day} — {name}', en: 'Note added to {day} — {name}' },
+  jd_note_already: { fr: 'Déjà dans le Journal — {name} : rien d’ajouté', en: 'Already in the Journal — {name}: nothing added' },
+  jd_note_empty: { fr: '{name} est vide : rien d’ajouté', en: '{name} is empty: nothing added' },
+  jd_note_too_long: {
+    fr: '{name} est trop long pour une note ({n} caractères, 20 000 au plus) : rien d’ajouté',
+    en: '{name} is too long for a note ({n} characters, 20,000 at most): nothing added',
+  },
   jd_err_too_large: { fr: 'Image trop lourde (12 Mo au plus)', en: 'Image too large (12 MB at most)' },
   jd_mic: { fr: 'Note vocale', en: 'Voice note' },
   jd_mic_aria: { fr: 'Note vocale avec le micro du PC', en: 'Voice note with the PC microphone' },

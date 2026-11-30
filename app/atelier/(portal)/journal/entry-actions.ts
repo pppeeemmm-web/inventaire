@@ -329,6 +329,9 @@ export async function createJournalEntry(input: {
   clientId?: string
   /** The Test stamp (TestStamp.md): the entry gets the « test » label in the same call. */
   test?: boolean
+  /** false = no link rows read from `#12` in the text. A dropped Markdown file (Kaizen #65): its headings (`# 2025`,
+   *  `## 1.`) are not work numbers Pem typed. Default true, as for every typed line. */
+  mentions?: boolean
 }): Promise<{ ok: true; id: number; linkError?: string; testError?: string; already?: true } | Err> {
   const supabase = await createClient()
   const {
@@ -378,7 +381,7 @@ export async function createJournalEntry(input: {
   }
   if (error || !data) return { error: error?.message ?? 'insert' }
 
-  const works = await worksMentioned(supabase, body)
+  const works = input.mentions === false ? [] : await worksMentioned(supabase, body)
   const conceptIds = [...new Set((input.conceptIds ?? []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 20)
   const now = new Date().toISOString()
   const linkRows = [

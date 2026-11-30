@@ -14,6 +14,8 @@ import { addInspirationPhoto, type PhotoLink } from '@/app/atelier/capture/inspi
 import { readPhotoMeta } from '@/lib/journal/photo-exif'
 import { enqueueCapture, isNetworkFailure } from '@/lib/mobile/capture-queue'
 import { DOC_CAPTURE_HREF, setPendingCaptureFiles } from '@/lib/pending-capture-files'
+import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
+import { surfaceError } from '@/lib/error-reporter/client'
 
 const MAX_BYTES = 12 * 1024 * 1024
 const MAX_EDGE = 2100
@@ -22,15 +24,22 @@ const DAY_SECTION = 'section[id^="js-day-"]'
 
 const isHeic = (f: File) => /^image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name)
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+/** A text file (Kaizen #65): Markdown or plain text, by type or, where Windows gives none, by its name. */
+const TEXT_TYPES = new Set(['text/plain', 'text/markdown', 'text/x-markdown'])
+const isText = (f: File) => TEXT_TYPES.has(f.type) || /\.(md|markdown|txt)$/i.test(f.name)
+/** The entry door's limit (`MAX_BODY`, entry-actions.ts): a longer text is refused in words, never cut. */
+const MAX_NOTE = 20_000
 
-/** What a drag carries, read while it is over the stream (types only: names come with the drop). */
-type DragKind = { day: string | null; images: number; pdfs: number }
+/** What a drag carries, read while it is over the stream (types only: names come with the drop, so a `.md` Windows
+ *  gives no type for is only known then). */
+type DragKind = { day: string | null; images: number; pdfs: number; texts: number }
 function dragKindOf(e: DragEvent, day: string | null): DragKind {
   const items = [...(e.dataTransfer.items ?? [])].filter((i) => i.kind === 'file')
   return {
     day,
     images: items.filter((i) => i.type.startsWith('image/') && !/hei[cf]/i.test(i.type)).length,
     pdfs: items.filter((i) => i.type === 'application/pdf').length,
+    texts: items.filter((i) => TEXT_TYPES.has(i.type)).length,
   }
 }
 
@@ -147,18 +156,56 @@ export function useDeskImageCapture({
   enabled,
   scrollRef,
   onSaved,
+  onNoteSaved,
 }: {
   /** Admin, Jours view, stream loaded. */
   enabled: boolean
   scrollRef: RefObject<HTMLElement | null>
   /** The photo is on `day` (read that day again; open its text box when new). */
   onSaved: (day: string, id: string, isNew: boolean) => void
+  /** A dropped text file became a note on `day` (read that day again). */
+  onNoteSaved?: (day: string) => void
 }) {
   const { t } = useI18n()
   const router = useRouter()
   const [drag, setDrag] = useState<DragKind | null>(null)
   const { send: sendTo, label } = useImageToDay(onSaved)
   const send = useCallback((file: File, day: string) => sendTo(file, day), [sendTo])
+
+  // A dropped text file → one note on that day, through the Journal's door (Kaizen #65, Pem 2026-11-30: « I'm not able
+  // to drop Markdown files into the stream »). The one-time id comes from the file's bytes: the same file twice is one
+  // note (the door answers `already`). Shown as typed; Markdown is not drawn, and the door is told to read no `#12` in it
+  // (`mentions: false`): a heading's `# 2025` is not a work Pem typed. Links from a dropped text are a TODO.
+  const sendText = useCallback(
+    async (file: File, day: string) => {
+      const name = file.name || 'texte'
+      let body: string
+      try {
+        body = (await file.text()).trim()
+      } catch (e) {
+        surfaceError(t('je_err_fmt').replace('{msg}', `${name}: ${e instanceof Error ? e.message : String(e)}`), e, { source: 'journal-desk.text-drop' })
+        return
+      }
+      if (!body) return void toast.error(t('jd_note_empty').replace('{name}', name))
+      if (body.length > MAX_NOTE) {
+        return void toast.error(t('jd_note_too_long').replace('{name}', name).replace('{n}', String(body.length)))
+      }
+      try {
+        const res = await createJournalEntry({ day, kind: 'note', body, clientId: await idFromBytes(file), mentions: false })
+        if ('error' in res) {
+          // `already` as an error: written by another send of the same file, not readable here — still « already ».
+          if (res.error === 'already') return void toast.info(t('jd_note_already').replace('{name}', name))
+          return void toast.error(res.error === 'day' ? t('jd_err_day') : t('je_err_fmt').replace('{msg}', `${name}: ${res.error}`))
+        }
+        if (res.already) toast.info(t('jd_note_already').replace('{name}', name))
+        else toast.success(t('jd_note_saved').replace('{day}', label(day)).replace('{name}', name))
+        onNoteSaved?.(day)
+      } catch (e) {
+        surfaceError(t('je_err_fmt').replace('{msg}', `${name}: ${e instanceof Error ? e.message : String(e)}`), e, { source: 'journal-desk.text-drop' })
+      }
+    },
+    [t, label, onNoteSaved],
+  )
 
   // Paste: anywhere but a text field, onto the day on screen.
   useEffect(() => {
@@ -194,7 +241,7 @@ export function useDeskImageCapture({
           e.preventDefault()
           e.dataTransfer.dropEffect = 'copy'
           const k = dragKindOf(e, dayOf(e.target as Element))
-          if (k.day !== drag?.day || k.images !== drag?.images || k.pdfs !== drag?.pdfs) setDrag(k)
+          if (k.day !== drag?.day || k.images !== drag?.images || k.pdfs !== drag?.pdfs || k.texts !== drag?.texts) setDrag(k)
         },
         onDragLeave: (e: DragEvent) => {
           if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) setDrag(null)
@@ -207,12 +254,17 @@ export function useDeskImageCapture({
           const files = [...e.dataTransfer.files]
           if (!files.length) return void toast.error(t('jd_err_link'))
           const pdfs = files.filter(isPdf)
-          const images = files.filter((f) => f.type.startsWith('image/') || isHeic(f))
+          const texts = files.filter((f) => !isPdf(f) && isText(f))
+          const images = files.filter((f) => !texts.includes(f) && (f.type.startsWith('image/') || isHeic(f)))
+          // Each text file is its own note on that day; images in the same drop keep their own rules below.
+          if (texts.length && d) for (const f of texts) void sendText(f, d)
           // A PDF is not read yet (its pages come from the PC reader, which only knows the scan screen's PDFs): said, not
           // the old « not its link » hint.
           if (pdfs.length) toast.info(t('jd_pdf_soon'))
-          // Mixed with pictures or PDFs, any other file is left out — said, not silently skipped.
-          if ((images.length || pdfs.length) && files.length > images.length + pdfs.length) toast.error(t('jd_err_type'))
+          // Mixed with pictures, PDFs or texts, any other file is left out — said, not silently skipped.
+          const known = images.length + pdfs.length + texts.length
+          if (known && files.length > known) toast.error(t('jd_err_type'))
+          if (texts.length && !images.length) return
           // Several pages dropped together = one document: the scan screen opens with them (same door as the phone).
           if (images.length > 1) {
             if (images.some(isHeic)) toast.error(t('jd_err_heic'))
@@ -234,7 +286,8 @@ export function useDeskImageCapture({
     : {}
 
   const scanDrop = !!drag && drag.images > 1
-  const pdfOnly = !!drag && drag.pdfs > 0 && drag.images === 0
+  const pdfOnly = !!drag && drag.pdfs > 0 && drag.images === 0 && drag.texts === 0
+  const textOnly = !!drag && drag.texts > 0 && drag.images === 0
   // The day outlined: only where a drop lands on that day (a single picture, or a link refused in words).
   const dropDay = drag && !scanDrop && !pdfOnly ? drag.day : null
   const dropLabel = !drag
@@ -243,10 +296,18 @@ export function useDeskImageCapture({
       ? t('jd_drop_scan').replace('{n}', String(drag.images))
       : pdfOnly
         ? t('jd_pdf_soon')
-        : drag.day
-          ? t('jd_drop_on').replace('{day}', label(drag.day))
-          : null
+        : textOnly && drag.day
+          ? t('jd_drop_text').replace('{day}', label(drag.day))
+          : drag.day
+            ? t('jd_drop_on').replace('{day}', label(drag.day))
+            : null
   // The one-line offer under a single picture: several pages together make a document.
-  const dropHint = drag && !scanDrop && drag.images === 1 && drag.day ? t('jd_drop_scan_hint') : null
+  const dropHint = !drag
+    ? null
+    : drag.texts > 0 && drag.images > 0
+      ? t('jd_drop_mixed_hint')
+      : !scanDrop && drag.images === 1 && drag.day
+        ? t('jd_drop_scan_hint')
+        : null
   return { dropDay, dropLabel, dropHint, handlers }
 }
