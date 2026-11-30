@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url'
 // Loads .env.local (Ollama port, MOJEEK_API_KEY) before anything below reads it.
 import '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
+import { summaryOk } from './summary-lang.mjs'
 
 export const WEB_MODEL = process.env.AI_WEB_MODEL?.trim() || 'gemma3:4b'
 const MOJEEK_KEY = process.env.MOJEEK_API_KEY?.trim() || null
@@ -580,7 +581,7 @@ async function requireModel() {
 const PROMPT = `You fill a contact card for an artist's studio from official web pages about one subject.
 Answer with JSON only, in this exact shape (null or [] when absent):
 {"kind": "person" | "institution" | "gallery" | "museum" | "other",
- "summary": "one short sentence in French: who or what it is",
+ "summary": "one short sentence in French or English (never another language): who or what it is",
  "prenom": string|null, "nom": string|null, "institution": string|null,
  "emails": [string], "phones": [string],
  "addresses": [{"adresse": string|null, "code_postal": string|null, "ville": string|null, "pays": string|null}],
@@ -620,6 +621,40 @@ async function askModel(subject, facts, pages) {
   } catch {
     throw new Error(`model answer is not JSON: ${String(body?.message?.content ?? '').slice(0, 200)}`)
   }
+}
+
+/**
+ * The card's one-line description in French or English (Kaizen #56, Pem 2026-11-30: « English or French are both fine »;
+ * the 4B model once answered in Spanish). Another language → the model is asked once to put it in French; still not
+ * French or English → no description (logged), never a sentence Pem cannot read.
+ */
+async function summaryFrEn(summary, log) {
+  if (!summary || summaryOk(summary)) return summary
+  try {
+    const res = await fetch(`${ollamaBaseUrl()}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
+      body: JSON.stringify({
+        model: WEB_MODEL,
+        stream: false,
+        format: 'json',
+        options: { temperature: 0 },
+        messages: [
+          { role: 'system', content: 'Translate the sentence into French. Keep names as written. Answer JSON only: {"summary": string}' },
+          { role: 'user', content: summary },
+        ],
+      }),
+    })
+    if (!res.ok) throw new Error(`Ollama ${res.status}`)
+    const again = str(JSON.parse((await res.json())?.message?.content || '{}')?.summary, 400)
+    if (again && summaryOk(again)) return again
+    log?.(`description dropped: not French or English (« ${summary.slice(0, 80)} »)`)
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- logged to the job's output; the card is still proposed, without a description
+  } catch (e) {
+    log?.(`description dropped: not French or English, and the retry failed (${e instanceof Error ? e.message : e})`)
+  }
+  return null
 }
 
 /** The first page that prints `needle` (already lower-case); null when none. */
@@ -739,7 +774,7 @@ export async function lookUpName(name, context, log) {
   // Artfacts / Artsy profile links (from Wikidata), kept as web addresses labelled with their site.
   for (const pr of found.profiles ?? []) if (!contact.websites.some((w) => w.url === pr.url)) contact.websites.push(pr)
   const verdict = contact.prenom || contact.nom || contact.institution || contact.emails.length || contact.phones.length ? 'contact' : 'nothing'
-  return { ...base, verdict, kind, summary: str(j?.summary, 400), contact: verdict === 'contact' ? contact : null, sources }
+  return { ...base, verdict, kind, summary: await summaryFrEn(str(j?.summary, 400), log), contact: verdict === 'contact' ? contact : null, sources }
 }
 
 /** A contact's own web addresses re-read. */
@@ -751,7 +786,7 @@ export async function rereadSites(urls, subject, log) {
   const j = await askModel(`${subject} — the contact's own website`, null, pages)
   const contact = asPrinted({ ...j, prenom: null, nom: null, institution: null }, pages, null, [])
   const has = contact.emails.length || contact.phones.length || contact.addresses.some((a) => a.adresse) || contact.socials.length || contact.people.length
-  return { ...base, verdict: has ? 'contact' : 'nothing', kind: str(j?.kind, 40), summary: str(j?.summary, 400), contact: has ? contact : null, sources: pages.map((p) => ({ url: p.url, title: p.title })) }
+  return { ...base, verdict: has ? 'contact' : 'nothing', kind: str(j?.kind, 40), summary: await summaryFrEn(str(j?.summary, 400), log), contact: has ? contact : null, sources: pages.map((p) => ({ url: p.url, title: p.title })) }
 }
 
 /**
