@@ -9,6 +9,27 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.11 (2026-11-30) — dictation language, the version button, long review texts, AI desk « Tout lancer ».
+  wn_dictation_lang_t: { fr: 'Dicter en français ou en anglais', en: 'Dictate in French or English' },
+  wn_dictation_lang_d: {
+    fr: 'À côté de chaque « Dicter », choisissez FR ou EN : c’est la langue que vous parlez, pas celle de l’app. Le choix reste sur cet appareil.',
+    en: 'Beside every « Dictate », pick FR or EN: the language you speak, not the app’s. The choice stays on this device.',
+  },
+  wn_version_button_t: { fr: 'La version, en haut', en: 'The version, at the top' },
+  wn_version_button_d: {
+    fr: 'Le numéro de version est dans la barre du haut : un clic ouvre ces nouveautés à tout moment.',
+    en: 'The version number is in the top bar: one click opens this list at any time.',
+  },
+  wn_review_long_text_t: { fr: 'Revue : un long message gardé en entier', en: 'Review: a long message kept whole' },
+  wn_review_long_text_d: {
+    fr: 'Un signalement dicté d’une traite n’est plus coupé : le titre en garde le début, le texte entier est dessous.',
+    en: 'A report dictated in one go is no longer cut: the title keeps its start, the whole text is below.',
+  },
+  wn_ai_run_all_t: { fr: 'Bureau IA : « Tout lancer »', en: 'AI desk: « Run everything »' },
+  wn_ai_run_all_d: {
+    fr: 'Un seul bouton lance tout ce qui attend, en un passage. Ce qu’il faut vérifier est en haut ; chaque site relu dit pourquoi il l’a été.',
+    en: 'One button runs everything waiting, in one pass. What needs checking is at the top; each site re-read says why.',
+  },
   // 3.10 (2026-11-30) — Kaizen #40–#42.
   wn_idea_paste_image_t: { fr: 'Idées : coller une capture, et les œuvres du titre', en: 'Ideas: paste a screenshot, and the title’s works' },
   wn_idea_paste_image_d: {

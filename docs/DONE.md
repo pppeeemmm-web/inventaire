@@ -2,6 +2,12 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-30 — Kaizen #44–#46, AI desk « Tout lancer » (release 3.11)
+- Review text never cut away (Kaizen #45, `8534038`): a first line over 300 characters keeps its start as the title and the whole text goes in the body; #44, #45, #48 restored on live from Pem's own words.
+- Dictation language FR / EN beside every « Dicter », one choice per device; a switch while recording restarts the live words (Kaizen #44: English heard as French); the version in the top bar opens What's new; team What's new keeps to plain news (`21e0125`).
+- Bureau IA: « Tout lancer » runs everything waiting in one pass; tasks show their state; « À vérifier » on top; a site re-read says why (Kaizen #46), « à ajouter → » (`eae2fa2`).
+- Designs: reading list / Bibliothèque (`52d448a`, `b9eb05d`), seed icon options (Kaizen #47, mockup, Pem to pick).
+
 ## 2026-11-30 — provenance box (release 3.9)
 - A work's past steps on its card (Objet → Provenance): don, vente, succession, prêt, dépôt, perdu, retrouvé, autre; « de » / « à », a « c. » date, a note with `@` / `#`; the latest step sets today's owner / holder through the work's own rules (no order, no papers); Pem's running loan / deposit opens a reconstituted order; a past sale counts in Revenus at the step's price, never the catalogue price; Historique and Garde date a change by its step (« noté le »); « Supprimer » puts the work back; loans with no term listed once a year. SQL `provenance_step.sql` live on Pem's « Yes, apply it » (9 patch anchors checked on live, copy test passed on top of « c. »). First build under the scope-sheet review: one pass, two fails fixed (empty « De » = today's owner; Journal day lists a step's own work only). Landed `add44c7`. Was TODO §3 « Provenance box ».
 
