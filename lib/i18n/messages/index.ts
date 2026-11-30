@@ -50,6 +50,7 @@ import { workCardMessages } from './work-card.messages'
 import { reversePricingMessages } from './reverse-pricing.messages'
 import { workRecordMessages } from './work-record.messages'
 import { journalStreamMessages } from './journal-stream.messages'
+import { streamMarksMessages } from './stream-marks.messages'
 import { phoneOutboxMessages } from './phone-outbox.messages'
 import { changeAuthorMessages } from './change-author.messages'
 import { pipelineUiMessages } from './pipeline-ui.messages'
@@ -155,6 +156,7 @@ export const featureMessages = {
   ...reversePricingMessages,
   ...workRecordMessages,
   ...journalStreamMessages,
+  ...streamMarksMessages,
   ...phoneOutboxMessages,
   ...changeAuthorMessages,
   ...pipelineUiMessages,

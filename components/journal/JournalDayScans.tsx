@@ -4,7 +4,7 @@
 // is with its text. A tap opens it in place: the text the PC read (admin), « Mettre dans le Journal » (the entry is
 // where it gets linked to an idea, a work, a person), « Copier », « Ouvrir le PDF »; « Replier » folds it back.
 // Read only here: the scan is the Vault document, the text is the PC's reading (lib/journal/scans.ts).
-import { useState, type CSSProperties } from 'react'
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -154,14 +154,15 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
   )
 }
 
-export function JournalDayScans({ scans, isAdmin }: { scans: JournalDayScan[] | undefined; isAdmin: boolean }) {
+/** `wrap`: the stream draws each scan inside its own colour edge (StreamDecide.md); without it, the cards alone. */
+export function JournalDayScans({ scans, isAdmin, wrap }: { scans: JournalDayScan[] | undefined; isAdmin: boolean; wrap?: (scan: JournalDayScan, card: ReactNode) => ReactNode }) {
   const { t } = useI18n()
   if (!scans?.length) return null
   return (
     <section data-testid="journal-day-scans" style={{ display: 'grid', gap: 6 }}>
       <div className="t-eyebrow">{t('scan_heading')}</div>
       {scans.map((s) => (
-        <ScanCard key={s.id} scan={s} isAdmin={isAdmin} />
+        <Fragment key={s.id}>{wrap ? wrap(s, <ScanCard scan={s} isAdmin={isAdmin} />) : <ScanCard scan={s} isAdmin={isAdmin} />}</Fragment>
       ))}
     </section>
   )

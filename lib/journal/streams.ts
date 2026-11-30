@@ -1,9 +1,36 @@
 // The three streams of the day's page (docs/design/2026-11-29/StreamColours.md, step 1): a stream is a LABEL on an item,
-// worked out from its kind when the page is drawn — nothing is stored, nothing is written. An item may carry several;
-// an item with none is always shown. Step 2 (colours set, suggested and confirmed) will keep them in the database.
+// worked out from its kind when the page is drawn. An item may carry several; an item with none is always shown.
+// Step 2 (docs/design/2026-11-30/StreamDecide.md, supabase/sql/stream_mark.sql): a colour guessed by the studio PC or
+// set by hand is kept in `stream_mark` and wins over the kind; Pem's colour wins over a guess.
 export type Stream = 'creation' | 'business' | 'operations'
 
 export const STREAMS: readonly Stream[] = ['creation', 'business', 'operations']
+
+/** Only the three names, in the fixed order (creation, business, operations), each once. */
+export function asStreams(v: unknown): Stream[] {
+  const list = Array.isArray(v) ? v : []
+  return STREAMS.filter((s) => list.includes(s))
+}
+
+/** An item that can carry a colour: a Journal line, a voice note, or a Vault scan / research note (one key). */
+export type StreamItemKey = { entry: number } | { voice: string } | { document: string }
+
+export function streamItemKeyId(k: StreamItemKey): string {
+  return 'entry' in k ? `entry:${k.entry}` : 'voice' in k ? `voice:${k.voice}` : `document:${k.document}`
+}
+
+/** An item's colours from `stream_mark`, as the reader may see them. */
+export type StreamMarks = {
+  /** The colour shown: set by hand (may be empty: « no colour ») or guessed by the PC; null = its colour by kind. */
+  shown: { streams: Stream[]; guessed: boolean } | null
+  /** Team members' changes waiting for Pem — Pem sees them all, a team member only their own. */
+  waiting: Array<{ markId: number; streams: Stream[]; mine: boolean; author: string }>
+}
+
+/** What an item shows: its mark when there is one, else its colour by kind. */
+export function streamsOf(byKind: Stream[], marks?: StreamMarks | null): { streams: Stream[]; guessed: boolean } {
+  return marks?.shown ? { streams: marks.shown.streams, guessed: marks.shown.guessed } : { streams: byKind, guessed: false }
+}
 
 /** Readable on the light and the dark theme. Creation is the hub's own accent. */
 export const STREAM_COLOUR: Record<Stream, string> = {

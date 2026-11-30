@@ -132,7 +132,7 @@ async function main() {
     Oeuvres: 'OeuvreID', tblImage: 'ImageID', Technique: 'TechniqueID', Support: 'SupportID', Format: null,
     OeuvreStatus: 'id', theme: 'id', oeuvre_theme: 'oeuvre_id', work_period: 'id', work_period_override: 'oeuvre_id',
     work_source: 'id', work_source_link: 'oeuvre_id', working_group: null, working_group_work: null,
-    journal_entry: 'id', journal_entry_link: 'id', journal_entry_label: 'id', journal_entry_day_change: 'id', concept: null, concept_change: 'id', voice_note: 'created_at', note_line: 'created_at',
+    journal_entry: 'id', journal_entry_link: 'id', journal_entry_label: 'id', journal_entry_day_change: 'id', stream_mark: 'id', concept: null, concept_change: 'id', voice_note: 'created_at', note_line: 'created_at',
     condition_report: 'id', condition_issue: 'id', kaizen_item: 'id', document: 'created_at', work_session: 'created_at',
     work_order: 'created_at', work_order_work: null, payments: 'payment_date', suivi_process: null, suivi_etape: null, expense: null, stock_item: null,
     // « À faire » reminders (kind 'rappel', on their Journal line) and field reports; Pipeline reminders.
@@ -217,6 +217,16 @@ async function main() {
   const conceptName = label(db.concept, 'id', 'titre')
   // Labels (live ones) and day moves beside each entry (journal_step_b.sql); the tables are also in data/json.
   const labelsBy = group(db.journal_entry_label.filter((l) => !l.removed_at), 'entry_id')
+  // Stream colours (stream_mark.sql): the live colour shown — set by hand, or guessed by the PC (said so). A voice line's
+  // colour is its voice note's. Waiting team changes and history stay in data/json only.
+  const shownMarks = (db.stream_mark ?? []).filter((m) => !m.removed_at && (m.state === 'set' || m.state === 'guessed'))
+  const colourOf = new Map(shownMarks.map((m) => [m.entry_id != null ? `e${m.entry_id}` : m.voice_note_id ? `v${m.voice_note_id}` : `d${m.document_id}`, m]))
+  const streamsLine = (e) => {
+    const m = colourOf.get(e.voice_note_id ? `v${e.voice_note_id}` : `e${e.id}`)
+    if (!m) return ''
+    const list = Array.isArray(m.streams) && m.streams.length ? m.streams.join(', ') : 'none'
+    return `\nStreams: ${list}${m.state === 'guessed' ? ' (guessed by the PC)' : ''}`
+  }
   const movesBy = group(db.journal_entry_day_change, 'entry_id')
   // « À faire » (reminders_todo*.sql): each reminder beside its line — date, person, done / closed (2026-11-30).
   const remindersBy = group(db.studio_task.filter((x) => x.kind === 'rappel' && x.journal_entry_id != null), 'journal_entry_id')
@@ -257,7 +267,7 @@ async function main() {
       const labels = (labelsBy.get(e.id) ?? []).map((l) => l.label)
       const moved = (movesBy.get(e.id) ?? []).map((m) => `moved from ${dated(m.from_day, m.from_precision, m.from_circa)} on ${String(m.changed_at).slice(0, 10)}`)
       const meta = [e.kind, e.provenance, e.verification === 'unverified' ? 'unverified' : null, e.engine ? `machine transcript: ${e.engine}` : null, e.visibility === 'private' ? 'private' : null, e.corrects_id ? `corrects entry ${e.corrects_id}` : null, ...moved].filter(Boolean).join(' · ')
-      return `## ${dated(e.event_on, e.event_precision, e.event_circa)} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${links.length ? `\nLinked: ${links.join(', ')}` : ''}${(remindersBy.get(e.id) ?? []).length ? `\n${(remindersBy.get(e.id) ?? []).map(reminderLine).join('\n')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
+      return `## ${dated(e.event_on, e.event_precision, e.event_circa)} — entry ${e.id}\n_${meta}_${labels.length ? `\nLabels: ${labels.join(', ')}` : ''}${streamsLine(e)}${links.length ? `\nLinked: ${links.join(', ')}` : ''}${(remindersBy.get(e.id) ?? []).length ? `\n${(remindersBy.get(e.id) ?? []).map(reminderLine).join('\n')}` : ''}\n\n${e.body}${e.photo_id ? ' (photo)' : ''}\n`
     }).join('\n---\n\n')
     await writeText(`journal/${y}.md`, `# Journal ${y}\n\n${text}${photoText ? `${text ? '\n---\n\n' : ''}${photoText}` : ''}`)
   }

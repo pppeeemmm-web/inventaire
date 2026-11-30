@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Couleurs de flux, étape 2 — maquette</title>
+<!-- Design only (2026-11-30), for StreamDecide.md §5: the three questions left for Pem + where the guesses sit in
+     Bureau IA. Dark theme = the app's own tokens (app/globals.css); stream colours = lib/journal/streams.ts. -->
+<style>
+  :root {
+    --bg0:#080809; --bg1:#101011; --bg2:#17171a; --bd:#2d2d32; --tx:#f8f7f3; --tx2:#b4afa1; --tx3:#807c72;
+    --ac:#d4b886; --cr:var(--ac); --af:#5f9a6b; --op:#5a8fa6; --rust:#c7754a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font: 14px/1.45 -apple-system, system-ui, "Segoe UI", sans-serif; background: #000; color: var(--tx); }
+  .page { max-width: 1240px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--tx2); margin: 0 0 8px; max-width: 900px; }
+  section { margin: 34px 0 0; padding-top: 18px; border-top: 1px solid var(--bd); }
+  section > h2 { font-size: 16px; margin: 0 0 4px; }
+  section > p.q { margin: 0 0 14px; color: var(--tx2); max-width: 900px; }
+  .pair { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); margin: 0 0 6px; font-weight: 600; }
+  .choice { display: inline-block; font-size: 12px; font-weight: 700; color: #000; background: var(--ac); border-radius: 999px; padding: 1px 9px; margin-right: 6px; }
+
+  /* Frames */
+  .desk { flex: 1 1 620px; min-width: 0; max-width: 800px; }
+  .phone { flex: 0 0 375px; width: 375px; }
+  .frame { background: var(--bg0); border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; }
+  .phone .frame { border-radius: 30px; border: 8px solid #1c1c1f; }
+  .scroll { height: 460px; overflow: auto; position: relative; }
+  .phone .scroll { height: 600px; }
+  @media (max-width: 420px) { .phone { flex-basis: 100%; width: 100%; } }
+
+  /* Stream pieces (as in JournalStream) */
+  .divider { position: sticky; top: var(--sticky, 0px); z-index: 3; display: flex; align-items: center; gap: 8px; min-height: 44px;
+             padding: 10px 0 8px; border-bottom: 1px solid var(--bd); background: color-mix(in srgb, var(--bg0) 94%, transparent);
+             backdrop-filter: blur(6px); font-weight: 600; }
+  .phone .divider { padding: 10px 12px 8px; }
+  .divider small { color: var(--tx3); font-weight: 400; }
+  .cards { display: grid; gap: 10px; padding: 10px 0 18px; }
+  .phone .cards { padding: 10px 12px 18px; }
+  .item { display: flex; gap: 6px; min-width: 0; }
+  .edge { width: 4px; flex: none; border-radius: 2px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  .edge span { flex: 1; }
+  .cr { background: var(--cr); } .af { background: var(--af); } .op { background: var(--op); }
+  .edge.none { background: repeating-linear-gradient(180deg, var(--bd) 0 5px, transparent 5px 9px); }
+  /* Sign A: the top end of a guessed edge is hollow (outline only). */
+  .edge.hollow::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: var(--bg0);
+                         border: 1.5px solid var(--first); border-bottom: 0; border-radius: 2px 2px 0 0; }
+  .card { flex: 1; min-width: 0; background: var(--bg1); border: 1px solid var(--bd); border-radius: 10px; padding: 9px 12px; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--tx3); }
+  .meta .k { color: var(--ac); }
+  .tilde { color: var(--tx3); font-size: 13px; cursor: help; }
+  .text { margin-top: 4px; }
+  .waiting { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; color: var(--tx3); opacity: .85; }
+  .waiting i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tap { position: absolute; inset: 0 -20px 0 -20px; } /* edge hit area ≥ 44 px on the phone */
+
+  /* Switches */
+  .sw { display: flex; gap: 6px; }
+  .sw button { flex: 1; min-width: 0; min-height: 44px; padding: 0 6px; border-radius: 22px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+               border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--tx);
+               display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .sw button.off { border-color: var(--bd); background: none; color: var(--tx3); font-weight: 400; }
+  .desk .sw button { min-height: 34px; flex: 0 1 auto; padding: 0 12px; }
+
+  .btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--bd); background: none; color: var(--tx2); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn.ac { border-color: var(--ac); color: var(--ac); }
+  .btn.main { background: var(--ac); border-color: var(--ac); color: #14110a; font-weight: 600; }
+  .btn.round { width: 36px; padding: 0; justify-content: center; }
+  .phone .btn { min-height: 44px; }
+  .phone .btn.round { width: 44px; }
+  .test { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx3); white-space: nowrap; }
+  .test b { width: 30px; height: 18px; border-radius: 9px; border: 1px solid var(--bd); display: inline-block; position: relative; }
+  .test b::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--tx3); }
+
+  /* Desk: the app's toolbar (unchanged) + the new sticky bar inside the stream pane */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--bd); background: var(--bg1); font-size: 13px; }
+  .toolbar h3 { margin: 0; font-size: 16px; }
+  .pane { padding: 0 22px 30px; }
+  .bar { position: sticky; top: 0; z-index: 5; margin: 0 -22px; padding: 8px 22px; background: var(--bg2); border-bottom: 1px solid var(--bd);
+         display: grid; gap: 8px; }
+  .bar .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bar .today { font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .bar .grow { flex: 1; }
+  .compose { display: flex; gap: 8px; align-items: center; }
+  .compose input { flex: 1; min-width: 0; min-height: 36px; border-radius: 8px; border: 1px solid var(--bd); background: var(--bg0); color: var(--tx); padding: 0 10px; font: inherit; }
+  .hidden { display: none !important; }
+
+  /* Phone header (as JournalPhone) + the new second pinned row */
+  .ph-head { position: sticky; top: 0; z-index: 6; background: var(--bg0); }
+  .ph-row1 { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 8px 2px; }
+  .ph-row1 h3 { flex: 1; margin: 0 4px; font-size: 20px; }
+  .pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .ph-row2 { display: flex; gap: 6px; align-items: center; padding: 4px 12px 8px; border-bottom: 1px solid var(--bd); }
+  .ph-row2 .sw { flex: 1; min-width: 0; }
+  .ph-row2 .sw button { font-size: 12px; padding: 0 4px; }
+  .fab-note { margin: 0 12px; padding: 10px 12px; border: 1px dashed var(--bd); border-radius: 10px; color: var(--tx3); font-size: 12px; }
+
+  /* Picker (long press / click on the edge) */
+  .picker { position: absolute; z-index: 20; left: 50%; transform: translateX(-50%); bottom: 16px; width: min(340px, calc(100% - 24px));
+            background: var(--bg2); border: 1px solid var(--bd); border-radius: 14px; padding: 12px; box-shadow: 0 10px 40px #000a; }
+  .picker h4 { margin: 0 0 8px; font-size: 13px; color: var(--tx2); font-weight: 600; }
+  .picker .sw { margin-bottom: 8px; }
+  .picker .row { display: flex; gap: 8px; justify-content: space-between; }
+
+  /* Bureau IA */
+  .ai { padding: 14px 18px; }
+  .ai h3 { margin: 0 0 2px; font-size: 17px; }
+  .group { margin-top: 14px; border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
+  .group > summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; background: var(--bg1); font-weight: 600; }
+  .group > summary .n { color: var(--tx3); font-weight: 400; }
+  .group.other > summary { color: var(--tx3); font-weight: 400; }
+  .guess { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; border-top: 1px solid var(--bd); align-items: center; }
+  .guess .what { min-width: 0; }
+  .guess .what .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guess .why { grid-column: 1 / -1; font-size: 12px; color: var(--tx3); }
+  .chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .gone { color: var(--tx3); }
+  .note { margin: 10px 0 0; font-size: 12px; color: var(--tx3); max-width: 900px; }
+  .rel { position: relative; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Couleurs de flux, étape 2 — maquette</h1>
+  <p class="lead">Pour les trois questions de <code>StreamDecide.md</code> §5, et la place des couleurs devinées dans le Bureau IA. Le PC devine la couleur ; elle compte tout de suite ; vous la changez à tout moment et votre choix l’emporte. Bureau à gauche, téléphone 375 px à droite. Thème sombre. Maquette : rien n’est enregistré.</p>
+
+  <!-- ───────────── 1. The quiet sign ───────────── -->
+  <section>
+    <h2>1. Le petit signe d’une couleur devinée</h2>
+    <p class="q">Deux façons. <span class="choice">A</span> le haut du bord est creux. <span class="choice">B</span> un « ~ » à côté de l’heure. Pas de question, pas de bouton : la couleur compte comme les autres. Restez appuyé (téléphone) ou cliquez sur le bord (bureau) pour la changer — essayez sur le téléphone.</p>
+    <div class="pair">
+      <div class="desk">
+        <p class="label">Bureau — A, puis B, puis une couleur posée à la main</p>
+        <div class="frame"><div class="pane" style="padding-top:4px">
+          <div class="divider">Lundi 30 novembre <small>· aujourd’hui</small></div>
+          <div class="cards">
+            <div class="item"><div class="edge hollow" style="--first:var(--op)"><span class="op"></span></div><div class="card"><div class="meta"><span>09:41</span><span class="k">Note</span></div><div class="text">Remind me to check the app with the dev profile, especially journal and idées /hub</div></div></div>
+            <div class="item"><div class="edge"><span class="op"></span></div><div class="card"><div class="meta"><span>09:41</span><span class="tilde" title="Couleur devinée par le PC">~</span><span class="k">Note</span></div><div class="text">Remind me to check the app with the dev profile, especially journal and idées /hub</div></div></div>
+            <div class="item"><div class="edge"><span class="cr"></span><span class="af"></span></div><div class="card"><div class="meta"><span>11:02</span><span class="k">Note</span></div><div class="text">Gustavo Torner Bayeu subastas 14-15/10/2026 Madrid</div><div class="waiting">couleur posée à la main : pas de signe</div></div></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="phone">
+        <p class="label">Téléphone 375 px — A et B ; restez appuyé sur une carte</p>
+        <div class="frame"><div class="scroll rel" id="p1">
+          <div class="divider">Lun. 30 nov. <small>· aujourd’hui</small></div>
+          <div class="cards">
+            <div class="item rel" data-press><div class="edge hollow" style="--first:var(--cr)"><span class="cr"></span></div><div class="card"><div class="meta"><span>08:15</span><span class="k">Note</span></div><div class="text">Liquid</div></div></div>
+            <div class="item rel" data-press><div class="edge"><span class="cr"></span></div><div class="card"><div class="meta"><span>08:15</span><span class="tilde">~</span><span class="k">Note</span></div><div class="text">Liquid</div></div></div>
+            <div class="item rel" data-press><div class="edge hollow" style="--first:var(--cr)"><span class="cr"></span><span class="af"></span></div><div class="card"><div class="meta"><span>07:50</span><span class="k">Note vocale</span></div><div class="text">Gustavo Torner Bayeu subastas…</div><div class="waiting"><i class="af"></i> Affaires seul — proposé par Léa, en attente de Pem</div></div></div>
+            <div class="item rel"><div class="edge none"></div><div class="card"><div class="meta"><span>07:30</span><span class="k">Scan</span></div><div class="text">Jg ft 28112026</div><div class="waiting">pas de couleur (rien ne pointe nulle part)</div></div></div>
+          </div>
+          <div class="picker hidden" id="pick1">
+            <h4>Couleur de cette note</h4>
+            <div class="sw">
+              <button type="button" style="--c:var(--cr)">Création</button>
+              <button type="button" class="off" style="--c:var(--af)">Affaires</button>
+              <button type="button" class="off" style="--c:var(--op)">Opérations</button>
+            </div>
+            <div class="row"><button type="button" class="btn">Aucune couleur</button><span><button type="button" class="btn" data-close>Annuler</button> <button type="button" class="btn main" data-close>OK</button></span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <p class="note">« Léa » est un nom d’exemple. Le changement d’un membre de l’équipe attend Pem dans « À décider » ; d’ici là la couleur affichée reste celle d’avant (devinée ou posée), et seuls l’auteur et Pem voient la ligne « en attente ».</p>
+  </section>
+
+  <!-- ───────────── 2. Desk sticky bar ───────────── -->
+  <section>
+    <h2>2. Kaizen #44, bureau — la barre qui reste en haut du flux</h2>
+    <p class="q">Faites défiler chaque panneau : la barre reste, les séparateurs de jour se collent dessous. « ↑ » (ou la date) ramène à aujourd’hui. Deux lectures de « le bouton ajouter » : <span class="choice">A</span> la boîte d’écriture est dans la barre ; <span class="choice">B</span> un « + » qui l’ouvre.</p>
+    <div class="pair">
+      <div class="desk">
+        <p class="label">A — la boîte d’écriture dans la barre</p>
+        <div class="frame">
+          <div class="toolbar"><h3>Journal</h3><span class="btn">Jours · Mois · Années</span><span style="color:var(--tx3)">Aller au</span><span class="btn">jj/mm/aaaa</span><span style="flex:1"></span><span class="btn main">🎤 Dicter</span><span class="btn">🎧 Importer</span><span class="btn">⋯</span></div>
+          <div class="scroll pane" style="--sticky:96px" data-pane>
+            <div class="bar">
+              <div class="row">
+                <span class="today" data-top>Lun. 30 novembre</span>
+                <div class="sw" data-sw><button type="button" style="--c:var(--cr)">Création</button><button type="button" style="--c:var(--af)">Affaires</button><button type="button" style="--c:var(--op)">Opérations</button></div>
+                <span class="grow"></span>
+                <button type="button" class="btn round ac hidden" data-up title="Haut du flux">↑</button>
+              </div>
+              <div class="compose"><input placeholder="Écrire sur aujourd’hui… (#œuvre, @personne)"><span class="test"><b></b>Test</span><button type="button" class="btn main">Ajouter</button></div>
+            </div>
+            <div data-days></div>
+          </div>
+        </div>
+      </div>
+      <div class="desk">
+        <p class="label">B — un « + » qui ouvre la boîte</p>
+        <div class="frame">
+          <div class="toolbar"><h3>Journal</h3><span class="btn">Jours · Mois · Années</span><span style="color:var(--tx3)">Aller au</span><span class="btn">jj/mm/aaaa</span><span style="flex:1"></span><span class="btn main">🎤 Dicter</span><span class="btn">🎧 Importer</span><span class="btn">⋯</span></div>
+          <div class="scroll pane" style="--sticky:52px" data-pane data-b>
+            <div class="bar">
+              <div class="row">
+                <span class="today" data-top>Lun. 30 novembre</span>
+                <div class="sw" data-sw><button type="button" style="--c:var(--cr)">Création</button><button type="button" style="--c:var(--af)">Affaires</button><button type="button" style="--c:var(--op)">Opérations</button></div>
+                <span class="grow"></span>
+                <span class="test"><b></b>Test</span>
+                <button type="button" class="btn main round" data-plus title="Écrire sur aujourd’hui">+</button>
+                <button type="button" class="btn round ac hidden" data-up title="Haut du flux">↑</button>
+              </div>
+              <div class="compose hidden" data-box><input placeholder="Écrire sur aujourd’hui… (#œuvre, @personne)"><button type="button" class="btn main">Ajouter</button></div>
+            </div>
+            <div data-days></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">La barre fait partie du flux (elle porte les interrupteurs). En Mois / Années elle garde la date et « ↑ », sans interrupteurs. La barre d’outils du haut (Jours, Aller au, Dicter, Importer) ne change pas. En B, la ligne écrite garde « Test » tel qu’il était au moment d’ouvrir la boîte.</p>
+  </section>
+
+  <!-- ───────────── 3. Phone ───────────── -->
+  <section>
+    <h2>3. Kaizen #44, téléphone — interrupteurs et « ↑ » sous l’en-tête</h2>
+    <p class="q">L’en-tête épinglé reste tel quel (☰, ✦, À décider, Jours). Une deuxième rangée épinglée dessous : les trois interrupteurs et « ↑ ». Pour ajouter : la boîte de capture habituelle (double tap), qui a déjà son « Test ». Faites défiler.</p>
+    <div class="pair">
+      <div class="phone">
+        <p class="label">Téléphone 375 px</p>
+        <div class="frame"><div class="scroll" style="--sticky:110px" data-pane data-phone>
+          <div class="ph-head">
+            <div class="ph-row1"><span class="btn round">☰</span><h3>Journal</h3><span class="pill" style="border:1px solid var(--ac);color:var(--ac)">✦ 2</span><span class="pill" style="border:1px solid var(--rust);color:var(--rust);font-weight:600">À décider 1</span><span class="pill" style="border:1px solid var(--bd);color:var(--tx2)">Jours ▾</span></div>
+            <div class="ph-row2">
+              <div class="sw" data-sw><button type="button" style="--c:var(--cr)">Création</button><button type="button" style="--c:var(--af)">Affaires</button><button type="button" style="--c:var(--op)">Opér.</button></div>
+              <button type="button" class="btn round ac hidden" data-up title="Haut du flux">↑</button>
+            </div>
+          </div>
+          <div data-days></div>
+          <p class="fab-note">Ajouter : double tap n’importe où → note · voix · document · photo (inchangé).</p>
+        </div></div>
+      </div>
+      <div style="flex:1 1 300px;min-width:0;color:var(--tx2);font-size:13px;max-width:440px">
+        <p class="label">Ce que la maquette montre</p>
+        <p>À 375 px, « Opérations » ne tient pas à côté de « ↑ » ; il s’écrit « Opér. » sur le téléphone (ou « ↑ » n’apparaît qu’une fois défilé, et les trois boutons prennent toute la largeur — à choisir).</p>
+        <p>« ↑ » n’apparaît qu’après défilement. Après un saut vers un jour ancien, il relit la première page et revient à aujourd’hui.</p>
+        <p>À 360 px tout tient encore : boutons de 44 px de haut, pas de défilement de côté.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 4. Bureau IA ───────────── -->
+  <section>
+    <h2>4. Bureau IA — « À vérifier » : ce que le PC a deviné, et pourquoi</h2>
+    <p class="q">Un groupe dans le Bureau IA, à côté des cartes et des recherches de noms. Les plus récentes d’abord, par 20. « Changer » ouvre les trois couleurs, comme sur le flux. Rien à accepter : une couleur devinée compte déjà.</p>
+    <div class="pair">
+      <div class="desk">
+        <p class="label">Bureau</p>
+        <div class="frame"><div class="ai rel" id="ai-desk">
+          <h3>Bureau IA</h3>
+          <p style="margin:0;color:var(--tx3);font-size:12px">Dernier passage du PC : aujourd’hui 09:58 · 20 couleurs devinées</p>
+          <details class="group other"><summary>Cartes de visite lues <span class="n">0</span></summary></details>
+          <details class="group other"><summary>Noms cherchés sur le web <span class="n">1</span></summary></details>
+          <details class="group" open><summary>À vérifier — couleurs devinées <span class="n">20 ce passage</span></summary>
+            <div class="guess"><div class="what"><div class="t">« Remind me to check the app with the dev profile… »</div><span style="font-size:12px;color:var(--tx3)">Note · 30 nov. · </span><span class="chips"><span class="chip" style="--c:var(--op)">Opérations</span></span></div><button type="button" class="btn" data-change>Changer</button><div class="why">Pourquoi : « /hub » et « remind me » — décidé sans le modèle.</div></div>
+            <div class="guess"><div class="what"><div class="t">« Gustavo Torner Bayeu subastas 14-15/10/2026 Madrid »</div><span style="font-size:12px;color:var(--tx3)">Note · 24 nov. · </span><span class="chips"><span class="chip" style="--c:var(--cr)">Création</span><span class="chip" style="--c:var(--af)">Affaires</span></span></div><button type="button" class="btn" data-change>Changer</button><div class="why">Pourquoi : un artiste vu dans une vente aux enchères ; le marché en second.</div></div>
+            <div class="guess"><div class="what"><div class="t">« Restaurant vietnamien bd Libération »</div><span style="font-size:12px;color:var(--tx3)">Note · 18 nov. · </span><span class="chips"><span class="chip" style="--c:var(--af)">Affaires</span></span> <span style="font-size:12px;color:var(--ac)">changé : Affaires → Création</span></div><button type="button" class="btn" data-change>Changer</button><div class="why">Pourquoi (le PC) : un lieu, une adresse. Vous l’avez changé le 30 nov.</div></div>
+            <div class="guess gone"><div class="what"><div class="t">« Cadre coffre diorama »</div><span style="font-size:12px">Note vocale · 28 oct. · élément supprimé</span></div><span></span><div class="why">Pourquoi : un tableau dans un coffre vitré — Création.</div></div>
+            <div style="padding:10px 12px;border-top:1px solid var(--bd)"><button type="button" class="btn">Plus anciennes</button></div>
+          </details>
+          <div class="picker hidden" id="pick-ai" style="bottom:auto;top:120px">
+            <h4>Couleur de cette note</h4>
+            <div class="sw"><button type="button" style="--c:var(--cr)">Création</button><button type="button" class="off" style="--c:var(--af)">Affaires</button><button type="button" class="off" style="--c:var(--op)">Opérations</button></div>
+            <div class="row"><button type="button" class="btn">Aucune couleur</button><span><button type="button" class="btn" data-close>Annuler</button> <button type="button" class="btn main" data-close>OK</button></span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="phone">
+        <p class="label">Téléphone 375 px</p>
+        <div class="frame"><div class="scroll ai rel" style="height:560px">
+          <h3>Bureau IA</h3>
+          <p style="margin:0;color:var(--tx3);font-size:12px">Dernier passage : 09:58 · 20 devinées</p>
+          <details class="group" open><summary>À vérifier <span class="n">· couleurs devinées</span></summary>
+            <div class="guess"><div class="what"><div class="t">« Remind me to check the app… »</div><span class="chips"><span class="chip" style="--c:var(--op)">Opérations</span></span></div><button type="button" class="btn">Changer</button><div class="why">« /hub », « remind me ».</div></div>
+            <div class="guess"><div class="what"><div class="t">« Gustavo Torner… subastas »</div><span class="chips"><span class="chip" style="--c:var(--cr)">Création</span><span class="chip" style="--c:var(--af)">Affaires</span></span></div><button type="button" class="btn">Changer</button><div class="why">Un artiste vu dans une vente ; le marché en second.</div></div>
+            <div class="guess"><div class="what"><div class="t">« James Turrell @AlmineRech »</div><span class="chips"><span class="chip" style="--c:var(--cr)">Création</span></span></div><button type="button" class="btn">Changer</button><div class="why">Une galerie à côté d’un autre artiste : une expo vue.</div></div>
+          </details>
+          <details class="group other"><summary>Cartes de visite lues <span class="n">0</span></summary></details>
+        </div></div>
+      </div>
+    </div>
+    <p class="note">Une ligne mène à l’élément dans le Journal (touchez le texte). « Changer » écrit par la même porte que le flux. Les couleurs devinées n’entrent pas dans le badge du Bureau IA ni dans « À décider ». Le rangement du Bureau IA est un travail à part (le lead) : ce groupe s’y place là où il range les résultats du PC.</p>
+  </section>
+</div>
+
+<script>
+  // Days shown in the scrolling frames (sections 2 and 3).
+  const DAYS = [
+    ['Lun. 30 novembre', 'aujourd’hui', [['op', 'Note', 'Add reading list with read / to read / to find /hub', true], ['cr', 'Note', 'Get Ian Stewart book on infinity', true]]],
+    ['Dim. 29 novembre', '', [['op cr af', 'Scan', 'Article ft 2026 2811', false], ['', 'Scan', 'Jg ft 28112026', false]]],
+    ['Sam. 28 novembre', '', [['cr', 'Note vocale', 'I’m going to give you a few names for titles. Impromptu, Capriccio…', true], ['cr', 'Note', 'Huile, indice de réfraction et saturation…', false], ['cr', 'Note vocale', 'The idea is to paint one side of the cube, the cube being the room…', true]]],
+    ['Ven. 27 novembre', '', [['cr', 'Note', 'Tintoretto @thyssenmuseummadrid', true], ['cr', 'Note', 'Liquid', true]]],
+    ['Jeu. 26 novembre', '', [['cr', 'Note', 'Tintoret au Thyssen : une vraie épaisseur, des couches nombreuses…', false]]],
+  ];
+  const card = ([cls, kind, text, guessed]) => {
+    const cs = cls.split(' ').filter(Boolean);
+    const edge = cs.length ? `<div class="edge${guessed ? ' hollow' : ''}" style="--first:var(--${cs[0]})">${cs.map((c) => `<span class="${c}"></span>`).join('')}</div>` : '<div class="edge none"></div>';
+    return `<div class="item" data-c="${cls}">${edge}<div class="card"><div class="meta"><span class="k">${kind}</span></div><div class="text">${text}</div></div></div>`;
+  };
+  document.querySelectorAll('[data-days]').forEach((el) => {
+    el.innerHTML = DAYS.map(([d, s, items]) => `<div class="divider" data-top>${d} ${s ? `<small>· ${s}</small>` : ''}</div><div class="cards">${items.map(card).join('')}</div>`).join('');
+  });
+  // Switches hide the items that carry only switched-off colours (step 1 rule).
+  document.querySelectorAll('[data-sw]').forEach((sw) => sw.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+    b.classList.toggle('off');
+    const pane = sw.closest('[data-pane]');
+    const on = [...sw.querySelectorAll('button')].map((x, j) => !x.classList.contains('off') && ['cr', 'af', 'op'][j]).filter(Boolean);
+    pane.querySelectorAll('.item').forEach((it) => {
+      const cs = (it.dataset.c || '').split(' ').filter(Boolean);
+      it.style.display = !cs.length || cs.some((c) => on.includes(c)) ? '' : 'none';
+    });
+  })));
+  // « ↑ » shows once scrolled; it and the date bring back today. The day dividers stick right under the bar
+  // (the app sets --js-sticky-top the same way).
+  document.querySelectorAll('[data-pane]').forEach((pane) => {
+    const head = pane.querySelector('.bar, .ph-head');
+    new ResizeObserver(() => pane.style.setProperty('--sticky', `${head.offsetHeight}px`)).observe(head);
+    const up = pane.querySelector('[data-up]');
+    pane.addEventListener('scroll', () => up && up.classList.toggle('hidden', pane.scrollTop < 60));
+    pane.querySelectorAll('[data-up], .bar [data-top]').forEach((b) => b.addEventListener('click', () => pane.scrollTo({ top: 0, behavior: 'smooth' })));
+  });
+  // Reading B: « + » opens and closes the writing box; the stuck dividers follow the bar's height.
+  document.querySelectorAll('[data-plus]').forEach((b) => b.addEventListener('click', () => {
+    const pane = b.closest('[data-pane]');
+    const box = pane.querySelector('[data-box]');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) box.querySelector('input').focus();
+  }));
+  // Long press on a phone card (or a click on it here) opens the picker.
+  const pick1 = document.getElementById('pick1');
+  document.querySelectorAll('[data-press]').forEach((it) => {
+    let t = null;
+    it.addEventListener('pointerdown', () => { t = setTimeout(() => pick1.classList.remove('hidden'), 500); });
+    ['pointerup', 'pointerleave'].forEach((e) => it.addEventListener(e, () => clearTimeout(t)));
+    it.addEventListener('click', () => pick1.classList.remove('hidden'));
+  });
+  document.querySelectorAll('[data-change]').forEach((b) => b.addEventListener('click', () => document.getElementById('pick-ai').classList.remove('hidden')));
+  document.querySelectorAll('.picker').forEach((p) => {
+    p.querySelectorAll('.sw button').forEach((b) => b.addEventListener('click', () => b.classList.toggle('off')));
+    p.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => p.classList.add('hidden')));
+  });
+</script>
+</body>
+</html>

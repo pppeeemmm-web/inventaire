@@ -3,6 +3,7 @@
 // store: the note is a Vault `document` of kind « recherche » (its `.md` under `research/` in the Vault bucket), filed
 // from the repository by `scripts/research-file.mjs`. Design: docs/design/2026-11-29/ResearchEntries.md.
 import type { createClient } from '@/lib/supabase/server'
+import type { StreamMarks } from '@/lib/journal/streams'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -13,6 +14,8 @@ export const RESEARCH_KEY_RE = /^research\/[A-Za-z0-9._-]{1,120}\.md$/
 export type JournalDayResearch = {
   /** The Vault document id. */
   id: string
+  /** Its stream colours from `stream_mark` (keyed by the document); absent = « Opérations » by kind. */
+  marks?: StreamMarks
   name: string
   /** The day of the note (`document.doc_date`). */
   day: string

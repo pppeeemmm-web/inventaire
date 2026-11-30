@@ -16,6 +16,7 @@ import { latestCorrectionRows, latestCorrections } from '@/lib/journal-correctio
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
 import { readScansByDay } from '@/lib/journal/scans'
 import { readResearchByDay } from '@/lib/journal/research'
+import { readStreamMarks } from '@/lib/journal/stream-marks'
 import { TEST_LABEL } from '@/lib/journal/labels'
 import { addAuthor, authorIdsOf, authorOfRow, type AuthorContactRow, type AuthorRow, type ChangeAuthor } from '@/lib/journal/authors'
 import type {
@@ -796,6 +797,37 @@ export async function readJournalDays(
     for (const [day, notes] of await readResearchByDay(supabase, from, to)) {
       if (!inRange(day)) continue
       dayOf(day).research = notes
+    }
+
+    // Stream colours (stream_mark.sql): one read for the run's items, after their ids are known. A voice line is
+    // coloured through its voice note, a scan / research note through its document.
+    const ids = { entries: [] as number[], voices: [] as string[], documents: [] as string[] }
+    for (const x of out.values()) {
+      for (const e of x.entries) e.voiceNoteId ? ids.voices.push(e.voiceNoteId) : ids.entries.push(e.id)
+      for (const v of x.voices) ids.voices.push(v.id)
+      for (const s of x.scans ?? []) ids.documents.push(s.id)
+      for (const n of x.research ?? []) ids.documents.push(n.id)
+    }
+    if (ids.entries.length || ids.voices.length || ids.documents.length) {
+      const marks = await readStreamMarks(supabase, ids, { userId, names })
+      for (const x of out.values()) {
+        for (const e of x.entries) {
+          const m = e.voiceNoteId ? marks.voice.get(e.voiceNoteId) : marks.entry.get(e.id)
+          if (m) e.marks = m
+        }
+        for (const v of x.voices) {
+          const m = marks.voice.get(v.id)
+          if (m) v.marks = m
+        }
+        for (const s of x.scans ?? []) {
+          const m = marks.document.get(s.id)
+          if (m) s.marks = m
+        }
+        for (const n of x.research ?? []) {
+          const m = marks.document.get(n.id)
+          if (m) n.marks = m
+        }
+      }
     }
   }
 

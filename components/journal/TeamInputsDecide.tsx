@@ -2,21 +2,81 @@
 
 // « À décider » (design 2026-11-29 TeamInputs.md §4): what the team added waits for Pem — Accepter / Plus tard / Refuser,
 // and the links they suggested, ✓ / ✗. The same list on the phone and the desk (the Fil: `/hub/fil`, the Overview column), the same doors:
-// `decideTeamInput`, `decideJournalLink`. Each answer is taken from the door; the page is read again after it.
+// `decideTeamInput`, `decideJournalLink`, and a team member's stream colour (`decideStreamMark`, StreamDecide.md §4).
+// Each answer is taken from the door; the page is read again after it.
 
 import { useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { decideJournalLink, decideTeamInput } from '@/app/atelier/(portal)/journal/entry-actions'
+import { decideStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
+import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
-import type { WaitingInput, WaitingLink, WaitingList } from '@/lib/journal/team-inputs'
+import type { WaitingColour, WaitingInput, WaitingLink, WaitingList } from '@/lib/journal/team-inputs'
 import { LinkedText } from '@/components/journal/LinkedText'
 
 const card: CSSProperties = { background: 'var(--bg1)', border: '1px solid var(--bd)', borderRadius: 10, padding: '10px 12px', display: 'grid', gap: 8, minWidth: 0 }
 const meta: CSSProperties = { fontSize: 12, color: 'var(--tx3)', display: 'flex', flexWrap: 'wrap', gap: 6 }
 /** Wrap in a narrow column (desk Overview's left column): side by side when there is room, else one under the other. */
 const btn: CSSProperties = { minHeight: 44, flex: '1 1 96px', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
+
+const STREAM_LABEL: Record<Stream, 'js_stream_creation' | 'js_stream_business' | 'js_stream_operations'> = {
+  creation: 'js_stream_creation',
+  business: 'js_stream_business',
+  operations: 'js_stream_operations',
+}
+
+/** Colours as dots with their names; an empty list says « aucune couleur ». */
+function Colours({ streams }: { streams: Stream[] }) {
+  const { t } = useI18n()
+  if (!streams.length) return <span>{t('ti_colour_none')}</span>
+  return (
+    <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
+      {streams.map((s) => (
+        <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <i style={{ width: 9, height: 9, borderRadius: '50%', display: 'inline-block', background: STREAM_COLOUR[s] }} />
+          {t(STREAM_LABEL[s])}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function ColourCard({ c, busy, onDecide }: { c: WaitingColour; busy: boolean; onDecide: (markId: number, ok: boolean) => void }) {
+  const { t } = useI18n()
+  const day = useDay()
+  return (
+    <article data-testid={`ti-colour-${c.markId}`} style={card}>
+      <div style={meta}>
+        <span>{c.item.day ? t('ti_by_on').replace('{name}', c.author).replace('{day}', day(c.item.day)) : c.author}</span>
+        {c.item.href ? (
+          <a href={c.item.href} style={{ color: 'var(--ac)' }}>
+            {t('ti_colour_open')}
+          </a>
+        ) : null}
+      </div>
+      <div style={{ fontSize: 14, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>{c.item.text}</div>
+      <div style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+        <div style={{ color: 'var(--tx3)', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {t('ti_colour_now')} {c.current ? <Colours streams={c.current.streams} /> : <span>{t('ti_colour_by_kind')}</span>}
+          {c.current?.guessed ? <span>{t('ti_colour_guessed')}</span> : null}
+        </div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {t('ti_colour_proposed')} <Colours streams={c.streams} />
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <button type="button" className="btn primary" disabled={busy} data-testid={`ti-colour-accept-${c.markId}`} onClick={() => onDecide(c.markId, true)} style={btn}>
+          {t('ti_accept')}
+        </button>
+        <button type="button" className="btn ghost" disabled={busy} data-testid={`ti-colour-refuse-${c.markId}`} onClick={() => onDecide(c.markId, false)} style={{ ...btn, color: 'var(--rust)' }}>
+          {t('ti_refuse')}
+        </button>
+      </div>
+    </article>
+  )
+}
 
 function useDay() {
   const { lang } = useI18n()
@@ -153,8 +213,23 @@ export function TeamInputsDecide({ list, onChanged }: { list: WaitingList; onCha
       setBusy(false)
     }
   }
+  const onColour = async (markId: number, ok: boolean) => {
+    setBusy(true)
+    try {
+      const res = await decideStreamMark(markId, ok ? 'accepted' : 'refused')
+      // Already decided (another tab, a double tap): said as such, and the list read again.
+      if ('error' in res) {
+        if (res.error === 'gone') toast.info(t('ti_unchanged'))
+        else toast.error(t('ti_err').replace('{why}', res.error))
+      } else toast.success(t(ok ? 'ti_colour_accepted' : 'ti_colour_refused'))
+      start(reread)
+    } finally {
+      setBusy(false)
+    }
+  }
   const disabled = busy || pending
-  const nothing = !list.pending.length && !list.links.length
+  const colours = list.colours ?? []
+  const nothing = !list.pending.length && !list.links.length && !colours.length
 
   return (
     <div data-testid="team-inputs-decide" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, minWidth: 0 }}>
@@ -175,6 +250,16 @@ export function TeamInputsDecide({ list, onChanged }: { list: WaitingList; onCha
                 <div style={{ fontSize: 14, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>{l.snippet}</div>
                 <LinkRow link={l} busy={disabled} onDecide={(x, ok) => void onLink(x, ok)} />
               </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
+      {colours.length ? (
+        <details open data-testid="ti-fold-colours">
+          <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', color: 'var(--tx2)' }}>{t('ti_fold_colours').replace('{n}', String(colours.length))}</summary>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {colours.map((c) => (
+              <ColourCard key={c.markId} c={c} busy={disabled} onDecide={(id, ok) => void onColour(id, ok)} />
             ))}
           </div>
         </details>

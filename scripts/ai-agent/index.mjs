@@ -20,6 +20,9 @@
  *              temp file on this PC, write nothing to the database
  *   web      → web.mjs: an `@name` with no card looked up on the web, or a contact's own site re-read → a contact
  *              SUGGESTION in `result` (supabase/sql/ai_job_web.sql). `node scripts/ai-agent/web.mjs --try-name …` tries one.
+ *   stream   → stream.mjs: the colour of a Journal item with none (Création · Affaires · Opérations), guessed and WRITTEN
+ *              through guess_stream_mark — never over a colour set by hand (supabase/sql/stream_mark.sql). Queued by the
+ *              agent itself each pass (scheduleStreamGuesses, 20 at most). `node scripts/ai-agent/stream.mjs --try-cases`.
  * Every pass, after its jobs, readies the Journal tray (tray.mjs): the iPhone's synced photos, previews made on this PC only.
  *   npm run ai:agent -- --tray   the tray step alone
  * Uses the service key from .env.local (never leaves the PC). Nothing is sent to any other AI service.
@@ -37,9 +40,10 @@ import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
 import { runWebJob, scheduleSiteRereads } from './web.mjs'
+import { runStreamJob, scheduleStreamGuesses } from './stream.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
-const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web']
+const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web', 'stream']
 const MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b']
 const POLL_MS = 15_000
 const HEARTBEAT_MS = 60_000
@@ -142,6 +146,10 @@ async function runJob(job) {
     await ensureOllamaRunning()
     return drainIndex()
   }
+  if (kind === 'stream') {
+    await ensureOllamaRunning()
+    return runStreamJob(sb, job, log)
+  }
   if (!existsSync(PYTHON)) return { code: -1, out: `No Python venv at ${PYTHON}` }
   const step =
     kind === 'voice'
@@ -179,20 +187,23 @@ async function heartbeat() {
   if (error) log('heartbeat failed:', error.message)
 }
 
-/** Take the oldest waiting job of a kind this agent runs; null when none (or another agent took it first). */
+/**
+ * Take the oldest waiting job of a kind this agent runs; null when none (or another agent took it first). Stream colour
+ * guesses come last: twenty of them never hold up a voice note or a scan queued after them.
+ */
 async function claim() {
-  const { data, error } = await sb
-    .from('ai_job')
-    .select('id')
-    .eq('status', 'waiting')
-    .in('kind', KINDS)
-    .order('created_at')
-    .limit(1)
-  if (error) {
-    log('read failed:', error.message)
-    return null
+  let job = null
+  for (const last of [false, true]) {
+    let q = sb.from('ai_job').select('id').eq('status', 'waiting').order('created_at').limit(1)
+    q = last ? q.eq('kind', 'stream') : q.in('kind', KINDS.filter((k) => k !== 'stream'))
+    const { data, error } = await q
+    if (error) {
+      log('read failed:', error.message)
+      return null
+    }
+    job = data?.[0] ?? null
+    if (job) break
   }
-  const job = data?.[0]
   if (!job) return null
   const { data: got, error: e2 } = await sb
     .from('ai_job')
@@ -228,6 +239,16 @@ async function drainQueue() {
       .eq('id', job.id)
     if (error) log('save failed:', error.message)
     log(`job ${job.id} (${job.kind}) ${ok ? 'done' : `failed (exit ${r.code})`}`)
+  }
+}
+
+/** Stream colours: queue the guesses of this pass (the queue runs them); a failure there never stops the jobs. */
+async function streamStep() {
+  try {
+    await scheduleStreamGuesses(sb, log)
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- logged here; the jobs carry on
+  } catch (e) {
+    log('stream colours failed:', e instanceof Error ? e.message : String(e))
   }
 }
 
@@ -287,6 +308,9 @@ async function main() {
       await new Promise((r) => setTimeout(r, 3000))
       await drainQueue()
     }
+    // After the voice and scan jobs, which make the texts the colours are guessed from.
+    await streamStep()
+    await drainQueue()
     await heartbeat()
     // After the jobs and the check-in, so a voice note and « Dernier passage » never wait for photos.
     await trayStep()
@@ -323,6 +347,16 @@ async function main() {
   }
   void trayTick()
   setInterval(() => void trayTick(), 10 * 60_000)
+  // Stream colours on their own timer (every 5 min): it only queues; the 15 s tick runs the jobs.
+  let streamBusy = false
+  const streamTick = async () => {
+    if (streamBusy) return
+    streamBusy = true
+    await streamStep()
+    streamBusy = false
+  }
+  setTimeout(() => void streamTick(), 30_000)
+  setInterval(() => void streamTick(), 5 * 60_000)
 }
 
 main().catch((e) => {

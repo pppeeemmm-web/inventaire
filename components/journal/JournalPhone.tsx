@@ -23,14 +23,14 @@ export function JournalPhone({
 }: {
   initial: JournalStreamPage
   suggestions?: { total: number; oldest: string | null } | null
-  /** What the team put in and waits for Pem (team_inputs.sql); null for a team member. */
-  waiting?: { inputs: number; links: number } | null
+  /** What the team put in and waits for Pem (team_inputs.sql; stream colours, stream_mark.sql); null for a team member. */
+  waiting?: { inputs: number; links: number; colours: number } | null
 }) {
   const { t } = useI18n()
   const [scale, setScale] = useState<0 | 1 | 2>(0)
   const labels = [t('js_scale_days'), t('js_scale_months'), t('js_scale_years')]
   return (
-    <div data-testid="journal-phone" style={{ ['--js-sticky-top' as string]: 'calc(56px + env(safe-area-inset-top))' }}>
+    <div data-testid="journal-phone" style={{ ['--js-head' as string]: 'calc(56px + env(safe-area-inset-top))' }}>
       <JournalStreamSwitchKeeper />
       {/* Pinned while the stream scrolls (Kaizen #37: the ☰ went away on scroll), with the open ✦ suggestions at hand. */}
       <header data-testid="journal-phone-header" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg0)', display: 'flex', alignItems: 'center', gap: 4, minHeight: 'calc(56px + env(safe-area-inset-top))', boxSizing: 'border-box', padding: 'max(6px, env(safe-area-inset-top)) 8px 2px' }}>
@@ -46,14 +46,14 @@ export function JournalPhone({
             ✦ {suggestions.total}
           </Link>
         ) : null}
-        {waiting && waiting.inputs + waiting.links > 0 ? (
+        {waiting && waiting.inputs + waiting.links + waiting.colours > 0 ? (
           <Link
             href="/hub/fil"
-            aria-label={t('ti_badge_aria').replace('{n}', String(waiting.inputs + waiting.links))}
+            aria-label={t('ti_badge_aria').replace('{n}', String(waiting.inputs + waiting.links + waiting.colours))}
             data-testid="journal-phone-decide"
             style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 10px', border: '1px solid var(--rust)', borderRadius: 999, color: 'var(--rust)', fontSize: 13, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}
           >
-            {t('ti_badge').replace('{n}', String(waiting.inputs + waiting.links))}
+            {t('ti_badge').replace('{n}', String(waiting.inputs + waiting.links + waiting.colours))}
           </Link>
         ) : null}
         <button

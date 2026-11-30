@@ -3,7 +3,7 @@
 // Research notes of the day, in the Journal stream (docs/design/2026-11-29/ResearchEntries.md): one plain line per
 // note. A tap opens it in place, formatted; « Replier » folds it back; « Ouvrir dans un onglet » is the reading page.
 // On a desk, resting the pointer on the line shows the note's first lines. Read only.
-import { useState, type CSSProperties } from 'react'
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -107,12 +107,13 @@ function ResearchLine({ note }: { note: Research }) {
   )
 }
 
-export function JournalDayResearch({ notes }: { notes: Research[] | undefined }) {
+/** `wrap`: the stream draws each note inside its own colour edge (StreamDecide.md); without it, the lines alone. */
+export function JournalDayResearch({ notes, wrap }: { notes: Research[] | undefined; wrap?: (note: Research, line: ReactNode) => ReactNode }) {
   if (!notes?.length) return null
   return (
     <section data-testid="journal-day-research" style={{ display: 'grid', gap: 6 }}>
       {notes.map((n) => (
-        <ResearchLine key={n.id} note={n} />
+        <Fragment key={n.id}>{wrap ? wrap(n, <ResearchLine note={n} />) : <ResearchLine note={n} />}</Fragment>
       ))}
     </section>
   )

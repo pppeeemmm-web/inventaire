@@ -57,6 +57,10 @@ export const journalStreamMessages = defineMessages({
   js_stream_creation: { fr: 'Création', en: 'Creative' },
   js_stream_business: { fr: 'Affaires', en: 'Business' },
   js_stream_operations: { fr: 'Opérations', en: 'Operations' },
+  /** The phone's pinned row (Pem 30/11: « Opér. », so « ↑ » always fits at 375 px). */
+  js_stream_operations_short: { fr: 'Opér.', en: 'Ops' },
+  js_bar_top: { fr: 'Haut du flux : aujourd’hui', en: 'Top of the stream: today' },
+  js_bar_add: { fr: 'Écrire sur aujourd’hui', en: 'Write on today' },
   js_streams_none: { fr: 'Rien dans les flux choisis ce jour-là.', en: 'Nothing in the chosen streams that day.' },
   js_fold: { fr: 'Replier ou déplier ce jour', en: 'Fold or unfold this day' },
   js_empty_today: { fr: 'Rien encore aujourd’hui. 🎤, ✍️ ou 📷 en bas.', en: 'Nothing yet today. 🎤, ✍️ or 📷 below.' },

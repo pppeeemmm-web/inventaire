@@ -38,4 +38,13 @@ export const teamInputsMessages = defineMessages({
   ti_fold_parked: { fr: 'Plus tard ({n})', en: 'Later ({n})' },
   ti_fold_refused: { fr: 'Refusés ({n})', en: 'Refused ({n})' },
   ti_fold_links: { fr: 'Liens proposés sur des entrées déjà acceptées ({n})', en: 'Links suggested on accepted entries ({n})' },
+  ti_fold_colours: { fr: 'Couleurs de flux proposées ({n})', en: 'Stream colours suggested ({n})' },
+  ti_colour_now: { fr: 'Maintenant :', en: 'Now:' },
+  ti_colour_by_kind: { fr: 'selon sa nature', en: 'by its kind' },
+  ti_colour_none: { fr: 'aucune couleur', en: 'no colour' },
+  ti_colour_guessed: { fr: '(devinée par le PC)', en: '(guessed by the PC)' },
+  ti_colour_proposed: { fr: 'Proposé :', en: 'Suggested:' },
+  ti_colour_open: { fr: 'Voir ce jour', en: 'See that day' },
+  ti_colour_accepted: { fr: 'Couleur acceptée', en: 'Colour accepted' },
+  ti_colour_refused: { fr: 'Proposition refusée', en: 'Suggestion refused' },
 })

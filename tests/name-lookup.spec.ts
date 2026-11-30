@@ -22,13 +22,21 @@ async function typeWhenReady(page: Page, field: ReturnType<Page['locator']>, tex
   await field.pressSequentially(text, { delay: 20 })
 }
 
+/** The desk's writing box opens from « + » in the bar pinned at the top of the stream (Kaizen #44). */
+async function openComposer(page: Page) {
+  const add = page.getByTestId('js-bar-add')
+  await expect(add).toBeVisible({ timeout: 60_000 })
+  if ((await add.getAttribute('aria-expanded')) !== 'true') await add.click()
+  return page.getByTestId('js-composer')
+}
+
 test.describe('Name lookup @writes', () => {
   test.skip(!process.env.ATELIER_E2E, 'Set ATELIER_E2E=1 with a logged-in app session to run atelier E2E.')
   test.describe.configure({ mode: 'serial' })
 
   test('desk: an @name with no card stays as text, dotted, and the saved entry waits for the PC', async ({ page }) => {
     await page.goto('/atelier/journal', { waitUntil: 'domcontentloaded' })
-    const composer = page.getByTestId('js-composer')
+    const composer = await openComposer(page)
     await expect(composer).toBeVisible({ timeout: 60_000 })
     const field = composer.locator('input, textarea').first()
     await typeWhenReady(page, field, `vu chez @${name}`)
@@ -52,7 +60,7 @@ test.describe('Name lookup @writes', () => {
 
   test('desk: an @name that ends the text, saved straight away, is looked up too', async ({ page }) => {
     await page.goto('/atelier/journal', { waitUntil: 'domcontentloaded' })
-    const composer = page.getByTestId('js-composer')
+    const composer = await openComposer(page)
     await expect(composer).toBeVisible({ timeout: 60_000 })
     const field = composer.locator('input, textarea').first()
     await typeWhenReady(page, field, `appel avec @${name}e`)
@@ -65,7 +73,7 @@ test.describe('Name lookup @writes', () => {
 
   test('desk: erasing the @name drops its lookup before saving', async ({ page }) => {
     await page.goto('/atelier/journal', { waitUntil: 'domcontentloaded' })
-    const composer = page.getByTestId('js-composer')
+    const composer = await openComposer(page)
     await expect(composer).toBeVisible({ timeout: 60_000 })
     const field = composer.locator('input, textarea').first()
     await typeWhenReady(page, field, `@${name}y `)

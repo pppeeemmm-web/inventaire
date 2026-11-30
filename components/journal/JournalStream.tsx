@@ -15,10 +15,12 @@ import { dismissToast, toast } from '@/lib/ui/toast'
 import { formatDated, type Dated } from '@/lib/dated'
 import DatedInput from '@/components/shared/DatedInput'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
+import StickyBar from '@/components/shared/StickyBar'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoments'
-import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamShown, streamsOfEntryKind, type Stream } from '@/lib/journal/streams'
+import { STREAMS, STREAM_COLOUR, keepStreamsOn, readStreamsOn, streamItemKeyId, streamShown, streamsOf, streamsOfEntryKind, type Stream, type StreamItemKey, type StreamMarks } from '@/lib/journal/streams'
+import { StreamEdge, type StreamEdgeEdit } from '@/components/journal/StreamEdge'
 import { JournalDayScans } from '@/components/journal/JournalDayScans'
 import { JournalDayResearch } from '@/components/journal/JournalDayResearch'
 import { WorkRef } from '@/components/atelier/WorkRef'
@@ -687,32 +689,6 @@ function PhotoCard({
 }
 
 /** One day's cards, in the order they were noted. */
-/** One item of the day with its stream edge (StreamColours.md): one colour, several stacked, or dotted when it has none. Hidden when its streams are all switched off. */
-function StreamEdge({ streams, on, children }: { streams: Stream[]; on: ReadonlySet<Stream>; children: ReactNode }) {
-  if (!streamShown(streams, on)) return null
-  return (
-    <div data-testid="js-stream-item" data-stream={streams.join(' ') || 'none'} style={{ display: 'flex', gap: 6, minWidth: 0 }}>
-      <span
-        aria-hidden="true"
-        style={{
-          width: 4,
-          flexShrink: 0,
-          borderRadius: 2,
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          background: streams.length ? undefined : 'repeating-linear-gradient(180deg, var(--bd) 0 5px, transparent 5px 9px)',
-        }}
-      >
-        {streams.map((s) => (
-          <span key={s} style={{ flex: 1, background: STREAM_COLOUR[s] }} />
-        ))}
-      </span>
-      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-    </div>
-  )
-}
-
 function DayCards({
   d,
   isAdmin,
@@ -748,7 +724,18 @@ function DayCards({
   const x = d.extras
   const [allChanges, setAllChanges] = useState(false)
   const rf = () => refresh(d.day)
-  type Item = { at: string; key: string; node: ReactNode; sel?: JournalSelection; streams?: Stream[] }
+  type Edge = { streams: Stream[]; guessed: boolean; waiting?: StreamMarks['waiting']; edit: StreamEdgeEdit }
+  type Item = { at: string; key: string; node: ReactNode; sel?: JournalSelection; streams?: Stream[]; edge?: Edge }
+  // Colours saved on this page since the day was read (a save returns the one item's colours: no re-read of the day).
+  const [marksOver, setMarksOver] = useState<Map<string, StreamMarks>>(() => new Map())
+  useEffect(() => setMarksOver(new Map()), [d])
+  const savedMarks = useCallback((k: StreamItemKey, m: StreamMarks) => setMarksOver((cur) => new Map(cur).set(streamItemKeyId(k), m)), [])
+  /** An item that carries a colour (a line, a voice note, a scan, a research note): its mark, else its kind. */
+  const edgeOf = (key: StreamItemKey, byKind: Stream[], marks?: StreamMarks): Edge => {
+    const m = marksOver.get(streamItemKeyId(key)) ?? marks
+    const { streams, guessed } = streamsOf(byKind, m)
+    return { streams, guessed, waiting: m?.waiting, edit: { itemKey: key, isAdmin, byKind, marked: !!m?.shown, onSaved: savedMarks } }
+  }
   const items: Item[] = []
   const sel = (key: string, at: string, kind: JournalSelection['kind'], text: string, extra: Partial<JournalSelection> = {}): JournalSelection => ({
     key,
@@ -766,7 +753,8 @@ function DayCards({
       items.push({
         at: e.created_at,
         key: `e${e.id}`,
-        streams: streamsOfEntryKind(e.kind),
+        // A voice line is coloured through its voice note (stream_mark.sql keys).
+        edge: edgeOf(e.voiceNoteId ? { voice: e.voiceNoteId } : { entry: e.id }, streamsOfEntryKind(e.kind), e.marks),
         node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} onMoved={onMoved} />,
         sel: sel(`e${e.id}`, e.created_at, e.voiceNoteId ? 'voice' : 'entry', isPlaceholderText(e.body) ? '' : e.body, {
           works: e.works.map((w) => ({ id: w.id, title: w.title, thumb: w.thumb ?? null })),
@@ -779,6 +767,7 @@ function DayCards({
       items.push({
         at: v.created_at,
         key: `v${v.id}`,
+        edge: edgeOf({ voice: v.id }, [], v.marks),
         node: <VoiceCard v={v} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} />,
         sel: sel(`v${v.id}`, v.created_at, 'voice', v.transcript ?? '', { works: v.oeuvre_id != null ? [{ id: v.oeuvre_id, title: null, thumb: null }] : [] }),
       })
@@ -886,12 +875,26 @@ function DayCards({
   const CREATION: Stream[] = ['creation']
   const momentsAdded = (x.moments ?? []).filter((m) => m.kind === 'work_added')
   const momentsPeople = (x.moments ?? []).filter((m) => m.kind !== 'work_added')
+  // One edge per scan and per research note (each carries its own colour; a research note is « Opérations » by kind).
+  const scanEdges = (x.scans ?? []).map((s) => ({ id: s.id, edge: edgeOf({ document: s.id }, [], s.marks) }))
+  const researchEdges = (x.research ?? []).map((n) => ({ id: n.id, edge: edgeOf({ document: n.id }, ['operations'], n.marks) }))
+  const edgeById = new Map([...scanEdges, ...researchEdges].map((r) => [r.id, r.edge]))
+  const wrapDoc = (id: string, node: ReactNode) => {
+    const e = edgeById.get(id)
+    return e ? (
+      <StreamEdge streams={e.streams} guessed={e.guessed} waiting={e.waiting} edit={e.edit} on={streamsOn}>
+        {node}
+      </StreamEdge>
+    ) : (
+      node
+    )
+  }
   const parts: boolean[] = [
     ...(photographed.length ? [streamShown(CREATION, streamsOn)] : []),
-    ...items.map((i) => streamShown(i.streams ?? [], streamsOn)),
+    ...items.map((i) => streamShown(i.edge?.streams ?? i.streams ?? [], streamsOn)),
     ...(x.changes.length ? [streamShown(CREATION, streamsOn)] : []),
-    ...(x.research?.length ? [streamShown(['operations'], streamsOn)] : []),
-    ...(x.scans?.length ? [true] : []),
+    ...researchEdges.map((r) => streamShown(r.edge.streams, streamsOn)),
+    ...scanEdges.map((r) => streamShown(r.edge.streams, streamsOn)),
     ...(momentsAdded.length ? [streamShown(CREATION, streamsOn)] : []),
     ...(momentsPeople.length ? [streamShown(['business'], streamsOn)] : []),
   ]
@@ -934,7 +937,7 @@ function DayCards({
         </StreamEdge>
       ) : null}
       {items.map((i) => (
-        <StreamEdge key={i.key} streams={i.streams ?? []} on={streamsOn}>
+        <StreamEdge key={i.key} streams={i.edge?.streams ?? i.streams ?? []} guessed={i.edge?.guessed} waiting={i.edge?.waiting} edit={i.edge?.edit} on={streamsOn}>
         <div
           onClickCapture={onSelect && i.sel ? () => onSelect(i.sel as JournalSelection) : undefined}
           style={selectedKey === i.key ? { borderRadius: 11, boxShadow: '0 0 0 2px var(--ac)' } : undefined}
@@ -969,15 +972,11 @@ function DayCards({
         </article>
         </StreamEdge>
       ) : null}
-      {x.research?.length ? (
-        <StreamEdge streams={['operations']} on={streamsOn}>
-          <JournalDayResearch notes={x.research} />
-        </StreamEdge>
+      {researchEdges.some((r) => streamShown(r.edge.streams, streamsOn)) ? (
+        <JournalDayResearch notes={x.research?.filter((n) => streamShown(edgeById.get(n.id)?.streams ?? [], streamsOn))} wrap={(n, line) => wrapDoc(n.id, line)} />
       ) : null}
-      {x.scans?.length ? (
-        <StreamEdge streams={[]} on={streamsOn}>
-          <JournalDayScans scans={x.scans} isAdmin={x.isAdmin} />
-        </StreamEdge>
+      {scanEdges.some((r) => streamShown(r.edge.streams, streamsOn)) ? (
+        <JournalDayScans scans={x.scans?.filter((sc) => streamShown(edgeById.get(sc.id)?.streams ?? [], streamsOn))} isAdmin={x.isAdmin} wrap={(sc, card) => wrapDoc(sc.id, card)} />
       ) : null}
       {momentsAdded.length ? (
         <StreamEdge streams={CREATION} on={streamsOn}>
@@ -1067,6 +1066,8 @@ export function JournalStream({
   refreshDaySignal,
   editPhotoId,
   dayTop,
+  barTools,
+  barBox,
 }: {
   initial: JournalStreamPage
   narrow: boolean
@@ -1085,6 +1086,10 @@ export function JournalStream({
   editPhotoId?: string | null
   /** Desk: under a day's divider (the « Sur ce PC » chip and strip). */
   dayTop?: (day: string) => ReactNode
+  /** Desk (Kaizen #44): beside the switches in the bar pinned at the top of the stream (the Test switch and « + »),
+   *  and under it when opened (today's writing box). */
+  barTools?: ReactNode
+  barBox?: ReactNode
   /** Desk: the scale switch lives in the toolbar and drives this. Phone: pinch drives it. */
   scale?: Scale
   onScaleChange?: (s: Scale) => void
@@ -1097,6 +1102,10 @@ export function JournalStream({
   const [newerFrom, setNewerFrom] = useState<string | null>(null)
   const newerFromRef = useRef<string | null>(null)
   newerFromRef.current = newerFrom
+  // The bar pinned at the top of the stream (Kaizen #44, StreamColours2.mockup.html §2–3): its height moves the day
+  // dividers' sticky top under it; « ↑ » shows once the stream is scrolled (or starts at a past day).
+  const [barH, setBarH] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
   const [loadingNewer, setLoadingNewer] = useState(false)
   const [newerFailed, setNewerFailed] = useState(false)
   // Bumped by each jump: a newer-days read started before it is dropped when it lands.
@@ -1291,6 +1300,34 @@ export function JournalStream({
   const pinch = useRef<number | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    // The bar's height (StickyBar takes no ref): found by its test id; on the phone in Month / Year it shows once scrolled.
+    const el = rootRef.current?.querySelector<HTMLElement>('[data-testid="js-stream-bar"]')
+    if (!el) {
+      setBarH(0)
+      return
+    }
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight))
+    ro.observe(el)
+    setBarH(el.offsetHeight)
+    return () => ro.disconnect()
+  }, [scale, narrow, scrolled])
+  useEffect(() => {
+    // The element that scrolls: the desk's pane, or the window on the phone (found by its style, whatever its height).
+    let box: HTMLElement | null = null
+    for (let p = rootRef.current?.parentElement ?? null; p; p = p.parentElement) {
+      const y = getComputedStyle(p).overflowY
+      if (y === 'auto' || y === 'scroll') {
+        box = p
+        break
+      }
+    }
+    const read = () => setScrolled((box ? box.scrollTop : window.scrollY) > 300)
+    const target: HTMLElement | Window = box ?? window
+    target.addEventListener('scroll', read, { passive: true })
+    read()
+    return () => target.removeEventListener('scroll', read)
+  }, [])
+  useEffect(() => {
     if (!narrow) return
     const el = rootRef.current
     if (!el) return
@@ -1378,6 +1415,25 @@ export function JournalStream({
       setLoadingNewer(false)
     }
   }, [newerFrom, loadingNewer, today])
+
+  // « ↑ » and the bar's date: back to today. After a jump the stream starts at a past day: today's first page is read
+  // again (as the stream opens), then the top.
+  const goTop = useCallback(async () => {
+    if (newerFromRef.current) {
+      const res = await fetch('/api/journal/stream?days=5', { cache: 'no-store' }).catch(() => null)
+      if (res?.ok) {
+        const page = (await res.json()) as JournalStreamPage
+        stretch.current += 1
+        setDays(page.days)
+        setNext(page.next)
+        setNewerFrom(null)
+        setNewerFailed(false)
+      }
+    }
+    const box = scrollerOf(rootRef.current)
+    if (box) box.scrollTo({ top: 0, behavior: 'smooth' })
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   useEffect(() => {
     // Not while a ring waits (a move just landed): the newer days come once the entry is in view.
@@ -1492,7 +1548,7 @@ export function JournalStream({
         const isToday = d.day === today
         const empty = !d.extras.entries.length && !d.extras.voices.length && !d.extras.inspirations.length && !d.extras.remarks.length && !d.extras.creation.length && !d.sessionWorks.length && !d.extras.changes.length && !(d.extras.ideaChanges ?? []).length && !(d.extras.moments?.length ?? 0) && !(d.extras.scans?.length ?? 0) && !(d.extras.research?.length ?? 0) && !(d.extras.todoDone?.length ?? 0)
         return (
-          <section key={d.day} id={`js-day-${d.day}`} data-testid={`js-day-${d.day}`} style={{ scrollMarginTop: 0 }}>
+          <section key={d.day} id={`js-day-${d.day}`} data-testid={`js-day-${d.day}`} style={{ scrollMarginTop: 'var(--js-sticky-top, 0px)' }}>
             <button type="button" aria-expanded={!folded.has(d.day)} aria-label={t('js_fold')} onClick={() => toggleFold(d.day)} style={dividerStyle(narrow)} data-testid={`js-divider-${d.day}`}>
               <span style={{ fontWeight: 600, whiteSpace: 'nowrap', color: isToday ? 'var(--ac)' : 'var(--tx)' }}>
                 {/* Phone: the date in numbers, short enough for the heading (Pem 2026-11-29: « so that I know today is the 29th »). */}
@@ -1545,11 +1601,25 @@ export function JournalStream({
   )
 
   return (
-    <div ref={rootRef} data-testid="journal-stream" data-scale={scale} style={{ minWidth: 0 }}>
+    <div
+      ref={rootRef}
+      data-testid="journal-stream"
+      data-scale={scale}
+      // Day dividers stick under the bar; the bar under the phone's pinned header (--js-head, set by JournalPhone).
+      style={{ minWidth: 0, ['--js-sticky-top' as string]: `calc(var(--js-head, 0px) + ${barH}px)` }}
+    >
       <CaptureQueueFlusher onSent={(days) => void reloadTop(days)} />
-      {scale === 0 ? (
-        <>
-          <div role="group" aria-label={t('js_streams')} data-testid="js-streams" style={{ display: 'flex', gap: 6, padding: narrow ? '8px 12px' : '8px 0' }}>
+      {scale === 0 || !narrow || scrolled ? (
+        // The shared pinned bar (Kaizen #44); here it sits under the phone's pinned header (--js-head, set by JournalPhone).
+        <StickyBar testId="js-stream-bar" style={{ top: 'var(--js-head, 0px)', padding: narrow ? '4px 12px 8px' : '8px 0', display: 'grid', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            {!narrow ? (
+              <button type="button" data-testid="js-bar-today" onClick={() => void goTop()} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 700, color: 'var(--tx)', cursor: 'pointer', whiteSpace: 'nowrap', minHeight: 36 }}>
+                {dayLong(today, today)}
+              </button>
+            ) : null}
+            {scale === 0 ? (
+          <div role="group" aria-label={t('js_streams')} data-testid="js-streams" style={{ display: 'flex', gap: 6, flex: narrow ? 1 : '0 1 auto', minWidth: 0 }}>
             {STREAMS.map((s) => {
               const lit = streamsOn.has(s)
               return (
@@ -1560,14 +1630,14 @@ export function JournalStream({
                   data-testid={`js-stream-${s}`}
                   onClick={() => toggleStream(s)}
                   style={{
-                    flex: 1,
+                    flex: narrow ? 1 : '0 1 auto',
                     minWidth: 0,
-                    minHeight: 44,
+                    minHeight: narrow ? 44 : 36,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 6,
-                    padding: '0 6px',
+                    padding: narrow ? '0 6px' : '0 12px',
                     borderRadius: 22,
                     border: `1.5px solid ${lit ? STREAM_COLOUR[s] : 'var(--bd)'}`,
                     background: lit ? `color-mix(in srgb, ${STREAM_COLOUR[s]} 16%, transparent)` : 'none',
@@ -1579,11 +1649,35 @@ export function JournalStream({
                   }}
                 >
                   <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, background: lit ? STREAM_COLOUR[s] : 'none', border: lit ? 0 : '1.5px solid var(--tx3)' }} />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(`js_stream_${s}`)}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(narrow && s === 'operations' ? 'js_stream_operations_short' : `js_stream_${s}`)}</span>
                 </button>
               )
             })}
           </div>
+            ) : (
+              <span style={{ flex: 1 }} />
+            )}
+            {!narrow ? <span style={{ flex: 1 }} /> : null}
+            {scale === 0 ? barTools : null}
+            {scrolled || newerFrom ? (
+              <button
+                type="button"
+                data-testid="js-bar-top"
+                aria-label={t('js_bar_top')}
+                title={t('js_bar_top')}
+                onClick={() => void goTop()}
+                style={{ flexShrink: 0, width: narrow ? 44 : 36, minHeight: narrow ? 44 : 36, borderRadius: 999, border: '1px solid var(--ac)', background: 'none', color: 'var(--ac)', font: 'inherit', fontSize: 16, cursor: 'pointer' }}
+              >
+                ↑
+              </button>
+            ) : null}
+          </div>
+          {/* Kept mounted in Month / Year (hidden): a text typed in it is not lost. */}
+          <div hidden={scale !== 0}>{barBox}</div>
+        </StickyBar>
+      ) : null}
+      {scale === 0 ? (
+        <>
           {newerFrom ? (
             <div ref={topSentinel} data-testid="js-newer" style={{ padding: 12, textAlign: 'center', fontSize: 12, color: 'var(--tx3)' }}>
               <button type="button" className="btn ghost sm" disabled={loadingNewer} onClick={() => void loadNewer()} style={{ minHeight: 44 }}>

@@ -663,5 +663,5 @@ export async function recallFil(kind: FilKind, id: string): Promise<Ok | Err> {
  *  read failed): the pulse line then leaves it out. */
 export async function countFil(): Promise<number | null> {
   const [res, waiting] = await Promise.all([listFil(), readWaitingCount()])
-  return 'error' in res ? null : res.items.filter((i) => !i.cooled).length + (waiting ? waiting.inputs + waiting.links : 0)
+  return 'error' in res ? null : res.items.filter((i) => !i.cooled).length + (waiting ? waiting.inputs + waiting.links + waiting.colours : 0)
 }

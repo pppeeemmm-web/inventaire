@@ -134,13 +134,13 @@ function Rail({ sel, onJump }: { sel: JournalSelection | null; onJump: (day: str
   )
 }
 
-/** Today's composer: Enter (or « Ajouter ») writes a note on today; `#1234` links a work. */
-function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
+/** Today's composer: Enter (or « Ajouter ») writes a note on today; `#1234` links a work. Opened by « + » in the bar
+ *  pinned at the top of the stream (Kaizen #44, Pem 30/11 « B »); its Test switch sits in that bar. */
+function Composer({ today, onAdded, test, setTest }: { today: string; onAdded: () => void; test: boolean; setTest: (v: boolean) => void }) {
   const { t } = useI18n()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const picker = useLinkPicker(text, setText)
-  const [test, setTest] = useState(false)
   const send = async () => {
     const body = text.trim()
     if (!body || busy) return
@@ -178,7 +178,6 @@ function Composer({ today, onAdded }: { today: string; onAdded: () => void }) {
         disabled={busy}
         style={{ flex: 1, minHeight: 40 }}
       />
-      <TestSwitch on={test} onChange={setTest} testId="js-composer-test" />
       <button type="button" className="btn sm" disabled={busy || !text.trim()} onClick={() => void send()} style={{ minHeight: 40, ...(text.trim() ? MAIN_ACTION_STYLE : {}) }}>
         {t('js_composer_send')}
       </button>
@@ -202,6 +201,9 @@ export function JournalDesk() {
   const [importFile, setImportFile] = useState<File | null>(null)
   const [refreshDaySignal, setRefreshDaySignal] = useState<{ day: string } | null>(null)
   const [editPhotoId, setEditPhotoId] = useState<string | null>(null)
+  // The bar pinned at the top of the stream (Kaizen #44): « + » opens today's writing box; its Test switch.
+  const [composeOpen, setComposeOpen] = useState(false)
+  const [composeTest, setComposeTest] = useState(false)
   const streamRef = useRef<HTMLDivElement>(null)
   const [trayOpen, setTrayOpen] = useState(false)
   const tray = usePcTray(!!page?.isAdmin)
@@ -347,7 +349,32 @@ export function JournalDesk() {
                 refreshDaySignal={refreshDaySignal}
                 editPhotoId={editPhotoId}
                 dayTop={page.isAdmin && tray.status === 'ready' ? dayTop : undefined}
-                todayExtra={<Composer today={page.today} onAdded={() => setRefreshSignal((n) => n + 1)} />}
+                barTools={
+                  <>
+                    <TestSwitch on={composeTest} onChange={setComposeTest} testId="js-composer-test" />
+                    <button
+                      type="button"
+                      className="btn sm"
+                      data-testid="js-bar-add"
+                      aria-label={t('js_bar_add')}
+                      title={t('js_bar_add')}
+                      aria-expanded={composeOpen}
+                      onClick={() => {
+                        setComposeOpen((v) => !v)
+                        // Opening: the cursor goes to the box (it stays mounted, so typed text survives « × »).
+                        if (!composeOpen) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="js-composer"] input, [data-testid="js-composer"] textarea')?.focus())
+                      }}
+                      style={{ ...MAIN_ACTION_STYLE, width: 36, minHeight: 36, padding: 0, borderRadius: 999, flexShrink: 0, fontSize: 18 }}
+                    >
+                      {composeOpen ? '×' : '+'}
+                    </button>
+                  </>
+                }
+                barBox={
+                  <div hidden={!composeOpen}>
+                    <Composer today={page.today} test={composeTest} setTest={setComposeTest} onAdded={() => setRefreshSignal((n) => n + 1)} />
+                  </div>
+                }
               />
             ) : failed ? (
               <p style={{ color: 'var(--tx3)', padding: 20 }}>{t('js_load_error')}</p>

@@ -21,7 +21,7 @@ export function FilDecideSection({ folded = false, onCount }: { folded?: boolean
     Promise.all([listWaitingInputs(), countWaitingInputs()])
       .then(([res, c]) => {
         setList('error' in res ? null : res)
-        const n = c ? c.inputs + c.links : null
+        const n = c ? c.inputs + c.links + c.colours : null
         setCount(n)
         if (n != null) onCount?.(n)
       })

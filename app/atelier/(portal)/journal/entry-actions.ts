@@ -20,6 +20,7 @@ import type { JournalDayResearch } from '@/lib/journal/research'
 import { insertPickedLinks, type PickedLink } from '@/lib/journal/picked-links'
 import type { NameLookupChip } from '@/lib/inspiration-photo'
 import { stampEntryAsTest } from '@/lib/journal/test-stamp'
+import type { StreamMarks } from '@/lib/journal/streams'
 
 export type JournalEntryKind = 'spark' | 'trigger' | 'reflection' | 'note'
 const KINDS: readonly JournalEntryKind[] = ['spark', 'trigger', 'reflection', 'note']
@@ -28,6 +29,8 @@ const MAX_BODY = 20_000
 
 export type JournalDayEntry = {
   id: number
+  /** Its stream colours from `stream_mark` (a voice line's are its voice note's); absent = its colour by kind. */
+  marks?: StreamMarks
   created_at: string
   event_on: string
   event_precision: string
@@ -126,6 +129,8 @@ export type JournalDayVoice = {
   mine: boolean
   /** A Journal entry (the PC transcript) already carries this note. */
   hasEntry: boolean
+  /** Its stream colours from `stream_mark`; absent = none yet. */
+  marks?: StreamMarks
 }
 /** Kaizen → Création item created that day — read from `kaizen_item`, never copied (owner 2026-11-12). */
 export type JournalDayCreation = {

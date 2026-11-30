@@ -4,12 +4,15 @@
 // target_id = the document id — admin only by RLS, read for the team after the team check).
 import { createServiceClient, type createClient } from '@/lib/supabase/server'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
+import type { StreamMarks } from '@/lib/journal/streams'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
 export type JournalDayScan = {
   /** The Vault document id. */
   id: string
+  /** Its stream colours from `stream_mark` (keyed by the document); absent = none yet. */
+  marks?: StreamMarks
   name: string
   createdAt: string
   storagePath: string | null
