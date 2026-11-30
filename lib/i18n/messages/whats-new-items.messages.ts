@@ -12,6 +12,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
+  wn_sale_no_address_note_t: { fr: 'Ventes : une note quand il manque l’adresse', en: 'Sales: a note when the address is missing' },
+  wn_sale_no_address_note_d: {
+    fr: 'Une vente sans adresse affiche une note discrète. L’adresse reste facultative : rien n’est bloqué.',
+    en: 'A sale with no address shows a quiet note. The address stays optional: nothing is blocked.',
+  },
   wn_scan_one_card_t: { fr: 'Journal : un scan, une carte repliée', en: 'Journal: one scan, one folded card' },
   wn_scan_one_card_d: {
     fr: 'Un scan mis dans le Journal est une seule carte : son nom, « Ouvrir le PDF », son texte replié sur deux lignes (« Lire la suite »). Son texte se corrige avec « Corriger ». Les notes longues se replient aussi.',
