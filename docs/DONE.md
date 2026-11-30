@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-30 — papers attached to applications, Kaizen #67 (release 3.19)
+- A scan or a Vault paper attached to its application (`8c6ef23`): « → Candidature » on the scan card, the scan's Journal card and the Vault panel; the paper takes the dossier's person when it has none and follows the dossier into Applications/Pending or Past, both ways on close / reopen (only from the root or an Applications folder, never a paper the Vault routes itself); the dossier lists its « Papiers » on desk and phone; status changes go through one door (`setProcessStatus`).
+- A card description that talks about the web page is dropped, and the PC asks for the subject's trade and town (Kaizen #67, Evans, `0f58590`).
+
 ## 2026-11-30 — stream colours step 2, Kaizen #46–#60 (releases 3.12–3.14)
 - Stream colours step 2 (`c3c7e68`, `1f32d29`): every Journal line, voice note, scan and research note carries its streams; the PC's guess is the colour, Pem changes it by a click on the edge (desk) or a long press (phone) and his choice wins; a team member's change waits for Pem (« À décider »); the Journal bar pinned (shared StickyBar, Kaizen #44) with « + » to write; the guesses listed in Bureau IA. SQL `stream_mark.sql` live on Pem's « Yes, apply it ». The PC's colour pass waits for Pem's word. Was TODO §3 « Stream colours, step 2 ».
 - Kaizen tools pinned (#49), Bureau IA at a glance (#52), a site's own accounts kept apart from the ones it only cites (#50, #46), « Accès atelier » folded at the bottom of a contact card (#51) (`eb86e26`, release 3.13).

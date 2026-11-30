@@ -12,6 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
+  // 3.19 (2026-11-30) — a paper attached to its application.
+  wn_process_papers_t: { fr: 'Candidatures : leurs papiers', en: 'Applications: their papers' },
+  wn_process_papers_d: {
+    fr: 'Un scan ou un papier du Coffre se rattache à sa candidature (« → Candidature ») : il suit le dossier dans Applications/En cours ou Passées, apparaît sur la fiche de la personne, et la candidature liste ses « Papiers ».',
+    en: 'A scan or a Vault paper can be attached to its application (« → Application »): it follows the dossier into Applications/Pending or Past, shows on the person’s page, and the application lists its « Papers ».',
+  },
   wn_sale_no_address_note_t: { fr: 'Ventes : une note quand il manque l’adresse', en: 'Sales: a note when the address is missing' },
   wn_sale_no_address_note_d: {
     fr: 'Une vente sans adresse affiche une note discrète. L’adresse reste facultative : rien n’est bloqué.',
