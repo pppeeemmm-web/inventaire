@@ -4458,6 +4458,76 @@ export type Database = {
         }
         Relationships: []
       }
+      stream_mark: {
+        Row: {
+          decided_at: string | null
+          decided_by: string | null
+          document_id: string | null
+          entry_id: number | null
+          from_job: number | null
+          id: number
+          removed_at: string | null
+          removed_by: string | null
+          set_at: string
+          set_by: string | null
+          state: string
+          streams: string[]
+          voice_note_id: string | null
+        }
+        Insert: {
+          decided_at?: string | null
+          decided_by?: string | null
+          document_id?: string | null
+          entry_id?: number | null
+          from_job?: number | null
+          id?: never
+          removed_at?: string | null
+          removed_by?: string | null
+          set_at?: string
+          set_by?: string | null
+          state: string
+          streams: string[]
+          voice_note_id?: string | null
+        }
+        Update: {
+          decided_at?: string | null
+          decided_by?: string | null
+          document_id?: string | null
+          entry_id?: number | null
+          from_job?: number | null
+          id?: never
+          removed_at?: string | null
+          removed_by?: string | null
+          set_at?: string
+          set_by?: string | null
+          state?: string
+          streams?: string[]
+          voice_note_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stream_mark_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "document"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stream_mark_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entry"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stream_mark_voice_note_id_fkey"
+            columns: ["voice_note_id"]
+            isOneToOne: false
+            referencedRelation: "voice_note"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       studio_task: {
         Row: {
           action: string
@@ -6563,6 +6633,16 @@ export type Database = {
         Returns: string
       }
       _recipe_lines: { Args: { p_recipe: string }; Returns: Json }
+      _stream_entry_readable: { Args: { p_entry: number }; Returns: boolean }
+      _stream_item_markable: {
+        Args: { p_document: string; p_entry: number; p_voice: string }
+        Returns: boolean
+      }
+      _stream_item_readable: {
+        Args: { p_document: string; p_entry: number; p_voice: string }
+        Returns: boolean
+      }
+      _stream_norm: { Args: { p_streams: string[] }; Returns: string[] }
       append_contact_notes: {
         Args: { p_block: string; p_contact: number }
         Returns: Json
@@ -6596,6 +6676,10 @@ export type Database = {
       decide_equipment_job: {
         Args: { p_decision: string; p_id: number }
         Returns: boolean
+      }
+      decide_stream_mark: {
+        Args: { p_decision: string; p_mark: number }
+        Returns: Json
       }
       decide_web_job: {
         Args: { p_contact?: number; p_decision: string; p_id: number }
@@ -6641,6 +6725,16 @@ export type Database = {
           p_target_uid: string
         }
         Returns: undefined
+      }
+      guess_stream_mark: {
+        Args: {
+          p_document: string
+          p_entry: number
+          p_job: number
+          p_streams: string[]
+          p_voice: string
+        }
+        Returns: Json
       }
       idea_list: {
         Args: { p_limit?: number; p_offset?: number; p_stage?: string }
@@ -6885,6 +6979,15 @@ export type Database = {
       }
       set_place_active: {
         Args: { p_from: string; p_id: number; p_until: string }
+        Returns: Json
+      }
+      set_stream_mark: {
+        Args: {
+          p_document: string
+          p_entry: number
+          p_streams: string[]
+          p_voice: string
+        }
         Returns: Json
       }
       todo_done: {
