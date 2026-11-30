@@ -22,13 +22,11 @@ import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 import { INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { PHONE_WRITE_EVENT } from '@/lib/phone-write-event'
-import { setPendingCaptureFiles } from '@/lib/pending-capture-files'
+import { DOC_CAPTURE_HREF, setPendingCaptureFiles } from '@/lib/pending-capture-files'
 import { usePhoneDoubleTap } from '@/hooks/usePhoneDoubleTap'
 
 const DayWriteSheet = dynamic(() => import('@/components/shared/DayWriteSheet').then((m) => m.DayWriteSheet), { ssr: false })
 const CaptureForkBox = dynamic(() => import('@/components/shared/CaptureForkBox').then((m) => m.CaptureForkBox), { ssr: false })
-
-const DOC_CAPTURE_HREF = '/atelier/capture?mode=doc'
 
 /**
  * The page was opened from outside on an address with `?write=1` — the Back Tap Shortcut, a home-screen link — and

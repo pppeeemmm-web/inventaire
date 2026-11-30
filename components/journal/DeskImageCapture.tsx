@@ -7,11 +7,13 @@
 // answers `already`). No network → the phone's capture queue keeps it on this PC and sends it later.
 
 import { useCallback, useEffect, useState, type DragEvent, type RefObject } from 'react'
+import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { addInspirationPhoto, type PhotoLink } from '@/app/atelier/capture/inspiration-actions'
 import { readPhotoMeta } from '@/lib/journal/photo-exif'
 import { enqueueCapture, isNetworkFailure } from '@/lib/mobile/capture-queue'
+import { DOC_CAPTURE_HREF, setPendingCaptureFiles } from '@/lib/pending-capture-files'
 
 const MAX_BYTES = 12 * 1024 * 1024
 const MAX_EDGE = 2100
@@ -19,6 +21,18 @@ const OK_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 
 const DAY_SECTION = 'section[id^="js-day-"]'
 
 const isHeic = (f: File) => /^image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name)
+const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+
+/** What a drag carries, read while it is over the stream (types only: names come with the drop). */
+type DragKind = { day: string | null; images: number; pdfs: number }
+function dragKindOf(e: DragEvent, day: string | null): DragKind {
+  const items = [...(e.dataTransfer.items ?? [])].filter((i) => i.kind === 'file')
+  return {
+    day,
+    images: items.filter((i) => i.type.startsWith('image/') && !/hei[cf]/i.test(i.type)).length,
+    pdfs: items.filter((i) => i.type === 'application/pdf').length,
+  }
+}
 
 /** A UUID made from the image's SHA-256: the same bytes always give the same one-time id. */
 async function idFromBytes(blob: Blob): Promise<string> {
@@ -141,7 +155,8 @@ export function useDeskImageCapture({
   onSaved: (day: string, id: string, isNew: boolean) => void
 }) {
   const { t } = useI18n()
-  const [dropDay, setDropDay] = useState<string | null>(null)
+  const router = useRouter()
+  const [drag, setDrag] = useState<DragKind | null>(null)
   const { send: sendTo, label } = useImageToDay(onSaved)
   const send = useCallback((file: File, day: string) => sendTo(file, day), [sendTo])
 
@@ -178,24 +193,60 @@ export function useDeskImageCapture({
           if (!isFileDrag(e)) return
           e.preventDefault()
           e.dataTransfer.dropEffect = 'copy'
-          const d = dayOf(e.target as Element)
-          if (d !== dropDay) setDropDay(d)
+          const k = dragKindOf(e, dayOf(e.target as Element))
+          if (k.day !== drag?.day || k.images !== drag?.images || k.pdfs !== drag?.pdfs) setDrag(k)
         },
         onDragLeave: (e: DragEvent) => {
-          if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) setDropDay(null)
+          if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) setDrag(null)
         },
         onDrop: (e: DragEvent) => {
           const d = dayOf(e.target as Element)
-          setDropDay(null)
+          setDrag(null)
           if (!isFileDrag(e)) return
           e.preventDefault()
+          const files = [...e.dataTransfer.files]
+          if (!files.length) return void toast.error(t('jd_err_link'))
+          const pdfs = files.filter(isPdf)
+          const images = files.filter((f) => f.type.startsWith('image/') || isHeic(f))
+          // A PDF is not read yet (its pages come from the PC reader, which only knows the scan screen's PDFs): said, not
+          // the old « not its link » hint.
+          if (pdfs.length) toast.info(t('jd_pdf_soon'))
+          // Mixed with pictures or PDFs, any other file is left out — said, not silently skipped.
+          if ((images.length || pdfs.length) && files.length > images.length + pdfs.length) toast.error(t('jd_err_type'))
+          // Several pages dropped together = one document: the scan screen opens with them (same door as the phone).
+          if (images.length > 1) {
+            if (images.some(isHeic)) toast.error(t('jd_err_heic'))
+            const pages = images.filter((f) => !isHeic(f))
+            if (pages.length > 1) {
+              setPendingCaptureFiles(pages)
+              router.push(DOC_CAPTURE_HREF)
+              return
+            }
+            if (pages.length === 1 && d) void send(pages[0], d)
+            return
+          }
           if (!d) return
-          const file = e.dataTransfer.files[0]
-          if (!file) return void toast.error(t('jd_err_link'))
-          void send(file, d)
+          // One image: a photo on that day, as before. Anything else but a PDF is refused in words by `send`.
+          const file = images[0] ?? (pdfs.length ? null : files[0])
+          if (file) void send(file, d)
         },
       }
     : {}
 
-  return { dropDay, dropLabel: dropDay ? t('jd_drop_on').replace('{day}', label(dropDay)) : null, handlers }
+  const scanDrop = !!drag && drag.images > 1
+  const pdfOnly = !!drag && drag.pdfs > 0 && drag.images === 0
+  // The day outlined: only where a drop lands on that day (a single picture, or a link refused in words).
+  const dropDay = drag && !scanDrop && !pdfOnly ? drag.day : null
+  const dropLabel = !drag
+    ? null
+    : scanDrop
+      ? t('jd_drop_scan').replace('{n}', String(drag.images))
+      : pdfOnly
+        ? t('jd_pdf_soon')
+        : drag.day
+          ? t('jd_drop_on').replace('{day}', label(drag.day))
+          : null
+  // The one-line offer under a single picture: several pages together make a document.
+  const dropHint = drag && !scanDrop && drag.images === 1 && drag.day ? t('jd_drop_scan_hint') : null
+  return { dropDay, dropLabel, dropHint, handlers }
 }

@@ -80,6 +80,9 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
   if (g.error || !g.supabase) return { error: g.error ?? 'auth' }
 
   const title = ((formData.get('title') as string | null) ?? '').trim().slice(0, 200) || 'Field scan'
+  // Where the screen goes after the save: the desk Journal for a desk scan (Kaizen, Pem 2026-11-30: « I don't see the
+  // scan document possibility … desktop version »), the phone's day otherwise. Only these two addresses.
+  const back = formData.get('back') === 'journal' ? '/atelier/journal' : '/hub'
   const files = formData.getAll('files').filter((v): v is File => v instanceof File && v.size > 0)
   if (files.length === 0) return { error: 'empty' }
   if (files.length > MAX_SHOTS) return { error: 'too_many' }
@@ -164,6 +167,7 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
 
   revalidatePath('/atelier')
   revalidatePath('/atelier/capture')
-  // Back to the day (the phone's home), not to the Vault: a scan is an input, the Vault only keeps its file.
-  return { ok: true, href: '/hub', queued: !jobErr }
+  // Back to the day (the phone's home, or the desk Journal), not to the Vault: a scan is an input, the Vault only keeps
+  // its file.
+  return { ok: true, href: back, queued: !jobErr }
 }

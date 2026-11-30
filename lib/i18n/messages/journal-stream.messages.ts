@@ -87,6 +87,12 @@ export const journalStreamMessages = defineMessages({
   jd_err_heic: { fr: 'Le format HEIC n’est pas lu ici : envoie-la en JPEG', en: 'HEIC cannot be read here: send it as JPEG' },
   jd_err_type: { fr: 'Ce n’est pas une image (JPG, PNG, WebP, GIF, AVIF)', en: 'Not an image (JPG, PNG, WebP, GIF, AVIF)' },
   jd_err_link: { fr: 'Glisse le fichier, ou copie l’image (pas son lien)', en: 'Drag the file, or copy the image (not its link)' },
+  // Document scan from the desk (Kaizen, Pem 2026-11-30): the header button, and several pages dropped together.
+  jd_scan: { fr: 'Scanner un document', en: 'Scan a document' },
+  jd_scan_sub: { fr: 'Photos de pages → un PDF dans le Coffre, son texte lu par le PC', en: 'Photos of pages → one PDF in the Vault, its text read by the PC' },
+  jd_drop_scan: { fr: '{n} pages → un document scanné (classé aujourd’hui)', en: '{n} pages → one scanned document (filed today)' },
+  jd_drop_scan_hint: { fr: 'Plusieurs pages déposées ensemble = un document scanné', en: 'Several pages dropped together = one scanned document' },
+  jd_pdf_soon: { fr: 'Les PDF arrivent bientôt — scannez les pages comme photos', en: 'PDFs are coming soon — scan the pages as photos' },
   jd_err_too_large: { fr: 'Image trop lourde (12 Mo au plus)', en: 'Image too large (12 MB at most)' },
   jd_mic: { fr: 'Note vocale', en: 'Voice note' },
   jd_mic_aria: { fr: 'Note vocale avec le micro du PC', en: 'Voice note with the PC microphone' },

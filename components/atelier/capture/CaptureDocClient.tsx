@@ -83,6 +83,8 @@ export function CaptureDocClient() {
     startBusy(async () => {
       const fd = new FormData()
       fd.set('title', title)
+      // The desk goes back to its Journal, the phone to its day (the door knows only these two).
+      fd.set('back', narrow ? 'hub' : 'journal')
       // Each page is shrunk and turned on the phone, exactly as its thumbnail shows it, then stay under Vercel's
       // 4.5 MB request limit: too many pages at once → say so instead of a blank error 413 (TODO §0, 2026-11-18).
       let total = 0
@@ -234,8 +236,8 @@ export function CaptureDocClient() {
         {t('capture_doc_submit')}
       </button>
 
-      <Link href="/hub" className="btn ghost" style={{ minHeight: 44, marginTop: 12, display: 'block', textAlign: 'center' }}>
-        {t('field_stub_cta_hub')}
+      <Link href={narrow ? '/hub' : '/atelier/journal'} className="btn ghost" data-testid="capture-doc-back" style={{ minHeight: 44, marginTop: 12, display: 'block', textAlign: 'center' }}>
+        {narrow ? t('field_stub_cta_hub') : t('capture_doc_back_journal')}
       </Link>
     </main>
   )

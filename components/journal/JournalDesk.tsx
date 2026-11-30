@@ -12,6 +12,7 @@ import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { thumbUrl } from '@/lib/data'
@@ -26,6 +27,7 @@ import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import type { JournalStreamPage, JournalWorkMentions } from '@/lib/journal/stream'
 import { useDeskImageCapture } from '@/components/journal/DeskImageCapture'
 import { DayTray, TrayPane, usePcTray } from '@/components/journal/PcTray'
+import { DOC_CAPTURE_HREF } from '@/lib/pending-capture-files'
 
 const VoiceNoteSheet = dynamic(() => import('@/components/shared/VoiceNoteSheet').then((m) => m.VoiceNoteSheet), { ssr: false })
 
@@ -306,6 +308,11 @@ export function JournalDesk() {
             if (f) { setImportFile(f); setVoiceOpen(true) }
           }} />
         </label>
+        {/* « Scanner un document » (Kaizen, Pem 2026-11-30: the desk had no way to the scan): the same screen and door as the
+            phone; several pages dropped together on the stream open it too (DeskImageCapture). */}
+        <Link href={DOC_CAPTURE_HREF} className="btn ghost sm" data-testid="journal-desk-scan" title={t('jd_scan_sub')} style={{ minHeight: 36, borderRadius: 999, padding: '0 12px', display: 'inline-flex', alignItems: 'center' }}>
+          📄 {t('jd_scan')}
+        </Link>
         <JournalDeskMoreMenu isAdmin={!!page?.isAdmin} />
       </div>
       {voiceOpen ? (
@@ -332,7 +339,10 @@ export function JournalDesk() {
           ) : null}
           {capture.dropLabel ? (
             <div data-testid="journal-desk-drop-label" style={{ position: 'sticky', top: 52, zIndex: 5, height: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-              <span style={{ background: 'var(--ac)', color: 'var(--onac, #14110a)', fontWeight: 600, padding: '6px 14px', borderRadius: 999, whiteSpace: 'nowrap', height: 'fit-content' }}>{capture.dropLabel}</span>
+              <span style={{ background: 'var(--ac)', color: 'var(--onac, #14110a)', fontWeight: 600, padding: '6px 14px', borderRadius: 999, whiteSpace: 'nowrap', height: 'fit-content', textAlign: 'center' }}>
+                {capture.dropLabel}
+                {capture.dropHint ? <span data-testid="journal-desk-drop-hint" style={{ display: 'block', fontSize: 11, fontWeight: 400 }}>{capture.dropHint}</span> : null}
+              </span>
             </div>
           ) : null}
           <div style={{ maxWidth: 780, margin: '0 auto' }}>
