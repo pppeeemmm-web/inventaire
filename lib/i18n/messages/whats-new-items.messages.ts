@@ -10,6 +10,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.16 (2026-11-30) — Kaizen numbers.
+  wn_overview_reminders_name_t: { fr: 'Vue d’ensemble : la carte « Rappels »', en: 'Overview: the « Reminders » card' },
+  wn_overview_reminders_name_d: {
+    fr: 'La carte qui liste tous les rappels (les vôtres, ceux de l’équipe, ceux des candidatures) s’appelle « Rappels », en haut de la Vue d’ensemble. Un clic l’agrandit ; « + Rappel » en ajoute un.',
+    en: 'The card listing every reminder (yours, the team’s, the applications’) is called « Reminders », at the top of the Overview. A click enlarges it; « + Reminder » adds one.',
+  },
   wn_kaizen_numbers_t: { fr: 'Kaizen : chaque entrée a son numéro', en: 'Kaizen: every entry has its number' },
   wn_kaizen_numbers_d: {
     fr: 'Chaque entrée de Kaizen montre son numéro (#62) avant son titre, et la recherche trouve une entrée par son numéro.',

@@ -20,7 +20,8 @@ export const overviewDashMessages = defineMessages({
   od_sig_catalogue: { fr: 'Catalogue', en: 'Catalogue' },
   od_sig_integrity: { fr: 'Intégrité', en: 'Integrity' },
   od_sig_deadlines: { fr: 'Échéances', en: 'Deadlines' },
-  od_sig_reminders: { fr: 'À faire', en: 'To do' },
+  // Kaizen #53 (Pem 30/11 « I want to see my reminders »): named by his word, not « À faire ».
+  od_sig_reminders: { fr: 'Rappels', en: 'Reminders' },
   od_sig_money: { fr: 'Argent', en: 'Money' },
   od_sig_jobs: { fr: 'Tâches locales', en: 'Local jobs' },
   od_sig_collection: { fr: 'Collection', en: 'Collection' },
