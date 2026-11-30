@@ -9,6 +9,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.14 (2026-11-30) — stream colours on every Journal item, the Coffre's subfolders.
+  wn_stream_colours_2_t: { fr: 'Journal : chaque ligne a sa couleur', en: 'Journal: every line has its colour' },
+  wn_stream_colours_2_d: {
+    fr: 'Notes écrites, notes vocales, scans et notes de recherche portent leur couleur (Création, Affaires, Opérations). Pour la changer : un clic sur le bord coloré à l’ordinateur, un appui long au téléphone. Votre changement attend l’accord de Pem. La barre du Journal reste en haut.',
+    en: 'Written notes, voice notes, scans and research notes carry their colour (Creation, Business, Operations). To change it: click the coloured edge on the computer, long-press on the phone. Your change waits for Pem’s OK. The Journal bar stays at the top.',
+  },
+  wn_vault_subfolders_t: { fr: 'Coffre : les sous-dossiers s’affichent', en: 'Vault: subfolders show' },
+  wn_vault_subfolders_d: {
+    fr: 'À l’ordinateur, un dossier qui ne contient que des sous-dossiers les montre, au lieu de « Aucun résultat ».',
+    en: 'On the computer, a folder that only holds subfolders shows them, instead of « No results ».',
+  },
   // 3.13 (2026-11-30) — Kaizen tools pinned, AI desk at a glance, studio access folded.
   wn_kaizen_sticky_t: { fr: 'Kaizen : les outils restent en haut', en: 'Kaizen: the tools stay at the top' },
   wn_kaizen_sticky_d: {

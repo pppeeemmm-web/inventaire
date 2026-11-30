@@ -2,6 +2,12 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-30 — stream colours step 2, Kaizen #46–#60 (releases 3.12–3.14)
+- Stream colours step 2 (`c3c7e68`, `1f32d29`): every Journal line, voice note, scan and research note carries its streams; the PC's guess is the colour, Pem changes it by a click on the edge (desk) or a long press (phone) and his choice wins; a team member's change waits for Pem (« À décider »); the Journal bar pinned (shared StickyBar, Kaizen #44) with « + » to write; the guesses listed in Bureau IA. SQL `stream_mark.sql` live on Pem's « Yes, apply it ». The PC's colour pass waits for Pem's word. Was TODO §3 « Stream colours, step 2 ».
+- Kaizen tools pinned (#49), Bureau IA at a glance (#52), a site's own accounts kept apart from the ones it only cites (#50, #46), « Accès atelier » folded at the bottom of a contact card (#51) (`eb86e26`, release 3.13).
+- Seed / sprout / tree drawn for an idea's stage (#47, `5761a65`, release 3.12).
+- The version button carries its day, « v3.13 · 30/11 » (#55, `f38fe74`); the Coffre on the desk lists a folder's subfolders (#59, `34c7e0c`); card 975 leads with « Therapeia Art Residency », Astrid as Responsable (#60, by hand on Pem's OK).
+
 ## 2026-11-30 — Kaizen #44–#46, AI desk « Tout lancer » (release 3.11)
 - Review text never cut away (Kaizen #45, `8534038`): a first line over 300 characters keeps its start as the title and the whole text goes in the body; #44, #45, #48 restored on live from Pem's own words.
 - Dictation language FR / EN beside every « Dicter », one choice per device; a switch while recording restarts the live words (Kaizen #44: English heard as French); the version in the top bar opens What's new; team What's new keeps to plain news (`21e0125`).

@@ -9,7 +9,6 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
-- Stream colours step 2: next, now that `@name` is in (same PC agent files).
 - Team inputs, open: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — Pem to say if they wait too → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Inputs review, open: « Retirer le texte » for a photo's text waits for Pem's word.
 - Journal stream (the default on desk and phone; `?stream=0` keeps the old day screens) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
@@ -32,10 +31,12 @@ Checks
 - [ ] Inventory inline titles: time a fast run of Enter saves on the desk list (each runs saveWork's `revalidatePath('/atelier')`).
 - [ ] Drag vs work preview, on the copy (`73b6566`, checked by reading only): queue a broadcast — on the Triage card a hold on the picture opens the preview, a swipe still swipes with no preview; make an exhibition — on its floor plan a chip dragged on the phone opens no preview, hover on the desk does.
 - [ ] One automated stress round: run-chains, races-plus, money-guards, integrity, security only — no browser, no screenshots, failures only, reported without fixing in the same session (a side session on a cheaper model) → [`scripts/stress/README.md`](../scripts/stress/README.md)
+- [ ] Stale or shaky specs: `tests/research-entry.spec.ts` (two « Replier » since af96298), `tests/team-inputs.spec.ts` « 210 refused » (old copy user ids), `tests/stream-marks.spec.ts` can click the edge while the list still moves; `deleteDocument` removes the R2 file before the row.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem
 
+- [ ] **Stream colours, the PC's pass:** say yes and `AI_STREAM_GUESSES=1` goes in `.env.local`: the PC then colours every Journal item with none (20 a pass, never over your colour), the guesses listed in Bureau IA.
 - [ ] **Onglets — 30 jours:** its first 11 opens are test opens from localhost, counted before the dev skip: delete them, or keep them.
 - [ ] **A second Instagram post of the same work:** a work holds one post per platform (live key work × platform, Make's three routes rely on it); allowing more means dropping that key and changing Make's routes — SQL, your own OK.
 - [ ] **Lawyer / accountant:** [`LEGAL_POLICY.md`](./LEGAL_POLICY.md), [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md), [`POLICY_NOTES.md`](./POLICY_NOTES.md), the order papers ([`R7_Papers_Wording.md`](./design/2026-11-17/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
@@ -64,7 +65,7 @@ Checks
 - [ ] **PC agent, what is left:** a regular pass while the PC is on (today: at Windows sign-in or on « Lancer sur ce PC », so a scan waits until then) — a Task Scheduler change on this PC, your OK; the model per job picked from what is installed (`card`, `equipment`, `describe` still name `gemma3:4b`; a scan is read by Tesseract); Bureau IA says when a newer version of a used model exists, and asks before any download (Pem: « inform before downloading »).
 - [ ] **Document scan, what is left:** the end of a page that curves away comes out garbled; a misread letter is scored but not marked on the card; the heading is lost when printed over a picture; scans stored as AVIF pages with the PDF made on request, and « Garder / Supprimer l'image » once the text is in the Journal (Pem asked, not decided); the stream a scan belongs to (operations / business / creative) → [FlowStreams notes](./design/2026-11-29/FlowStreams.notes.md) §0; the Journal entry shows its text plain (the `#` heading line as typed).
 - [ ] **`@name` lookup, what is left:** sites built in JavaScript (perrotin.com) read empty; Wikidata may refuse an agent with no contact address — watch for it on the first runs; the first real lookup end to end with Pem → [NameLookup](./design/2026-11-28/NameLookup.md).
-- [ ] **Stream colours, step 2** (after `@name`, same PC agent files; SQL with its own OK): colours set by hand, suggested by the PC and confirmed by Pem, kept in one small table of marks; the count « à confirmer »; a team member's choice waits for Pem → [StreamColours](./design/2026-11-29/StreamColours.md) §4. Until then written notes, voice notes and scans have no colour.
+- [ ] **Stream colours, what is left:** colours by hand on moments, ⚑ remarks and work changes; « find again by stream »; a corrected text is not re-guessed; the archive export colours Journal lines only (not scans, research notes, voice notes with no line) → [StreamDecide](./design/2026-11-30/StreamDecide.md).
 - [ ] **Bibliothèque — reading list** (after the freeze or on your word; SQL its own OK): other people's books and bookmarks — à trouver · à lire · en cours · lu — stored as Vault papers, shown on their own screen, started from a Journal line, `#` finds a book by author or title; first records Stewart *Infinity*, Yourcenar *Mishima*, Philosophie Magazine « Les idées de demain » 2026, *Le Grand Livre des Pierres*; import of the library wishlist after; five open points → [ReadingList](./design/2026-11-30/ReadingList.md).
 - [ ] **Moments as a way of reading:** one read-only view over every home (« what happened on day X / to work N / with person P ») so Mois / Années and day paging count everything; SQL, throwaway copy first → [VirtualMoments](./design/2026-11-26/VirtualMoments.md).
 
