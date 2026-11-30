@@ -16,7 +16,7 @@ Pem, 2026-11-30: « a reading list with books, of course, or whatever support re
 
 1. `document.reading_status` — `a_trouver` · `a_lire` · `en_cours` · `lu` · `laisse`; null = not a reading. Plus `read_on` (date, with `c.` like every date). A book « à trouver » also says how it will be got (Pem 30/11: « buy or borrow … first hand or second hand »): `neuf` · `occasion` · `emprunt`, optional.
 2. `journal_entry_link.document_id` — a Journal line can link to a paper (already designed in `IdeasDesign.md` §2b, same rules as the other link columns). Every note written or dictated about a book, on any day, then shows on the book, on its author's page and in its ideas.
-3. The kind of support (livre, article, PDF, site, audio): `document.kind`, values to agree in the scope sheet.
+3. The kind of support (livre, magazine, article, PDF, site, audio): `document.kind`, values to agree in the scope sheet.
 
 Doors: create / change a reading through one server door (writes the paper and, from the Journal, the link — all or nothing). Read rule closed (team / admin), opened only on purpose.
 
@@ -32,7 +32,13 @@ Doors: create / change a reading through one server door (writes the paper and, 
 
 - **Ian Stewart, *Infinity: A Very Short Introduction*** (Oxford UP, 2017, 160 p., ISBN 978-0198755234) — **à trouver**. Pem reads in the original language first; seen in Spain in Spanish (*El infinito. Una introducción*, Apple Books Mexico lists 2020; publisher not confirmed); no French edition found.
 - **Marguerite Yourcenar, *Mishima ou la vision du vide*** (Gallimard, 1980) — **à lire**, Pem has it.
-- Already on the Journal 30/11 in Pem's words (04:07 the reading-list request, 04:08 Stewart, 04:09 Mishima): those lines get linked to their books when the build lands. Nothing written for them now.
+- ***Philosophie Magazine*, numéro spécial « Les idées de demain » 2026** — **à trouver**, `emprunt`: not yet lendable at the library; Pem: it comes out every 2 months, so lendable in about two months. A magazine issue: support `magazine`.
+- ***Le Grand Livre des Pierres*** — **à lire**, in Pem's wishlist at the library. Author not known yet (one close match online: *Le grand livre des pierres et des cristaux*, Mily Robin, Le Lotus et l'Éléphant — unconfirmed, Pem to say).
+- Already on the Journal 30/11 in Pem's words (04:07 the reading-list request, 04:08 Stewart, 04:09 Mishima) and written for him at his request (#102 Philosophie Magazine, #103 Le Grand Livre des Pierres): those lines get linked to their books when the build lands.
+
+## 4b. Import from the library (Pem 30/11)
+
+Pem keeps a **wishlist on his library account** (« ma liste de souhaits dans la bibliothèque »). An import would read that list once and make one paper per book (« à lire » or « à emprunter »), authors as person cards. Which library and what it can export is not known yet: a file export is the easy case; a page copy, or a screenshot read by the PC, otherwise. Claude never signs in to Pem's library account; Pem exports or copies the list. Its own step, after the Bibliothèque.
 
 ## 5. Open — for the scope sheet or Pem
 
