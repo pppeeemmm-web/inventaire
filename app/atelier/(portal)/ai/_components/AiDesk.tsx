@@ -23,6 +23,7 @@ import {
 } from '../actions'
 import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-suggestion'
 import StickyBar from '@/components/shared/StickyBar'
+import { StreamGuesses } from '@/components/atelier/ai/StreamGuesses'
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
 const CMD_VOICE_INDEX = 'pwsh scripts/embed-run.ps1'
@@ -674,7 +675,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const running = jobs.some((j) => j.status === 'running')
   const when = (d: string) => new Date(d).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' })
   const kindLabel = (k: string) =>
-    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k === 'web' ? t('ai_kind_web') : k
+    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k === 'web' ? t('ai_kind_web') : k === 'stream' ? t('ai_kind_stream') : k
   const statusLabel = (s: string) =>
     s === 'waiting' ? t('ai_job_waiting') : s === 'running' ? t('ai_job_running') : s === 'done' ? t('ai_job_done') : t('ai_job_failed')
   const ollamaOk = data?.ollama != null
@@ -718,6 +719,13 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
           </section>
         ) : data !== null ? (
           <p data-testid="ai-desk-nothing-to-check" style={{ fontSize: 14, color: 'var(--tx3)', margin: '0 0 24px' }}>{t('ai_nothing_to_check')}</p>
+        ) : null}
+        {/* The stream colours the PC guessed: they already count, nothing to accept — folded, « Changer » per line
+            (its own reads; nothing when there is none; not in « À vérifier · n »). */}
+        {data !== null ? (
+          <div style={{ marginBottom: 24 }}>
+            <StreamGuesses onDone={() => void refresh()} />
+          </div>
         ) : null}
 
         {/* 3. What each task does, and re-reading one contact's site by hand: folded, for when it is needed. */}

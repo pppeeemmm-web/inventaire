@@ -374,7 +374,8 @@ async function adminClient() {
 async function agentAndJobs(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Pick<AiDeskData, 'agent' | 'jobs'>> {
   const [agent, jobs] = await Promise.all([
     supabase.from('ai_agent').select('id, seen_at, models').order('seen_at', { ascending: false }).limit(1).maybeSingle(),
-    supabase.from('ai_job').select('id, kind, status, created_at, done_at, error, result').order('created_at', { ascending: false }).limit(10),
+    // The PC's colour guesses (kind 'stream', up to 20 a pass) have their own list (StreamGuesses): kept out of the last ten.
+    supabase.from('ai_job').select('id, kind, status, created_at, done_at, error, result').neq('kind', 'stream').order('created_at', { ascending: false }).limit(10),
   ])
   if (agent.error) console.error('[ai-desk] agent', agent.error.message)
   if (jobs.error) console.error('[ai-desk] jobs', jobs.error.message)
@@ -576,7 +577,7 @@ export async function aiDeskBadgeCount(): Promise<number> {
   const [voice, index, queued, review] = await Promise.all([
     countVoiceTranscriptBacklog(),
     countEmbeddingBacklog(),
-    supabase.from('ai_job').select('id', { count: 'exact', head: true }).eq('status', 'waiting'),
+    supabase.from('ai_job').select('id', { count: 'exact', head: true }).eq('status', 'waiting').neq('kind', 'stream'),
     supabase.from('ai_job').select('id', { count: 'exact', head: true }).in('kind', ['card', 'web']).eq('status', 'done').is('decision', null),
   ])
   if (queued.error || review.error) console.error('[ai-desk] badge', queued.error?.message ?? review.error?.message)

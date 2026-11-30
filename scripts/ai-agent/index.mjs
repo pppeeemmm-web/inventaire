@@ -242,8 +242,12 @@ async function drainQueue() {
   }
 }
 
-/** Stream colours: queue the guesses of this pass (the queue runs them); a failure there never stops the jobs. */
+/**
+ * Stream colours: queue the guesses of this pass (the queue runs them); a failure there never stops the jobs.
+ * Off until Pem says the PC may colour live items: `AI_STREAM_GUESSES=1` in .env.local turns it on.
+ */
 async function streamStep() {
+  if (process.env.AI_STREAM_GUESSES !== '1') return
   try {
     await scheduleStreamGuesses(sb, log)
     // eslint-disable-next-line pem-i18n/no-silent-catch -- logged here; the jobs carry on
