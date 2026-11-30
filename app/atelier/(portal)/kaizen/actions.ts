@@ -16,6 +16,26 @@ export type KaizenErr = { error: string }
 
 const MAX_TITLE = 300
 const MAX_BODY = 20_000
+const TITLE_CUT = 160
+
+/**
+ * A title is never cut away (Kaizen #45, Pem 2026-11-30: a dictated report is one long line, and everything after
+ * 300 characters was lost). Over MAX_TITLE: the title keeps its start, to a word, and the whole text goes first in
+ * the body.
+ */
+function splitTitle(raw: string): { title: string; overflow: string | null } {
+  const t = raw.trim()
+  if (t.length <= MAX_TITLE) return { title: t, overflow: null }
+  // By characters, not UTF-16 units: an emoji is never cut in half.
+  const head = Array.from(t).slice(0, TITLE_CUT).join('')
+  const space = head.lastIndexOf(' ')
+  return { title: `${(space > 80 ? head.slice(0, space) : head).trimEnd()}…`, overflow: t }
+}
+
+/** The body as stored: the title's overflow first (if any), then the body; null when both are empty. */
+function joinBody(overflow: string | null, body: string | null | undefined): string | null {
+  return [overflow, body?.trim()].filter(Boolean).join('\n\n').slice(0, MAX_BODY) || null
+}
 
 /** Works mentioned as `#1234` in the text, kept only when the work exists. */
 async function worksMentioned(
@@ -71,12 +91,13 @@ export async function createKaizen(input: {
   } = await supabase.auth.getUser()
   if (!user) return { error: 'auth' }
 
-  const title = input.title.trim().slice(0, MAX_TITLE)
+  const { title, overflow } = splitTitle(input.title)
   if (!title) return { error: 'empty' }
-  const body = input.body.trim().slice(0, MAX_BODY) || null
+  const body = joinBody(overflow, input.body)
   // « Création » moved to Idées (Pem 2026-11-18): a new entry without a section is Business.
   const section = parseSection(input.section) ?? 'business'
-  const work_ids = await worksMentioned(supabase, `${title} ${body ?? ''}`)
+  // A cut title may end in a split `#1234`: links are read from the whole text (in the body) instead.
+  const work_ids = await worksMentioned(supabase, overflow ? body ?? '' : `${title} ${body ?? ''}`)
   const context = parseKaizenContext(input.context)
 
   const { data, error } = await supabase
@@ -101,12 +122,14 @@ export async function updateKaizen(
   if (!user) return { error: 'auth' }
 
   const update: Record<string, unknown> = {}
+  let overflow: string | null = null
   if (patch.title !== undefined) {
-    const title = patch.title.trim().slice(0, MAX_TITLE)
-    if (!title) return { error: 'empty' }
-    update.title = title
+    const split = splitTitle(patch.title)
+    if (!split.title) return { error: 'empty' }
+    update.title = split.title
+    overflow = split.overflow
   }
-  if (patch.body !== undefined) update.body = patch.body.trim().slice(0, MAX_BODY) || null
+  if (patch.body !== undefined) update.body = joinBody(null, patch.body)
   if (patch.section !== undefined) {
     const section = parseSection(patch.section)
     if (!section) return { error: 'section' }
@@ -114,9 +137,11 @@ export async function updateKaizen(
   }
   if (update.title !== undefined || update.body !== undefined) {
     const { data: cur } = await supabase.from('kaizen_item').select('title, body').eq('id', id).maybeSingle()
+    // A too-long title moves whole into the body, before the body sent with it or the one already stored.
+    if (overflow) update.body = joinBody(overflow, patch.body !== undefined ? patch.body : cur?.body)
     const title = (update.title as string | undefined) ?? cur?.title ?? ''
     const body = (update.body as string | null | undefined) ?? cur?.body ?? ''
-    update.work_ids = await worksMentioned(supabase, `${title} ${body ?? ''}`)
+    update.work_ids = await worksMentioned(supabase, overflow ? body ?? '' : `${title} ${body ?? ''}`)
   }
 
   const { data, error } = await supabase.from('kaizen_item').update(update).eq('id', id).select('*').maybeSingle()
