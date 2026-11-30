@@ -6633,6 +6633,14 @@ export type Database = {
         Returns: number
       }
       my_contact_id: { Args: never; Returns: number }
+      name_lookups_for_entries: {
+        Args: { p_entries: number[] }
+        Returns: {
+          entry_id: number
+          name: string
+          status: string
+        }[]
+      }
       node_search_text: { Args: { p_node_id: string }; Returns: string }
       note_trial_version: {
         Args: { p_entry: number; p_recipe: string }

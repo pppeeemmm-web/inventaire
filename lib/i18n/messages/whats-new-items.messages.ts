@@ -9,6 +9,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
+  // 3.7 (2026-11-30) — @name looked up by the studio PC.
+  wn_name_lookup_t: { fr: '@nom sans fiche : cherché par le PC', en: '@name with no card: looked up by the PC' },
+  wn_name_lookup_d: {
+    fr: 'Un @nom qui ne trouve aucune fiche reste dans le texte, souligné en pointillé « recherche en attente ». Le PC de l’atelier le cherche (Wikidata, OpenStreetMap, son site) ; quand la fiche est acceptée, le nom devient un vrai lien.',
+    en: 'An @name that finds no card stays in the text, dotted « lookup pending ». The studio PC looks it up (Wikidata, OpenStreetMap, its website); once the card is accepted, the name becomes a real link.',
+  },
+  wn_name_lookup_desk_t: { fr: 'Bureau IA : fiches trouvées sur le web', en: 'AI desk: cards found on the web' },
+  wn_name_lookup_desk_d: {
+    fr: 'Pour chaque @nom cherché : la fiche proposée, chaque valeur avec la page où elle a été lue, « Accepter », « C’est une fiche existante » (proposé d’abord si une fiche porte déjà ce nom) ou « Ignorer ». Les sites des contacts sont relus peu à peu, et « Relire son site » sur demande.',
+    en: 'For each @name looked up: the proposed card, each value with the page it was read on, « Accept », « It’s an existing card » (offered first when a card already has that name) or « Ignore ». Contacts’ websites are re-read a few at a time, and « Re-read its site » on demand.',
+  },
   // 3.6 (2026-11-29 evening) — the big builds.
   wn_test_stamp_t: { fr: '« Test » : marquer un essai pour qu’il ne compte pas', en: '« Test »: mark a trial so it does not count' },
   wn_test_stamp_d: {
