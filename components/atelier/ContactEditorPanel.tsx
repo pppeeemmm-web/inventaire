@@ -123,7 +123,9 @@ function Grid2({ narrow, children }: { narrow: boolean; children: React.ReactNod
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: narrow ? '1fr' : '1fr 1fr',
+        // minmax(0, 1fr): a column may be narrower than its content's natural width. With plain 1fr the date boxes
+        // (text box + « c. », ~230 px) pushed both columns past the 420 px desk panel, cutting off the right one.
+        gridTemplateColumns: narrow ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)',
         gap: '8px 12px',
       }}
     >
