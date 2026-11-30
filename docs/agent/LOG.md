@@ -4,6 +4,13 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 closing — reading / linking and accounts assessed, Kaizen #67–#69
+
+- Pem asked how far the app is from reading documents and linking them, and from proper accounts. Lead's answer, from live code: reading half there (capture, voice, scans, cards, web lookup; links only when typed; 1 of 150 papers tied to a person); accounts built but empty (7 expenses, 0 payments, 0 invoices), Fiscal figures are a micro-entrepreneur's.
+- Accounts (Pem): the Fiscal screen is right in shape, the regime details change; money that is not a sale needs its home; the yearly return needs help; bank import later → TODO §3 « Accounts fit for an artist-author » (`3d4d4f1`).
+- #67 Evans: the PC described the web page, not the shop → prompt + guard (`0f58590`, committed locally). Card 2's Notes is Pem's to rewrite.
+- #68 idea glimpse and #69 names as links: wait for the Bibliothèque (same files). #69 decided (Pem « Yes, both »): links proposed and ticked, never automatic for now; artists he does not know personally become « Référence » person cards, made only when used, kept out of business lists — revises NameLookup answer 5.
+
 ## 2026-11-30 late night — Pem's answers after 3.17
 
 - Pem asked for plain words: the « waiting on Pem » list was lead shorthand; questions now say what the thing is first.
