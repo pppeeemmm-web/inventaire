@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-30 end of day (desk — « À faire », « c. » dates, provenance box live and pushed; Maroselli entered; review process; Kaizen #40–#42; worktrees cleaned).
+Last updated: 2026-11-30 evening (desk — reading list designed; stream colours step 2 in a side session, its SQL waits for Pem; release 3.11 deployed).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
