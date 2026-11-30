@@ -41,6 +41,7 @@ Checks
 ## 2. Waiting on you, Pem
 
 - [ ] **Stream colours, the PC's pass:** say yes and `AI_STREAM_GUESSES=1` goes in `.env.local`: the PC then colours every Journal item with none (20 a pass, never over your colour), the guesses listed in Bureau IA.
+- [ ] **iCloud + Lightroom cloud:** tidy them once your downloads are proven complete (counts, originals, two copies), then lower the plans — a reminder is set for 01/12 morning; nothing is deleted for you.
 - [ ] **Onglets — 30 jours:** its first 11 opens are test opens from localhost, counted before the dev skip: delete them, or keep them.
 - [ ] **A second Instagram post of the same work:** a work holds one post per platform (live key work × platform, Make's three routes rely on it); allowing more means dropping that key and changing Make's routes — SQL, your own OK.
 - [ ] **Lawyer / accountant:** [`LEGAL_POLICY.md`](./LEGAL_POLICY.md), [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md), [`POLICY_NOTES.md`](./POLICY_NOTES.md), the order papers ([`R7_Papers_Wording.md`](./design/2026-11-17/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
