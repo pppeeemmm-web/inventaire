@@ -206,7 +206,7 @@ export type ContactEditorPanelProps = {
   narrow: boolean
   oeuvres: Oeuvre[]
   onDirtyChange?: (dirty: boolean) => void
-  /** After the person's spheres were saved (Relations tab), so list counts refresh. */
+  /** After the person's spheres were saved (Identité or Relations tab), so list counts refresh. */
   onSpheresChanged?: () => void
   onCreated: (
     c: ContactRow,
@@ -282,12 +282,20 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     const isNew = !contact
     const router = useRouter()
     const [tab, setTab] = useState<EditorTab>('identity')
-    // Spheres draft / half-done link on the Relations tab: saved by their own buttons, never by this Save.
+    // Spheres draft (Identité or Relations) / half-done link (Relations): saved by their own buttons, never by this Save.
     const [spheresPending, setSpheresPending] = useState(false)
     const [linkPending, setLinkPending] = useState(false)
-    const relationsPending = spheresPending || linkPending
+    // The spheres also show under Rôle on Identité (Kaizen #71: one card can be a gallery and an artist's workshop).
+    // Two copies of PersonSpheres: each has its own pending flag; a save in one re-reads the other (its key changes).
+    const [idSpheresPending, setIdSpheresPending] = useState(false)
+    const [idSpheresRev, setIdSpheresRev] = useState(0)
+    const [relSpheresRev, setRelSpheresRev] = useState(0)
+    const relationsPending = spheresPending || linkPending || idSpheresPending
     const relationsPendingRef = useRef(false)
     relationsPendingRef.current = relationsPending
+    /** Where Save sends Pem when a sphere / link draft is open: Identité only when that is the one open draft. */
+    const pendingTabRef = useRef<EditorTab>('relations')
+    pendingTabRef.current = idSpheresPending && !spheresPending && !linkPending ? 'identity' : 'relations'
     // AI card fill added address rows while another tab was shown: marker on the Addresses tab until opened.
     const [addrBadge, setAddrBadge] = useState(0)
     useEffect(() => {
@@ -533,7 +541,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       setBusy(true)
       setErr(null)
       if (relationsPendingRef.current) {
-        setTab('relations')
+        setTab(pendingTabRef.current)
         setErr(t('contact_editor_relations_pending'))
         setBusy(false)
         return false
@@ -1039,6 +1047,28 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                   ))}
                 </select>
               </FRow>
+              <div data-testid="contact-identity-spheres-row" style={{ gridColumn: '1 / -1' }}>
+                <div className="t-label" style={{ marginBottom: 3 }}>
+                  {t('contact_editor_spheres_label')}
+                </div>
+                {isNew || contact == null ? (
+                  <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '4px 0' }}>
+                    {t('contact_editor_relations_save_first')}
+                  </p>
+                ) : (
+                  <PersonSpheres
+                    key={`id-${contact.ContactID}-${idSpheresRev}`}
+                    contactId={contact.ContactID}
+                    narrow={narrow}
+                    testId="contact-identity-spheres"
+                    onChanged={() => {
+                      setRelSpheresRev((r) => r + 1)
+                      onSpheresChanged?.()
+                    }}
+                    onPendingChange={setIdSpheresPending}
+                  />
+                )}
+              </div>
               <FRow label={t('contactEditorFirstName')}>
                 <input value={form.Prénom} onChange={f('Prénom')} onBlur={b('Prénom')} style={FIS} />
               </FRow>
@@ -1572,7 +1602,16 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                   <p className="t-mono-sm" style={{ color: 'var(--tx3)', margin: '0 0 8px' }}>
                     {t('contact_editor_relations_hint')}
                   </p>
-                  <PersonSpheres contactId={contact.ContactID} narrow={narrow} onChanged={() => onSpheresChanged?.()} onPendingChange={setSpheresPending} />
+                  <PersonSpheres
+                    key={`rel-${contact.ContactID}-${relSpheresRev}`}
+                    contactId={contact.ContactID}
+                    narrow={narrow}
+                    onChanged={() => {
+                      setIdSpheresRev((r) => r + 1)
+                      onSpheresChanged?.()
+                    }}
+                    onPendingChange={setSpheresPending}
+                  />
                   <PersonLinks contactId={contact.ContactID} narrow={narrow} onOpen={openFromRelations} onPendingChange={setLinkPending} />
                 </>
               )}

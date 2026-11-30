@@ -156,6 +156,7 @@ export const contactsUiMessages = defineMessages({
   contact_editor_tab_relations: { fr: 'Relations', en: 'Relations' },
   contact_editor_relations_save_first: { fr: "Enregistrez d'abord la fiche", en: 'Save the card first' },
   contact_editor_relations_hint: { fr: "Sphères et liens s'enregistrent tout de suite, avec leur propre bouton.", en: 'Spheres and links save at once, with their own button.' },
+  contact_editor_spheres_label: { fr: 'Sphères — plusieurs possibles', en: 'Spheres — several allowed' },
   contact_editor_relations_pending: { fr: "Terminez ou annulez d'abord les sphères / le lien en cours.", en: 'Finish or cancel the spheres / link in progress first.' },
   contact_editor_addr_remove: { fr: 'Retirer', en: 'Remove' },
   contact_editor_addr_remove_aria: { fr: 'Retirer cette adresse', en: 'Remove this address' },

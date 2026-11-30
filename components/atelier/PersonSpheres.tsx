@@ -30,9 +30,12 @@ export function PersonSpheres({
   narrow,
   onChanged,
   onPendingChange,
+  testId = 'person-spheres',
 }: {
   contactId: number
   narrow: boolean
+  /** Two copies can sit in one editor (Identité and Relations, Kaizen #71): each keeps its own test id. */
+  testId?: string
   onChanged?: (spheres: string[]) => void
   /** True while the open draft differs from the saved spheres. */
   onPendingChange?: (pending: boolean) => void
@@ -99,7 +102,7 @@ export function PersonSpheres({
   }
 
   return (
-    <div data-testid="person-spheres" style={{ marginTop: 6 }}>
+    <div data-testid={testId} style={{ marginTop: 6 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
         {loading ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('pp_loading')}</span> : null}
         {shown.map((s) => (
