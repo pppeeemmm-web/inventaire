@@ -147,6 +147,7 @@ export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
   { id: 'vault_subfolders', day: '2026-11-30', spot: 'vault' },
   { id: 'contact_social_at', day: '2026-11-30', spot: 'contacts' },
   { id: 'map_work_pins', day: '2026-11-30', spot: 'map' },
+  { id: 'sale_takeaway_warning', day: '2026-11-30', spot: 'sales' },
   { id: 'ideas_tree_wrap', day: '2026-11-30', spot: 'concepts' },
   { id: 'ai_summary_fr_en', day: '2026-11-30', spot: 'ai', admin: true },
   { id: 'kaizen_sticky', day: '2026-11-30', spot: 'kaizen' },

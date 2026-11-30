@@ -10,6 +10,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.15 (2026-11-30) — the ideas list wraps its titles.
+  wn_sale_takeaway_warning_t: { fr: 'Vente : « Emportée aujourd’hui » dit ce qu’il engage', en: 'Sale: « Taken away today » says what it binds' },
+  wn_sale_takeaway_warning_d: {
+    fr: 'Cochée, la case explique : dès le paiement complet, la vente passe « Livrée », l’acheteur devient propriétaire et dépositaire de l’œuvre, ses 14 jours de retour commencent, et cela ne s’annule pas.',
+    en: 'When ticked, the box explains: once the sale is paid in full it becomes « Delivered », the buyer becomes the work’s owner and custodian, their 14 return days start, and this cannot be undone.',
+  },
   wn_ideas_tree_wrap_t: { fr: 'Idées : la liste ne défile plus de côté', en: 'Ideas: the list no longer scrolls sideways' },
   wn_ideas_tree_wrap_d: {
     fr: 'À l’ordinateur, un long titre d’idée passe à la ligne au lieu d’être coupé, et la colonne des idées est un peu plus large.',
