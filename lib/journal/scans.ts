@@ -72,6 +72,16 @@ export async function readScansByDay(
   for (const h of (held ?? []) as Array<{ document_id: string; review: 'pending' | 'parked' | 'refused'; author_id: string | null }>) {
     markOf.set(String(h.document_id), { review: h.review, mine: h.author_id === reader.userId })
   }
+  // A scan put in the Journal is drawn as its entry (lib/journal/day-read.ts `scanDoc`): while that entry is shown to
+  // this reader, its own card steps aside — one card per scan. Hidden again (admin), the card comes back.
+  const { data: put } = await supabase
+    .from('journal_entry')
+    .select('document_id')
+    .in('document_id', ids)
+    .eq('provenance', 'ai')
+    .is('corrects_id', null)
+    .is('hidden_at', null)
+  const asEntry = new Set(((put ?? []) as Array<{ document_id: string | null }>).map((p) => String(p.document_id)))
   // The latest job of each scan decides its state.
   const jobOf = new Map<string, { status: string; decision: string | null; pages: PageInfo[] | null }>()
   for (const j of (jobs ?? []) as Array<{ target_id: string; status: string; decision: string | null; pages: unknown }>) {
@@ -80,6 +90,7 @@ export async function readScansByDay(
   for (const d of docs) {
     const mark = markOf.get(String(d.id))
     if (mark && !mark.mine && (mark.review !== 'parked' || !reader.isAdmin)) continue
+    if (asEntry.has(String(d.id))) continue
     const j = jobOf.get(String(d.id))
     const pageCount = /(\d+)\s*page/.exec(String(d.notes ?? ''))
     const state: JournalDayScan['state'] = !j ? 'none' : j.status === 'done' ? 'read' : j.status === 'failed' ? 'failed' : j.status === 'running' ? 'reading' : 'waiting'
@@ -92,7 +103,8 @@ export async function readScansByDay(
       state,
       words: j?.pages ? j.pages.reduce((n, p) => n + (Number(p.words) || 0), 0) : null,
       notRead: (j?.pages ?? []).filter((p) => p.failed).map((p) => Number(p.n)),
-      inJournal: j?.decision === 'accepted',
+      // Its entry is shown in its place (above); here only when that entry was hidden: not in the Journal any more.
+      inJournal: false,
       review: mark?.review ?? null,
     }
     const day = calendarDayInParisFromIso(scan.createdAt)

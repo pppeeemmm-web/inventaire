@@ -45,6 +45,9 @@ export type JournalDayEntry = {
   review?: JournalReview | null
   /** Corrected (« Corriger »): `body` is the latest correction, this is the text as first written. */
   original: string | null
+  /** A scan put in the Journal (`document_id`, provenance 'ai'): this entry is the scan's one card, drawn folded with
+   *  « Ouvrir le PDF » (Kaizen, Pem 2026-11-30). */
+  scanDoc?: { id: string; name: string; storagePath: string | null } | null
   /** The row whose text is shown (the latest correction, else the entry): « Le texte est juste » checks it. */
   textId?: number
   /** The PC's transcript kept beside a person's words (hidden correction, engine « … → proposition »), not yet decided. */
@@ -604,7 +607,7 @@ export async function correctJournalEntry(
 
   const { data: target, error: tErr } = await supabase
     .from('journal_entry')
-    .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance')
+    .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance, document_id')
     .eq('id', id)
     .maybeSingle()
   if (tErr) return { error: tErr.message }
@@ -614,7 +617,7 @@ export async function correctJournalEntry(
   if (target.corrects_id != null) {
     const r = await supabase
       .from('journal_entry')
-      .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance')
+      .select('id, kind, body, event_on, event_precision, event_circa, visibility, voice_note_id, corrects_id, provenance, document_id')
       .eq('id', target.corrects_id)
       .maybeSingle()
     if (r.error) return { error: r.error.message }
@@ -664,7 +667,10 @@ export async function correctJournalEntry(
     .from('journal_entry_link').select('id, oeuvre_id, validated_at, rejected_at').eq('entry_id', root.id).not('oeuvre_id', 'is', null)
   const byWork = new Map((linked ?? []).map((l) => [Number(l.oeuvre_id), l]))
   const now = new Date().toISOString()
-  const named = await worksMentioned(supabase, body)
+  // A scan's reading (`document_id`, provenance 'ai'): a heading's `# 2024` or `## 2.` is not a work Pem named — no
+  // `#12` is read from its text (picked # / @ links below still are).
+  const scanText = (root as { document_id?: string | null }).document_id != null && root.provenance === 'ai'
+  const named = scanText ? [] : await worksMentioned(supabase, body)
   const toValidate = named.map((w) => byWork.get(w)).filter((l) => l && !l.validated_at && !l.rejected_at).map((l) => l!.id)
   if (toValidate.length) {
     const { error: vErr } = await supabase.from('journal_entry_link').update({ validated_at: now }).in('id', toValidate)

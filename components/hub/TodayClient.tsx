@@ -43,6 +43,7 @@ import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { LinkedText } from '@/components/journal/LinkedText'
+import { FoldText, ScanHead } from '@/components/journal/EntryFold'
 import { ReminderChip } from '@/components/atelier/todo/ReminderPanel'
 import { TEST_CARD_STYLE, TestBadge } from '@/components/journal/TestSwitch'
 import { testLabelOf } from '@/lib/journal/labels'
@@ -422,7 +423,8 @@ export function TodayEntries({
                 </span>
                 {e.voiceLinks?.subject?.trim() ? <b style={{ display: 'block' }}><LinkedText line text={e.voiceLinks.subject} /></b> : null}
                 {audio(e.audioKey)}
-                {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <LinkedText text={e.body} />}
+                {e.scanDoc ? <ScanHead doc={e.scanDoc} testId={`hub-today-scan-${e.id}`} /> : null}
+                {isNothingHeard(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_nothing_heard')}</span> : isWaitingTranscript(e) ? <span style={{ color: 'var(--tx3)' }}>{t('js_waiting')}</span> : <FoldText text={e.body} scan={!!e.scanDoc} testId={`hub-today-text-${e.id}`} style={{ margin: 0, overflowWrap: 'anywhere' }} />}
                 <CorrectedOriginal original={e.original} />
                 {e.lookups?.length ? (
                   <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 6 }}>

@@ -180,13 +180,14 @@ async function hydrateSemanticHits(
     const [{ data: rootRows }, { data: fixes }] = await Promise.all([
       // `review` (team_inputs.sql): a team member's input not yet accepted by Pem is found by no one (the service key
       // skips RLS here, so the rule is said again).
-      svc.from('journal_entry').select('id, hidden_at, review, document_id' as 'id, hidden_at').in('id', roots),
+      svc.from('journal_entry').select('id, hidden_at, review, document_id, provenance' as 'id, hidden_at').in('id', roots),
       svc.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
     ])
     for (const row of rootRows ?? []) {
-      const r = row as { hidden_at: string | null; review?: string | null; document_id?: string | null }
-      // A team scan's stand-in entry is found as the scan, not as a note.
-      if (r.hidden_at || r.review || r.document_id) hiddenEntry.add(Number(row.id))
+      const r = row as { hidden_at: string | null; review?: string | null; document_id?: string | null; provenance?: string | null }
+      // A team scan's stand-in entry is found as the scan, not as a note; a scan put in the Journal (provenance 'ai')
+      // is found as its note, with its latest correction.
+      if (r.hidden_at || r.review || (r.document_id && r.provenance !== 'ai')) hiddenEntry.add(Number(row.id))
     }
     for (const [root, body] of latestCorrections(fixes ?? [])) fixedLabel.set(root, body.replace(/\s+/g, ' ').trim().slice(0, 80))
   }
@@ -315,8 +316,9 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
   const [{ data: rootRows, error: rootErr }, { data: fixes, error: fixErr }] = await Promise.all([
     // `review` (team_inputs.sql): a team input not yet accepted by Pem is found by no one, as in the other searches
     // (RLS already hides it from the other team members; Pem sees it in the Fil's « À décider »).
-    // A team scan's stand-in entry (`document_id`) is found as the scan (searchScanText), never as a note.
-    supabase.from('journal_entry').select('id, event_on, kind, body, hidden_at, review, document_id' as 'id, event_on, kind, body, hidden_at').in('id', roots),
+    // A team scan's stand-in entry (`document_id`) is found as the scan (searchScanText), never as a note; a scan put in
+    // the Journal (provenance 'ai') is found here, as its note, with its latest correction.
+    supabase.from('journal_entry').select('id, event_on, kind, body, hidden_at, review, document_id, provenance' as 'id, event_on, kind, body, hidden_at').in('id', roots),
     supabase.from('journal_entry').select('corrects_id, body, created_at, hidden_at').in('corrects_id', roots),
   ])
   if (rootErr || fixErr) {
@@ -325,7 +327,10 @@ export async function searchJournalText(query: string): Promise<JournalTextHit[]
   }
   const latest = latestCorrections(fixes ?? [])
   return (rootRows ?? [])
-    .filter((r) => !r.hidden_at && !(r as { review?: string | null }).review && !(r as { document_id?: string | null }).document_id)
+    .filter((r) => {
+      const x = r as { review?: string | null; document_id?: string | null; provenance?: string | null }
+      return !r.hidden_at && !x.review && !(x.document_id && x.provenance !== 'ai')
+    })
     .map((r) => ({ id: Number(r.id), day: String(r.event_on), kind: String(r.kind), text: (latest.get(Number(r.id)) ?? r.body ?? '').replace(/\s+/g, ' ').trim() }))
     .filter((h) => h.text && !isPlaceholderText(h.text))
     .sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
@@ -379,6 +384,17 @@ export async function searchScanText(query: string): Promise<ScanTextHit[]> {
       .not('review', 'is', null)
     if (heldErr) throw heldErr
     const heldDocs = new Set(((held ?? []) as Array<{ document_id: string }>).map((h) => String(h.document_id)))
+    // A scan whose entry is shown in the Journal is found as that note (searchJournalText), never twice; once its entry
+    // is hidden, its reading is found here again.
+    const { data: put, error: putErr } = await svc
+      .from('journal_entry')
+      .select('document_id')
+      .in('document_id', docs.map((d) => String(d.id)))
+      .eq('provenance', 'ai')
+      .is('corrects_id', null)
+      .is('hidden_at', null)
+    if (putErr) throw putErr
+    const putDocs = new Set(((put ?? []) as Array<{ document_id: string }>).map((p) => String(p.document_id)))
     const { data: jobs, error: jobErr } = await svc
       .from('ai_job')
       .select('target_id, decision, done_at, markdown:result->>markdown, text:result->>text')
@@ -397,10 +413,11 @@ export async function searchScanText(query: string): Promise<ScanTextHit[]> {
     for (const d of docs) {
       if (heldDocs.has(String(d.id))) continue
       const reading = latest.get(String(d.id))
-      if (reading?.decision === 'accepted') continue
       const name = String(d.name ?? '').trim()
+      // A scan in the Journal: its words are found as that note (searchJournalText); its name still here.
+      if (putDocs.has(String(d.id)) && !name.toLowerCase().includes(needle)) continue
       // Markdown marks out, so the snippet reads as plain words (same as the note rows).
-      const text = (reading?.text ?? '').replace(/[#*`|_>]+/g, ' ').replace(/\s+/g, ' ').trim()
+      const text = putDocs.has(String(d.id)) ? '' : (reading?.text ?? '').replace(/[#*`|_>]+/g, ' ').replace(/\s+/g, ' ').trim()
       const at = text.toLowerCase().indexOf(needle)
       if (at < 0 && !name.toLowerCase().includes(needle)) continue
       // A few words before the match only, so the word typed still shows on a narrow phone line.

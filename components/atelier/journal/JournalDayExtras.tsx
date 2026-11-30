@@ -41,6 +41,7 @@ import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
 import { LinkedText } from '@/components/journal/LinkedText'
+import { FoldText, ScanHead } from '@/components/journal/EntryFold'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import {
   createJournalEntry,
@@ -607,7 +608,8 @@ export function JournalDayExtras({
               {e.audioKey ? (
                 <audio controls preload="none" src={imageUrl(e.audioKey) ?? undefined} style={{ width: '100%', maxWidth: 480, margin: '2px 0 8px' }} data-testid={`journal-entry-audio-${e.id}`} />
               ) : null}
-              {isNothingHeard(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_nothing_heard')}</p> : isWaitingTranscript(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_waiting')}</p> : <LinkedText text={e.body} />}
+              {e.scanDoc ? <ScanHead doc={e.scanDoc} testId={`journal-entry-scan-${e.id}`} /> : null}
+              {isNothingHeard(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_nothing_heard')}</p> : isWaitingTranscript(e) ? <p style={{ margin: '4px 0', color: 'var(--tx3)' }}>{t('js_waiting')}</p> : <FoldText text={e.body} scan={!!e.scanDoc} testId={`journal-entry-text-${e.id}`} style={{ margin: 0, overflowWrap: 'anywhere' }} />}
               <CorrectedOriginal original={e.original} />
               {e.lookups?.length ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>

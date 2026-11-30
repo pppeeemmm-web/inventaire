@@ -44,6 +44,7 @@ import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaC
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ReminderChip, ReminderPanel } from '@/components/atelier/todo/ReminderPanel'
+import { FoldText, ScanHead } from '@/components/journal/EntryFold'
 import {
   decideJournalLink,
   setJournalEntryHidden,
@@ -337,7 +338,8 @@ export function EntryCard({
   if (canMove) menu.push({ key: 'move', label: t('js_menu_move'), on: () => setPanel('move') })
   if (!e.hidden) menu.push({ key: 'labels', label: t('js_menu_labels'), on: () => setPanel('labels') })
   // The Test stamp (TestStamp.md step 2): the team stamps and un-stamps through the label door; only the admin purge deletes.
-  if (!e.hidden)
+  // Not on a scan's line: the Test purge deletes a stamped line's document, here the Vault scan itself.
+  if (!e.hidden && !e.scanDoc)
     menu.push({
       key: 'test',
       label: t(stamp ? 'ts_unmark' : 'ts_mark'),
@@ -380,14 +382,13 @@ export function EntryCard({
         </p>
       ) : null}
       {e.audioKey ? <Audio file={e.audioKey} /> : null}
+      {e.scanDoc ? <ScanHead doc={e.scanDoc} testId={`js-scan-${e.id}`} /> : null}
       {nothing ? (
         <p style={{ ...textStyle, color: 'var(--tx3)', fontSize: 14 }}>{t('js_nothing_heard')}</p>
       ) : waiting ? (
         <p style={{ ...textStyle, color: 'var(--tx3)', fontSize: 14 }}>{t('js_waiting')}</p>
       ) : (
-        <div style={textStyle}>
-          <LinkedText text={e.body} />
-        </div>
+        <FoldText text={e.body} scan={!!e.scanDoc} testId={`js-text-${e.id}`} />
       )}
       <CorrectedOriginal original={e.original} />
       <ChipRow works={e.works} concepts={e.concepts} people={e.people} lookups={e.lookups} />
@@ -756,8 +757,8 @@ function DayCards({
       items.push({
         at: e.created_at,
         key: `e${e.id}`,
-        // A voice line is coloured through its voice note (stream_mark.sql keys).
-        edge: edgeOf(e.voiceNoteId ? { voice: e.voiceNoteId } : { entry: e.id }, streamsOfEntryKind(e.kind), e.marks),
+        // A voice line is coloured through its voice note, a scan's line through its document (stream_mark.sql keys).
+        edge: edgeOf(e.voiceNoteId ? { voice: e.voiceNoteId } : e.scanDoc ? { document: e.scanDoc.id } : { entry: e.id }, streamsOfEntryKind(e.kind), e.marks),
         node: <EntryCard e={e} isAdmin={isAdmin} run={run} refresh={rf} pending={pending} today={today} reloadTop={reloadTop} onMoved={onMoved} />,
         sel: sel(`e${e.id}`, e.created_at, e.voiceNoteId ? 'voice' : 'entry', isPlaceholderText(e.body) ? '' : e.body, {
           works: e.works.map((w) => ({ id: w.id, title: w.title, thumb: w.thumb ?? null })),

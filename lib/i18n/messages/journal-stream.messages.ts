@@ -89,6 +89,9 @@ export const journalStreamMessages = defineMessages({
   jd_err_link: { fr: 'Glisse le fichier, ou copie l’image (pas son lien)', en: 'Drag the file, or copy the image (not its link)' },
   // Document scan from the desk (Kaizen, Pem 2026-11-30): the header button, and several pages dropped together.
   jd_scan: { fr: 'Scanner un document', en: 'Scan a document' },
+  // A long line, or a scan's reading, folded in the stream (Kaizen, Pem 2026-11-30).
+  js_read_more: { fr: 'Lire la suite', en: 'Read more' },
+  js_read_less: { fr: 'Replier', en: 'Fold' },
   // A day's work session on the desk (Kaizen #64): the old day screen, opened from the stream, and the way back.
   jd_seance_open: { fr: 'Séance →', en: 'Session →' },
   jd_seance_open_sub: {

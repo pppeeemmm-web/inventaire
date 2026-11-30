@@ -545,6 +545,14 @@ export async function readJournalDays(
   }
   const photoReview = new Map<string, JournalReview>()
   const heldPhotos = new Set<string>()
+  // Scans put in the Journal (« Mettre dans le Journal »: `document_id`, provenance 'ai'): the entry is the scan's one
+  // card, drawn folded with « Ouvrir le PDF »; its name and file are read here, with the reader's own rights.
+  const scanDocIds = [...new Set(rows.filter((r) => (r as { document_id?: string | null }).document_id && r.provenance === 'ai').map((r) => String((r as { document_id: string }).document_id)))]
+  const scanDocs = new Map<string, { id: string; name: string; storagePath: string | null }>()
+  if (scanDocIds.length) {
+    const { data: docs } = await supabase.from('document').select('id, name, storage_path').in('id', scanDocIds)
+    for (const d of docs ?? []) scanDocs.set(String(d.id), { id: String(d.id), name: String(d.name ?? ''), storagePath: d.storage_path ?? null })
+  }
   for (const r of rows) {
     if (r.corrects_id != null || (r.hidden_at && !isAdmin)) continue
     // A photo's text is its entry (journal_step_b2.sql): drawn on the photo's card, never as a card of its own.
@@ -558,8 +566,10 @@ export async function readJournalDays(
       }
       continue
     }
-    // A scan's entry stands for the scan card (lib/journal/scans.ts reads its mark), never a card of its own.
-    if ((r as { document_id?: string | null }).document_id) continue
+    // A team scan's held entry stands for the scan card (lib/journal/scans.ts reads its mark), never a card of its own.
+    // A scan put in the Journal (provenance 'ai') is the scan's one card: kept, with its document (`scanDoc`).
+    const docId = (r as { document_id?: string | null }).document_id
+    if (docId && r.provenance !== 'ai') continue
     if (heldFromMe(r)) continue
     const entry: JournalDayEntry = {
       id: r.id,
@@ -585,6 +595,7 @@ export async function readJournalDays(
       review: reviewOf(r),
       // The first text, under « voir le texte d'origine » — never a placeholder, never the same words again.
       original: latestFix.has(r.id) && !isPlaceholderText(r.body) && (latestFix.get(r.id) ?? '').trim() !== r.body.trim() ? r.body : null,
+      scanDoc: docId ? scanDocs.get(String(docId)) ?? { id: String(docId), name: '', storagePath: null } : null,
       author: (r.author_id && names[r.author_id]) || '—',
       mine: r.author_id === userId,
       hidden: !!r.hidden_at,
@@ -803,7 +814,9 @@ export async function readJournalDays(
     // coloured through its voice note, a scan / research note through its document.
     const ids = { entries: [] as number[], voices: [] as string[], documents: [] as string[] }
     for (const x of out.values()) {
-      for (const e of x.entries) e.voiceNoteId ? ids.voices.push(e.voiceNoteId) : ids.entries.push(e.id)
+      // A scan put in the Journal is coloured through its document, like its card was (stream_mark.sql refuses an entry
+      // that carries `document_id`).
+      for (const e of x.entries) e.voiceNoteId ? ids.voices.push(e.voiceNoteId) : e.scanDoc ? ids.documents.push(e.scanDoc.id) : ids.entries.push(e.id)
       for (const v of x.voices) ids.voices.push(v.id)
       for (const s of x.scans ?? []) ids.documents.push(s.id)
       for (const n of x.research ?? []) ids.documents.push(n.id)
@@ -812,7 +825,7 @@ export async function readJournalDays(
       const marks = await readStreamMarks(supabase, ids, { userId, names })
       for (const x of out.values()) {
         for (const e of x.entries) {
-          const m = e.voiceNoteId ? marks.voice.get(e.voiceNoteId) : marks.entry.get(e.id)
+          const m = e.voiceNoteId ? marks.voice.get(e.voiceNoteId) : e.scanDoc ? marks.document.get(e.scanDoc.id) : marks.entry.get(e.id)
           if (m) e.marks = m
         }
         for (const v of x.voices) {
