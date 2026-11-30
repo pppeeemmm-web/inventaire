@@ -7,15 +7,16 @@
 // since the papers may have moved folder. Rules: docs/design/2026-11-30/ProcessPapers.scope.md.
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import { listProcessPapers, type ProcessPaper } from '@/app/atelier/(portal)/pipeline/actions'
-import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { useScanOpener } from '@/components/journal/ScanPages'
 
 export function ProcessPapers({ processId, statut, bare = false }: { processId: string; statut?: string | null; bare?: boolean }) {
   const { t, lang } = useI18n()
   const [papers, setPapers] = useState<ProcessPaper[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  // A scan opens its pages, any other paper its file (components/journal/ScanPages.tsx); a link opens its address.
+  const scanOpener = useScanOpener()
 
   useEffect(() => {
     let live = true
@@ -38,11 +39,8 @@ export function ProcessPapers({ processId, statut, bare = false }: { processId: 
 
   const open = async (p: ProcessPaper) => {
     try {
-      if (p.storagePath) {
-        const res = await getSignedUrl(p.storagePath)
-        if ('error' in res) toast.error(`${t('error_prefix')} ${res.error}`)
-        else window.open(res.url, '_blank', 'noopener')
-      } else if (p.url) {
+      if (p.storagePath && (await scanOpener.open(p.id, p.name))) return
+      if (p.url) {
         window.open(p.url.startsWith('http') ? p.url : `https://${p.url}`, '_blank', 'noopener')
       }
     } catch (e) {
@@ -54,6 +52,7 @@ export function ProcessPapers({ processId, statut, bare = false }: { processId: 
 
   return (
     <div data-testid="process-papers" style={{ marginTop: bare ? 0 : 16 }}>
+      {scanOpener.sheet}
       {bare ? null : <div className="t-label" style={{ marginBottom: 6 }}>{t('ppr_papers')}</div>}
       {err ? (
         <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--rust)' }}>{t('ppr_papers_error')} {err}</p>

@@ -12,7 +12,7 @@ import { VaultPhoneList } from './VaultPhoneList'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 import { createClient } from '@/lib/supabase/client'
 import {
-  uploadDocument, updateDocument, deleteDocument, getSignedUrl, getDocumentTextPreview, generateCOA,
+  uploadDocument, updateDocument, deleteDocument, getSignedUrl, getDocumentTextPreview, generateCOA, scanPdf,
   renameFolder, moveDocuments, moveFolder, deleteFolder, createFolder, renameDocument,
   reconcileVaultFolders,
   type VaultDoc,
@@ -21,6 +21,8 @@ import { stringifyError } from '@/lib/error'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { AttachToProcess } from '@/components/atelier/AttachToProcess'
+import { useScanOpener } from '@/components/journal/ScanPages'
+import { isPageScanKey } from '@/lib/vault/scan-pages'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
 import { DatedFormField } from '@/components/shared/DatedInput'
 import { asPrecision, formatAnnee, formatDated } from '@/lib/dated'
@@ -61,6 +63,8 @@ export function Vault({ oeuvres, tM }: Props) {
   const [sortKey,  setSortKey]  = useState<string>('date')
   const [sortDir,  setSortDir]  = useState<'asc' | 'desc'>('desc')
   const [selected, setSelected] = useState<VaultDoc | null>(null)
+  // A page-scan (ScanAvif.scope.md) opens its pages; « Télécharger » gives its PDF, made once on request.
+  const scanOpener = useScanOpener()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [showUpload, setShowUpload] = useState(false)
   const [showEdit,   setShowEdit]   = useState(false)
@@ -254,11 +258,12 @@ export function Vault({ oeuvres, tM }: Props) {
 
   const handleDownload = async (doc: VaultDoc) => {
     if (!doc.storage_path) return
-    const res = await getSignedUrl(doc.storage_path)
+    const pageScan = isPageScanKey(doc.storage_path)
+    const res = pageScan ? await scanPdf(doc.id) : await getSignedUrl(doc.storage_path)
     if ('url' in res) {
       const a = document.createElement('a')
       a.href = res.url
-      a.download = doc.name
+      a.download = pageScan ? `${doc.name}.pdf` : doc.name
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
@@ -872,6 +877,15 @@ export function Vault({ oeuvres, tM }: Props) {
             }
           </div>
 
+          {isPageScanKey(selected.storage_path) ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 20px 0', fontSize: 13, color: 'var(--tx3)' }}>
+              <span style={{ flex: 1 }}>{t('scan_pages_count').replace('{n}', String(selected.page_count ?? 1))}</span>
+              <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => void scanOpener.open(selected.id, selected.name)} data-testid="vault-scan-open">
+                {t('scan_open_pdf')}
+              </button>
+            </div>
+          ) : null}
+          {scanOpener.sheet}
           {/* Metadata */}
           <div style={{ padding: '16px 20px', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {selected.kind && (
@@ -936,8 +950,9 @@ export function Vault({ oeuvres, tM }: Props) {
                 <button
                   className="btn sm"
                   style={{ flex: '1 1 calc(50% - 4px)', minHeight: 36, background: 'var(--bg2)', color: 'var(--tx1)' }}
-                  onClick={() => window.open(previewUrl, '_blank')}
+                  onClick={() => (isPageScanKey(selected.storage_path) ? void scanOpener.open(selected.id, selected.name) : window.open(previewUrl, '_blank'))}
                   title={t('vault_open_new_tab')}
+                  data-testid="vault-detail-open"
                 >
                   ↗ Voir
                 </button>

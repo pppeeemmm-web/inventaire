@@ -546,7 +546,7 @@ export async function readJournalDays(
   const photoReview = new Map<string, JournalReview>()
   const heldPhotos = new Set<string>()
   // Scans put in the Journal (« Mettre dans le Journal »: `document_id`, provenance 'ai'): the entry is the scan's one
-  // card, drawn folded with « Ouvrir le PDF »; its name and file are read here, with the reader's own rights.
+  // card, drawn folded with « Ouvrir » (its pages); its name and file are read here, with the reader's own rights.
   const scanDocIds = [...new Set(rows.filter((r) => (r as { document_id?: string | null }).document_id && r.provenance === 'ai').map((r) => String((r as { document_id: string }).document_id)))]
   const scanDocs = new Map<string, { id: string; name: string; storagePath: string | null }>()
   if (scanDocIds.length) {

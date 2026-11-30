@@ -2,7 +2,7 @@
 
 // Document scans of the day, in the Journal stream (Pem 2026-11-29): one line per scan — name, pages, where the PC
 // is with its text. A tap opens it in place: the text the PC read (admin), « Mettre dans le Journal » (the entry is
-// where it gets linked to an idea, a work, a person), « Copier », « Ouvrir le PDF »; « Replier » folds it back.
+// where it gets linked to an idea, a work, a person), « Copier », « Ouvrir » (its pages, ScanPages); « Replier » folds it back.
 // Read only here: the scan is the Vault document, the text is the PC's reading (lib/journal/scans.ts).
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
@@ -12,7 +12,7 @@ import { surfaceError } from '@/lib/error-reporter/client'
 import type { JournalDayScan } from '@/lib/journal/scans'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
 import { putScanInJournal, readScanText, type ScanText } from '@/app/atelier/(portal)/journal/scan-actions'
-import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { OpenScanButton } from '@/components/journal/ScanPages'
 import { AttachToProcess } from '@/components/atelier/AttachToProcess'
 
 const btn: CSSProperties = { minHeight: 44 }
@@ -50,17 +50,6 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
       surfaceError(t('scan_err_read'), e, { source: 'journal.scan.read' })
     } finally {
       setBusy(false)
-    }
-  }
-
-  const openPdf = async () => {
-    if (!scan.storagePath) return
-    try {
-      const res = await getSignedUrl(scan.storagePath)
-      if ('error' in res) toast.error(`${t('error_prefix')} ${res.error}`)
-      else window.open(res.url, '_blank', 'noopener')
-    } catch (e) {
-      surfaceError(t('scan_err_pdf'), e, { source: 'journal.scan.pdf' })
     }
   }
 
@@ -129,7 +118,7 @@ function ScanCard({ scan, isAdmin }: { scan: JournalDayScan; isAdmin: boolean })
               </button>
             ) : null}
             {text ? <button type="button" className="btn ghost sm" style={btn} onClick={() => void copy()}>{t('scan_copy')}</button> : null}
-            {scan.storagePath ? <button type="button" className="btn ghost sm" style={btn} onClick={() => void openPdf()} data-testid="journal-scan-pdf">{t('scan_open_pdf')}</button> : null}
+            {scan.storagePath ? <OpenScanButton docId={scan.id} name={scan.name} testId="journal-scan-pdf" /> : null}
             <button type="button" className="btn ghost sm" style={btn} onClick={() => setOpen(false)}>{t('scan_fold')}</button>
           </div>
           <AttachToProcess docId={scan.id} testId={`journal-scan-attach-${scan.id}`} />

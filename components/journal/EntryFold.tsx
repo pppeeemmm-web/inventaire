@@ -1,13 +1,11 @@
 'use client'
 
-// A Journal line's text, folded when long, and a scan's head (name + « Ouvrir le PDF »): shared by the stream
+// A Journal line's text, folded when long, and a scan's head (name + « Ouvrir » + « → Dossier »): shared by the stream
 // (JournalStream), the phone day page (TodayClient) and the session day screen (JournalDayExtras).
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
-import { toast } from '@/lib/ui/toast'
-import { surfaceError } from '@/lib/error-reporter/client'
 import { LinkedText } from '@/components/journal/LinkedText'
-import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { OpenScanButton } from '@/components/journal/ScanPages'
 import { AttachToProcess } from '@/components/atelier/AttachToProcess'
 
 const textStyle: CSSProperties = { margin: '6px 0 4px', fontSize: 15, lineHeight: 1.5, overflowWrap: 'anywhere' }
@@ -61,28 +59,14 @@ export function FoldText({ text, scan, testId, style = textStyle }: { text: stri
   )
 }
 
-/** A scan put in the Journal: its name, « Ouvrir le PDF » (the file stays in the Vault) and « → Dossier » (its dossier). */
+/** A scan put in the Journal: its name, « Ouvrir » (its pages, or its file; it stays in the Vault) and « → Dossier ». */
 export function ScanHead({ doc, testId }: { doc: { id: string; name: string; storagePath: string | null }; testId: string }) {
   const { t } = useI18n()
-  const openPdf = async () => {
-    if (!doc.storagePath) return
-    try {
-      const res = await getSignedUrl(doc.storagePath)
-      if ('error' in res) toast.error(`${t('error_prefix')} ${res.error}`)
-      else window.open(res.url, '_blank', 'noopener')
-    } catch (err) {
-      surfaceError(t('scan_err_pdf'), err, { source: 'journal.scan-entry.pdf' })
-    }
-  }
   return (
     <div data-testid={testId} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
       <span aria-hidden="true" style={{ fontSize: 18 }}>📄</span>
       <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, overflowWrap: 'anywhere' }}>{doc.name || t('scan_untitled')}</span>
-      {doc.storagePath ? (
-        <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => void openPdf()} data-testid={`${testId}-pdf`}>
-          {t('scan_open_pdf')}
-        </button>
-      ) : null}
+      {doc.storagePath ? <OpenScanButton docId={doc.id} name={doc.name} testId={`${testId}-pdf`} /> : null}
       <AttachToProcess docId={doc.id} testId={`${testId}-attach`} />
     </div>
   )

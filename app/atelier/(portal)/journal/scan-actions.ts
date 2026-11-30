@@ -8,7 +8,7 @@
 // The entry is the scan's ONE card (Kaizen, Pem 2026-11-30: « a note that the scan has been done … preview … don't show
 // the whole text »; « I don't think I can correct a scan text »): tied to the scan (`document_id`), machine-read
 // (`provenance 'ai'`, « non vérifié ») so « Corriger » applies, the full reading as its text, drawn folded in the
-// stream with « Ouvrir le PDF » (lib/journal/day-read.ts `scanDoc`); the scan's own card steps aside while it is
+// stream with « Ouvrir » (lib/journal/day-read.ts `scanDoc`); the scan's own card steps aside while it is
 // shown (lib/journal/scans.ts). No `#12` is read from the text: a heading's number is not a work Pem typed.
 
 import crypto from 'crypto'

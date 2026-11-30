@@ -3,9 +3,11 @@
 -- Rebuilt from the live definitions read on 2026-11-29 (constraint: embed, voice, describe, card, web, equipment;
 -- team insert policy: card, equipment) — only the kind 'scan' is added to each.
 --
--- The phone's Document screen (submitDocScanCapture) files the PDF in the Vault, then queues an ai_job of kind 'scan':
+-- The phone's Document screen (submitDocScanCapture) files the scan in the Vault, then queues an ai_job of kind 'scan':
 --   target_id = the Vault document's id (a scan is queued once — ai_job_one_open),
---   payload   = { key } — the PDF's storage key.
+--   payload   = { key } — the PDF's storage key; since 2026-11-30 (scan_page_count.sql, ScanAvif.scope.md)
+--               { key, pages } — page 1 of its AVIF pages `scans/<…>/p01.avif` and their count (the row's
+--               `page_count` is the truth). Comment only: nothing here changes.
 -- The PC agent (scripts/ai-agent/scan.mjs) checks the key against the `document` row, reads each page with the
 -- installed vision model → result = { title, markdown, text, pages: [{ n, words, seconds, failed }], model }.
 -- The result is a SUGGESTION: Pem accepts it on Bureau IA (→ a Journal entry through its own door), or rejects it.

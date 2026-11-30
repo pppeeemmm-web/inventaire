@@ -4,6 +4,10 @@ import { CaptureDocClient } from '@/components/atelier/capture/CaptureDocClient'
 import { CaptureInspirationClient } from '@/components/atelier/capture/CaptureInspirationClient'
 import { resolveCardVisionMode } from '@/lib/contact-card-vision'
 
+// A scan's pages are each encoded to AVIF in the save (ScanAvif.scope.md): 24 heavy pages took 9.3 s on the studio PC
+// (2026-11-30); the send cap (4.2 MB) usually stops well before. Room for a slower server.
+export const maxDuration = 60
+
 type Props = { searchParams: Promise<{ mode?: string }> }
 
 export default async function CapturePage({ searchParams }: Props) {

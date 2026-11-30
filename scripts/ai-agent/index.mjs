@@ -14,9 +14,9 @@
  *   embed    → scripts/embed-worker/index.mjs --drain
  *   card     → card.mjs: the Vault card photo read by gemma3:4b → a contact SUGGESTION in `result` (phase 3)
  *   npm run ai:agent -- --try cards/K_…avif   read one card photo, print the suggestion, write nothing
- *   scan     → scan.mjs: a Document scan (Vault PDF) read page by page by the installed vision model → its text,
+ *   scan     → scan.mjs: a Document scan (its AVIF pages in the Vault, or an older scan's PDF) read page by page by the installed vision model → its text,
  *              a SUGGESTION in `result` (kind 'scan' needs supabase/sql/ai_job_scan.sql)
- *   npm run ai:agent -- --try-scan 2026-…_scan_…pdf   read one scan, print the measures, save the text to a
+ *   npm run ai:agent -- --try-scan scans/2026-…/p01.avif (or an older 2026-…_scan_…pdf)   read one scan, print the measures, save the text to a
  *              temp file on this PC, write nothing to the database
  *   web      → web.mjs: an `@name` with no card looked up on the web, or a contact's own site re-read → a contact
  *              SUGGESTION in `result` (supabase/sql/ai_job_web.sql). `node scripts/ai-agent/web.mjs --try-name …` tries one.
@@ -122,11 +122,15 @@ async function runEquipmentJob(job) {
 
 /** Scan job: the key must be a scan the Document screen filed (checkScanKey), then Tesseract (or, without it, the vision model) reads each page. */
 async function runScanJob(job) {
-  const refused = await checkScanKey(sb, job.payload?.key, job.target_id)
-  if (refused) return { code: 1, out: `refused: ${refused}` }
+  const checked = await checkScanKey(sb, job.payload?.key, job.target_id)
+  if ('refused' in checked) return { code: 1, out: `refused: ${checked.refused}` }
+  // The row's count is the truth; the job's own (`payload.pages`) is only compared, and a difference said.
+  if (checked.pageCount != null && job.payload?.pages != null && Number(job.payload.pages) !== checked.pageCount) {
+    log(`scan: the job says ${job.payload.pages} page(s), the scan has ${checked.pageCount} — reading ${checked.pageCount}`)
+  }
   if (!tesseractInstalled()) await ensureOllamaRunning()
   try {
-    const r = await readScan(job.payload.key, (p, total) => log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
+    const r = await readScan(job.payload.key, (p, total) => log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`), checked.pageCount)
     return { code: 0, out: `${r.model}: ${r.pages.length} page(s), ${r.pages.reduce((n, p) => n + p.words, 0)} words`, result: r }
   } catch (e) {
     return { code: 1, out: e instanceof Error ? e.message : String(e) }
@@ -283,10 +287,10 @@ async function main() {
   const tryScanAt = process.argv.indexOf('--try-scan')
   if (tryScanAt > -1) {
     const key = process.argv[tryScanAt + 1]
-    const refused = await checkScanKey(sb, key, null)
-    if (refused) throw new Error(refused)
+    const checked = await checkScanKey(sb, key, null)
+    if ('refused' in checked) throw new Error(checked.refused)
     if (!tesseractInstalled()) await ensureOllamaRunning()
-    const r = await readScan(key, (p, total) => console.log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`))
+    const r = await readScan(key, (p, total) => console.log(`page ${p.n}/${total}: ${p.words} words in ${p.seconds} s${p.failed ? ` — NOT READ (${p.failed})` : ''}`), checked.pageCount)
     const file = path.join(os.tmpdir(), `pem-scan-${Date.now()}.txt`)
     writeFileSync(file, r.text)
     console.log(`${r.model}: ${r.pages.length} page(s), ${r.text.length} characters → ${file}`)

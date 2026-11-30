@@ -51,7 +51,9 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline' https://unpkg.com",
   "font-src 'self' data:",
-  `img-src 'self' data: blob: ${r2Origin} ${supabaseOrigin} https://*.tile.openstreetmap.org https://unpkg.com`,
+  // A Vault image shown by its signed URL (a scan's AVIF pages, ScanAvif.scope.md; the Vault's image preview) comes from
+  // the R2 S3 host, as the PDF preview's frame does: listed here too (2026-11-30).
+  `img-src 'self' data: blob: ${r2Origin} ${supabaseOrigin} https://*.r2.cloudflarestorage.com https://*.tile.openstreetmap.org https://unpkg.com`,
   `media-src 'self' data: blob: ${r2Origin}`,
   // The service worker fetches cross-origin files itself (Serwist's default rules: any .png, …), and inside the
   // worker that is `connect-src`, not img-src: the map tiles must be listed here too, or the worker's fetch is

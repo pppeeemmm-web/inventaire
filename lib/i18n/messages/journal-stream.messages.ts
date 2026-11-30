@@ -101,7 +101,7 @@ export const journalStreamMessages = defineMessages({
   jd_seances_menu: { fr: 'Séances, jour par jour', en: 'Sessions, day by day' },
   jd_seance_back: { fr: '← Journal', en: '← Journal' },
   jd_seance_back_sub: { fr: 'Revenir au Journal en flux', en: 'Back to the Journal stream' },
-  jd_scan_sub: { fr: 'Photos de pages → un PDF dans le Coffre, son texte lu par le PC', en: 'Photos of pages → one PDF in the Vault, its text read by the PC' },
+  jd_scan_sub: { fr: 'Photos de pages → gardées en images dans le Coffre (PDF sur demande), leur texte lu par le PC', en: 'Photos of pages → kept as images in the Vault (PDF on request), their text read by the PC' },
   jd_drop_scan: { fr: '{n} pages → un document scanné (classé aujourd’hui)', en: '{n} pages → one scanned document (filed today)' },
   jd_drop_scan_hint: { fr: 'Plusieurs pages déposées ensemble = un document scanné', en: 'Several pages dropped together = one scanned document' },
   jd_pdf_soon: { fr: 'Les PDF arrivent bientôt — scannez les pages comme photos', en: 'PDFs are coming soon — scan the pages as photos' },

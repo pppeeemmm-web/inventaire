@@ -9,9 +9,10 @@ import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { r2SoftDeleteObject } from '@/lib/r2-s3-object'
 import { vaultR2SoftDelete } from '@/lib/vault-r2-put'
+import { isPageScanKey, scanPageKeys, scanPdfKey, SCAN_MAX_PAGES } from '@/lib/vault/scan-pages'
 
 type Err = { error: string }
-type Loose = { rpc: (f: string, a: Record<string, unknown>) => any }
+type Loose = { rpc: (f: string, a: Record<string, unknown>) => any; from: (t: string) => any }
 
 export type JournalTestItem = {
   id: number
@@ -72,6 +73,20 @@ export async function purgeJournalTests(expected: number): Promise<{ ok: true; d
   const before = await readJournalTests()
   if ('error' in before) return before
   if (before.count !== expected) return { error: 'changed' }
+  // A page-scan's pages (ScanAvif.scope.md) are derived from its row's page count, which the purge deletes: read the
+  // counts of the scans these entries carry first. A scan not found here (the set moved meanwhile) falls back to the
+  // cap; a page that never existed is simply not there to recycle.
+  const counts = new Map<string, number>()
+  const entryIds = before.entries.map((e) => e.id)
+  if (entryIds.length) {
+    const { data: docs, error: docsErr } = await who.loose
+      .from('journal_entry').select('document:document_id(storage_path, page_count)').in('id', entryIds).not('document_id', 'is', null)
+    if (docsErr) await logError('journal test purge: scan page counts not read (24-page fallback)', docsErr, { source: 'journal.purgeJournalTests' })
+    for (const row of (docs ?? []) as Array<{ document: { storage_path: string | null; page_count: number | null } | null }>) {
+      const d = row.document
+      if (d?.storage_path && d.page_count) counts.set(d.storage_path, d.page_count)
+    }
+  }
   const { data, error } = await who.loose.rpc('journal_purge_tests', { p_dry_run: false })
   if (error) {
     await logError('journal test purge failed', error, { source: 'journal.purgeJournalTests' })
@@ -94,6 +109,14 @@ export async function purgeJournalTests(expected: number): Promise<{ ok: true; d
     await recycle(key, () => r2SoftDeleteObject(key), true)
     if (key.startsWith('inspiration/')) await recycle(`thumbs/${key}`, () => r2SoftDeleteObject(`thumbs/${key}`), false)
   }
-  for (const key of r.vault_keys ?? []) await recycle(key, () => vaultR2SoftDelete(key), true)
+  for (const key of r.vault_keys ?? []) {
+    if (!isPageScanKey(key)) {
+      await recycle(key, () => vaultR2SoftDelete(key), true)
+      continue
+    }
+    for (const page of scanPageKeys(key, counts.get(key) ?? SCAN_MAX_PAGES)) await recycle(page, () => vaultR2SoftDelete(page), counts.has(key))
+    const pdf = scanPdfKey(key) as string
+    await recycle(pdf, () => vaultR2SoftDelete(pdf), false)
+  }
   return { ok: true, deleted, filesFailed }
 }

@@ -12,8 +12,8 @@ import {
   uploadDocument,
   createVaultUploadUrl,
   finalizeVaultUpload,
-  getSignedUrl,
 } from '@/app/atelier/(portal)/vault/actions'
+import { useScanOpener } from '@/components/journal/ScanPages'
 import {
   addConceptDocumentReference,
   fetchAttachableDocuments,
@@ -54,6 +54,8 @@ export function ConceptDocuments({
   canEdit?: boolean
 }) {
   const { t, lang } = useI18n()
+  // A scan opens its pages, any other paper its file (components/journal/ScanPages.tsx).
+  const scanOpener = useScanOpener()
   const [docs, setDocs] = useState<ConceptDocument[]>(initialDocs)
   const [mode, setMode] = useState<AddMode>(null)
   const [name, setName] = useState('')
@@ -159,12 +161,7 @@ export function ConceptDocuments({
 
   async function openFile(doc: ConceptDocument) {
     if (!doc.storage_path) return
-    const res = await getSignedUrl(doc.storage_path)
-    if ('error' in res) {
-      toast.error(res.error)
-      return
-    }
-    window.open(res.url, '_blank', 'noopener')
+    await scanOpener.open(String(doc.id), doc.name ?? '')
   }
 
   async function copyLocation(doc: ConceptDocument) {
@@ -182,6 +179,7 @@ export function ConceptDocuments({
 
   return (
     <div data-testid="concept-documents" style={{ marginBottom: 12 }}>
+      {scanOpener.sheet}
       <div style={labelSt}>
         {t('concept_docs_heading')}{docs.length ? ` (${docs.length})` : ''}
       </div>

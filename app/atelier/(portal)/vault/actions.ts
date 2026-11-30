@@ -17,6 +17,9 @@ import { GetObjectCommand } from '@aws-sdk/client-s3'
 import { markStorageObject, recordStorageObject } from '@/lib/storage-object-ledger'
 import { fileProcessPapers, filesPapers, processOpen } from '@/lib/pipeline/process-papers'
 import { STUDIO_CONTACT_ID } from '@/lib/events/event-model'
+import { isPageScanKey, scanPageKeys, scanPdfKey } from '@/lib/vault/scan-pages'
+import { buildScanPdf } from '@/lib/vault/scan-pdf'
+import { logError } from '@/lib/error-reporter/server'
 import {
   fromDocument,
   fromOeuvres,
@@ -134,6 +137,8 @@ export interface VaultDoc {
   cert_hash:    string | null
   process_id:   string | null
   folder:       string | null
+  /** A page-scan's pages (scans/<…>/p01.avif … pNN.avif, scan_page_count.sql); null for every other paper. */
+  page_count?:  number | null
   concept_id?:     string | null
   /** 'file' (R2) | 'link' (external_url) | 'local' (local_location, plain text). */
   source?:         string
@@ -301,12 +306,20 @@ export async function deleteDocument(id: string, storagePath: string | null): Pr
   const { error: authErr, supabase } = await guardTeam()
   if (authErr || !supabase) return { error: authErr ?? 'Auth' }
 
-  if (storagePath) {
-    await r2Delete(storagePath).catch(() => {})
-  }
-
-  const { error } = await fromDocument(supabase).delete().eq('id', documentId(id))
+  // The row first, its files after (flow review 2026-11-30): a row the database keeps — a Journal entry still points at
+  // it (`journal_entry.document_id`, ON DELETE RESTRICT), or the rules refuse — keeps its files too. A page-scan
+  // (ScanAvif.scope.md) is read from its own row, never from what the screen sent: every page and its PDF go.
+  const { data: gone, error } = await (supabase as unknown as { from: (t: string) => any })
+    .from('document').delete().eq('id', documentId(id)).select('storage_path, page_count')
   if (error) return { error: error.message }
+  if (!gone?.length) return { error: 'gone' }
+  const stored = gone[0] as { storage_path: string | null; page_count: number | null }
+  if (isPageScanKey(stored.storage_path)) {
+    const keys = [...scanPageKeys(stored.storage_path, stored.page_count), scanPdfKey(stored.storage_path) as string]
+    for (const key of keys) await r2Delete(key).catch(() => {})
+  } else if (stored.storage_path ?? storagePath) {
+    await r2Delete((stored.storage_path ?? storagePath) as string).catch(() => {})
+  }
   return { ok: true }
 }
 
@@ -952,4 +965,81 @@ export async function attachDocumentToProcess(
     folder: string | null
   }
   return { ok: true, processId: row.process_id ?? null, contactId: row.contact_id ?? null, folder: row.folder ?? null, moved, files, ...(papersError ? { papersError } : {}) }
+}
+
+// ── A page-scan's pages and its PDF (ScanAvif.scope.md) ─────────────────────────────────────────────────────────────
+
+/** The scan as stored: a page-scan (its pages, signed, in order) or any other paper (its one file, signed). */
+async function readScanRow(docId: string): Promise<
+  | { error: string }
+  | { supabase: Awaited<ReturnType<typeof createClient>>; storagePath: string | null; pageCount: number | null; userId: string | null }
+> {
+  const { error: authErr, supabase, user } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  const { data, error } = await (supabase as unknown as { from: (t: string) => any })
+    .from('document').select('storage_path, page_count').eq('id', documentId(docId)).maybeSingle()
+  if (error) return { error: error.message }
+  if (!data) return { error: 'gone' }
+  const row = data as { storage_path: string | null; page_count: number | null }
+  return { supabase, storagePath: row.storage_path, pageCount: row.page_count, userId: user?.id ?? null }
+}
+
+/**
+ * « Ouvrir » on a scan: a page-scan answers its pages (signed, in order, for one hour); any other paper — an old PDF
+ * scan, a shared file — answers its own file. Keys come from the row's page count, never from a listing.
+ */
+export async function scanPages(docId: string): Promise<{ ok: true; pages: string[] } | { ok: true; file: string } | { error: string }> {
+  const r = await readScanRow(docId)
+  if ('error' in r) return r
+  try {
+    if (isPageScanKey(r.storagePath)) {
+      const keys = scanPageKeys(r.storagePath, r.pageCount)
+      if (!keys.length) return { error: 'pages' }
+      return { ok: true, pages: await Promise.all(keys.map((k) => r2SignedUrl(k, 3600))) }
+    }
+    if (!r.storagePath) return { error: 'no_file' }
+    return { ok: true, file: await r2SignedUrl(r.storagePath, 3600) }
+  } catch (e) {
+    await logError('scan pages: signed URLs failed', e, { source: 'vault.scanPages', metadata: { docId: String(docId) } })
+    return { error: `Signed URL failed: ${String(e)}` }
+  }
+}
+
+/**
+ * « PDF » on a page-scan: made once from its pages, kept beside them (`scans/<…>/scan.pdf`; the pages never change, so
+ * it never goes stale — the lead, 2026-11-30), then signed. Any other paper answers its own file.
+ */
+export async function scanPdf(docId: string): Promise<{ ok: true; url: string } | { error: string }> {
+  const r = await readScanRow(docId)
+  if ('error' in r) return r
+  try {
+    if (!isPageScanKey(r.storagePath)) {
+      if (!r.storagePath) return { error: 'no_file' }
+      return { ok: true, url: await r2SignedUrl(r.storagePath, 3600) }
+    }
+    const pdfKey = scanPdfKey(r.storagePath) as string
+    const s3 = r2Client()
+    const made = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: pdfKey })).then(() => true, () => false)
+    if (!made) {
+      const keys = scanPageKeys(r.storagePath, r.pageCount)
+      if (!keys.length) return { error: 'pages' }
+      const pages: Buffer[] = []
+      for (const key of keys) {
+        const obj = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }))
+        pages.push(Buffer.from(await (obj.Body as { transformToByteArray: () => Promise<Uint8Array> }).transformToByteArray()))
+      }
+      const pdf = await buildScanPdf(pages)
+      await r2Upload(pdfKey, pdf, 'application/pdf', {
+        source: 'scan_pdf',
+        classification: 'linked',
+        linkedRefs: [{ table: 'document', column: 'storage_path', row_id: String(documentId(docId)), label: 'scan_pdf' }],
+        uploadedBy: r.userId,
+        metadata: { pages: keys.length },
+      })
+    }
+    return { ok: true, url: await r2SignedUrl(pdfKey, 3600) }
+  } catch (e) {
+    await logError('scan PDF: not made', e, { source: 'vault.scanPdf', metadata: { docId: String(docId) } })
+    return { error: `PDF failed: ${String(e)}` }
+  }
 }

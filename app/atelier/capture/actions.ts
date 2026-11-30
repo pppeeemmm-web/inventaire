@@ -8,13 +8,16 @@ import { validateWorkImageBuffer } from '@/lib/image-upload'
 import { logSystemEvent } from '@/lib/utils/logging'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { recordStorageObject } from '@/lib/storage-object-ledger'
+import { vaultR2SoftDelete } from '@/lib/vault-r2-put'
+import { newScanFolder, scanPageKeyIn, SCAN_MAX_PAGES } from '@/lib/vault/scan-pages'
 import {
   S3Client,
   PutObjectCommand,
 } from '@aws-sdk/client-s3'
 
 const VAULT_BUCKET = process.env.R2_VAULT_BUCKET ?? 'vault'
-const MAX_SHOTS = 24
+/** The scan door's cap: the same number as the database check on `document.page_count` (scan_page_count.sql). */
+const MAX_SHOTS = SCAN_MAX_PAGES
 const MAX_BYTES = 12 * 1024 * 1024
 
 async function guardTeam() {
@@ -32,6 +35,8 @@ async function vaultR2Upload(
   contentType: string,
   uploadedBy?: string | null,
   pages?: number,
+  /** A scan page: the document it belongs to (its id is made here, before the row), and which page. */
+  scan?: { docId: string; page: number },
 ): Promise<void> {
   const accountId = process.env.R2_ACCOUNT_ID ?? ''
   const s3 = new S3Client({
@@ -50,29 +55,26 @@ async function vaultR2Upload(
     contentType,
     source: 'capture_doc',
     classification: 'linked',
-    linkedRefs: [{ table: 'document', column: 'storage_path' }],
+    linkedRefs: scan
+      ? [{ table: 'document', column: 'storage_path', row_id: scan.docId, label: 'scan_page' }]
+      : [{ table: 'document', column: 'storage_path' }],
     uploadedBy,
-    metadata: { pages: pages ?? 0 },
+    metadata: scan ? { pages: pages ?? 0, page: scan.page } : { pages: pages ?? 0 },
   })
 }
 
-type ScanPage = { jpeg: Buffer; landscape: boolean }
-
-/** One A4 page per picture; a picture wider than tall gets a landscape page, so its text is never laid on its side. */
-async function buildScanPdf(pages: ScanPage[]): Promise<Buffer> {
-  const PDFDocument = (await import('pdfkit')).default
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 36, autoFirstPage: false })
-    const chunks: Buffer[] = []
-    doc.on('data', (c: Buffer) => chunks.push(c))
-    doc.on('end', () => resolve(Buffer.concat(chunks)))
-    doc.on('error', reject)
-    for (const page of pages) {
-      doc.addPage({ size: 'A4', margin: 36, layout: page.landscape ? 'landscape' : 'portrait' })
-      doc.image(page.jpeg, 36, 36, { fit: page.landscape ? [770, 523] : [523, 770], align: 'center', valign: 'center' })
+/**
+ * Every page put so far goes back to the Vault's recycle bin (a failure after the first upload: a page, the row, the
+ * team entry). Never silent: each failure is logged; the caller already answers the error.
+ */
+async function takeBackPages(keys: string[]) {
+  for (const key of keys) {
+    try {
+      await vaultR2SoftDelete(key)
+    } catch (e) {
+      console.error('[capture doc] page not taken back', key, e instanceof Error ? e.message : e)
     }
-    doc.end()
-  })
+  }
 }
 
 export async function submitDocScanCapture(formData: FormData): Promise<{ ok: true; href: string; /** Queued for the PC to read its text. */ queued: boolean } | { error: string }> {
@@ -87,44 +89,56 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
   if (files.length === 0) return { error: 'empty' }
   if (files.length > MAX_SHOTS) return { error: 'too_many' }
 
-  const jpegPages: ScanPage[] = []
+  // Each page one AVIF image (ScanAvif.scope.md decision 2; Pem: « I'd rather keep an image … AVIF takes way less
+  // space »): upright (`.rotate()` with no angle applies the photo's own orientation before it is dropped), at most
+  // 1 600 px long side (the screen already sends that; a raw photo from its fallback is brought down), quality 60. The
+  // PDF is made only when someone asks for it (`scanPdf`, vault/actions.ts).
+  const pages: Buffer[] = []
   for (const file of files.slice(0, MAX_SHOTS)) {
     if (file.size > MAX_BYTES) return { error: 'file_too_large' }
     const buf = Buffer.from(await file.arrayBuffer())
     const validated = await validateWorkImageBuffer(buf)
     if ('error' in validated) return { error: validated.error }
-    // `.rotate()` with no angle applies the photo's own orientation (EXIF) before it is dropped: without it a
-    // picture taken with the phone upright came out on its side.
-    const { data, info } = await sharp(buf).rotate().jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true })
-    jpegPages.push({ jpeg: data, landscape: info.width > info.height })
+    try {
+      pages.push(await sharp(buf).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).avif({ quality: 60 }).toBuffer())
+    } catch (e) {
+      return { error: String(e) }
+    }
   }
 
-  let pdfBuf: Buffer
-  try {
-    pdfBuf = await buildScanPdf(jpegPages)
-  } catch (e) {
-    return { error: String(e) }
-  }
-
+  // One folder per scan; its id is made here so each page's ledger row already names its document.
   const dateStr = new Date().toISOString().slice(0, 10)
-  const safeTitle = title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 40)
-  const path = `${dateStr}_scan_${safeTitle}_${crypto.randomBytes(4).toString('hex')}.pdf`
-
-  try {
-    await vaultR2Upload(path, pdfBuf, 'application/pdf', g.user?.id ?? null, files.length)
-  } catch (e) {
-    return { error: String(e) }
+  const folder = newScanFolder(title, dateStr, crypto.randomBytes(4).toString('hex'))
+  const docId = crypto.randomUUID()
+  const put: string[] = []
+  for (let i = 0; i < pages.length; i++) {
+    const key = scanPageKeyIn(folder, i + 1)
+    try {
+      await vaultR2Upload(key, pages[i], 'image/avif', g.user?.id ?? null, pages.length, { docId, page: i + 1 })
+      put.push(key)
+    } catch (e) {
+      await takeBackPages(put)
+      return { error: String(e) }
+    }
   }
+  const path = put[0]
+  const size = pages.reduce((n, b) => n + b.length, 0)
 
-  const { data: docRow, error: docErr } = await g.supabase.from('document').insert({
+  // `page_count` is not in this checkout's generated types until scan_page_count.sql is live (`npm run gen:types`).
+  const { data: docRow, error: docErr } = await (g.supabase as unknown as { from: (t: string) => any }).from('document').insert({
+    id: docId,
     name: title,
     kind: 'scan',
     storage_path: path,
-    file_size: pdfBuf.length,
-    mime_type: 'application/pdf',
-    notes: `Field capture · ${files.length} page(s)`,
+    file_size: size,
+    mime_type: 'image/avif',
+    page_count: pages.length,
+    notes: `Field capture · ${pages.length} page(s)`,
   }).select('id').single()
-  if (docErr || !docRow) return { error: docErr?.message ?? 'document' }
+  if (docErr || !docRow) {
+    await takeBackPages(put)
+    return { error: docErr?.message ?? 'document' }
+  }
 
   // A team member's scan is an input submitted to Pem (team_inputs.sql): one entry stands for it on its day, held by the
   // database (`review = 'pending'`) until Pem decides; the scan card follows that entry (lib/journal/scans.ts). Pem's own
@@ -148,6 +162,7 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
       console.error('[capture doc] team scan entry not written', entryErr.message)
       const { error: delErr } = await g.supabase.from('document').delete().eq('id', docRow.id)
       if (delErr) console.error('[capture doc] team scan rollback failed', delErr.message)
+      else await takeBackPages(put)
       return { error: `journal_${entryErr.message}` }
     }
   }
@@ -155,14 +170,14 @@ export async function submitDocScanCapture(formData: FormData): Promise<{ ok: tr
   // The scan is an input (Pem 2026-11-29): its text is read on the studio PC. Queue it for the PC agent
   // (scripts/ai-agent/scan.mjs; ai_job kind 'scan', supabase/sql/ai_job_scan.sql). The scan is saved either way:
   // a refused queue line is reported, never hidden.
-  const { error: jobErr } = await g.supabase.from('ai_job').insert({ kind: 'scan', target_id: String(docRow.id), payload: { key: path } })
+  const { error: jobErr } = await g.supabase.from('ai_job').insert({ kind: 'scan', target_id: String(docRow.id), payload: { key: path, pages: pages.length } })
   if (jobErr) console.error('[capture doc] scan not queued for the PC', jobErr.message)
 
   await logSystemEvent({
     eventType: 'VAULT_UPLOAD',
     tableName: 'document',
-    newValue: path,
-    metadata: { source: 'capture_doc', pages: files.length },
+    newValue: folder,
+    metadata: { source: 'capture_doc', pages: pages.length },
   })
 
   revalidatePath('/atelier')

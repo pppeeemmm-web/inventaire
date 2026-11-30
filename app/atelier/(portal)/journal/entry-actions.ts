@@ -46,7 +46,7 @@ export type JournalDayEntry = {
   /** Corrected (« Corriger »): `body` is the latest correction, this is the text as first written. */
   original: string | null
   /** A scan put in the Journal (`document_id`, provenance 'ai'): this entry is the scan's one card, drawn folded with
-   *  « Ouvrir le PDF » (Kaizen, Pem 2026-11-30). */
+   *  « Ouvrir » — its pages, or its file (Kaizen, Pem 2026-11-30; ScanAvif.scope.md). */
   scanDoc?: { id: string; name: string; storagePath: string | null } | null
   /** The row whose text is shown (the latest correction, else the entry): « Le texte est juste » checks it. */
   textId?: number

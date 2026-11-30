@@ -12,7 +12,7 @@ import { imageUrl, thumbUrl } from '@/lib/data'
 import { decideJournalLink, decideTeamInput } from '@/app/atelier/(portal)/journal/entry-actions'
 import { decideStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
 import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
-import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
+import { OpenScanButton } from '@/components/journal/ScanPages'
 import type { WaitingColour, WaitingInput, WaitingLink, WaitingList } from '@/lib/journal/team-inputs'
 import { LinkedText } from '@/components/journal/LinkedText'
 
@@ -107,12 +107,6 @@ function LinkRow({ link, busy, onDecide }: { link: WaitingLink; busy: boolean; o
 function InputCard({ item, busy, onDecide }: { item: WaitingInput; busy: boolean; onDecide: (id: number, d: 'accept' | 'park' | 'refuse') => void }) {
   const { t } = useI18n()
   const day = useDay()
-  const openScan = async () => {
-    if (!item.document?.storagePath) return
-    const res = await getSignedUrl(item.document.storagePath)
-    if ('error' in res) toast.error(t('ti_err').replace('{why}', res.error))
-    else window.open(res.url, '_blank', 'noopener')
-  }
   const showText = item.body.trim() && item.body.trim() !== '📷'
   return (
     <article data-testid={`ti-item-${item.id}`} data-review={item.review} style={{ ...card, ...(item.review === 'parked' ? { opacity: 0.6 } : {}) }}>
@@ -133,9 +127,9 @@ function InputCard({ item, busy, onDecide }: { item: WaitingInput; busy: boolean
         </div>
       ) : null}
       {item.document?.storagePath ? (
-        <button type="button" className="btn ghost sm" onClick={() => void openScan()} data-testid={`ti-scan-${item.id}`} style={{ minHeight: 44, justifySelf: 'start' }}>
-          📄 {t('ti_open_scan')}
-        </button>
+        <div style={{ justifySelf: 'start' }}>
+          <OpenScanButton docId={item.document.id} name={item.document.name} testId={`ti-scan-${item.id}`} label={`📄 ${t('ti_open_scan')}`} />
+        </div>
       ) : null}
       {item.links.length ? (
         // Confirmed once the input is accepted (a link on an input then refused would show on the work's page): read here,

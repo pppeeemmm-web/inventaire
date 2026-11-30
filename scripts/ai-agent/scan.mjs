@@ -1,7 +1,7 @@
 /**
  * Document scan → its text, on the studio PC (Pem 2026-11-29: « I mostly need the text, in the right shape to be
- * used by machines »). Reads the scan PDF the phone's Document screen filed in the Vault, cuts out its pages and
- * asks the local vision model for the text of each, in reading order. Nothing leaves the PC except the Vault read.
+ * used by machines »). Reads the pages the Document screen filed in the Vault — one AVIF image each since 2026-11-30
+ * (ScanAvif.scope.md), or the JPEGs cut out of an older scan's PDF — and reads the text of each, in reading order. Nothing leaves the PC except the Vault read.
  * The result is a SUGGESTION ({ title, markdown, text, pages, model }): it reaches the Journal only when Pem accepts it.
  *
  * Trial on « Article ft 2026 2811 » (2 newspaper pages, 3 columns, 1 600 px), qwen2.5vl:7b, 2026-11-29:
@@ -25,8 +25,12 @@ import path from 'node:path'
 import { requireEnv } from '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 
-/** The only keys a scan job may name (written by submitDocScanCapture in app/atelier/capture/actions.ts). */
-export const SCAN_KEY_RE = /^\d{4}-\d{2}-\d{2}_scan_[A-Za-z0-9_]{0,40}_[0-9a-f]{8}\.pdf$/
+/** A page-scan's page 1 (docs/design/2026-11-30/ScanAvif.scope.md): its pages are `p01.avif` … `pNN.avif` beside it,
+ *  NN = the row's `page_count`. A copy of lib/vault/scan-pages.ts SCAN_PAGE_ONE_RE (scan.test.mjs checks they match). */
+export const SCAN_PAGE_ONE_RE = /^scans\/(\d{4}-\d{2}-\d{2}_[A-Za-z0-9_]{0,40}_[0-9a-f]{8})\/p01\.avif$/
+/** The only keys a scan job may name (written by submitDocScanCapture in app/atelier/capture/actions.ts): a page-scan's
+ *  page 1, or an older scan's PDF (before 2026-11-30, kept as they are). */
+export const SCAN_KEY_RE = /^(\d{4}-\d{2}-\d{2}_scan_[A-Za-z0-9_]{0,40}_[0-9a-f]{8}\.pdf|scans\/\d{4}-\d{2}-\d{2}_[A-Za-z0-9_]{0,40}_[0-9a-f]{8}\/p01\.avif)$/
 /** Vision models that read a page, best first; the first one installed is used (AI_SCAN_MODEL overrides). */
 export const SCAN_MODEL_ORDER = ['qwen2.5vl:7b', 'qwen2.5vl', 'gemma3:12b', 'gemma3:4b']
 const PAGE_TIMEOUT_MS = 6 * 60_000
@@ -167,16 +171,27 @@ function vault() {
 
 /**
  * A scan job may only point at a scan the Document screen filed: the key pattern AND a Vault `document` row of kind
- * « scan » with that storage path (and that id, when the job names one). The row decides, not the key alone.
+ * « scan » with that storage path (and that id, when the job names one). The row decides, not the key alone; for a
+ * page-scan it also gives the page count. Answers `{ refused }` or `{ pageCount }` (null for an older PDF scan).
  */
 export async function checkScanKey(sb, key, targetId) {
-  if (typeof key !== 'string' || !SCAN_KEY_RE.test(key)) return 'not a scan key'
-  let q = sb.from('document').select('id').eq('kind', 'scan').eq('storage_path', key).limit(1)
+  if (typeof key !== 'string' || !SCAN_KEY_RE.test(key)) return { refused: 'not a scan key' }
+  const pageScan = SCAN_PAGE_ONE_RE.test(key)
+  let q = sb.from('document').select(pageScan ? 'id, page_count' : 'id').eq('kind', 'scan').eq('storage_path', key).limit(1)
   if (targetId) q = q.eq('id', String(targetId))
   const { data, error } = await q
-  if (error) return `document check failed: ${error.message}`
-  if (!data?.length) return 'no scan document for this key'
-  return null
+  if (error) return { refused: `document check failed: ${error.message}` }
+  if (!data?.length) return { refused: 'no scan document for this key' }
+  const n = pageScan ? Number(data[0].page_count) : null
+  if (pageScan && !(Number.isInteger(n) && n >= 1 && n <= MAX_PAGES)) return { refused: 'page-scan without a page count' }
+  return { pageCount: n }
+}
+
+/** A page-scan's page keys, in order, from its page-1 key and its row's count. */
+export function scanPageKeys(key, pageCount) {
+  const m = SCAN_PAGE_ONE_RE.exec(key)
+  if (!m) return []
+  return Array.from({ length: pageCount }, (_, i) => `scans/${m[1]}/p${String(i + 1).padStart(2, '0')}.avif`)
 }
 
 /** The installed model that reads pages: AI_SCAN_MODEL, else the first of SCAN_MODEL_ORDER that Ollama has. */
@@ -351,17 +366,42 @@ export function shapeScan(pageTexts, given) {
  * `failed` = that page was not read — most often a page lying on its side: its place in `text` holds one line saying
  * so, and the scan is to be taken again with the page upright.
  */
-export async function readScan(key, onPage = () => {}) {
-  const out = await vault().send(new GetObjectCommand({ Bucket: process.env.R2_VAULT_BUCKET?.trim() || 'vault', Key: key }))
-  const jpegs = pdfJpegPages(Buffer.from(await out.Body.transformToByteArray()))
+/**
+ * The page pictures of a scan, in order: a page-scan's AVIF pages (sharp reads them as it reads JPEG), or an older
+ * scan's JPEGs cut out of its PDF. A page-scan page that is missing is `null`: marked « not read », never skipped.
+ */
+async function scanPictures(key, pageCount) {
+  const bucket = process.env.R2_VAULT_BUCKET?.trim() || 'vault'
+  if (SCAN_PAGE_ONE_RE.test(key)) {
+    const out = []
+    for (const k of scanPageKeys(key, pageCount ?? 0)) {
+      try {
+        const obj = await vault().send(new GetObjectCommand({ Bucket: bucket, Key: k }))
+        out.push(Buffer.from(await obj.Body.transformToByteArray()))
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: said in the agent's log, and the page is marked « not read » in the result
+      } catch (e) {
+        console.warn(`scan: page missing ${k} — ${e instanceof Error ? e.message : e}`)
+        out.push(null)
+      }
+    }
+    if (!out.some(Boolean)) throw new Error('no page of this scan could be read from the Vault')
+    return out
+  }
+  const obj = await vault().send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+  const jpegs = pdfJpegPages(Buffer.from(await obj.Body.transformToByteArray()))
   if (!jpegs.length) throw new Error('no page picture found in this PDF')
+  return jpegs
+}
+
+export async function readScan(key, onPage = () => {}, pageCount = null) {
+  const jpegs = await scanPictures(key, pageCount)
   if (tesseractInstalled()) {
     let title = ''
     const pages = []
     const texts = []
     for (let n = 0; n < jpegs.length; n++) {
       const t0 = Date.now()
-      const r = await tesseractPage(jpegs[n])
+      const r = jpegs[n] ? await tesseractPage(jpegs[n]) : { title: '', text: '', failed: 'missing in the Vault', turn: 0, lowWords: 0 }
       if (n === 0) title = r.title
       else if (r.title && !r.failed) r.text = `${r.title}\n${r.text}`
       const page = { n: n + 1, words: r.text.split(/\s+/).filter(Boolean).length, seconds: Math.round((Date.now() - t0) / 1000), failed: r.failed, turned: r.turn, lowWords: r.lowWords }
@@ -377,8 +417,9 @@ export async function readScan(key, onPage = () => {}) {
   for (let n = 0; n < jpegs.length; n++) {
     const t0 = Date.now()
     // As stored, long side 2 000 px at most (the Document screen sends 1 600 px today).
-    const jpeg = await sharp(jpegs[n]).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer()
-    const r = await readPage(model, jpeg)
+    const r = jpegs[n]
+      ? await readPage(model, await sharp(jpegs[n]).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer())
+      : { text: '', failed: 'missing in the Vault' }
     const page = { n: n + 1, words: r.text.split(/\s+/).filter(Boolean).length, seconds: Math.round((Date.now() - t0) / 1000), failed: r.failed }
     pages.push(page)
     texts.push(r.failed ? `[page ${n + 1}: not read — ${r.failed}]` : r.text)

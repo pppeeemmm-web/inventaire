@@ -84,6 +84,24 @@ async function buildReferenceMap(supabase, bucketByRole) {
     addRef(refs, vaultBucket, row.storage_path, { table: 'document', column: 'storage_path', row_id: row.id })
   }
 
+  // A page-scan (docs/design/2026-11-30/ScanAvif.scope.md): pages 2..N and its PDF are not any row's `storage_path`;
+  // they belong to the document whose page 1 they sit beside. A copy of lib/vault/scan-pages.ts SCAN_PAGE_ONE_RE
+  // (scripts/ai-agent/scan.test.mjs checks the copies match). Before scan_page_count.sql is live the read is skipped.
+  const PAGE_ONE = /^scans\/(\d{4}-\d{2}-\d{2}_[A-Za-z0-9_]{0,40}_[0-9a-f]{8})\/p01\.avif$/
+  const SCAN_MAX_PAGES = 24 // lib/vault/scan-pages.ts, and the database check
+  // `selectAll` pages the read and warns (skipping) when the column is not live yet.
+  for (const row of await selectAll(supabase, 'document', 'id,storage_path,page_count')) {
+    const m = PAGE_ONE.exec(row.storage_path ?? '')
+    if (!m) continue
+    const folder = `scans/${m[1]}`
+    // Page 1 is linked by the loop above too; this ref carries the label the scan door writes.
+    addRef(refs, vaultBucket, row.storage_path, { table: 'document', column: 'storage_path', row_id: row.id, label: 'scan_page' })
+    for (let n = 2; n <= Number(row.page_count ?? 0) && n <= SCAN_MAX_PAGES; n++) {
+      addRef(refs, vaultBucket, `${folder}/p${String(n).padStart(2, '0')}.avif`, { table: 'document', column: 'storage_path', row_id: row.id, label: 'scan_page' })
+    }
+    addRef(refs, vaultBucket, `${folder}/scan.pdf`, { table: 'document', column: 'storage_path', row_id: row.id, label: 'scan_pdf' })
+  }
+
   // R7: every order's paper (sale / consignment / loan / gift) — `work_order.paper_path`.
   for (const row of await selectAll(supabase, 'work_order', 'id,paper_path')) {
     addRef(refs, vaultBucket, row.paper_path, { table: 'work_order', column: 'paper_path', row_id: row.id })
