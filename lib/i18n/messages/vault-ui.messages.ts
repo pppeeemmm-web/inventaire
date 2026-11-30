@@ -93,6 +93,16 @@ export const vaultUiMessages = defineMessages({
     fr: 'Dossier vide.',
     en: 'Empty folder.',
   },
+  vault_move: { fr: 'Déplacer', en: 'Move' },
+  vault_delete_n: { fr: 'Supprimer ({n})', en: 'Delete ({n})' },
+  vault_move_to_prompt: {
+    fr: 'Dossier de destination (ex. : Archive/2024 ; laisser vide pour la racine) :',
+    en: 'Destination folder (e.g. Archive/2024; leave empty for the top level):',
+  },
+  vault_rename_folder_prompt: {
+    fr: 'Nouveau nom du dossier :',
+    en: 'New folder name:',
+  },
   vault_col_name: {
     fr: 'Nom',
     en: 'Name',

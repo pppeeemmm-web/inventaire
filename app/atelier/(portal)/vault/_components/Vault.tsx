@@ -563,11 +563,11 @@ export function Vault({ oeuvres, tM }: Props) {
                     setSelectedIds([])
                   })
                 }}
-              >Supprimer ({selectedIds.length})</button>
+              >{t('vault_delete_n').replace('{n}', String(selectedIds.length))}</button>
               <button 
                 className="btn ghost sm"
                 onClick={() => {
-                  const target = prompt('Dossier de destination (ex: Archive/2024, laisser vide pour racine) :', currentFolderStr || '')
+                  const target = prompt(t('vault_move_to_prompt'), currentFolderStr || '')
                   if (target === null) return
                   startDel(async () => {
                     const res = await moveDocuments(selectedIds, target === '' ? null : target)
@@ -577,7 +577,7 @@ export function Vault({ oeuvres, tM }: Props) {
                     } else alert(`${t('error_prefix')} ${stringifyError(res.error)}`)
                   })
                 }}
-              >Déplacer</button>
+              >{t('vault_move')}</button>
             </div>
           )}
 
@@ -684,7 +684,7 @@ export function Vault({ oeuvres, tM }: Props) {
                           className="btn ghost sm" 
                           onClick={(e) => {
                             e.stopPropagation()
-                            const newName = prompt('Nouveau nom du dossier :', f)
+                            const newName = prompt(t('vault_rename_folder_prompt'), f)
                             if (newName && newName !== f) {
                               startDel(async () => {
                                 const res = await renameFolder(folderFullPath, currentFolderStr ? `${currentFolderStr}/${newName}` : newName)
@@ -1203,7 +1203,7 @@ function FolderTree({
               style={{ padding: '0 4px', fontSize: 10, opacity: 0.5, flexShrink: 0 }}
               onClick={(e) => {
                 e.stopPropagation()
-                const n = prompt('Renommer le dossier :', child.name)
+                const n = prompt(t('vault_rename_folder_prompt'), child.name)
                 if (n && n !== child.name) onRename(fullPathStr, [...parentPath, n].join('/'))
               }}
             >✎</button>
@@ -1280,6 +1280,7 @@ function VaultGrid({
   onRenameFolder: (o: string, n: string) => void
   onDeleteFolder: (path: string) => void
 }) {
+  const { t } = useI18n()
   return (
     <div style={{
       display: 'grid',
@@ -1337,7 +1338,7 @@ function VaultGrid({
               style={{ padding: '2px 4px', fontSize: 10 }}
               onClick={(e) => {
                 e.stopPropagation()
-                const n = prompt('Renommer le dossier :', f)
+                const n = prompt(t('vault_rename_folder_prompt'), f)
                 if (n && n !== f) onRenameFolder(f, n)
               }}
             >✎</button>
