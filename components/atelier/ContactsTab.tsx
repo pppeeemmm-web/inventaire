@@ -357,7 +357,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   // Bureau IA « Ouvrir et vérifier » (AI desk phase 3): a business card read by the PC, pre-filled in the editor.
   // `contactId: null` = an `@name` the PC looked up (ai_job_web.sql, « Accepter »): a NEW card pre-filled.
   // `link`: a name looked up, chosen on Bureau IA as THIS existing card (« C'est une fiche existante »).
-  const [aiSuggestion, setAiSuggestion] = useState<{ jobId: number; contactId: number | null; contact: CardSuggestion; from: 'card' | 'web'; link?: boolean } | null>(null)
+  const [aiSuggestion, setAiSuggestion] = useState<{ jobId: number; contactId: number | null; contact: CardSuggestion; from: 'card' | 'web'; link?: boolean; summary?: string | null } | null>(null)
 
   // Auto-open a contact card when navigated from Map / share-triage / capture / Bureau IA
   useEffect(() => {
@@ -373,9 +373,9 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             if ('error' in res) {
               if (res.error === 'gone') toast.error(t('ai_card_gone'))
             }
-            else if (res.contactId === id) { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: res.from }); setEditing(true) }
+            else if (res.contactId === id) { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: res.from, summary: res.summary }); setEditing(true) }
             // A name looked up, chosen on Bureau IA as this existing card: its Save links the name to it.
-            else if (res.contactId == null && res.from === 'web') { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: 'web', link: true }); setEditing(true) }
+            else if (res.contactId == null && res.from === 'web') { setAiSuggestion({ jobId: aiJob, contactId: id, contact: res.contact, from: 'web', link: true, summary: res.summary }); setEditing(true) }
           })
           .catch((e: unknown) => toast.error(`${t('error_prefix')} ${e instanceof Error ? e.message : String(e)}`))
       }
@@ -397,7 +397,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             return
           }
           if (res.contactId == null) {
-            setAiSuggestion({ jobId: aiOnly, contactId: null, contact: res.contact, from: res.from })
+            setAiSuggestion({ jobId: aiOnly, contactId: null, contact: res.contact, from: res.from, summary: res.summary })
             setActiveId(null)
             setIsCreating(true)
           }

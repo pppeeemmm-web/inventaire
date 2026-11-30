@@ -488,7 +488,10 @@ export async function loadAiDesk(): Promise<AiDeskData | { error: 'auth' }> {
  */
 export async function getCardSuggestion(
   jobId: number,
-): Promise<{ ok: true; contactId: number | null; contact: CardSuggestion | WebContact; from: 'card' | 'web' } | { error: 'auth' | 'gone' }> {
+): Promise<
+  | { ok: true; contactId: number | null; contact: CardSuggestion | WebContact; from: 'card' | 'web'; summary?: string | null }
+  | { error: 'auth' | 'gone' }
+> {
   const supabase = await adminClient()
   if (!supabase) return { error: 'auth' }
   const { data, error } = await supabase
@@ -504,12 +507,13 @@ export async function getCardSuggestion(
   if (data.kind === 'web') {
     const web = webResultOf(data.result)
     if (!web?.contact) return { error: 'gone' }
-    if (web.mode === 'site') return Number(data.target_id) > 0 ? { ok: true, contactId: Number(data.target_id), contact: web.contact, from: 'web' } : { error: 'gone' }
+    // The one-line description (French or English, web.mjs) goes into the card's empty Notes (Kaizen #56c).
+    if (web.mode === 'site') return Number(data.target_id) > 0 ? { ok: true, contactId: Number(data.target_id), contact: web.contact, from: 'web', summary: web.summary } : { error: 'gone' }
     // Its record deleted since: no new card (its link would be refused, the card left behind).
     const entryId = Number((data.payload as { entry_id?: unknown } | null)?.entry_id)
     const { data: entry } = await supabase.from('journal_entry').select('id').eq('id', entryId).maybeSingle()
     if (!entry) return { error: 'gone' }
-    return { ok: true, contactId: null, contact: web.contact, from: 'web' }
+    return { ok: true, contactId: null, contact: web.contact, from: 'web', summary: web.summary }
   }
   const s = suggestionOf(data.result)
   if (!s || !(Number(data.target_id) > 0)) return { error: 'gone' }

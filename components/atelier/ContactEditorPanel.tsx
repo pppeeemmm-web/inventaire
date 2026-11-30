@@ -236,7 +236,7 @@ export type ContactEditorPanelProps = {
    *  of lib/ai-card-suggestion.ts (empty fields only, missing rows added); accepted once this editor's Save succeeds.
    *  `from: 'web'`: the studio PC's web reading (ai_job_web.sql) — a site re-read on this contact, or, on a NEW card,
    *  an `@name` looked up: its Save then links the name in its record to this card (decide_web_job). */
-  aiSuggestion?: { jobId: number; contact: CardSuggestion; from?: 'card' | 'web'; link?: boolean } | null
+  aiSuggestion?: { jobId: number; contact: CardSuggestion; from?: 'card' | 'web'; link?: boolean; summary?: string | null } | null
   onAiSuggestionDone?: () => void
 }
 
@@ -287,6 +287,11 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     useEffect(() => {
       if (tab === 'addresses' && addrBadge > 0) setAddrBadge(0)
     }, [tab, addrBadge])
+    // Same for the notes the fill wrote (the description, the people in charge): marker on « À propos » until opened.
+    const [aboutBadge, setAboutBadge] = useState(false)
+    useEffect(() => {
+      if (tab === 'about' && aboutBadge) setAboutBadge(false)
+    }, [tab, aboutBadge])
     // Every panel stays mounted (form state, dirty baseline); the inactive ones are only hidden.
     const panelStyle = (k: EditorTab): React.CSSProperties => ({ display: tab === k ? 'block' : 'none' })
 
@@ -348,6 +353,9 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     const aiAppliedJob = useRef<number | null>(null)
     const addrListRef = useRef(addrList)
     addrListRef.current = addrList
+    // The notes as typed right now: the pre-fill fills them, and marks « À propos », only when they are empty.
+    const notesRef = useRef(form.Notes)
+    notesRef.current = form.Notes
     useEffect(() => {
       // A new card takes only a name lookup's reading (a card photo always belongs to an existing contact).
       if (!aiSuggestion || (isNew && aiSuggestion.from !== 'web') || aiAppliedJob.current === aiSuggestion.jobId) return
@@ -387,10 +395,17 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
             .map((x) => ({ contact_id: cid, platform: x.platform, handle: x.handle })),
         ])
       }
-      if (web.people?.length) {
-        const host = (u: string | null) => (u ? u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : null)
-        const note = [t('ai_web_people_note'), ...web.people.map((x) => `- ${x.name}${x.role ? ` (${x.role})` : ''}${host(x.source) ? ` — ${host(x.source)}` : ''}`)].join(String.fromCharCode(10))
+      // Kaizen #56c (Pem 2026-11-30 « no description, even a short one »): the reading's one-line description first.
+      const nl = String.fromCharCode(10)
+      const about = aiSuggestion.from === 'web' ? aiSuggestion.summary?.trim() || null : null
+      const host = (u: string | null) => (u ? u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : null)
+      const people = web.people?.length
+        ? [t('ai_web_people_note'), ...web.people.map((x) => `- ${x.name}${x.role ? ` (${x.role})` : ''}${host(x.source) ? ` — ${host(x.source)}` : ''}`)].join(nl)
+        : null
+      const note = [about, people].filter(Boolean).join(nl + nl)
+      if (note && !notesRef.current.trim()) {
         setForm((p) => (p.Notes.trim() ? p : { ...p, Notes: note }))
+        setAboutBadge(true)
       }
       const addedAddrs = s.addresses.filter((a) => !addrListRef.current.some((x) => sameAddress(x, a))).length
       if (addedAddrs > 0) setAddrBadge(addedAddrs)
@@ -987,6 +1002,9 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                       <span data-testid="contact-editor-addresses-badge" aria-label={String(addrBadge)} style={{ marginLeft: 6, fontSize: 10, color: 'var(--ac)' }}>
                         ● {addrBadge}
                       </span>
+                    ) : null}
+                    {tb === 'about' && aboutBadge && !on ? (
+                      <span data-testid="contact-editor-about-badge" style={{ marginLeft: 6, fontSize: 10, color: 'var(--ac)' }}>●</span>
                     ) : null}
                   </button>
                 )
