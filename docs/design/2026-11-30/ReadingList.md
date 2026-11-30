@@ -38,7 +38,7 @@ Doors: create / change a reading through one server door (writes the paper and, 
 
 ## 4b. Import from the library (Pem 30/11)
 
-Pem keeps a **wishlist on his library account** (« ma liste de souhaits dans la bibliothèque »). An import would read that list once and make one paper per book (« à lire » or « à emprunter »), authors as person cards. Which library and what it can export is not known yet: a file export is the easy case; a page copy, or a screenshot read by the PC, otherwise. Claude never signs in to Pem's library account; Pem exports or copies the list. Its own step, after the Bibliothèque.
+Pem keeps a **wishlist on his library account** (« ma liste de souhaits dans la bibliothèque »). An import would read that list once and make one paper per book (« à lire » or « à emprunter »), authors as person cards. The library is the Alcazar, Marseille's municipal library (Pem 30/11); what its account can export is not known yet: a file export is the easy case; a page copy, or a screenshot read by the PC, otherwise. Claude never signs in to Pem's library account; Pem exports or copies the list. Its own step, after the Bibliothèque.
 
 ## 5. Open — for the scope sheet or Pem
 
