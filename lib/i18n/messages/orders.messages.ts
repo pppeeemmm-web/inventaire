@@ -263,9 +263,10 @@ export const ordersMessages = defineMessages({
     en: 'Rate read from the work (card › Value). The final price includes VAT. 0 or empty = not decided with the accountant yet.',
   },
   ord_takeaway: { fr: 'Emportée aujourd’hui', en: 'Taken away today' },
+  // Kaizen (Pem 2026-11-30 « Yes, use it »): ticked = a warning, what it binds in plain words.
   ord_takeaway_on: {
-    fr: 'Payée et emportée à l’atelier : la vente passe « Livrée » dès qu’elle est soldée, et les 14 jours de retour commencent.',
-    en: 'Paid and taken away at the studio: the sale becomes « Delivered » as soon as it is paid, and the 14 return days start.',
+    fr: 'Engageant : dès que la vente est soldée, elle passe « Livrée ». L’acheteur devient propriétaire et dépositaire de l’œuvre, qui prend son adresse, et ses 14 jours de retour commencent. Cette étape ne s’annule pas.',
+    en: 'Binding: as soon as the sale is paid in full, it becomes « Delivered ». The buyer becomes the work’s owner and custodian, the work takes their address, and their 14 return days start. This step cannot be undone.',
   },
   ord_takeaway_off: {
     fr: 'Commande à préparer (encadrement, séchage, sur mesure) ou retirée / livrée plus tard : « Livrée » se marque à la main.',

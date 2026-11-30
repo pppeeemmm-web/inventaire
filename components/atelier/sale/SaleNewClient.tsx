@@ -15,6 +15,7 @@ import { FieldHubBackLink } from '@/components/shared/FieldHubBackLink'
 import { orderErrorText } from '@/app/atelier/(portal)/sales/_components/NewOrderForm'
 import { completeMobileSale, searchSaleWorks, type CompleteMobileSaleResult } from '@/app/atelier/sale/new/actions'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
+import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
 
 export type MobileSaleWork = {
   OeuvreID: number
@@ -450,14 +451,7 @@ export function SaleNewClient({ works, contacts, groups, groupLinks, statuses, t
               <label htmlFor={`${fid}-paid`} style={labelStyle}>{t('sale_mobile_payment_amount')}</label>
               <input id={`${fid}-paid`} value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} inputMode="decimal" style={inputStyle} data-testid="mobile-sale-payment-amount" />
               {paidInFull ? (
-                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, cursor: 'pointer', marginTop: 4 }}>
-                  <input type="checkbox" checked={takeaway} onChange={(event) => setTakeawayPick(event.target.checked)} data-testid="mobile-sale-takeaway"
-                    style={{ width: 22, height: 22, marginTop: 2, flex: 'none', accentColor: 'var(--ac)' }} />
-                  <span style={{ fontSize: 14 }}>
-                    {t('ord_takeaway')}
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t(takeaway ? 'ord_takeaway_on' : 'ord_takeaway_off')}</span>
-                  </span>
-                </label>
+                <TakeawayCheck checked={takeaway} onChange={setTakeawayPick} testId="mobile-sale-takeaway" style={{ marginTop: 4 }} />
               ) : null}
               <label htmlFor={`${fid}-method`} style={labelStyle}>{t('sale_mobile_payment_method')}</label>
               <select id={`${fid}-method`} value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} style={inputStyle}>

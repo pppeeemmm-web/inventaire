@@ -21,6 +21,7 @@ import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-c
 import { NewOrderForm, orderErrorText, type NewOrderInitial, type OrderContact } from '@/app/atelier/(portal)/sales/_components/NewOrderForm'
 import { getSignedUrl } from '@/app/atelier/(portal)/vault/actions'
 import { OrderCascadePanel } from '@/components/atelier/orders/OrderCascadePanel'
+import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
 
 const KINDS: WorkOrderKind[] = ['sale', 'consignment', 'loan', 'gift', ...(ENTRUSTED_LIVE ? ['entrusted' as const] : [])]
 const KIND_LETTER: Record<WorkOrderKind, string> = { sale: 'V', consignment: 'D', loan: 'P', gift: 'G', entrusted: 'C' }
@@ -585,14 +586,7 @@ export function Orders({ openWork, contacts }: Props) {
                 </select>
               </label>
               {paysInFull(o, pay.amount) && (
-                <label style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, cursor: 'pointer', color: 'var(--tx)' }}>
-                  <input type="checkbox" checked={pay.takeaway} onChange={(e) => setPay((p) => ({ ...p, takeaway: e.target.checked }))} data-testid="order-pay-takeaway"
-                    style={{ width: 22, height: 22, marginTop: 2, flex: 'none', accentColor: 'var(--ac)' }} />
-                  <span style={{ fontSize: 14 }}>
-                    {t('ord_takeaway')}
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t(pay.takeaway ? 'ord_takeaway_on' : 'ord_takeaway_off')}</span>
-                  </span>
-                </label>
+                <TakeawayCheck checked={pay.takeaway} onChange={(v) => setPay((p) => ({ ...p, takeaway: v }))} testId="order-pay-takeaway" style={{ gridColumn: '1 / -1' }} />
               )}
               <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--tx3)' }}>{t('ord_pay_hint')}</div>
               <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, flexDirection: narrow ? 'column' : 'row' }}>

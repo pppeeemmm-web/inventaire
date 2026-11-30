@@ -28,6 +28,7 @@ import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
 import { VatLine } from '@/app/atelier/(portal)/sales/_components/VatLine'
 import { editionErrorKey } from '@/lib/editions'
 import { EditionCopyRows, EditionSourcePicker, useEditionCopies } from '@/components/atelier/orders/EditionCopyPicker'
+import { TakeawayCheck } from '@/components/atelier/sale/TakeawayCheck'
 
 export type OrderContact = { ContactID: number; NomInstitution: string | null; Nom: string | null; Prénom: string | null; Ville?: string | null; is_private?: boolean | null; is_team_member?: boolean | null; archived_at?: string | null }
 
@@ -417,14 +418,7 @@ export function NewOrderForm({ narrow, contacts, onClose, onCreated, initial, in
             <>
               <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 6 }}>{t('ord_price_auto_hint')}</div>
               <VatLine price={Number(String(terms.price_final ?? '').replace(',', '.')) || null} rates={works.map((w) => w.tva_rate)} />
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 12, minHeight: 44, cursor: 'pointer' }}>
-                <input type="checkbox" checked={takeaway} onChange={(e) => setTakeaway(e.target.checked)} data-testid="order-takeaway"
-                  style={{ width: 22, height: 22, marginTop: 2, flex: 'none', accentColor: 'var(--ac)' }} />
-                <span style={{ fontSize: 14 }}>
-                  {t('ord_takeaway')}
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t(takeaway ? 'ord_takeaway_on' : 'ord_takeaway_off')}</span>
-                </span>
-              </label>
+              <TakeawayCheck checked={takeaway} onChange={setTakeaway} testId="order-takeaway" style={{ marginTop: 12 }} />
             </>
           )}
 
