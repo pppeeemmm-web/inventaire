@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fil, jour, première trace — maquette</title>
+<style>
+  :root { --bg:#f4f2ee; --bg1:#fff; --bg2:#ebe7df; --tx:#1d1b18; --tx2:#4a463f; --tx3:#8a857c; --bd:#e2ddd4; --ac:#9a6b1f; --me:#efe3c8; --ring:#d9a62a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --bg1:#1f1d1a; --bg2:#2a2722; --tx:#f1ede6; --tx2:#cfc9be; --tx3:#9b958a; --bd:#34302a; --ac:#d9a62a; --me:#3a3122; --ring:#d9a62a; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font: 15px/1.45 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--tx); }
+  .top { max-width: 1180px; margin: 0 auto; padding: 14px 16px 4px; }
+  .top h1 { font-size: 18px; margin: 0 0 4px; }
+  .top p { margin: 0; color: var(--tx3); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; margin-top: 12px; }
+  .tabs button { flex: 1; min-height: 44px; border-radius: 22px; border: 1px solid var(--bd); background: var(--bg1); color: var(--tx); font: inherit; font-size: 14px; }
+  .tabs button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--bg1)); font-weight: 600; }
+  .stage { max-width: 1180px; margin: 0 auto; padding: 14px 16px 40px; display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } .screen:not(.show) { display: none; } }
+  @media (min-width: 901px) { .tabs { display: none; } }
+  .screen { background: var(--bg1); border: 1px solid var(--bd); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; min-height: 640px; max-width: 420px; width: 100%; margin: 0 auto; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+  .bar b { flex: 1; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ib { min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid var(--bd); background: none; color: var(--tx); font: inherit; font-size: 15px; }
+  .cap { padding: 8px 14px; font-size: 12px; color: var(--tx3); border-bottom: 1px dashed var(--bd); }
+  .body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .datebar { text-align: center; margin: 14px 0 8px; }
+  .datebar button { border: none; background: var(--bg2); color: var(--tx2); font: inherit; font-size: 12px; border-radius: 12px; padding: 4px 12px; min-height: 32px; }
+  .bub { background: var(--me); border-radius: 16px 16px 16px 4px; padding: 9px 12px; margin: 0 22px 8px 0; position: relative; }
+  .bub { cursor: pointer; }
+  .bub.team { background: var(--bg2); }
+  .bub.ring { outline: 2px solid var(--ring); }
+  .bub small { display: block; color: var(--tx3); font-size: 11.5px; margin-top: 4px; }
+  .bub small a { color: var(--ac); text-decoration: underline; cursor: pointer; }
+  .chip { display: inline-block; padding: 0 7px; border-radius: 8px; background: color-mix(in srgb, var(--ac) 18%, transparent); color: var(--tx); font-weight: 600; cursor: pointer; }
+  .compose { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--bd); }
+  .compose input { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; border: 1px solid var(--bd); background: var(--bg); color: var(--tx); font: inherit; font-size: 16px; padding: 0 14px; }
+  .compose button { min-width: 44px; min-height: 44px; border-radius: 22px; border: none; background: var(--ac); color: #fff; font-size: 18px; }
+  .day { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); margin: 14px 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .day .back { text-transform: none; letter-spacing: 0; color: var(--ac); font-size: 12.5px; border: 1px solid var(--bd); border-radius: 14px; padding: 4px 10px; background: none; min-height: 32px; font-family: inherit; }
+  .card { background: var(--bg); border: 1px solid var(--bd); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; }
+  .card small { color: var(--tx3); font-size: 12px; display: block; margin-bottom: 2px; }
+  .card .thr { margin-top: 6px; font-size: 12.5px; color: var(--ac); border: none; background: none; padding: 4px 0; min-height: 32px; font-family: inherit; cursor: pointer; }
+  .field { border: 1px solid var(--ac); border-radius: 12px; padding: 10px 12px; min-height: 64px; background: var(--bg); font-size: 16px; }
+  .caret { display: inline-block; width: 1.5px; height: 18px; background: var(--tx); vertical-align: -3px; animation: bl 1s steps(1) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+  .pick { margin-top: 6px; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg1); }
+  .pick button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border: none; border-bottom: 1px solid var(--bd); background: none; color: var(--tx); font: inherit; text-align: left; }
+  .pick button:last-child { border-bottom: none; }
+  .pick button.first { background: color-mix(in srgb, var(--ac) 10%, transparent); }
+  .pick small { color: var(--tx3); font-size: 12px; display: block; }
+  .steps { margin: 10px 0 0; padding: 0 0 0 18px; color: var(--tx2); font-size: 13px; }
+  .steps li { margin: 3px 0; }
+  .who h2 { margin: 4px 0 2px; font-size: 18px; }
+  .since { display: block; width: 100%; text-align: left; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bd); background: color-mix(in srgb, var(--ac) 8%, var(--bg1)); color: var(--tx); font: inherit; font-size: 14px; min-height: 44px; }
+  .since span { color: var(--tx3); }
+  .tl { position: relative; margin: 12px 0 0 6px; padding-left: 16px; border-left: 2px solid var(--bd); }
+  .ev { position: relative; margin: 0 0 12px; }
+  .ev::before { content: ''; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--bd); border: 2px solid var(--bg1); }
+  .ev small { color: var(--tx3); font-size: 12px; display: block; }
+  .ev.first::before { background: var(--ac); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--ac); border: 1px solid var(--ac); border-radius: 10px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; }
+  .ev.ring { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 6px; }
+  .note { padding: 10px 14px; border-top: 1px dashed var(--bd); color: var(--tx3); font-size: 12.5px; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Fil d'une note · lien vers un jour · première trace</h1>
+  <p>Maquette — rien n'est construit. Touchez les dates, les puces et les lignes. Design : <code>ThreadsDaysFirstTrace.md</code>.</p>
+  <div class="tabs" role="tablist">
+    <button class="on" data-tab="a">Fil</button><button data-tab="b">Lien vers un jour</button><button data-tab="c">Première trace</button>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- A. THE THREAD -->
+  <section class="screen show" id="s-a">
+    <div id="a-stream">
+      <div class="bar"><button class="ib" aria-label="Menu">☰</button><b>Journal</b><button class="ib" aria-label="Aller au" onclick="alert('Aller au… : un calendrier, puis le Journal se place sur ce jour.')">📅</button></div>
+      <div class="body" id="a-body">
+        <div class="day"><span>jeudi 12 mars 2026</span></div>
+        <div class="card" id="a-root"><small>note · téléphone · 17:04</small>La lumière rasante sur le mur nord, vers 17 h : les ocres deviennent presque verts.
+          <div><button class="thr" id="a-open" onclick="unfold()">↳ Fil · 2 suites</button></div>
+          <div id="a-thread" class="hide" style="margin-top:6px">
+            <div class="datebar"><button onclick="goDay('4 juin 2026', event)">jeudi 4 juin 2026</button></div>
+            <div class="bub" onclick="fold()">Même effet ce matin, plus froid. Même lumière que <span class="chip">12 mars 2026</span>.
+              <small><a onclick="goDay('4 juin 2026', event)">4 juin</a> · bureau · suite</small></div>
+            <div class="datebar"><button onclick="goDay('20 juin 2026', event)">samedi 20 juin 2026</button></div>
+            <div class="bub team" onclick="fold()"><small style="margin:0 0 3px">équipe · Léa</small>Toile tendue et encollée pour l'essai, voir <span class="chip">#2431</span>.
+              <small><a onclick="goDay('20 juin 2026', event)">20 juin</a> · téléphone · suite</small></div>
+            <div class="compose" style="padding:8px 0 0;border:none"><input placeholder="Ajouter au fil…" aria-label="Ajouter au fil" onclick="event.stopPropagation()"><button aria-label="Envoyer">↑</button></div>
+          </div>
+        </div>
+        <div class="card"><small>voix · 18:30</small>Rappeler le doreur pour le cadre de #2410.</div>
+        <div class="day"><span>mercredi 11 mars 2026</span></div>
+        <div class="card"><small>photo d'inspiration</small>Mur de la cour, fin d'après-midi.</div>
+      </div>
+    </div>
+    <div id="a-day" class="hide">
+      <div class="bar"><button class="ib" aria-label="Retour" onclick="backStream()">‹</button><b>Journal</b><button class="ib">📅</button></div>
+      <div class="body">
+        <div class="day"><span id="a-dayname">4 juin 2026</span></div>
+        <div class="card" style="outline:2px solid var(--ring)"><small>note · bureau · suite de 12 mars</small>Même effet ce matin, plus froid. Même lumière que <span class="chip">12 mars 2026</span>.
+          <div><button class="thr" onclick="backStream()">↳ Fil · 3 notes</button></div></div>
+        <div class="card"><small>voix · 08:12</small>Commande de toile chez Boesner, 3 m de lin moyen.</div>
+      </div>
+      <div class="note">Seule la date d'une bulle mène à son jour, la note encadrée. « ‹ » revient.</div>
+    </div>
+    <div class="note">« ↳ Fil » déplie la conversation sous la note ; un toucher n'importe où sur une bulle la replie. Une suite est écrite le jour où on l'écrit et reliée à la première note : rien n'est déplacé. Ouvert depuis une œuvre, une idée ou @quelqu'un, le fil a son écran et s'ouvre sur la plus récente.</div>
+  </section>
+
+  <!-- B. A LINK TO A DAY -->
+  <section class="screen" id="s-b">
+    <div class="bar"><button class="ib" aria-label="Fermer">✕</button><b>Nouvelle note · 4 juin</b><button class="ib">✓</button></div>
+    <div class="body">
+      <div class="field" id="b-field">Même lumière que <span id="b-typed">/12-03</span><span class="caret"></span></div>
+      <div class="pick" id="b-pick">
+        <button class="first" onclick="pickDay()"><span style="font-size:20px">📅</span><span><b>jeudi 12 mars 2026</b><small>Jour du Journal · 3 notes ce jour-là</small></span></button>
+        <button><span style="font-size:20px">📅</span><span>samedi 12 mars 2016<small>Jour du Journal · rien ce jour-là</small></span></button>
+      </div>
+      <ol class="steps">
+        <li><b>/</b> au début d'un mot, suivi d'une date, propose le jour : <code>/12-03</code>, <code>/12 mars</code>, <code>/hier</code>, <code>/mardi</code>, <code>/mars 2024</code>, <code>/1999</code>. <b>#</b> reste aux œuvres (<code>#2004</code>) et aux idées.</li>
+        <li>Choisir pose une puce ; la toucher ouvre ce jour.</li>
+        <li>Le jour cité garde le renvoi : « ↩ cité par 1 note ».</li>
+      </ol>
+      <div class="day" style="margin-top:18px"><span>jeudi 12 mars 2026</span><button class="back" onclick="alert('Cité par : « Même effet ce matin, plus froid… » — 4 juin 2026')">↩ cité par 1 note</button></div>
+      <div class="card"><small>note · téléphone · 17:04</small>La lumière rasante sur le mur nord, vers 17 h : les ocres deviennent presque verts.
+        <div><button class="thr" onclick="tab('a')">↳ Fil · 3 notes</button></div></div>
+    </div>
+    <div class="note">Un vrai lien, gardé dans la table des liens de la note (SQL à part, avec votre accord) — jamais seulement du texte.</div>
+  </section>
+
+  <!-- C. FIRST TRACE -->
+  <section class="screen" id="s-c">
+    <div class="bar"><button class="ib" aria-label="Retour">‹</button><b>Personne</b><button class="ib">⋯</button></div>
+    <div class="body who">
+      <h2>Paule Maroselli</h2>
+      <small style="color:var(--tx3)">Madrid · collectionneuse</small>
+      <button class="since" onclick="ringFirst()">Connue depuis <b>c. 1999</b> <span>— première trace : don de #2411</span></button>
+      <div class="tl" id="c-tl">
+        <div class="ev"><small>29 nov. 2026 · note du Journal</small>« Appeler @Paule pour les trois dessins de Madrid. »</div>
+        <div class="ev"><small>2013 · provenance · succession</small>#2410 et #2412 — de Marie Josèphe Maroselli à Paule</div>
+        <div class="ev"><small>c. 2005 · moment · visite</small>Visite à l'atelier (noté de mémoire)</div>
+        <div class="ev first" id="c-first"><small>c. 1999 · provenance · don <span class="badge">Première trace</span></small>#2411 — de Pem à Paule · pas d'acte</div>
+      </div>
+      <ol class="steps" style="margin-top:16px">
+        <li>Les notes du Journal qui nomment la personne (<b>@</b>) entrent dans sa chronologie.</li>
+        <li>La plus ancienne date, quelle qu'en soit la source, porte « Première trace » — la date de la chose, « c. » si devinée.</li>
+        <li>L'en-tête le dit ; le toucher descend jusqu'à elle.</li>
+      </ol>
+    </div>
+    <div class="note">Calculé par la base, source par source. Les éléments privés restent cachés à l'équipe, comme aujourd'hui.</div>
+  </section>
+
+</div>
+
+<script>
+  function tab(k) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === 's-' + k));
+    if (window.matchMedia('(min-width: 901px)').matches) document.getElementById('s-' + k).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
+  function unfold() {
+    document.getElementById('a-thread').classList.remove('hide');
+    document.getElementById('a-open').classList.add('hide');
+  }
+  function fold() {
+    document.getElementById('a-thread').classList.add('hide');
+    document.getElementById('a-open').classList.remove('hide');
+  }
+  function goDay(d, ev) {
+    if (ev) ev.stopPropagation();
+    document.getElementById('a-dayname').textContent = d;
+    document.getElementById('a-stream').classList.add('hide');
+    document.getElementById('a-day').classList.remove('hide');
+  }
+  function backStream() {
+    document.getElementById('a-day').classList.add('hide');
+    document.getElementById('a-stream').classList.remove('hide');
+  }
+  function pickDay() {
+    document.getElementById('b-typed').outerHTML = '<span class="chip">12 mars 2026</span> ';
+    document.getElementById('b-pick').classList.add('hide');
+  }
+  function ringFirst() {
+    const f = document.getElementById('c-first');
+    f.classList.add('ring'); f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => f.classList.remove('ring'), 1600);
+  }
+</script>
+</body>
+</html>

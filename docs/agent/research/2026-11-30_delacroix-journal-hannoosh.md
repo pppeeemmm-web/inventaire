@@ -50,8 +50,13 @@ retrospective index of the Journal, made by rereading it.
 | Two copies by Robaut, the first more faithful | Voice recording beside its transcript, scan beside its reading | None: keep the original next to any copy or machine reading |
 | A dictionary built by rereading | Idées, the « process » view, ✦ suggestions | A view « what I wrote about X over the years » built from links — already the direction of Idées |
 
-## 5. Questions for Pem (one line each is enough)
+## 5. Questions for Pem — answered 2026-11-30
 
-1. A later remark attached to an earlier Journal entry, shown in place with its own date: useful?
-2. A link to a day (« voir le 18 mars 1853 ») in any text, like `#` and `@`: useful?
-3. Should the Hub keep « the day a person first appears » as a moment of their timeline?
+1. A later remark attached to an earlier entry: yes, as a thread — « linking remarks on the same topic … ways to check
+   the whole feed, to go back to a specific date, just like SMS feed ».
+2. A link to a day in any text: « Yeah, it's a good idea. »
+3. The day a person first appears: « why not », then « design it ».
+
+All three designed together → [`ThreadsDaysFirstTrace.md`](../../design/2026-11-30/ThreadsDaysFirstTrace.md) + mockup.
+(Note: « Ajouter une suite » and the desk « aller au » already came from the first reading of this article on
+2026-11-22, `JournalDesign.md` §2.)
