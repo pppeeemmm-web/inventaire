@@ -4,6 +4,21 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 night — Kaizen side session, stream colours landed, releases 3.12 → 3.16
+- Kaizen side session (Pem: « it would have been more clever if you had a Kaizen session that you would lead »): one
+  side session triages and builds; the lead GO's, lands one item at a time, pushes on Pem's word. No second Kaizen
+  session (lead's call, Pem « your call »): two side sessions at most.
+- Stream colours step 2 landed (`c3c7e68`); guesses placed in Bureau IA (`1f32d29`); the PC's colour pass kept off
+  behind `AI_STREAM_GUESSES=1` until Pem says (landing would otherwise have started it on live at the next PC pass).
+- Pem's answers: version button carries its day (#55 « do put the date »); card 975 « Astrid » → Responsable, live
+  write on « Yes, move it » (#60); summaries in French OR English (#56b); takeaway default ticked « with a binding
+  warning », text approved « Yes, use it »; team ⚑ remarks stay « accepted unless removed » (Pem leans « different »);
+  library = the Alcazar, export read into `ReadingList.library.md`; Vault applications live in Applications/Pending and
+  Applications/Past; old Vault guides already gone; LLaVA folder on the Desktop not used by the app (Pem may delete).
+- Pushed on Pem's « Push it » (×3): `eb86e26` (3.13), `9414656` (3.14), `35044d8` (3.15), `c51b2f9` (3.16); each
+  deploy checked (in-browser `x-build-sha` — Vercel now challenges `curl`); fixed flags marked done with `fixed_sha`.
+- Bug found by review, fixed: the contact pop-up said « Contact enregistré » on a refused save (principle 3, `e857146`).
+
 ## 2026-11-30 evening — reading list, stream colours step 2, batch 3.11
 - Reading list (Pem « that's your job to propose »): other people's books + bookmarks = Vault papers with a reading status, shown on their own screen « Bibliothèque », started from a Journal line; `#` finds a book by author or title; authors = person cards « Auteur » with `@` (Pem « overall, yes »); Pem's own Laboratoire book stays apart → `design/2026-11-30/ReadingList.md`. First records on the Journal: Stewart, Mishima (Pem's lines), #102 Philosophie Magazine « Les idées de demain » 2026, #103 Le Grand Livre des Pierres (written for Pem at his request). Pem keeps a wishlist on his library account → import as its own step.
 - Stream colours step 2 (Pem « start in sub task »): side session `stream-colours`; Pem's answers: definitions right, the PC's guess IS the colour (« I'll trust your guesses, but I will be able to change them »), guesses shown in Bureau IA, team sees guesses, #44 sticky bar in this build → `StreamDecide.md`, scope sheet, mockup; `stream_mark.sql` proved on the copy, checked by the lead against live (md5 + policies match), **waits for Pem's OK**.

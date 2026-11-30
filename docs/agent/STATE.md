@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-30 evening (desk — reading list designed; stream colours step 2 in a side session, its SQL waits for Pem; release 3.11 deployed).
+Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 3.12 → 3.16 pushed; a Kaizen side session sorts and fixes Pem's flags, led by the lead).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -96,17 +96,26 @@ Last updated: 2026-11-30 evening (desk — reading list designed; stream colours
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **30/11 evening (release 3.11, `a51081f`, deployed):** review text never cut (#45), dictation FR / EN, version button,
-  Bureau IA « Tout lancer » + « À vérifier » + why a site was read (#46). Kaizen open: #43 (TODO §5), #44 sticky bar
-  (in the stream build), #47 seed icon (Pem picks A / B / C in `design/2026-11-30/SeedIcon.mockup.html`), #48 answered
-  in `ReadingList.md` (close with Pem).
-- **Stream colours step 2 — side session `stream-colours`, worktree `app-worktrees/stream-colours-2-a0e022`
-  (uncommitted):** design, scope sheet (60 lines), mockup, `supabase/sql/stream_mark.sql` + test proved on the copy;
-  lead checked it against live 30/11 (purge md5 21b739…, policies match). **Waits for Pem's « yes, apply it »**, then
-  parts 2–4 (PC job, screens, Bureau IA « À vérifier »). The worktree is at `52d448a`: before building screens it must
-  take main's new `AiDesk.tsx` (« À vérifier » group, `eae2fa2`).
-- **Reading list / Bibliothèque:** designed (`ReadingList.md`), 4 first records on the Journal; build after the freeze or
-  on Pem's word; library wishlist import its own step (which library: ask).
+- **30/11 night (releases 3.12 → 3.16, last push `c51b2f9`):** stream colours step 2 landed (`c3c7e68`, Bureau IA
+  guesses `1f32d29`); Kaizen #44, #46, #47, #49–#52, #54–#63 fixed and marked done (Pem confirms « À vérifier »); the
+  « Emportée aujourd'hui » warning (`8cce79c`, Pem's text); card 975 Therapeia fixed by hand on Pem's OK (#60).
+- **Kaizen side session `kaizen` (local_2ad78027…, worktree `app-worktrees/kaizen-flags-ab3af5`, dev server :3011):**
+  reads Pem's open « App » flags, triages to the lead, builds only what the lead GO's, one item at a time; the lead
+  lands each with `land.ps1`, writes What's new / TODO, pushes on Pem's word. Queue empty at c51b2f9. Stream-colours
+  session done (worktree removed; an empty locked folder `app-worktrees/stream-colours-2-a0e022` is left).
+- **Waiting on Pem:** rename the overview « À faire » card « Rappels » (#53, he could not find it); the PC's colour pass
+  (`AI_STREAM_GUESSES=1` in `.env.local`, off until his yes); « (si la commande en a une) » in the takeaway warning;
+  description into non-empty notes (#56c); *La pierre* = the stones book?; « c. » dates: hide papers of private people
+  from the team (lead suggests yes); « Retirer le texte » for a photo's text (origin not found — drop unless he recalls);
+  the two 18/11 PDF team guides in the Vault (keep or remove).
+- **Cleanup + backup (Pem « do the backup. Not now, but shortly »):** now unblocked (stream landed). List first, back up
+  `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` (uncommitted) outside the repo, delete
+  `app/.next` and the empty leftover folders; nothing removed without Pem's OK.
+- **Reading list / Bibliothèque:** designed (`ReadingList.md`); the Alcazar export of 30/11 is in
+  `ReadingList.library.md` (14 loans, 49 wishlist titles); build after the freeze or on Pem's word; Pem adds photos of
+  other books later.
+- **Next for the Kaizen tested-once list (TODO §1):** #63 end to end on the first real reading; the PC agent restart
+  picks up #56b (descriptions FR / EN).
 - **30/11, done and pushed (`4b19795`):** « À faire » (`32e9d7e`), « c. » dates (`0174122`), provenance box
   (`add44c7`), Kaizen #40–#42 (`4b19795`); SQL live on Pem's OKs: `reminders_todo_v3.sql`, `circa_dates.sql`,
   `provenance_step.sql`. Releases 3.8 → 3.10. No open read rule on live (`checks:access`: 0 open, 11 reasoned visitor rules).
@@ -117,7 +126,6 @@ Last updated: 2026-11-30 evening (desk — reading list designed; stream colours
   + live DB), reviewed before the build, final review ticks it; blockers only reopen. First used on the provenance box.
 - **Kaizen flags (Pem 30/11, CLAUDE.md):** sort the open « App » flags at session start and batch end; fixed ones get
   `fixed_sha` once pushed. Open now: #43 (private switch on the stream) → TODO §5; #41 to try once on the iPhone (TODO §6).
-- **Next build:** stream colours step 2 (Pem « Yes, after @name ») — first with the scope sheet; SQL its own OK.
 - **Worktrees (30/11):** circa-fixes, reminders, provenance removed; ~40 merged local branches deleted (`-d`). Left for
   Pem: `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` hold uncommitted changes (not
   removed); 19 local branches not in `main` kept (`git branch` lists them).
