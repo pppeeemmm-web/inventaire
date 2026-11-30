@@ -89,12 +89,15 @@ export const journalStreamMessages = defineMessages({
   jd_err_link: { fr: 'Glisse le fichier, ou copie l’image (pas son lien)', en: 'Drag the file, or copy the image (not its link)' },
   // Document scan from the desk (Kaizen, Pem 2026-11-30): the header button, and several pages dropped together.
   jd_scan: { fr: 'Scanner un document', en: 'Scan a document' },
-  // The old desk day screen's way back to the stream (Kaizen #64).
-  jd_back_to_stream: { fr: '← Journal (flux)', en: '← Journal (stream)' },
-  jd_back_to_stream_sub: {
-    fr: 'Revenir au Journal en flux (Jours · Mois · Années) — ce choix reste sur ce navigateur',
-    en: 'Back to the Journal stream (Days · Months · Years) — this choice stays on this browser',
+  // A day's work session on the desk (Kaizen #64): the old day screen, opened from the stream, and the way back.
+  jd_seance_open: { fr: 'Séance →', en: 'Session →' },
+  jd_seance_open_sub: {
+    fr: 'Ouvrir la séance de ce jour : retirer une photo ou une ligne, avant / après, détails',
+    en: 'Open this day’s session: remove a photo or a line, before / after, details',
   },
+  jd_seances_menu: { fr: 'Séances, jour par jour', en: 'Sessions, day by day' },
+  jd_seance_back: { fr: '← Journal', en: '← Journal' },
+  jd_seance_back_sub: { fr: 'Revenir au Journal en flux', en: 'Back to the Journal stream' },
   jd_scan_sub: { fr: 'Photos de pages → un PDF dans le Coffre, son texte lu par le PC', en: 'Photos of pages → one PDF in the Vault, its text read by the PC' },
   jd_drop_scan: { fr: '{n} pages → un document scanné (classé aujourd’hui)', en: '{n} pages → one scanned document (filed today)' },
   jd_drop_scan_hint: { fr: 'Plusieurs pages déposées ensemble = un document scanné', en: 'Several pages dropped together = one scanned document' },

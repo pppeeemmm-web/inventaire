@@ -2,8 +2,7 @@
 
 // The phone face of the Journal stream (design 2026-11-22): the app opens here, today first. Header:
 // ☰ · « Journal » · the scale (tap: Jours → Mois → Années; or pinch the list). The record bar comes from
-// TodayFrame (same doors as before). The default; `/hub?stream=0` (a cookie keeps it) goes back to the
-// day page, `/hub?stream=1` returns here.
+// TodayFrame (same doors as before). Always `/hub` with no day; a day (`?day=`) opens the day page.
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -11,10 +10,6 @@ import { useI18n } from '@/lib/i18n/context'
 import { PhoneMenuButton } from '@/components/shared/PhoneMenu'
 import { JournalStream } from '@/components/journal/JournalStream'
 import type { JournalStreamPage } from '@/lib/journal/stream'
-
-
-export { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
-import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 
 export function JournalPhone({
   initial,
@@ -31,7 +26,6 @@ export function JournalPhone({
   const labels = [t('js_scale_days'), t('js_scale_months'), t('js_scale_years')]
   return (
     <div data-testid="journal-phone" style={{ ['--js-head' as string]: 'calc(56px + env(safe-area-inset-top))' }}>
-      <JournalStreamSwitchKeeper />
       {/* Pinned while the stream scrolls (Kaizen #37: the ☰ went away on scroll), with the open ✦ suggestions at hand. */}
       <header data-testid="journal-phone-header" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg0)', display: 'flex', alignItems: 'center', gap: 4, minHeight: 'calc(56px + env(safe-area-inset-top))', boxSizing: 'border-box', padding: 'max(6px, env(safe-area-inset-top)) 8px 2px' }}>
         <PhoneMenuButton />

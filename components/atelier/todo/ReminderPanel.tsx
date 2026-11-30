@@ -126,13 +126,13 @@ export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
   )
 }
 
-/** The Journal day pages that are not the stream (phone `/hub/today`, desk `?stream=0`): the same chip, button and panel
+/** The Journal day pages that are not the stream (phone `/hub?day=`, desk `?seance=`): the same chip, button and panel
  *  as a stream card (principle 10), next to a line's other tools. */
 export function EntryReminderTools({ entry, onSaved, style, chip = false, initialOpen = false }: {
   entry: { id: number; hidden?: boolean; visibility: string; reminder?: EntryReminder | null }
   onSaved: () => Promise<void> | void
   style?: CSSProperties
-  /** Show the ⏰ chip here too (the `?stream=0` day page draws no chip on the line itself). */
+  /** Show the ⏰ chip here too (the old day page draws no chip on the line itself). */
   chip?: boolean
   /** Opened from the line's ⏰ chip: the panel is open at once (one tap, `/hub/today`). */
   initialOpen?: boolean

@@ -703,6 +703,7 @@ function DayCards({
   editPhotoId,
   streamsOn,
   onMoved,
+  seanceLink,
 }: {
   d: JournalStreamDay
   /** The stream switches left on. */
@@ -719,6 +720,8 @@ function DayCards({
   reloadTop: () => Promise<void>
   editPhotoId?: string | null
   onMoved?: (id: number, day: string) => void
+  /** Desk, admin: « Séance → » on the work-session card opens the day's session tools (`?seance=`, Kaizen #64). */
+  seanceLink?: boolean
 }) {
   const { t, time } = useFormat()
   const x = d.extras
@@ -923,6 +926,13 @@ function DayCards({
           <div style={metaStyle}>
             <span style={{ color: 'var(--ac)' }}>{t('js_kind_works')}</span>
             <span>{photographed.length === 1 ? t('js_photographed_one') : t('js_photographed_n').replace('{n}', String(photographed.length))}</span>
+            {/* The day's session tools live on the old day screen (delete a photo or a line, before / after, details,
+                « + séance »): an explicit address, a full load, never remembered (Pem « Link from the stream »). */}
+            {seanceLink ? (
+              <a href={`/atelier/journal?seance=${d.day}`} data-testid={`js-session-open-${d.day}`} title={t('jd_seance_open_sub')} style={{ marginLeft: 'auto', color: 'var(--ac)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                {t('jd_seance_open')}
+              </a>
+            ) : null}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
             {photographed.map((w) =>
@@ -1590,6 +1600,7 @@ export function JournalStream({
                   editPhotoId={editPhotoId}
                   streamsOn={streamsOn}
                   onMoved={(id, day) => void goToEntry(id, day)}
+                  seanceLink={isAdmin && !narrow}
                 />
               </div>
             )}

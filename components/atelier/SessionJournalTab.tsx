@@ -9,8 +9,6 @@ import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { JournalDesk } from '@/components/journal/JournalDesk'
-import { JOURNAL_STREAM_COOKIE, streamChosen } from '@/lib/journal/stream-switch'
-import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { toast } from '@/lib/ui/toast'
@@ -718,29 +716,30 @@ function phoneDayRedirectFromUrl(): string | null {
 function requestedDayFromUrl(): string | null {
   if (typeof window === 'undefined') return null
   const params = new URLSearchParams(window.location.search)
-  const day = params.get('day')
+  // `?seance=` (the stream's work-session card) opens that day here, like `?day=`.
+  const day = params.get('day') ?? params.get('seance')
   if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) return day
   return params.get('today') === '1' ? todayCalendarDayInParis() : null
 }
 
+/** `?seance=YYYY-MM-DD`: the old day screen for that day — an explicit address, never remembered (no cookie). */
+function seanceFromUrl(): boolean {
+  if (typeof window === 'undefined') return false
+  return /^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(window.location.search).get('seance') ?? '')
+}
+
 /**
- * The Journal tab. A desk-wide window shows the stream (`JournalDesk`, the default since 2026-11-23); after
- * `?stream=0` (kept in a cookie), and always on the phone, the day page below.
+ * The Journal tab. A desk-wide window shows the stream (`JournalDesk`), always: the `?stream=0` switch to the old
+ * screens was retired (Kaizen #64, Pem 2026-11-30 « remove it if it's safe »). The day page below stays for one
+ * job on the desk — a day's work session (delete a photo or a line, before / after, details, « + séance »), opened
+ * by `?seance=` from the stream's session card or the ⋯ menu (Pem's choice « Link from the stream ») — and on the
+ * phone, where it sends a day to `/hub?day=` and keeps the list of days (`?days=1`).
  */
 export function SessionJournalTab() {
   const narrow = useMediaQuery('(max-width: 767px)')
-  const [stream] = useState(() => {
-    if (typeof window === 'undefined') return false
-    const cookie = document.cookie.split('; ').find((c) => c.startsWith(`${JOURNAL_STREAM_COOKIE}=`))?.split('=')[1]
-    return streamChosen(new URLSearchParams(window.location.search).get('stream'), cookie)
-  })
-  if (stream && !narrow) return <JournalDesk />
-  return (
-    <>
-      <JournalStreamSwitchKeeper />
-      <SessionJournalDayTab />
-    </>
-  )
+  const [seance] = useState(seanceFromUrl)
+  if (!narrow && !seance) return <JournalDesk />
+  return <SessionJournalDayTab />
 }
 
 function SessionJournalDayTab() {
@@ -1026,18 +1025,16 @@ function SessionJournalDayTab() {
           }}
         >
           <div style={{ padding: narrow ? '16px 16px 12px' : '20px 20px 14px', borderBottom: '1px solid var(--bd)' }}>
-            {/* The way back to the stream on the desk (Kaizen #64, Pem 2026-11-30: « Is that the proper journal screen? I've
-                been asking a few times »): a browser that once chose `?stream=0` kept this old screen with no visible way
-                out. A full load, so the switch keeper stores `1` (lib/journal/stream-switch.ts). The phone keeps its day page. */}
+            {/* Back to the stream from a session day (Kaizen #64): a full load, so the tab opens on the stream again. */}
             {!narrow ? (
               <a
-                href="/atelier/journal?stream=1"
+                href="/atelier/journal"
                 className="btn ghost sm"
-                data-testid="journal-back-to-stream"
-                title={t('jd_back_to_stream_sub')}
+                data-testid="journal-seance-back"
+                title={t('jd_seance_back_sub')}
                 style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, borderRadius: 999, padding: '0 12px', marginBottom: 12, color: 'var(--ac)', border: '1px solid var(--ac)' }}
               >
-                {t('jd_back_to_stream')}
+                {t('jd_seance_back')}
               </a>
             ) : null}
             <h2 className="serif" style={{ margin: 0, fontSize: narrow ? 20 : 22 }}>

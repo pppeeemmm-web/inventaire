@@ -46,7 +46,7 @@ test.describe('Phone outbox @writes', () => {
 
   test('held while the switch is on, sent once on « Envoyer », a forced resend writes nothing more', async ({ page }) => {
     const body = `outbox today ${stamp}`
-    await openHub(page, '/hub?stream=0')
+    await openHub(page, `/hub?day=${parisDay(0)}`)
 
     // The switch, from ☰ (≥44 px row).
     await page.getByTestId('phone-menu-open').click()
@@ -109,14 +109,14 @@ test.describe('Phone outbox @writes', () => {
     await page.addInitScript(() => localStorage.setItem('pem-outbox-hold', '1'))
     const yesterday = parisDay(-1)
     const body = `outbox yesterday ${stamp}`
-    await openHub(page, `/hub?stream=0&day=${yesterday}`)
+    await openHub(page, `/hub?day=${yesterday}`)
     await expect(page.getByTestId('hub-today-date')).toHaveAttribute('data-day', yesterday)
     await writeLine(page, body)
     await expect(page.getByTestId('outbox-count')).toHaveText(/1 en attente|1 waiting/, { timeout: 15_000 })
     expect(countBody(body)).toBe(0)
 
     // Sent from today's page.
-    await openHub(page, '/hub?stream=0')
+    await openHub(page, `/hub?day=${parisDay(0)}`)
     await page.getByTestId('outbox-send').click()
     await expect.poll(() => countBody(body), { timeout: 30_000 }).toBe(1)
     expect(psql(`select event_on from public.journal_entry where body = ${lit(body)}`)).toBe(yesterday)
@@ -125,7 +125,7 @@ test.describe('Phone outbox @writes', () => {
   test('switch off: a line is sent at once, nothing waits', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('pem-outbox-hold'))
     const body = `outbox direct ${stamp}`
-    await openHub(page, '/hub?stream=0')
+    await openHub(page, `/hub?day=${parisDay(0)}`)
     await expect(page.getByTestId('outbox-bar')).toHaveCount(0)
     await writeLine(page, body)
     await expect.poll(() => countBody(body), { timeout: 30_000 }).toBe(1)

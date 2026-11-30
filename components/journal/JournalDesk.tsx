@@ -3,8 +3,9 @@
 // The desk face of the Journal stream (design docs/design/2026-11-22/JournalDesign.md §4 desk, mockup
 // Journal_Mockup.html): toolbar (Jours / Mois / Années, « aller au »), the same stream and cards as the
 // phone, wide, and on the right the rail — what the clicked card is connected to (its works and the other
-// days that mention them, its ✦ suggestions, its ideas). Today ends with a composer. Shown in the Journal
-// tab while the switch is on (`?stream=1`, a cookie; `?stream=0` goes back).
+// days that mention them, its ✦ suggestions, its ideas). Today ends with a composer. The Journal tab on the desk,
+// always (the `?stream=0` switch was retired, Kaizen #64); a day's work session opens the old day screen through
+// `?seance=` (SessionJournalTab).
 // Capture on the desk (design 2026-11-23 JournalDesk.md): paste or drop an image onto a day (admin, Jours),
 // and 🎤 — the phone's recorder with the PC microphone, live words off unless this PC turned them on.
 
@@ -22,7 +23,6 @@ import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextF
 import { TestSwitch } from '@/components/journal/TestSwitch'
 import { JournalDeskMoreMenu } from '@/components/journal/TestPurgeMenu'
 import { JournalScaleSwitch, JournalStream, type JournalSelection } from '@/components/journal/JournalStream'
-import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import type { JournalStreamPage, JournalWorkMentions } from '@/lib/journal/stream'
 import { useDeskImageCapture } from '@/components/journal/DeskImageCapture'
@@ -257,7 +257,6 @@ export function JournalDesk() {
 
   return (
     <div data-testid="journal-desk" style={{ display: 'flex', flexDirection: 'column', width: '100%', flex: 1, minWidth: 0, alignSelf: 'stretch', height: 'calc(100dvh - var(--atelier-top-h, 56px))', minHeight: 480, background: 'var(--bg0)' }}>
-      <JournalStreamSwitchKeeper />
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '10px 20px', borderBottom: '1px solid var(--bd)', background: 'var(--bg1)' }}>
         <h1 style={{ fontSize: 18, margin: 0, marginRight: 6 }}>{t('js_title')}</h1>
         <JournalScaleSwitch scale={scale} onChange={setScale} />

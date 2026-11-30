@@ -19,8 +19,8 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
     await expect(page.getByTestId('hub-today-root')).toBeVisible({ timeout: 45_000 })
   }
 
-  /** The old day page: `?stream=0` (the Journal stream is the default since 2026-11-22). */
-  const OLD_DAY = '/hub?stream=0'
+  /** Today's day page: `?day=<today>` (the stream opens `/hub`; the `?stream=0` switch was retired, Kaizen #64). */
+  const OLD_DAY = `/hub?day=${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())}`
 
   /** ☰ → menu sheet → « Actions » fold (ex-Bureau). */
   async function openBureau(page: Page) {

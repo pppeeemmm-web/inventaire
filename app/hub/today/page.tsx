@@ -9,12 +9,9 @@
 // Phone navigation (docs/design/2026-11-18/PhoneNav.notes.md): the phone Journal day page opens here,
 // so the day also shows its voice notes, inspiration photos, the session note (+ admin « Modifier la
 // séance ») and, for an admin, hidden entries dimmed with their tools.
-import { cookies } from 'next/headers'
 import { readJournalStreamPage, readOpenSuggestions } from '@/lib/journal/stream'
 import { readWaitingCount } from '@/lib/journal/team-inputs'
 import { JournalPhone } from '@/components/journal/JournalPhone'
-import { JOURNAL_STREAM_COOKIE, streamChosen } from '@/lib/journal/stream-switch'
-import { JournalStreamSwitchKeeper } from '@/components/journal/StreamSwitchKeeper'
 import { Suspense } from 'react'
 import { getFieldPulseData } from '@/app/atelier/field-inbox/data'
 import { getSeeAgain } from '@/app/atelier/see-again/actions'
@@ -81,13 +78,12 @@ function requestedDay(raw: string | string[] | undefined, today: string): string
   return day > today ? today : day
 }
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string | string[]; stream?: string | string[] }> }) {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string | string[] }> }) {
   const today = todayCalendarDayInParis()
   const sp = await searchParams
-  // The Journal stream (design 2026-11-22) is the default; `?stream=0` (kept in a cookie) shows the old day page.
-  const streamParam = Array.isArray(sp.stream) ? sp.stream[0] : sp.stream
-  const stream = streamChosen(streamParam, (await cookies()).get(JOURNAL_STREAM_COOKIE)?.value)
-  if (stream && !sp.day) {
+  // The Journal stream (design 2026-11-22) always opens `/hub`; a day (`?day=`, every day link on the phone) opens
+  // the day page below. The `?stream=0` switch to the old screens was retired (Kaizen #64, Pem 2026-11-30).
+  if (!sp.day) {
     return (
       <TodayFrame day={today} today={today} stream>
         <Suspense fallback={<TodaySkeleton rows={3} />}>
@@ -112,7 +108,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // `key={day}`: moving to another day shows fresh skeletons instead of the previous day's sections.
   return (
     <TodayFrame day={day} today={today}>
-      <JournalStreamSwitchKeeper />
       {/* Render time: the phone's cached copy (app/sw.ts) shows its age, then refreshes. */}
       <TodayCachedNote renderedAt={Date.now()} />
       <Suspense key={`s-${day}`} fallback={<TodaySkeleton rows={1} />}>

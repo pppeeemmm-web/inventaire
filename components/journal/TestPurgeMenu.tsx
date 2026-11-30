@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic'
 import { useI18n } from '@/lib/i18n/context'
 import { JOURNAL_DAYS_CHANGED_EVENT, JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { countJournalTests } from '@/app/atelier/(portal)/journal/test-purge-actions'
+import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 
 const TestPurgeSheet = dynamic(() => import('@/components/journal/TestPurgeSheet').then((m) => m.TestPurgeSheet), { ssr: false })
 
@@ -78,6 +79,11 @@ function DeskMenuBody({ onPick }: { onPick: () => void }) {
   const n = useTestCount(true)
   return (
     <div role="menu" style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, zIndex: 40, background: 'var(--bg1)', border: '1px solid var(--bd2)', borderRadius: 10, minWidth: 230, padding: 4, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}>
+      {/* The work sessions, day by day (the old day screen, `?seance=`): « + séance » and the tools on any day, also one
+          with no session card in the stream (Kaizen #64). */}
+      <a role="menuitem" href={`/atelier/journal?seance=${todayCalendarDayInParis()}`} data-testid="journal-seances" style={{ ...item(true), color: 'var(--tx)', textDecoration: 'none', boxSizing: 'border-box' }}>
+        {t('jd_seances_menu')}
+      </a>
       <button type="button" role="menuitem" data-testid="journal-purge-tests" disabled={n == null || n === 0} onClick={onPick} style={item(n != null && n > 0)}>
         {t('ts_purge_menu').replace('{n}', n == null ? '…' : String(n))}
       </button>

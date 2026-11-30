@@ -120,8 +120,13 @@ export function JournalDayExtras({
   const [deleteAsk, setDeleteAsk] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
+  // Only the latest day's answer is shown: opening a session day (`?seance=`) first draws today, and today's slower
+  // answer must not land under the other day's heading (Kaizen #64).
+  const loadSeq = useRef(0)
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current
     const res = await getJournalDayExtras(day)
+    if (seq !== loadSeq.current) return
     if ('error' in res) {
       toast.error(t('je_err_fmt').replace('{msg}', res.error))
       return
