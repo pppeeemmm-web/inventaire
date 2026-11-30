@@ -50,6 +50,31 @@ export function socialHref(platform: string, handle: string | null | undefined):
   return /^[\w.\-]+$/.test(name) ? base + name : null
 }
 
+const NAME_AFTER = new Set(['in', 'company', 'people', 'pages'])
+const NOT_A_NAME = new Set(['p', 'reel', 'reels', 'tv', 'stories', 'groups', 'pub', 'watch', 'share', 'posts', 'status'])
+
+/**
+ * What a reader sees for a social account (Kaizen #56, Pem 2026-11-30: not « Instagram · https://www.instagram.com/x »):
+ * `@name`. A stored URL gives its profile name (LinkedIn `/in/name` → `@name`); a URL with no name keeps its host.
+ */
+export function socialDisplay(handle: string): string {
+  const v = handle.trim()
+  const url = /^https?:\/\//i.test(v) ? v : /^(www\.)?[a-z0-9-]+\.[a-z]{2,}\//i.test(v) ? `https://${v}` : null
+  if (!url) return /^@?[\w.\-]+$/.test(v) ? `@${v.replace(/^@/, '')}` : v
+  try {
+    const u = new URL(url)
+    const parts = u.pathname.split('/').filter(Boolean)
+    // `/in/x`, `/company/x`, `/people/x/123`, `/pages/x/123`: the name is the next segment.
+    const name = NAME_AFTER.has((parts[0] ?? '').toLowerCase()) ? parts[1] : parts[0]
+    // `profile.php?id=…` is a page and `/p/…`, `/reel/…`, `/groups/…` a post or a group, not a name: the site's name.
+    const page = !name || /\.(php|html?|aspx?)$/i.test(name) || NOT_A_NAME.has(name.toLowerCase())
+    return page ? u.host.replace(/^www\./, '') : `@${decodeURIComponent(name).replace(/^@/, '')}`
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- an unparsable URL is shown as typed; nothing to report.
+  } catch {
+    return v
+  }
+}
+
 export function contactLinks(
   websites: { url: string; label?: string | null }[],
   socials: { platform: string; handle: string }[],
@@ -61,7 +86,10 @@ export function contactLinks(
   }
   for (const s of socials) {
     const href = socialHref(s.platform, s.handle)
-    if (href) out.push({ kind: s.platform, label: `${s.platform === 'X' ? 'X' : s.platform} · ${s.handle.trim()}`, href })
+    // A known platform is shown by its glyph (LINK_GLYPH) and the text is `@name`; any other keeps its name in the
+    // text (« TikTok · @name »), since its glyph (↗) does not say which site it is.
+    const shown = socialDisplay(s.handle)
+    if (href) out.push({ kind: s.platform, label: LINK_GLYPH[s.platform] ? shown : `${s.platform} · ${shown}`, href })
   }
   return out
 }

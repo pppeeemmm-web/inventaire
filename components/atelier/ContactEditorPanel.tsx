@@ -871,7 +871,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         if (v) out.push({ key: `p${out.length}`, glyph: '☎', aria: t('contact_links_phone_fmt').replace('{label}', `${p.country_code ?? ''} ${p.phone}`.trim()), href: `tel:${v}`, external: false })
       }
       for (const l of contactLinks(webList, socialList)) {
-        out.push({ key: `l${out.length}`, glyph: LINK_GLYPH[l.kind] ?? '↗', aria: t('contact_links_open_fmt').replace('{label}', l.label), href: l.href, external: true })
+        out.push({ key: `l${out.length}`, glyph: LINK_GLYPH[l.kind] ?? '↗', aria: t('contact_links_open_fmt').replace('{label}', l.kind === 'site' ? l.label : `${l.kind} · ${l.label}`), href: l.href, external: true })
       }
       return out
     }, [emailList, phoneList, webList, socialList, t])

@@ -335,7 +335,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
       {links.map((l, i) => (
         <div key={`l${i}`} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44, minWidth: 0 }}>
           <span style={{ width: 60, flexShrink: 0, color: 'var(--tx3)' }}>{LINK_GLYPH[l.kind] ?? '↗'}</span>
-          <a href={l.href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--ac)', overflowWrap: 'anywhere' }}>{l.label}</a>
+          <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.kind === 'site' || !LINK_GLYPH[l.kind] ? undefined : `${l.kind} · ${l.label}`} style={{ color: 'var(--ac)', overflowWrap: 'anywhere' }}>{l.label}</a>
         </div>
       ))}
       {!emails.length && !phones.length && !addresses.length && !links.length ? (
