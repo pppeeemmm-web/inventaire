@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-30 (desk — four database rules live, « c. » flow review, provenance + `@name` side sessions).
+Last updated: 2026-11-30 end of day (desk — « À faire », « c. » dates, provenance box live and pushed; Maroselli entered; review process; Kaizen #40–#42; worktrees cleaned).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -96,22 +96,24 @@ Last updated: 2026-11-30 (desk — four database rules live, « c. » flow revie
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **30/11 order (Pem):** « c. » fixes → « c. » lands → provenance lands; `@name` lookup (web addresses folded in) → stream
-  colours step 2. Four database rules: done, live, `0a383ad`.
-- **« c. » dates:** branch `claude/stoic-meitner-d90e45` (`6868a9a`, base `e387a96`, 22 commits behind `main`, 5 files
-  conflict). Flow review 30/11: NOT landable — 10 faults + ~20 bare-year readers + 3 SQL points (list in TODO « Now »;
-  full report in the 30/11 session). Lead checked `circa_dates.sql` against live read only: all 24 door anchors match
-  once, all 14 constraint names match, anon gets exactly 2 columns. Next: a fix session (rebase on `main` first) when a
-  slot frees; the provenance session works in the same worktree (`app-worktrees/stoic-meitner-d90e45`, branch
-  `claude/provenance-box-c6ea58`), so the fixes wait for it. Then Pem's OK on `circa_dates.sql`. Pem's call asked: a
-  certificate's check after a « c. » date is firmed up.
-- **Reminders (30/11, Pem's own session, worktree `app-worktrees/reminders`, uncommitted):** `reminders_todo.sql` live
-  (doors `reminder_add` / `reminder_set` / `reminder_done`, read `todo_list`); no app reader yet; the lead lands its
-  files. `reminders_todo_move_loose.sql` not run.
+- **30/11, done and pushed (`4b19795`):** « À faire » (`32e9d7e`), « c. » dates (`0174122`), provenance box
+  (`add44c7`), Kaizen #40–#42 (`4b19795`); SQL live on Pem's OKs: `reminders_todo_v3.sql`, `circa_dates.sql`,
+  `provenance_step.sql`. Releases 3.8 → 3.10. No open read rule on live (`checks:access`: 0 open, 11 reasoned visitor rules).
+- **Maroselli (30/11, Pem « enter the Maroselli steps »):** card #976 Marie Josèphe (1943–2013, no place yet: towns are
+  place lines, the door refuses « Ville »); #2410 / #2412 don c. 1999 → Marie Josèphe, succession 2013 → Paule (#31);
+  #2411 don c. 1999 → Paule; all three Paule's, « Don », public, place Madrid (#69). Entered through the doors as Pem.
+- **Review process (Pem 30/11, CLAUDE.md):** scope sheet first (`npm run scope -- <names> --out …`, every place from code
+  + live DB), reviewed before the build, final review ticks it; blockers only reopen. First used on the provenance box.
+- **Kaizen flags (Pem 30/11, CLAUDE.md):** sort the open « App » flags at session start and batch end; fixed ones get
+  `fixed_sha` once pushed. Open now: #43 (private switch on the stream) → TODO §5; #41 to try once on the iPhone (TODO §6).
+- **Next build:** stream colours step 2 (Pem « Yes, after @name ») — first with the scope sheet; SQL its own OK.
+- **Worktrees (30/11):** circa-fixes, reminders, provenance removed; ~40 merged local branches deleted (`-d`). Left for
+  Pem: `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` hold uncommitted changes (not
+  removed); 19 local branches not in `main` kept (`git branch` lists them).
+- **Read-only SQL prompts:** the connector's current name is in `.claude/settings.json` allow; the read-only hook still
+  asks on several statements in one call — send one query per call (changing the hook was refused by the safety check).
 - **Thread, day link `/`, first trace:** designed with Pem's answers (`design/2026-11-30/ThreadsDaysFirstTrace.md`);
   one batch when the freeze allows or on Pem's word.
-- **Side sessions 30/11:** « Provenance box on the work card » (`local_d5559e65…`, on the « c. » branch, SQL on the copy
-  only, Maroselli list for Pem) · « @name lookup by the PC » (`local_d9b3d27b…`, worktree `app-worktrees/name-lookup-79c13e`).
 - **Proofs waiting on Pem:** [`ToProve.md`](../design/2026-11-29/ToProve.md).
 - **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
   before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.

@@ -4,6 +4,18 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 later — three builds live, review process, Maroselli, Kaizen
+- Pem on endless review rounds: the cause named — no full list of places before code; rule: scope sheet first
+  (`npm run scope`), reviewed before the build, final review ticks it, only blockers reopen (CLAUDE.md, flow-reviewer).
+- SQL live on Pem's « Yes, apply both »: `reminders_todo_v3.sql` (+ lead's line: no visitor grant on `studio_task`) and
+  `circa_dates.sql`; on « Yes, apply it »: `provenance_step.sql` (empty « De » = today's owner, from the one review).
+- Pushed on « Push it »: `b74ba93` (« À faire », « c. », review process), `1c3f14c` (provenance), `4b19795` (Kaizen #40–#42).
+- Maroselli entered on Pem's « enter the Maroselli steps » (card #976, five steps, place Madrid) — through the doors as Pem.
+- Kaizen: Pem asked how he knows flags are handled → rule in CLAUDE.md; #40–#42 fixed and marked; #43 parked (TODO §5).
+- Permissions: Pem « fix it » → connector's current name added to the read-only allow list; the hook edit was refused by
+  the safety check and left as is.
+- Worktrees cleaned on Pem's « clean up the work trees » (three removed, merged branches deleted; stress-live left: uncommitted).
+
 ## 2026-11-30 — four database rules, « c. » review, two side sessions
 - Four database rules on Pem's « Fix now »: four SQL files, proved on the copy, `save_expense` / TRUNCATE / column
   RESTRICT live before the push, code pushed on « Push when green » (`0a383ad`, spec 3/3 on the copy), then
