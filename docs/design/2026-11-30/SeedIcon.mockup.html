@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed icon options</title>
+<style>
+  :root { --bg: #0e0e0e; --bg1: #161616; --bd: #2a2a2a; --tx: #e8e4dc; --tx2: #b5aea2; --tx3: #7d776d; --ochre: #c9a96e; --sage: #8fa37a; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.5 system-ui, sans-serif; padding: 24px 16px; }
+  h1 { font: 400 26px Georgia, serif; margin: 0 0 6px; }
+  p { color: var(--tx2); max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; max-width: 900px; margin-top: 18px; }
+  .opt { border: 1px solid var(--bd); background: var(--bg1); padding: 14px 16px; }
+  .opt h2 { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ochre); margin: 0 0 10px; }
+  .row { display: flex; gap: 18px; align-items: center; margin: 8px 0; }
+  .row span { display: inline-flex; align-items: center; gap: 6px; color: var(--tx2); font-size: 13px; }
+  .big { font-size: 28px; line-height: 1; }
+  .head { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--bd); padding-top: 10px; margin-top: 10px; }
+  .head b { font: 400 20px Georgia, serif; }
+  svg { display: block; }
+  .now { opacity: .8 }
+</style>
+</head>
+<body>
+<h1>L’icône « Graine » — trois choix</h1>
+<p>Aujourd’hui : 🌰 (une châtaigne) — sous Windows elle sort en tache brune (Kaizen #47). Chaque choix est montré avec 🌱 Pousse et 🌳 Mûre, puis comme en tête d’une idée. Dites A, B ou C.</p>
+
+<div class="grid">
+  <div class="opt now">
+    <h2>Aujourd’hui</h2>
+    <div class="row"><span><i class="big">🌰</i>Graine</span><span><i class="big">🌱</i>Pousse</span><span><i class="big">🌳</i>Mûre</span></div>
+    <div class="head"><i class="big">🌰</i><b>Infini et limites</b></div>
+  </div>
+
+  <div class="opt">
+    <h2>A · 🫘 haricot</h2>
+    <div class="row"><span><i class="big">🫘</i>Graine</span><span><i class="big">🌱</i>Pousse</span><span><i class="big">🌳</i>Mûre</span></div>
+    <div class="head"><i class="big">🫘</i><b>Infini et limites</b></div>
+    <p style="font-size:13px">Reste un emoji comme les deux autres. Plus récent : un vieux téléphone peut montrer un carré vide.</p>
+  </div>
+
+  <div class="opt">
+    <h2>B · graine dessinée</h2>
+    <div class="row">
+      <span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4c5 4 7 9 5 14-1.4 3.4-8.6 3.4-10 0C7 13 9 8 14 4z" fill="none" stroke="#c9a96e" stroke-width="1.8"/><path d="M14 8v12" stroke="#c9a96e" stroke-width="1.2"/></svg>Graine</span>
+      <span><i class="big">🌱</i>Pousse</span><span><i class="big">🌳</i>Mûre</span>
+    </div>
+    <div class="head"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4c5 4 7 9 5 14-1.4 3.4-8.6 3.4-10 0C7 13 9 8 14 4z" fill="none" stroke="#c9a96e" stroke-width="1.8"/><path d="M14 8v12" stroke="#c9a96e" stroke-width="1.2"/></svg><b>Infini et limites</b></div>
+    <p style="font-size:13px">Une amande au trait ocre, la couleur de l’app. Même dessin partout (Windows, iPhone).</p>
+  </div>
+
+  <div class="opt">
+    <h2>C · les trois dessinés</h2>
+    <div class="row">
+      <span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 21h20" stroke="#7d776d" stroke-width="1.4"/><ellipse cx="14" cy="18" rx="4" ry="2.6" fill="#c9a96e"/></svg>Graine</span>
+      <span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 21h20" stroke="#7d776d" stroke-width="1.4"/><path d="M14 21v-9" stroke="#8fa37a" stroke-width="1.8"/><path d="M14 14c-4 0-6-2-6-5 3 0 6 1.5 6 5zM14 12c0-3.5 2.5-5 6-5 0 3-2.5 5-6 5z" fill="#8fa37a"/></svg>Pousse</span>
+      <span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 24h20" stroke="#7d776d" stroke-width="1.4"/><path d="M14 24v-8" stroke="#b5aea2" stroke-width="2"/><circle cx="14" cy="11" r="7" fill="#8fa37a"/></svg>Mûre</span>
+    </div>
+    <div class="head"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 21h20" stroke="#7d776d" stroke-width="1.4"/><ellipse cx="14" cy="18" rx="4" ry="2.6" fill="#c9a96e"/></svg><b>Infini et limites</b></div>
+    <p style="font-size:13px">Une famille au trait, sur une ligne de sol : graine sous terre, pousse, arbre. Plus calme que les emoji, lisible en petit.</p>
+  </div>
+</div>
+</body>
+</html>

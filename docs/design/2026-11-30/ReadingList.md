@@ -14,7 +14,7 @@ Pem, 2026-11-30: « a reading list with books, of course, or whatever support re
 
 ## 2. What changes (data — SQL, its own OK)
 
-1. `document.reading_status` — `a_trouver` · `a_lire` · `en_cours` · `lu` · `laisse`; null = not a reading. Plus `read_on` (date, with `c.` like every date).
+1. `document.reading_status` — `a_trouver` · `a_lire` · `en_cours` · `lu` · `laisse`; null = not a reading. Plus `read_on` (date, with `c.` like every date). A book « à trouver » also says how it will be got (Pem 30/11: « buy or borrow … first hand or second hand »): `neuf` · `occasion` · `emprunt`, optional.
 2. `journal_entry_link.document_id` — a Journal line can link to a paper (already designed in `IdeasDesign.md` §2b, same rules as the other link columns). Every note written or dictated about a book, on any day, then shows on the book, on its author's page and in its ideas.
 3. The kind of support (livre, article, PDF, site, audio): `document.kind`, values to agree in the scope sheet.
 
@@ -39,5 +39,6 @@ Doors: create / change a reading through one server door (writes the paper and, 
 1. Bookmarks: keep them as one document shown in Bibliothèque, or one paper per bookmark (453 — then search and `#` find them too)?
 2. Other people's books the Laboratoire cites (Doerner, Mayer, Cennini…): also in Bibliothèque, with the Laboratoire's source cards pointing to them? (Pem's own book stays apart either way.)
 3. Several authors on one book: `document.contact_id` holds one; the others through `@` on the book's lines, or a small link list?
+   Decided (Pem 30/11, « overall, yes »): no table for authors and no new sign — an author is a person card with a sphere « Auteur » (one SQL row, its own OK), `@` names the person, `#` finds the book by author or title; business lists and pickers leave « Auteur » cards out where only business people matter. The book form makes the author's card in the same step.
 4. Phone place of « Bibliothèque » (menu tile, or inside Idées).
 5. Not in this build: looking up a book's details by machine (ISBN, publisher) — the `@name` PC lookup could do it later, its own GO.

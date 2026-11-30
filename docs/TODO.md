@@ -123,6 +123,7 @@ Speed and code health
 
 - Kaizen #43 (Pem, phone): a private switch to restrict what shows on the stream — lines can already be private; which more to hide (a kind, a person, everything not mine?) is Pem's call.
 
+- [ ] A list of masters to draw from (Pem: « if there's a lib somewhere »): artists as person cards with the sphere « Artiste », looked up from Wikidata or the Getty Union List of Artist Names through the `@name` lookup, so a note like « Liquid » (Goya's bullfight on board) links its master.
 - [ ] A scan while writing a Journal note links the place / work → [QrLabels §12](./design/2026-11-28/QrLabels.md).
 - [ ] Working together (Trello, Teams, Zoom, kanban as the anchor): the survey is written — Pem answers its four questions, then pick what to design → [Survey_Collaboration](./design/2026-11-30/Survey_Collaboration.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
