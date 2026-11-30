@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs, scan reader Tesseract, review of TODO / rules / architecture).
+Last updated: 2026-11-30 (desk — four database rules live, « c. » flow review, provenance + `@name` side sessions).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -93,9 +93,17 @@ Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **« c. » dates (29/11):** on branch `claude/stoic-meitner-d90e45` (`6868a9a`). Lead: flow review (SQL, public read of two
-  columns), show Pem, his OK → `circa_dates.sql` live → `gen:types` → rebase + land. Its report lists screens still
-  printing a bare year. Then `@name` lookup, then AI desk web addresses (one at a time, batch-speed rule).
+- **30/11 order (Pem):** « c. » fixes → « c. » lands → provenance lands; `@name` lookup (web addresses folded in) → stream
+  colours step 2. Four database rules: done, live, `0a383ad`.
+- **« c. » dates:** branch `claude/stoic-meitner-d90e45` (`6868a9a`, base `e387a96`, 22 commits behind `main`, 5 files
+  conflict). Flow review 30/11: NOT landable — 10 faults + ~20 bare-year readers + 3 SQL points (list in TODO « Now »;
+  full report in the 30/11 session). Lead checked `circa_dates.sql` against live read only: all 24 door anchors match
+  once, all 14 constraint names match, anon gets exactly 2 columns. Next: a fix session (rebase on `main` first) when a
+  slot frees; the provenance session works in the same worktree (`app-worktrees/stoic-meitner-d90e45`, branch
+  `claude/provenance-box-c6ea58`), so the fixes wait for it. Then Pem's OK on `circa_dates.sql`. Pem's call asked: a
+  certificate's check after a « c. » date is firmed up.
+- **Side sessions 30/11:** « Provenance box on the work card » (`local_d5559e65…`, on the « c. » branch, SQL on the copy
+  only, Maroselli list for Pem) · « @name lookup by the PC » (`local_d9b3d27b…`, worktree `app-worktrees/name-lookup-79c13e`).
 - **Proofs waiting on Pem:** [`ToProve.md`](../design/2026-11-29/ToProve.md).
 - **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
   before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
@@ -105,7 +113,7 @@ Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs
   checked by the lead; ends with questions for Pem).
 - **Stream colours, step 1 (29/11, Pem « Yes, step 1 »):** coloured edge by kind and three switches on the day's page,
   no SQL → [`StreamColours.md`](../design/2026-11-29/StreamColours.md). Step 2 (colours set, suggested, confirmed; one
-  table) waits for Pem's OK. All twelve research notes are filed in the live Vault (read on live 29/11; the older ones by the survey session, `a53d548`).
+  table) starts after `@name` lands (Pem 30/11 « Yes, after @name »; SQL still its own OK). All twelve research notes are filed in the live Vault (read on live 29/11; the older ones by the survey session, `a53d548`).
 - **Research notes are entries in the Hub (29/11, Pem « excellent go »):** `scripts/research-file.mjs` files a note in the
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
   → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
@@ -115,7 +123,7 @@ Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs
   search by words (notes, voice, scans), team inputs (accept / refuse / park, both SQL files live), placing a note on a
   day only (month / year refused), Bureau IA scans + Tesseract. Pem's checks once: TODO §6. In flight: the shared
   pieces (one `#`/`@` field + one link display + one work thumbnail with preview everywhere, enforced by a check) in
-  the voice-photo side session. Test entries 80–81, 83–93 wait for Pem's final list + SQL to delete (82 deleted).
+  the voice-photo side session. Test entries 80–94 deleted on live 29/11 (checked 30/11: the last entry is #79).
 - **Inputs review with Pem (29/11, live in `eedc5bd`):** share sheet → today's Journal page at once (admin;
   `landShareInboxOnJournal`; the Réception partage form keeps the choices; unlanded shares kept 30 days); links for
   web addresses / e-mails / phone numbers on Journal cards + scroll to the new note; voice under 1 KB refused,
@@ -141,9 +149,7 @@ Last updated: 2026-11-29 evening (desk — inputs review end to end, team inputs
 - **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
   through server actions; a column that still holds tasks is refused. Checks pass; real saves proved on the Docker
   copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3, `d332f91`). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
-  `Themes` 12, and 69 whole-Atelier refreshes. Pem to decide (SQL): revoke TRUNCATE (71 tables `authenticated`,
-  5 `anon`), close the direct `inquiry` insert, the column rule in the database, expense + links in one transaction
-  → `TODO.md` §2, `WHERE_WE_STOPPED.md`. This desk session was opened in the parent folder `Art db`, so the pinned
+  `Themes` 12, and 69 whole-Atelier refreshes. The four database rules behind them are live (30/11, `0a383ad`). This desk session was opened in the parent folder `Art db`, so the pinned
   agents and hooks of `app\.claude\` were not loaded (no `flow-reviewer`, no commit guard): open sessions in `app`.
 - **Before the freeze (29/11): MasterPlan §5 steps 1–9 and the design-only line done, pushed to origin/main**
   (`fe9bb63`; Laboratoire landing `a759229`). `tab_use.sql`, `record_post.sql`, `location_by_stage_definer.sql` live.

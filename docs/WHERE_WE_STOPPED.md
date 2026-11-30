@@ -25,7 +25,7 @@ Catalogue data (week-1 report, [`agent/reports/2026-11-28_system-overview.md`](.
 
 Each is a change to who writes what: Flow trace and Pem's GO per file, proof on the copy. Not freeze work unless Pem says so.
 
-Open beside the three doors (each is SQL, Pem's own OK): the database still lets a browser insert an `inquiry` row directly; « a column with tasks is not deleted » is checked in the door, while the foreign key still cascades; an expense and its work links are saved in two steps; TRUNCATE is granted to `authenticated` on 71 tables and to `anon` on 5.
+Beside the three doors, the database now holds the rules too (2026-11-30, `0a383ad`): no browser insert into `inquiry`, a column with tasks refused by the foreign key, expense + links in one transaction (`save_expense`), no TRUNCATE for the browser roles.
 
 ## In flight at the freeze
 

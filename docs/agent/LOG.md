@@ -4,6 +4,15 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-11-30 — four database rules, « c. » review, two side sessions
+- Four database rules on Pem's « Fix now »: four SQL files, proved on the copy, `save_expense` / TRUNCATE / column
+  RESTRICT live before the push, code pushed on « Push when green » (`0a383ad`, spec 3/3 on the copy), then
+  `inquiry_door_only.sql` live after the deploy (x-build-sha checked).
+- Provenance box built in parallel now (Pem « Parallel task. Now »), on top of the « c. » branch.
+- `@name` lookup next (Pem « to build the next »); AI desk web addresses are part of it (Pem « part of the at lookup »).
+- Stream colours step 2 after `@name` (Pem « Yes, after @name »).
+- « c. » flow review: not landable yet; Pem's SQL OK not asked. Test entries 80–94 confirmed deleted (Pem was right).
+
 ## 2026-11-29 late — batch landed, release 3.6, pushed on Pem's « Push »
 - Landed after flow reviews (fixes applied): editions `6a6ed65`, outbox `a35e92f`, studios `459c591`, Commentaires
   `e78e033` + `55eca9c`, « Test » stamp `8dd9c9b` `d416cbe` `b446c77`. SQL live on Pem's words: test stamp (« Apply

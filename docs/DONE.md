@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-11-30 — four database rules (Pem « Fix now », « Push when green »)
+- TRUNCATE revoked from anon / authenticated on every public table + postgres default privileges (`revoke_truncate.sql`); a Production column with tasks refused by the database, ON DELETE RESTRICT (`work_action_type_restrict.sql`); expense + work links in one transaction, `save_expense()` (`save_expense.sql`); the public enquiry written by its door only, service role, browser INSERT and the two insert policies gone (`inquiry_door_only.sql`, applied after the deploy). Proved on the copy (`four_rules.test.sql`, `three-doors.spec.ts` 3/3), all four live and checked, code `0a383ad`. Was TODO §2 « Four database rules ».
+- Test Journal entries 80–94: already deleted on 29/11 (`LOG.md`); STATE's « wait for SQL » line was stale. AI desk « web addresses » folded into the `@name` lookup (Pem: « part of the at lookup »).
+
 ## 2026-11-29 evening — big builds batch (release 3.6)
 - « Test » stamp: switch on every capture, badge and grey card (stream and old day pages), admin « Supprimer les tests » with files to the recycle bins; SQL `journal_test_stamp.sql` (`e80c124`) and keep rule `journal_purge_keep_linked.sql` (`fe7a471`) live on Pem's « Apply it »; screens `8dd9c9b` `d416cbe` `b446c77`. Was TODO « Inputs review, open: the « Test » stamp ».
 - Phone outbox: « Garder les envois jusqu'au Wi-Fi » holds lines, voice notes and photos, « Envoyer » sends once, a line lands on the day it was written (`a35e92f`, SQL `phone_outbox.sql` live on Pem's « Apply both »). Was TODO « Phone outbox on mobile data » (what is left stays open).
