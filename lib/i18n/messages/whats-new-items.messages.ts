@@ -12,7 +12,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
-  // 3.21 (2026-11-30) — the Bibliothèque.
+  // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links.
+  wn_suite_once_chips_t: { fr: 'Journal : une suite, une fois', en: 'Journal: a suite, once' },
+  wn_suite_once_chips_d: {
+    fr: 'Journal : une suite écrite le même jour que sa ligne s’affiche une seule fois, sous la ligne, avec ses œuvres et ses personnes (aperçu au survol, ou en maintenant le doigt).',
+    en: 'Journal: a suite written the same day as its line shows once, under the line, with its works and people (preview on hover, or press and hold).',
+  },
   wn_library_t: { fr: 'Bibliothèque', en: 'Library' },
   wn_library_d: {
     fr: 'Bibliothèque : les livres des autres, à trouver, à lire, en cours ou lus, avec leur auteur. Depuis une ligne du Journal : « ⋯ → 📖 Livre » ; tapez « # » + titre ou auteur pour citer un livre ; le jour de lecture, « Lu · titre » apparaît sur la page du jour. Un livre acheté devient une dépense (« Créer la dépense »), visible dans l’historique de l’auteur.',
