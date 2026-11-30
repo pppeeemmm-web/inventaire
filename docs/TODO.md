@@ -43,6 +43,7 @@ Checks
 - [ ] Scan a PDF (Pem's iPhone « Scanner des documents » gives PDFs): the door stores a PDF as is, and the PC reader renders its pages (poppler `pdftoppm` or pdf.js) or takes a text PDF's text — Pem: his scans are usually photos, PDFs should simply be read; after the test week.
 - [ ] Text drop on the desk Journal (`8dbd505`): run once end to end on live; Markdown shown as typed, not drawn; # / @ in a dropped text make no link rows; « Déjà dans le Journal » does not name the day; a text dropped outside a day is skipped silently; any text/plain file (.log) becomes a note.
 - [ ] Old day screens retired (`691b85b`): on a `?seance=` page the top « Journal » tab does nothing (only « ← Journal » or Back return); phone `?seance=<today>` goes to `/hub`, not the day page; desk team members who are not admins have no visible way to the session tools (Pem's call); the updated specs (`session-journal`, `phone-outbox`, `hub-field-launcher`) not run yet.
+- [ ] Scan card (`61a055c`): seen in a browser once in scan form (first real « Mettre dans le Journal »); a team member cannot see a scan's colour once an earlier round is hidden (`_stream_item_readable(document)` wants every entry readable — SQL); a scan line is left out of the day-sources count, see-again and time-place.
 - [ ] AI desk « Lancer »: confirm on Pem's PC that a job starts; what still fails is fixed or removed.
 
 ## 2. Waiting on you, Pem

@@ -11,6 +11,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
+  // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
+  wn_scan_one_card_t: { fr: 'Journal : un scan, une carte repliée', en: 'Journal: one scan, one folded card' },
+  wn_scan_one_card_d: {
+    fr: 'Un scan mis dans le Journal est une seule carte : son nom, « Ouvrir le PDF », son texte replié sur deux lignes (« Lire la suite »). Son texte se corrige avec « Corriger ». Les notes longues se replient aussi.',
+    en: 'A scan put in the Journal is one card: its name, « Open the PDF », its text folded to two lines (« Read more »). Its text is corrected with « Correct ». Long notes fold too.',
+  },
   wn_old_day_screens_retired_t: { fr: 'Journal : un seul écran, le fil', en: 'Journal: one screen, the stream' },
   wn_old_day_screens_retired_d: {
     fr: 'L’ancien écran du Journal jour par jour est retiré : le Journal s’ouvre toujours sur le fil. Les outils d’une séance (retirer une photo ou une ligne, avant / après, détails, « + séance ») s’ouvrent par « Séance → » sur la carte de la séance, ou par ⋯ « Séances, jour par jour ».',
