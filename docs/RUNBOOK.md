@@ -42,7 +42,8 @@ Claude session.
 - Also triggerable manually from the Actions tab (`workflow_dispatch`)
 
 ### What gets backed up
-- Full `pg_dump` of the Supabase project — schema + data, all tables.
+- Full `pg_dump` of the Supabase project — schema + data + grants (who may read what), all tables; owners are left
+  out (`--no-owner`), so a restore needs the owner repair in « Recovery — full restore ».
 - Excludes `pg_*` and `information_schema` (system noise).
 - Gzipped, named `art-db-<ISO-timestamp>.sql.gz`, uploaded to
   `s3://${R2_BACKUP_BUCKET}/daily/`.
@@ -143,7 +144,7 @@ never into live. Dump used: `daily_art-db-2026-11-30T1356Z.sql.gz` (7.3 MB, 33 M
    `created_at`, not by total alone.
 5. **Make the app run on it** (~10 min the first time; most of the drill). Restoring into a running Supabase stack's
    own database gave 17 harmless « already exists » errors on Supabase's built-in parts, and then three real gaps:
-   - **No permissions.** The dump is made with `--no-privileges`, so no role (visitor, signed in, server) could read any
+   - **No permissions.** The dump was made with `--no-privileges` (until 01/12), so no role (visitor, signed in, server) could read any
      table. Fixed on the copy by reading live's grants (817 lines: tables, columns, functions, sequences) and
      replaying them. On a real incident live is gone: **the grants must be in the backup** — see « Open » below.
    - **The login service would not start.** The `auth` schema and its tables came back owned by the admin, not by
@@ -162,8 +163,10 @@ never into live. Dump used: `daily_art-db-2026-11-30T1356Z.sql.gz` (7.3 MB, 33 M
 Total: about 25 minutes of work, of which 3 minutes of Pem's.
 
 **Open after the drill:**
-- `scripts/backup.sh` drops `--no-privileges` so the grants come back with the data (Pem's OK needed; the dump then
-  also carries the grant lines — check one restore after the change).
+- Grants: `scripts/backup.sh` no longer passes `--no-privileges` (Pem « Yes, fix it », 01/12). Proved on the
+  throwaway copy: a dump with grants restored into a fresh database with 0 errors and all 1 524 table grants and
+  944 visitor column grants back. Still to see: the first real daily dump after the push — restore it once and count
+  the grants.
 - `PEM-Archive` has no second copy (none known to Pem, 01/12): an external disk or a trusted person.
 - The newest dump on 01/12 evening was 30/11 13:56, not a 03:17 run of 01/12; Pem: one per day, not a concern now.
 - Pem copies `.env.local` to his private backup.

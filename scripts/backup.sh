@@ -18,8 +18,10 @@ STAMP=$(date -u +'%Y-%m-%dT%H%MZ')
 OUT="art-db-${STAMP}.sql.gz"
 
 echo "[backup] pg_dump → ${OUT}"
+# Grants are kept (no --no-privileges): a restore must bring back who may read what.
+# Restore drill 01/12/2026 — without them no role could read any table (docs/RUNBOOK.md).
 pg_dump \
-  --no-owner --no-privileges --clean --if-exists \
+  --no-owner --clean --if-exists \
   --exclude-schema='pg_*' \
   --exclude-schema=information_schema \
   "$SUPABASE_DB_URL" \
