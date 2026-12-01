@@ -173,6 +173,8 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   const [kind, setKind] = useState<Kind>('bug')
   const [text, setText] = useState('')
   const [listening, setListening] = useState(false)
+  /** Words heard but not yet final (shown live, kept on stop). */
+  const [interim, setInterim] = useState('')
   /** Words came from dictation: the Journal keeps them « voice, unverified » until checked. */
   const [dictated, setDictated] = useState(false)
   const [pointing, setPointing] = useState(false)
@@ -181,20 +183,31 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
   const session = useRef<LiveDictationSession | null>(null)
+  /** Still wanted when the start returns: a Stop / Send / close during the start stops the session it brings. */
+  const wantVoice = useRef(false)
 
-  useEffect(() => () => { session.current?.stop() }, [])
+  useEffect(() => () => { wantVoice.current = false; session.current?.stop() }, [])
   useEffect(() => () => { shots.forEach((s) => URL.revokeObjectURL(s.url)) }, [shots])
 
   const toggleVoice = async () => {
-    if (listening) { session.current?.stop(); session.current = null; setListening(false); return }
+    if (listening) { wantVoice.current = false; session.current?.stop(); session.current = null; setListening(false); return }
     if (getLiveDictationAvailability() !== 'ready') { setResult({ ok: false, text: t('review_voice_unavailable') }); return }
+    wantVoice.current = true
     setListening(true)
+    setResult(null)
     const s = await startLiveDictation(speechTagOf(dictLang), {
-      onInterim: () => {},
-      onFinal: (chunk) => { setDictated(true); setText((x) => `${x} ${chunk}`.trim()) },
-      onError: () => setListening(false),
+      // Live words show under the box while speaking; the helper hands them over as final on stop (Kaizen #96).
+      onInterim: (words) => setInterim(words),
+      onFinal: (chunk) => { setInterim(''); setDictated(true); setText((x) => `${x} ${chunk}`.trim()) },
+      onError: (code) => {
+        setListening(false)
+        setInterim('')
+        session.current = null
+        setResult({ ok: false, text: t(code === 'not-allowed' || code === 'audio-capture' ? 'review_voice_mic' : 'review_voice_failed') })
+      },
     })
-    session.current = s
+    if (!wantVoice.current) { s.stop(); return }
+    session.current = s.ok ? s : null
     if (!s.ok) setListening(false)
   }
 
@@ -289,7 +302,10 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   }
 
   const send = async () => {
-    const clean = text.trim()
+    // Sent while dictating: stop, and keep the words still on their way (the stop hands them over after this render).
+    const tail = listening ? interim.trim() : ''
+    if (listening) { wantVoice.current = false; session.current?.stop(); session.current = null; setListening(false); setInterim('') }
+    const clean = `${text} ${tail}`.trim()
     if (!clean || busy) return
     setBusy(true)
     setResult(null)
@@ -351,6 +367,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
         {seg('idea', t('review_kind_idea'))}
       </div>
       <textarea className="input" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('review_text_ph')} aria-label={t('review_text_ph')} data-testid="review-text" style={{ resize: 'vertical', fontSize: phone ? 16 : 14 }} />
+      {listening ? <p className="t-mono-sm" data-testid="review-interim" style={{ margin: 0, color: 'var(--tx3)', fontStyle: 'italic', overflowWrap: 'anywhere' }}>{interim || '…'}</p> : null}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button type="button" className="btn sm" aria-pressed={listening} onClick={() => void toggleVoice()} style={{ minHeight: 44, borderColor: listening ? 'var(--rust)' : undefined }}>
           🎙 {listening ? t('review_voice_stop') : t('review_voice')}

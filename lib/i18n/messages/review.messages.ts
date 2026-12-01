@@ -12,6 +12,8 @@ export const reviewMessages = defineMessages({
   review_voice: { fr: 'Dicter', en: 'Dictate' },
   review_voice_stop: { fr: 'Arrêter', en: 'Stop' },
   review_voice_unavailable: { fr: 'La dictée n’est pas disponible dans ce navigateur.', en: 'Dictation is not available in this browser.' },
+  review_voice_mic: { fr: 'Le micro est refusé : autorisez-le pour ce site (Réglages › Safari › Micro), puis réessayez.', en: 'The microphone is refused: allow it for this site (Settings › Safari › Microphone), then try again.' },
+  review_voice_failed: { fr: 'La dictée s’est arrêtée. Réessayez, ou utilisez le micro du clavier.', en: 'Dictation stopped. Try again, or use the keyboard’s microphone.' },
   review_point: { fr: 'Montrer', en: 'Point' },
   review_point_cancel: { fr: 'Annuler', en: 'Cancel' },
   review_point_hint: { fr: 'Cliquez l’élément dans la page (Échap pour annuler).', en: 'Click the element in the page (Esc to cancel).' },

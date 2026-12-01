@@ -133,6 +133,18 @@ export async function startLiveDictation(
 
   let manualStop = false
 
+  // Words heard but not yet marked final. iPhone Safari rarely marks a phrase final in continuous mode and drops it when
+  // the phrase's session ends: they are handed over as final when the session ends, on an error and on stop
+  // (Kaizen #96: the ⚑ panel kept only final words, so nothing appeared on the phone).
+  let pending = ''
+  const flush = () => {
+    const words = pending.trim()
+    pending = ''
+    if (!words) return
+    handlers.onInterim('')
+    handlers.onFinal(words)
+  }
+
   const restart = () => {
     if (manualStop) return
     try {
@@ -142,14 +154,30 @@ export async function startLiveDictation(
     }
   }
 
-  rec.onresult = (ev: SpeechRecEvent) => applyResults(ev, handlers)
+  rec.onresult = (ev: SpeechRecEvent) => {
+    // One event can carry a final phrase and the next interim one: the final first, then the interim stays pending.
+    let interim: string | null = null
+    let final: string | null = null
+    applyResults(ev, { onInterim: (text) => { interim = text }, onFinal: (text) => { final = text } })
+    if (final != null) {
+      pending = ''
+      handlers.onFinal(final)
+    }
+    if (interim != null) {
+      pending = interim
+      handlers.onInterim(interim)
+    }
+  }
   rec.onerror = (ev: SpeechRecErrorEvent) => {
     if (ev.error === 'aborted' || ev.error === 'no-speech') return
     manualStop = true
     rec.onend = null
+    flush()
+    rec.onresult = null
     handlers.onError?.(ev.error)
   }
   rec.onend = () => {
+    flush()
     if (!manualStop) window.setTimeout(restart, 120)
   }
 
@@ -164,6 +192,9 @@ export async function startLiveDictation(
     stop: () => {
       manualStop = true
       rec.onend = null
+      // The words heard so far are kept; a late result after stop would repeat them.
+      flush()
+      rec.onresult = null
       try {
         rec.stop()
       } catch {
