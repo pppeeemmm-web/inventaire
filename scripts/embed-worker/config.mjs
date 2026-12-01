@@ -5,11 +5,19 @@ export const STUCK_EMBEDDING_MINUTES = 10
 export const MAX_EMBEDDING_ATTEMPTS = 5
 
 /**
- * Journal ✦ link suggestions (`journal_propose_links`, supabase/sql/journal_link_threshold.sql).
- * Quieter rule (R1 step 7, 2026-11-17): only the closest work and the closest concept per entry,
- * at least 0.60 cosine and 0.05 above that target's average closeness to all entries.
- * Measured on Pem's 35 decisions (17 yes, 18 no): keeps 8 of 16 scorable yes, 4 of 16 scorable no
- * (the 3 / 0.03 rule kept 15 and 16). Override per PC with JOURNAL_LINK_K / _MIN / _MARGIN.
+ * Journal ✦ link suggestions (`journal_propose_links`, supabase/sql/journal_link_hubs.sql).
+ * One closest work and one closest idea per entry, at least 0.60 cosine (K 1, MIN 0.60).
+ * IDEAS: also 0.05 above that idea's average closeness to all entries (MARGIN) — unchanged since R1 step 7.
+ * WORKS (Kaizen #95, 2026-12-01, docs/design/2026-12-01/WorkGuessHubs.scope.md): « a work close to every Journal line
+ * kept coming up » — the old margin never bit (a work's average closeness spans 0.47–0.55). Now the line must be unusually
+ * close to the work: z = (cos − the work's mean over all Journal lines) / its spread ≥ Z (1.0), best z of the 60 closest
+ * works, and a work already proposed CAP (2) times for lines of the last CAP_DAYS (14) days is skipped. Replayed on Pem's
+ * decisions: 15 of 16 accepted kept, 26 of 27 refused, distinct works 31 → 40, most repeated one ×4 → ×2.
+ * With fewer than 20 embedded lines the SQL falls back to the MARGIN rule for works too.
+ * MARGIN is therefore « ideas (and the < 20 lines fallback) » only.
+ * Override per PC with JOURNAL_LINK_K / _MIN / _MARGIN / _Z / _CAP / _CAP_DAYS.
+ * DEPLOY ORDER: supabase/sql/journal_link_hubs.sql must be LIVE before the worker passes Z / CAP / CAP_DAYS — the former
+ * function does not know those arguments (the call fails, index.mjs logs it and the pass goes on, no line is proposed).
  */
 function numEnv(name, fallback) {
   const n = Number(process.env[name])
@@ -18,6 +26,9 @@ function numEnv(name, fallback) {
 export const JOURNAL_LINK_K = numEnv('JOURNAL_LINK_K', 1)
 export const JOURNAL_LINK_MIN = numEnv('JOURNAL_LINK_MIN', 0.6)
 export const JOURNAL_LINK_MARGIN = numEnv('JOURNAL_LINK_MARGIN', 0.05)
+export const JOURNAL_LINK_Z = numEnv('JOURNAL_LINK_Z', 1.0)
+export const JOURNAL_LINK_CAP = numEnv('JOURNAL_LINK_CAP', 2)
+export const JOURNAL_LINK_CAP_DAYS = numEnv('JOURNAL_LINK_CAP_DAYS', 14)
 
 /**
  * Names in a Journal line proposed as links (`journal_propose_name_links`, supabase/sql/journal_name_links.sql, Kaizen

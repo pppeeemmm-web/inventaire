@@ -7,9 +7,12 @@ import { ensureOllamaRunning } from './ensure-ollama.mjs'
 import {
   BATCH_SIZE,
   EMBEDDING_MODEL,
+  JOURNAL_LINK_CAP,
+  JOURNAL_LINK_CAP_DAYS,
   JOURNAL_LINK_K,
   JOURNAL_LINK_MARGIN,
   JOURNAL_LINK_MIN,
+  JOURNAL_LINK_Z,
   JOURNAL_NAMES_ALSO,
   JOURNAL_NAMES_LIMIT,
   JOURNAL_NAMES_ON,
@@ -155,13 +158,20 @@ async function drainPendingQueries(supabase) {
   return ok
 }
 
-/** Journal entries embedded since the last pass → AI link proposals (supabase/sql/journal_entry_nodes.sql). */
+/**
+ * Journal entries embedded since the last pass → AI link proposals (supabase/sql/journal_link_hubs.sql).
+ * The SQL (p_z / p_cap / p_cap_days) must be live before these arguments are sent; until then the call is refused,
+ * logged below, and no line is proposed (lines keep waiting: `ai_links_at` stays null).
+ */
 async function proposeJournalLinks(supabase) {
-  // Thresholds from config.mjs (quieter rule, R1 step 7): the SQL defaults (3 / 0.60 / 0.03) were too loud.
+  // Thresholds from config.mjs (Kaizen #95 rule): the SQL defaults (3 / 0.60 / 0.03) were too loud.
   const { data, error } = await supabase.rpc('journal_propose_links', {
     p_k: JOURNAL_LINK_K,
     p_min: JOURNAL_LINK_MIN,
     p_margin: JOURNAL_LINK_MARGIN,
+    p_z: JOURNAL_LINK_Z,
+    p_cap: JOURNAL_LINK_CAP,
+    p_cap_days: JOURNAL_LINK_CAP_DAYS,
   })
   if (error) {
     // Function absent before the migration: say so once per pass, never fail the worker.

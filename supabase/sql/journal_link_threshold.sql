@@ -1,3 +1,4 @@
+-- SUPERSEDED (2026-12-01, Kaizen #95): the function below is replaced by supabase/sql/journal_link_hubs.sql (works half = rule C, new 7-argument signature, this one dropped). Kept as history.
 -- Journal ✦ link suggestions: stricter rule (owner GO 2026-11-12).
 -- Before: top-3 works + top-3 concepts with cosine >= 0.55. All 75 suggestions sat in
 -- 0.55–0.66 and two "hub" concepts came up for nearly every entry.
