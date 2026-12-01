@@ -168,11 +168,18 @@ begin
     raise exception 'journal_graph: link % has an end with no node', l.id using errcode = '23514';
   end if;
 
-  update public.tblrelations
-     set source_uid = v_src, target_uid = v_tgt, relation_type = v_type,
-         made_by = v_by, state = v_state, created_by = l.created_by
-   where source_kind = 'journal' and source_ref = l.id::text;
-  if found then return; end if;
+  begin
+    update public.tblrelations
+       set source_uid = v_src, target_uid = v_tgt, relation_type = v_type,
+           made_by = v_by, state = v_state, created_by = l.created_by
+     where source_kind = 'journal' and source_ref = l.id::text;
+    if found then return; end if;
+  exception when unique_violation then
+    -- Its twin already holds this pair and type (note → note only): this link keeps no row of its own, and the save
+    -- is never refused for it (flow review 01/12).
+    delete from public.tblrelations where source_kind = 'journal' and source_ref = l.id::text;
+    return;
+  end;
 
   insert into public.tblrelations
     (source_uid, target_uid, relation_type, source_kind, source_ref, made_by, state, created_by, created_at)
@@ -256,6 +263,15 @@ create policy "tblrelations: team update" on public.tblrelations for update
 drop policy if exists "tblrelations: team delete" on public.tblrelations;
 create policy "tblrelations: team delete" on public.tblrelations for delete
   using (is_team() and source_kind is distinct from 'journal');
+
+-- The four rules are exactly these (an old open read rule left beside them would undo the read rule).
+do $check$ begin
+  if (select count(*) from pg_policies where schemaname = 'public' and tablename = 'tblrelations') <> 4
+     or not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'tblrelations'
+                     and cmd = 'SELECT' and qual like '%graph_journal_edge_readable%') then
+    raise exception 'journal_graph: tblrelations rules are not the four expected';
+  end if;
+end $check$;
 
 -- 6. « Autres noms » -----------------------------------------------------------------------------------------------
 alter table public."Contact" add column if not exists other_names text[] not null default '{}';
@@ -573,7 +589,7 @@ begin
   ), usable as (
     select distinct a.id, a.v
       from variants a
-     where length(a.v) >= 4
+     where length(regexp_replace(a.v, '[^[:alnum:]]', '', 'g')) >= 4
        and not exists (select 1 from every_variant b where b.v = a.v and b.id <> a.id)
        and not exists (select 1 from public."Contact" o
                         where o."ContactID" <> a.id

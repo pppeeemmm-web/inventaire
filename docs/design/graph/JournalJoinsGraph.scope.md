@@ -315,3 +315,24 @@ _157 places._
 - [ ] live view `entity` — **must**: rebuilt from its live text under an md5 guard (`863318fd…`), plus the paper branch → test D2, R1
 - [ ] read cost — the rule runs a check only on Journal rows (CASE); Constellation and reports read the whole table → test R4: time of the full read as the team account on the copy, before / after. **Measured 01/12:** 4 237 rows, 16 ms → 55 ms with 200 Journal links (about 0.2 ms a link). Fine today (162); a follow-up line if links pass ~2 000
 - [ ] follow-ups (TODO lines, not this build): `ai/actions.ts` 636 / 670 and `lib/library/read.ts` 94 match names without variants; `scripts/checks/live-checks.mjs` 92 and `scripts/stress/integrity.mjs` 70 check orphan nodes for works only — add papers; `nodes` stays readable by the team (a private paper's node shows that it exists, not its name)
+
+## Final review (flow-reviewer, 01/12) — what changed after it
+
+- **Deploy order (blocker 1):** the code reads `tblrelations.state` and `Contact.other_names`; pushed before
+  `journal_graph.sql` is live, the Contacts tab, the Constellation and the card section break. Rule: SQL live first,
+  then the push (hand-over note).
+- **Private card in the duplicate check (blocker 2):** fixed — the variant read leaves private cards out for anyone
+  but the admin (`contacts/actions.ts`).
+- **M9 (twins):** built differently from the line above, on purpose: the pair index stays (`save_person_link`
+  infers it by its exact predicate), so two identical note → note links share one connection; the delete branch gives
+  it back to the twin left behind; a tick or a relation change on a twin never fails the save (unique clash →
+  that twin keeps no row). Only note → note links can have twins; none on live.
+- **C1:** the Constellation reads facts only; drawing Journal links is its own design step (Pem 01/12).
+- **« Autres noms » field:** one input, names separated by commas (not chips); a name that holds a comma is split.
+- **SQL:** the rules are checked after they are created (exactly four, the read rule asks the Journal's rule); a
+  variant needs 4 letters or digits (spaces and dots not counted).
+- **Not tested by a spec yet (follow-ups):** P2 for a hidden idea, R2 `save_person_link`, D2 private paper's label
+  as the team, M8 through `journal_purge_tests`, E5 picker / duplicate check, F1–F3 as a spec, X1, C1. Walked by hand
+  on the copy as Pem: F1, F3 (desk and 375 px), E1 (saved `{J Turell, Turel}` from the phone layout), Pem's case.
+- `graph_journal_edge_readable` is callable by any signed-in user: the read rule needs it; it runs as the caller under
+  their own read rules, so it tells nothing they could not read (exception to principle 4, written here).

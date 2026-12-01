@@ -574,7 +574,12 @@ export async function findSimilarContacts(input: {
       'name',
     )
     // A card whose « Autres noms » holds the full name (or institution) is a likely duplicate too; ignored until the column is live.
-    const { data: withVariants, error: vErr } = await supabase.from('Contact').select(`${cols}, other_names`).neq('other_names', '{}').limit(1000)
+    // A private card is the admin's only: the Contact read rule still lets the team read it (known gap), so it is
+    // filtered here — its name never reaches a team member through a variant (flow review 01/12).
+    const { data: isAdm } = await supabase.rpc('is_admin')
+    let vq = supabase.from('Contact').select(`${cols}, other_names`).neq('other_names', '{}')
+    if (!isAdm) vq = vq.or('is_private.is.null,is_private.eq.false')
+    const { data: withVariants, error: vErr } = await vq.limit(1000)
     if (!vErr) {
       const keys = nameKeys(nom, prenom, inst)
       add(
