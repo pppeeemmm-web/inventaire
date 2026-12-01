@@ -4,6 +4,13 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-01 night — Kaizen #96 and Kaizen's scope
+
+- ⚑ dictation on the iPhone fixed in the shared helper (`1f1e0b5`); finished worktrees removed after every push (Pem:
+  « tidying should be automatic ») → `CLAUDE.md`, `scripts/worktrees-tidy.mjs`.
+- Kaizen = the app only; ⚑ « Bug » | « Amélioration »; no improvement on the stream; re-routed voice note leaves the
+  Journal (Pem) → `docs/design/inputs/KaizenAppOnly.md`.
+
 ## 2026-12-01 late — step 3, the Journal joins the graph
 
 - `journal_graph.sql` applied live on Pem's OK (« Yes, apply it ») in the lead's conversation; guards equal live first.
