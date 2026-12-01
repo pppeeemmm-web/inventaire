@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-12-01 late night (desk — releases 3.26 → 3.29 pushed and deployed `0cdfbcc`: Kaizen bug batch, ideas by typing, book covers read by the PC, # without accents, Journal hide all or nothing; missing tests and the AI bench building on Sonnet).
+Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for Pem — see the first « Next actions » line). Before that: 2026-12-01 late night (desk — releases 3.26 → 3.29 pushed and deployed `0cdfbcc`: Kaizen bug batch, ideas by typing, book covers read by the PC, # without accents, Journal hide all or nothing; missing tests and the AI bench building on Sonnet).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -96,6 +96,16 @@ Last updated: 2026-12-01 late night (desk — releases 3.26 → 3.29 pushed and 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
+- **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`
+  (`Foundation_1_Principles`, `_2_Method`, `_3_Plan`, `_4_PagesToCorrect`, all `.draft.md`). They replace the open handoff
+  once Pem agrees. Order agreed with Pem: his review + one round of corrections + the old pages corrected (list in
+  draft 4) → restore drill → method tools → G1 (the Journal joins the graph, #83) → rating 0–5 and the faster tap → test
+  week and runbook; invoice reader S1 → January. « The order holds, the dates give way » moves a date only: every GO,
+  SQL OK and rule stands (Pem). Nothing of this is built. The lines below this one predate it: #83 and #95 are no
+  longer « to triage », the two Sonnet builds landed (see `LOG.md` 01/12).
+- **Read-only SQL without prompts:** `.mcp.json` declares « supabase-lecture » (read-only, this project). Not active
+  until Pem signs in from a new session (`/mcp`) and pastes one line in `sql-readonly.mjs` (given to him 01/12); not
+  proven yet. The prompts came from that hook, not from the app (Pem's « Toujours autoriser » is set).
 - **01/12 late night (releases 3.22 → 3.29; last push `0cdfbcc`, deployed, checked on live):**
   - **Live since 3.25:** Kaizen bug batch #85–#94 (`4e3a2cc`), #91 Contact.Notes → text (SQL); phone Vault fits (`883a305`);
     `getDocSignedUrls` removed (`3095f39`); #76 + #81 ideas by typing (`482248a`: provenance lines out of glimpses / research

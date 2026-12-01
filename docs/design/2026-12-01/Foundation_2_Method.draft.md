@@ -1,0 +1,156 @@
+# The method — how the work is done so nothing drops (draft 2 of 4, 2026-12-01)
+
+Status: **local draft for Pem's review.** Nothing here is built. It replaces §3 of `HANDOFF_GraphAndMethod.md` once Pem
+agrees. Companion pages: [principles](./Foundation_1_Principles.draft.md) · [plan](./Foundation_3_Plan.draft.md) ·
+[pages to correct](./Foundation_4_PagesToCorrect.draft.md).
+
+Pem, 01/12: « I don't want to build patches » · « methodology is not patching » · « there have to be rules, but I don't
+want the set rules to become such a mammoth that we're not going to be able to move on » · « agility is the main thing.
+If we skip the reading because there's a stamp, so much the better ».
+
+---
+
+## 1. Why things dropped (each seen on 01/12, not supposed)
+
+| # | What dropped | Seen | Root |
+|---|---|---|---|
+| 1 | The graph | `BuildingPrinciples.md` §2 names two homes for a link; principle 13 says « that record's link table ». Every session read it before planning. | The foundation page itself taught the split. A rule that lives only in a design page of the spring is not read. |
+| 2 | « Now » | `agent/STATE.md` on 01/12 evening still said #83 and #95 were « to triage » and two builds were running; it is 239 lines, most of them history. | A page kept by hand, updated « before ending », is stale whenever a session is cut. |
+| 3 | TODO lines not closed | A fixed line stays in TODO until a separate step « at batch end ». | A line has no identity: nothing ties a commit to it. |
+| 4 | The cheaper models | The hook refuses the expensive general agents, but nothing asks the lead to delegate, and a side session started with no model named inherits the top one. | Half of the rule is enforced. |
+| 5 | The same UX faults | 60 « App » reports in 11 days; #56–#95 fall into four families (§5). | The principles cover the data, not the feel; each report was fixed where it showed. |
+| 6 | Promises | « G1–G3, 1–2 days each » written without reading the code. | A size given from the calendar, not from a scope sheet. |
+
+One pattern under all six: **what is only written is forgotten; what a tool checks holds.** So the method below is a
+short routine plus the few tools that hold it, and for every tool added, written rules are removed.
+
+---
+
+## 2. Where the system remembers — one kind of thing per place
+
+| Kind | Place | Kept by |
+|---|---|---|
+| Why (intent) | `STRATEGY.md`, `agent/ROLE.md` | Pem's words, dated |
+| Principles | one page (draft 1) — summarised in `CLAUDE.md` | changed only with Pem |
+| Rules of work | `CLAUDE.md` + the folder `CLAUDE.md` files | shrink as tools take over (§6) |
+| Map of the code | `ARCHITECTURE.md`, `SITE_MAP.md` | checks already enforce routes |
+| Work to do | `TODO.md`, every line stamped (§3) → `DONE.md` / `TODO_REFUSED.md` | the commit closes the line |
+| Decisions | `agent/LOG.md` | one line per decision, Pem's words |
+| One feature | `docs/design/<day>/…` (scenario, mockup, scope sheet) | written once, not kept current |
+| Pem's reports | Kaizen (live) | marked with the deployed commit |
+| The business side | `agent/STATE.md` — roles, cases, deadlines, what the data say | by hand, short |
+| **Now** | **not a page: printed at session start** from git, TODO « Now », the stamped lines in progress, open Kaizen, the PC's last pass | generated — cannot go stale |
+| Truth | the code and the live database | a page that disagrees is fixed |
+
+Change against today: `STATE.md` loses its « Next actions » section (140 lines of dated history today). What is next is
+read from TODO and git by the session-start hook; what happened is in LOG and DONE. STATE keeps only what no tool can
+derive: the business cases, the trial, what the data say.
+
+---
+
+## 3. Stamps — the shortcut that spares reading
+
+Pem: « my idea of stamp is just to give shortcuts to avoid reading too many files ».
+
+- **Every TODO line carries an identity:** `[T-123]`, given once, never reused.
+- **Every TODO line carries its last check:** `✓ 2026-12-01 90459b0` = « true against the code at that commit on that
+  day ». A session trusts a stamped line and does not re-read the code behind it. It re-checks only the lines it is
+  about to work on, and re-stamps them.
+- **A line in progress says so:** `▶ <session name> <day>`. The session-start print lists them, so a cut session leaves
+  a visible trace instead of a silent half-done line.
+- **The commit closes the line:** a commit message carries `Closes: T-123`; `ship.ps1` moves the line to `DONE.md` with
+  the commit, and refuses an unknown stamp. No separate « batch end » step to forget.
+- **The same stamp on pages:** `docs/README.md` already has a `Verified` date per page; it gains the commit, same
+  meaning.
+
+- **The map answers « where is X » so nobody searches twice.** Pem, 01/12: « I need tomatoes, and it happens that I
+  have a field. Am I going to check the cupboards? » When a search costs a scout (on 01/12: 23 files to learn how the
+  PC worker starts and what a vector is built from), its answer is written into `ARCHITECTURE.md` as a few stamped
+  lines. The next session reads those lines and goes straight to the field.
+
+A stamp is a claim, so one check keeps it honest: `npm run todo:check` lists stamped lines whose stamp is older than
+30 days. They are re-checked or re-worded at the monthly check, a few at a time.
+
+---
+
+## 4. The routine — same steps, same order, every task
+
+1. **Start.** Read what the hook prints. Find the task's stamp (or give one). Mark it `▶`.
+2. **Before code.** One scenario Pem can check. The scope sheet (`npm run scope`), which now opens with four questions:
+   - *Which home?* (principles, map of homes)
+   - *What does this add to the graph?* — which nodes, which connections, facts or guesses. « Nothing » is an allowed
+     answer, said in words.
+   - *Who builds what?* — lead, Sonnet, Haiku, per piece.
+   - *What does this retire?* — the screens, switches, tests and pages it replaces, removed in the same build, each
+     deletion with Pem's OK (principle 14; Pem 01/12: « so that there's no clutter left after that »).
+   The size and the ETA are written **after** the sheet, never before.
+3. **Build.** Each line of the sheet tested as it is built.
+4. **Walk it as Pem** (anything with a screen): desk and 375 px, four questions — does every tap answer? does the list
+   fold? does each thing say what it is? can I link from here? A « no » is fixed before the review, not reported after.
+5. **Close.** Review ticks the sheet → commit with `Closes:` and `By:` (§5) → What's new → LOG the decisions → push only
+   on Pem's word → Kaizen flag marked after the deploy.
+
+**Push or pull request?** Both stay (`CLAUDE.md`). A direct push to `main` (live in about a minute) for small desk work
+Pem watches. A pull request when Pem wants to **try before it is live** — anything he must feel in the hand, such as
+the five rating dots or a new section on a card — and for any work he does not watch: it gives a preview link for the
+phone and runs the checks on GitHub's side, independent of the session. The preview reads and writes the live
+database, so its SQL must already be live and what is saved there is real. Claude never merges.
+
+Nothing in this routine is new in spirit; steps 2 (graph question, who builds) and 4 (the walk) are the additions.
+
+---
+
+## 5. The tools that hold it (to build — each small, sized in the plan)
+
+| Tool | Holds | Where |
+|---|---|---|
+| Stamps + `Closes:` | cause 3 | `ship.ps1`, a small `scripts/todo-stamp.mjs` |
+| « Now » printed at session start | cause 2 | `.claude/hooks/session-start.mjs` (it already prints git state and Kaizen) |
+| Graph check: every table that links two records is either wired to the graph or listed with its reason and Pem's OK | cause 1 | `scripts/checks/`, beside `access-allow.json`; run by `ship.ps1` |
+| `By:` on feat / fix commits (`lead`, `sonnet`, `haiku`, or a mix) and a tally printed at each push | cause 4 | `ship.ps1`, `land.ps1` |
+| A side session cannot start without a named model; the top model needs the word design, SQL or security in its brief | cause 4 | `.claude/hooks/guard.mjs` — to verify that the start can be intercepted |
+| The four feel rules as shared pieces with a check each (one tap-answer helper, one folding list, one glimpse card, one link field) | cause 5 | `scripts/check-shared-pieces.mjs` (exists; today it holds the link field and the work thumbnail) |
+| The three questions at the top of every scope sheet | causes 1, 4, 6 | `scripts/scope.mjs` |
+
+The `By:` tally is a count, not a block: no tool can judge whether an edit was « mechanical ». It makes the figure
+visible to Pem at every push, which is what was missing.
+
+---
+
+## 6. Rules that leave `CLAUDE.md` when their tool exists
+
+Each line below is removed in the same change that lands its tool — not before.
+
+- « Continuity: … before ending, update STATE (what changed, what is next) » → the hook prints « now »; STATE keeps the
+  business side only.
+- « Batch end: for each TODO item the batch touched, check live code, then close it to DONE with the commit sha … » →
+  `Closes:`.
+- « TODO "Now" stays current … rewrite at each launch / landing / push » (memory rule) → the `▶` mark.
+- « Flow trace before code » **and** « scope sheet » → one paragraph: the scope sheet (it already replaces the trace).
+- « Kaizen flags: at session start … sort every open flag » → kept, shortened: the hook lists them.
+- The delegation paragraph's « side sessions … start on a cheaper model » → the guard holds it.
+
+Target: `CLAUDE.md` shorter after the tools than before, with no rule that only catches a skipped step.
+
+**What never leaves, whatever the tools:** the rules of authorisation — no edit without GO, SQL only on Pem's OK,
+push only when he asks, nothing reaches outside without his written word — and the principles. A tool can remind and
+refuse; it cannot decide for Pem.
+
+Pem, 01/12: « I want all the main files, all the executive board, to be extremely effective, efficient, and delegated
+if needs be. Thinking heads think and architect. Builders build and scouts scout. »
+
+---
+
+## 7. From 17 Dec — the system on its own
+
+The method above serves building sessions. If building pauses, three things keep the system alive without one:
+
+1. **The PC's pass on a schedule.** Today the agent runs one pass at Windows sign-in (scheduled task) or on « Lancer
+   sur ce PC »; its « Dernier passage » already shows on the desk (table `ai_agent`). Missing: a regular pass while the
+   PC stays on, and a plain warning when the last pass is older than a few days.
+2. **The monthly check, one screen** (and the monthly tidy of principle 14: what a build listed as retired but could
+   not safely remove at once)**:** backups ran · database size against the 500 MB free limit · PC last pass ·
+   newer versions of the models in use · stamps older than 30 days.
+3. **The runbook** (`MasterPlan.md` §6), with the restore drill and the PC rebuild written step by step.
+
+These are in the plan's firm part, before the test week ends.

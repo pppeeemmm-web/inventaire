@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "supabase-lecture": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=mcrzsxrcoexnlwmaunte&read_only=true"
+    }
+  }
+}
