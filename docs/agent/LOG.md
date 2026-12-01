@@ -4,6 +4,15 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-01 late — step 3, the Journal joins the graph
+
+- `journal_graph.sql` applied live on Pem's OK (« Yes, apply it ») in the lead's conversation; guards equal live first.
+  After: 162 Journal rows in `tblrelations` = 162 links (66 fact, 11 proposed, 85 refused), 182 papers as nodes
+  « skipped », read check callable by signed-in only, helpers closed, four rules, function bodies equal the file.
+- Code landed from the side session (Opus lead for SQL / RLS, Sonnet builders, Haiku scout); `journal_entry_link`
+  off the graph debt list. `gen:types` not taken (T-017): the hand-matched types stay.
+- Reviewer model rule (Pem): `flow-reviewer` on Sonnet unless SQL / RLS / grants / security → `CLAUDE.md`.
+
 ## 2026-12-01 night — method tools (PLAN step 2, side session)
 
 - Built (lead + Sonnet): `scripts/todo-stamp.mjs` (stamps, `Closes:`), `ship.ps1` / `land.ps1` (`Closes:`, `By:`, tally, graph check), `scripts/checks/graph-links.mjs` + `.json`, « now » in the session-start hook, four questions in `scope.mjs`, the session guard. Scope sheet `design/2026-12-01/MethodTools.scope.md`.

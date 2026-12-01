@@ -14,6 +14,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
   // 3.29 (2026-12-01) — the ask in the idea sheets; cleaner cover readings; hiding a line all or nothing.
+  wn_journal_graph_other_names_t: { fr: 'Contacts : « Dans le Journal » et « Autres noms »', en: 'Contacts: « In the Journal » and « Other names »' },
+  wn_journal_graph_other_names_d: {
+    fr: 'Sur une fiche, « Dans le Journal » montre les lignes liées à la personne, et aussi, en italique « proposé », celles où le PC l’a reconnue. « Autres noms » garde les autres façons d’écrire son nom (J Turell, Rodco…) : le @ et la recherche de doublons les connaissent. Un lien vers une ligne privée ou une fiche privée reste invisible pour qui ne peut pas la lire.',
+    en: 'On a card, « In the Journal » shows the lines linked to the person, and also, in italics « proposed », those where the PC recognised them. « Other names » keeps the other ways their name is written (J Turell, Rodco…): the @ and the duplicate check know them. A link to a private line or a private card stays hidden from whoever cannot read it.',
+  },
   wn_phone_idea_glimpse_t: { fr: 'Téléphone : une idée proposée dit de quoi elle parle', en: 'Phone: a suggested idea says what it is about' },
   wn_phone_idea_glimpse_d: {
     fr: 'Dans les suggestions du jour sur le téléphone, une idée proposée ✦ montre deux lignes de ce qu’elle contient, comme au bureau, pour juger la proposition sur place.',

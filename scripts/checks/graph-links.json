@@ -1,7 +1,6 @@
 {
   "_": "Tables that link records outside the graph (tblrelations), each with its reason — read by scripts/checks/graph-links.mjs, which stops a push on a table neither wired nor listed. The list may only shrink or carry a reason; a new entry needs Pem's OK (PLAN step 2). debt = link tables; columns = records whose own columns point at other records.",
   "debt": {
-    "journal_entry_link": "PLAN step 3: the Journal joins the graph (mirror trigger + backfill)",
     "lab_link": "Q1 (PLAN): the other link tables join the graph after step 3",
     "work_source_link": "Q1 (PLAN): the other link tables join the graph after step 3",
     "contact_tag": "Q1 (PLAN): the other link tables join the graph after step 3",
