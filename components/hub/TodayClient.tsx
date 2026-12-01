@@ -36,6 +36,7 @@ import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
 import { CaptureQueueFlusher, OutboxBar } from '@/components/journal/CaptureQueue'
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { WorkChip as WorkPreviewChip } from '@/components/atelier/WorkChip'
+import { IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -536,6 +537,8 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
                   <span style={{ color: 'var(--tx3)' }}>✦ {t('today_suggestion_idea')}</span>
                   {' · '}
                   {p.title || t('wr_untitled')}
+                  {/* What the idea is about, so the guess can be judged on the phone too (#68, principle 10). */}
+                  <IdeaGlimpseLine glimpse={p.glimpse} testId={`hub-today-suggestion-glimpse-${p.linkId}`} />
                 </span>
               </Link>
             )}
