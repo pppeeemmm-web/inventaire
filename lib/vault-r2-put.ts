@@ -54,6 +54,8 @@ export async function vaultR2Put(
   contentType: string,
   source: string,
   uploadedBy?: string | null,
+  /** The ledger row says « linked to document.storage_path » unless told otherwise (a book cover photo is transient until a book keeps it). */
+  ledger?: { classification: 'linked' | 'transient'; linkedRefs?: { table: string; column: string; row_id?: string | number | null }[]; metadata?: Record<string, string | number | boolean | null> },
 ): Promise<void> {
   const s3 = vaultClient()
   await s3.send(new PutObjectCommand({ Bucket: VAULT_BUCKET, Key: key, Body: body, ContentType: contentType }))
@@ -63,8 +65,9 @@ export async function vaultR2Put(
     sizeBytes: body.length,
     contentType,
     source,
-    classification: 'linked',
-    linkedRefs: [{ table: 'document', column: 'storage_path' }],
+    classification: ledger?.classification ?? 'linked',
+    linkedRefs: ledger ? ledger.linkedRefs ?? [] : [{ table: 'document', column: 'storage_path' }],
     uploadedBy,
+    ...(ledger?.metadata ? { metadata: ledger.metadata } : {}),
   })
 }

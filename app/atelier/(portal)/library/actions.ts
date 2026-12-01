@@ -8,6 +8,9 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { COVER_KEY_RE } from '@/lib/library/cover-reading'
+import { VAULT_BUCKET, vaultR2SoftDelete } from '@/lib/vault-r2-put'
+import { linkStorageObject } from '@/lib/storage-object-ledger'
 import {
   isAcquisition,
   isReadingKind,
@@ -55,6 +58,12 @@ function cleanInput(input: BookInput): Record<string, unknown> | Err {
     p.contact_id = n ?? null
   }
   if ('author_name' in input) p.author_name = String(input.author_name ?? '').trim().slice(0, 200)
+  if ('cover_key' in input) {
+    const v = input.cover_key ?? null
+    // The database checks it again (pattern + a finished cover job of this person); a malformed key never reaches it.
+    if (v != null && !COVER_KEY_RE.test(v)) return { error: 'cover_not_yours' }
+    p.cover_key = v
+  }
   if ('concept_id' in input) {
     const v = input.concept_id ?? null
     if (v != null && !UUID_RE.test(v)) return { error: 'failed' }
@@ -75,7 +84,7 @@ function dbCode(e: { message?: string; code?: string } | null): string {
   return 'failed'
 }
 
-const REFUSALS = new Set(['forbidden', 'not_found', 'not_a_reading', 'title_required', 'status_required'])
+const REFUSALS = new Set(['forbidden', 'not_found', 'not_a_reading', 'title_required', 'status_required', 'cover_not_yours', 'cover_used'])
 
 /**
  * Creates (`id` null) or changes a book through the door. `entryId`: also link that Journal line to the book (from a
@@ -97,14 +106,24 @@ export async function saveBook(id: string | null, input: BookInput, entryId?: nu
     if (c === 'failed' || c === 'author_failed') await logError('save_reading failed', error, { source: 'library.saveBook', metadata: { id } })
     return { error: c }
   }
-  const d = (data ?? {}) as { ok?: boolean; unchanged?: boolean; created?: boolean; refused?: string; document?: Record<string, unknown> }
+  const d = (data ?? {}) as { ok?: boolean; unchanged?: boolean; created?: boolean; refused?: string; replaced_cover?: string | null; document?: Record<string, unknown> }
   if (d.refused) return { error: REFUSALS.has(d.refused) ? d.refused : 'failed' }
   const doc = d.document
   const book = doc ? toBook(doc as never, new Map()) : null
   if (!book) return { error: 'failed' }
   // The author's name is read again by the screen (a new card was made in the door).
   if (d.unchanged) return { unchanged: true, book }
-  if (d.ok) return { ok: true, created: d.created === true, book }
+  if (d.ok) {
+    // The database said ok: now the file side. A cover the book kept is « linked » in the file ledger; the one it replaced
+    // (or a cleared one) goes to the bin — after the ok, never before, and a failure there never undoes the save.
+    if (book.coverKey && p.cover_key === book.coverKey) {
+      await linkStorageObject({ bucket: VAULT_BUCKET, objectKey: book.coverKey, ref: { table: 'document', column: 'cover_key', row_id: book.id } })
+    }
+    if (typeof d.replaced_cover === 'string' && COVER_KEY_RE.test(d.replaced_cover)) {
+      await vaultR2SoftDelete(d.replaced_cover).catch((e) => logError('book cover: bin after replace failed', e, { source: 'library.saveBook', metadata: { id: book.id } }))
+    }
+    return { ok: true, created: d.created === true, book }
+  }
   return { error: 'failed' }
 }
 
@@ -114,7 +133,7 @@ export async function deleteBook(id: string): Promise<{ ok: true } | Err> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'not_allowed' }
-  const { data: row } = await supabase.from('document').select('id, reading_status').eq('id', id).maybeSingle()
+  const { data: row } = await supabase.from('document').select('id, reading_status, cover_key').eq('id', id).maybeSingle()
   if (!row || !row.reading_status) return { error: 'not_found' }
   const { data, error } = await supabase.from('document').delete().eq('id', id).select('id')
   if (error) {
@@ -123,6 +142,11 @@ export async function deleteBook(id: string): Promise<{ ok: true } | Err> {
     return { error: c }
   }
   if (!data?.length) return { error: 'not_allowed' }
+  // The cover goes to the recycle bin with the book (soft delete, as other Vault files) — after the database said ok.
+  const cover = (row as { cover_key?: string | null }).cover_key
+  if (cover && COVER_KEY_RE.test(cover)) {
+    await vaultR2SoftDelete(cover).catch((e) => logError('book cover: bin after delete failed', e, { source: 'library.deleteBook', metadata: { id } }))
+  }
   return { ok: true }
 }
 

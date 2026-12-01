@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
+import { useUnsavedCloseGuard } from '@/hooks/useUnsavedCloseGuard'
 import { formatDated } from '@/lib/dated'
 import { READING_KINDS, type Book, type ReadingKind, type ReadingStatus } from '@/lib/library/books'
 import type { LibraryCounts } from '@/lib/library/read'
@@ -40,6 +41,17 @@ export function LibraryHome() {
   const [phoneStatus, setPhoneStatus] = useState<ReadingStatus>('a_lire')
   const [selected, setSelected] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  // « + Livre » filled from a cover (or by hand) and closed: asked, never lost (the same guard as the book page).
+  const [addDirty, setAddDirty] = useState(false)
+  const addSave = useRef<(() => Promise<boolean>) | null>(null)
+  const { attemptClose: closeAdd, unsavedDialog: addDialog } = useUnsavedCloseGuard({
+    isDirty: addDirty,
+    onClose: () => {
+      setAdding(false)
+      setAddDirty(false)
+    },
+    performSave: async () => (addSave.current ? addSave.current() : true),
+  })
   const [foldOpen, setFoldOpen] = useState(false)
   const seq = useRef(0)
 
@@ -102,12 +114,18 @@ export function LibraryHome() {
   const when = (b: Book) => (b.readOn ? formatDated(b.readOn, b.readOnPrecision, b.readOnCirca, locale, { monthStyle: 'short' }) : null)
 
   const card = (b: Book) => (
-    <button key={b.id} type="button" onClick={() => open(b.id)} data-testid={`book-row-${b.id}`} style={rowBtn}>
-      <span style={{ overflowWrap: 'anywhere', fontSize: 15 }}>{b.title}</span>
-      <span style={{ fontSize: 12, color: 'var(--tx3)', overflowWrap: 'anywhere' }}>
-        {b.authorName ? t('bk_by_author_fmt').replace('{author}', b.authorName) : t('bk_no_author')} · {kindLabel(b.kind, t)}
-        {b.status === 'lu' && when(b) ? ` · ${when(b)}` : ''}
-        {b.place ? ` · ${b.place}` : ''}
+    <button key={b.id} type="button" onClick={() => open(b.id)} data-testid={`book-row-${b.id}`} style={{ ...rowBtn, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      {b.coverUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a signed Vault link: next/image cannot optimise it
+        <img src={b.coverUrl} alt="" loading="lazy" data-testid={`book-row-cover-${b.id}`} style={{ width: 32, height: 46, objectFit: 'cover', borderRadius: 3, border: '1px solid var(--bd)', flex: 'none' }} />
+      ) : null}
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0, flex: 1 }}>
+        <span style={{ overflowWrap: 'anywhere', fontSize: 15 }}>{b.title}</span>
+        <span style={{ fontSize: 12, color: 'var(--tx3)', overflowWrap: 'anywhere' }}>
+          {b.authorName ? t('bk_by_author_fmt').replace('{author}', b.authorName) : t('bk_no_author')} · {kindLabel(b.kind, t)}
+          {b.status === 'lu' && when(b) ? ` · ${when(b)}` : ''}
+          {b.place ? ` · ${b.place}` : ''}
+        </span>
       </span>
     </button>
   )
@@ -168,14 +186,18 @@ export function LibraryHome() {
         <p style={{ margin: '4px 0 0', color: 'var(--tx2)', fontSize: 13, maxWidth: 640, lineHeight: 1.5 }}>{t('bk_intro')}</p>
       </div>
       {filters}
+      {addDialog}
       {adding ? (
         <div style={{ border: '1px solid var(--bd2)', borderRadius: 12, padding: 14, background: 'var(--bg1)', maxWidth: 560 }} data-testid="library-new-form">
           <div style={{ fontWeight: 600, marginBottom: 10 }}>{t('bk_new_title')}</div>
           <BookForm
             book={null}
-            onCancel={() => setAdding(false)}
+            onCancel={closeAdd}
+            onDirty={setAddDirty}
+            saveRef={addSave}
             onSaved={(b) => {
               setAdding(false)
+              setAddDirty(false)
               reload()
               open(b.id)
             }}

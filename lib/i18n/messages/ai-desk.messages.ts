@@ -99,6 +99,7 @@ export const aiDeskMessages = defineMessages({
   ai_copied: { fr: 'Copié', en: 'Copied' },
   ai_kind_card: { fr: 'Carte de visite', en: 'Business card' },
   ai_kind_scan: { fr: 'Document scanné', en: 'Scanned document' },
+  ai_kind_cover: { fr: 'Couverture de livre', en: 'Book cover' },
   ai_kind_equipment: { fr: 'Équipement dit (« Dire »)', en: 'Spoken equipment (« Say »)' },
   ai_cards_review: { fr: 'Cartes lues, à vérifier ({n})', en: 'Cards read, to check ({n})' },
   ai_card_nothing_new: { fr: 'Rien de nouveau sur la carte : la fiche a déjà tout.', en: 'Nothing new on the card: the contact already has it all.' },

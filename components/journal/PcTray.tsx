@@ -91,7 +91,7 @@ async function readPath(dir: DirHandle, rel: string): Promise<File> {
 }
 
 /** On the PC: open the pem-ai: link (one agent pass, which ends with the tray step). Same as Bureau IA. */
-function startAgentHere() {
+export function startAgentHere() {
   // A real link click inside the button's click (Chrome drops a pem-ai: link opened from a hidden frame, Pem 2026-11-28).
   const a = document.createElement('a')
   a.href = 'pem-ai:run'

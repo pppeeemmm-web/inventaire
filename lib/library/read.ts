@@ -7,6 +7,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { vaultR2SignedUrl } from '@/lib/vault-r2-get'
 import { readJournalDays } from '@/lib/journal/day-read'
 import type { JournalDayEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { contactListLabel } from '@/lib/contacts/contact-display'
@@ -36,7 +37,7 @@ async function ctx(): Promise<Ctx | { error: string }> {
 type DocRow = {
   id: string; name: string; kind: string | null; reading_status: string | null; read_on: string | null; read_on_precision: string | null
   read_on_circa: boolean | null; acquisition: string | null; local_location: string | null; external_url: string | null; notes: string | null
-  contact_id: number | null; concept_id: string | null; oeuvre_id: number | null; oeuvre_ids: number[] | null; expense_id: number | null; created_at: string | null
+  contact_id: number | null; concept_id: string | null; oeuvre_id: number | null; oeuvre_ids: number[] | null; expense_id: number | null; cover_key: string | null; created_at: string | null
 }
 
 type ContactLite = { ContactID: number; Prénom: string | null; Nom: string | null; NomInstitution: string | null; is_private: boolean | null }
@@ -73,6 +74,8 @@ export function toBook(r: DocRow, names: Map<number, string>): Book | null {
     conceptId: r.concept_id,
     workIds,
     expenseId: r.expense_id != null ? String(r.expense_id) : null,
+    coverKey: r.cover_key ?? null,
+    coverUrl: null,
     createdAt: r.created_at,
   }
 }
@@ -93,6 +96,21 @@ async function searchFilter(c: Ctx, q: string): Promise<string | null> {
   const { data } = await authors.limit(100)
   const ids = ((data ?? []) as { ContactID: number }[]).map((x) => x.ContactID)
   return ids.length ? `name.ilike.%${term}%,contact_id.in.(${ids.join(',')})` : `name.ilike.%${term}%`
+}
+
+/** Signs the cover link of every book that holds one (local computation, nothing fetched; the file itself is never read here). */
+async function withCoverUrls(books: Book[]): Promise<Book[]> {
+  return Promise.all(
+    books.map(async (b) => {
+      if (!b.coverKey) return b
+      try {
+        return { ...b, coverUrl: await vaultR2SignedUrl(b.coverKey, 3600) }
+        // eslint-disable-next-line pem-i18n/no-silent-catch -- a cover that cannot be signed is simply not shown
+      } catch {
+        return b
+      }
+    }),
+  )
 }
 
 export type LibraryPage = { rows: Book[]; more: boolean }
@@ -118,7 +136,7 @@ export async function readLibraryPage(opts: { status: ReadingStatus; q?: string;
   }
   const raw = (data ?? []) as unknown as DocRow[]
   const names = await authorNames(c, [...new Set(raw.map((r) => r.contact_id).filter((x): x is number => x != null))])
-  const rows = raw.slice(0, limit).map((r) => toBook(r, names)).filter((b): b is Book => !!b)
+  const rows = await withCoverUrls(raw.slice(0, limit).map((r) => toBook(r, names)).filter((b): b is Book => !!b))
   return { rows, more: raw.length > limit }
 }
 
@@ -171,8 +189,9 @@ export async function readBookDesk(id: string): Promise<BookDesk | { error: stri
   const raw = row as unknown as DocRow | null
   if (!raw || !isReadingStatus(raw.reading_status)) return { error: 'not_found' }
   const names = await authorNames(c, raw.contact_id != null ? [raw.contact_id] : [])
-  const book = toBook(raw, names)
-  if (!book) return { error: 'not_found' }
+  const plain = toBook(raw, names)
+  if (!plain) return { error: 'not_found' }
+  const book = (await withCoverUrls([plain]))[0]
 
   const [links, idea, works, others, expense] = await Promise.all([
     c.supabase.from('journal_entry_link').select('entry_id').eq('document_id', id).not('validated_at', 'is', null).is('rejected_at', null).limit(1000),

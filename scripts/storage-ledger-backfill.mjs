@@ -83,6 +83,10 @@ async function buildReferenceMap(supabase, bucketByRole) {
   for (const row of await selectAll(supabase, 'document', 'id,storage_path')) {
     addRef(refs, vaultBucket, row.storage_path, { table: 'document', column: 'storage_path', row_id: row.id })
   }
+  // Book covers (sendBookCover → save_reading): a cover a book keeps; one nobody keeps stays transient (classifyObject).
+  for (const row of await selectAll(supabase, 'document', 'id,cover_key')) {
+    addRef(refs, vaultBucket, row.cover_key, { table: 'document', column: 'cover_key', row_id: row.id })
+  }
 
   // A page-scan (docs/design/2026-11-30/ScanAvif.scope.md): pages 2..N and its PDF are not any row's `storage_path`;
   // they belong to the document whose page 1 they sit beside. A copy of lib/vault/scan-pages.ts SCAN_PAGE_ONE_RE
@@ -206,6 +210,8 @@ function classifyObject(bucketRole, key, refs) {
   if (refs.length > 0) return 'linked'
   if (bucketRole.includes('backup')) return 'backup'
   if (key.startsWith('recycle/')) return 'recycle'
+  // A cover photo no book keeps (a reading made and the book never saved).
+  if (key.startsWith('covers/')) return 'transient'
   if (key.startsWith('work-session/') || key.startsWith('thumbs/work-session/') || key.startsWith('share-inbox/')) {
     return 'transient'
   }

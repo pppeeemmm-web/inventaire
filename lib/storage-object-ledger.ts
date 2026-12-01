@@ -78,6 +78,22 @@ export async function recordStorageObject(input: RecordStorageObjectInput): Prom
   }
 }
 
+/** A file a book kept: from « transient » to « linked » to its book, without touching its size or type. Best effort, like the rest of the ledger. */
+export async function linkStorageObject(input: { bucket: string; objectKey: string; ref: StorageObjectLinkedRef }): Promise<void> {
+  try {
+    const supabase = createServiceClient()
+    const { error } = await supabase
+      .from('storage_object_ledger')
+      .update({ classification: 'linked', linked_refs: [input.ref], last_seen_at: new Date().toISOString() })
+      .eq('bucket', input.bucket)
+      .eq('object_key', input.objectKey)
+    if (error) console.error('[storage-ledger] link failed:', error.message)
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- best effort and logged, like the rest of the ledger
+  } catch (e) {
+    console.error('[storage-ledger] link failed:', e)
+  }
+}
+
 export async function markStorageObject(input: MarkStorageObjectInput): Promise<void> {
   try {
     const supabase = createServiceClient()

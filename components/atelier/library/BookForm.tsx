@@ -4,7 +4,7 @@
 // to that line). It only passes the request to the door `saveBook` (`save_reading`) and says a refusal in words. The
 // parent reads the dirty state (`onDirty`) to guard an unsaved close (hooks/useUnsavedCloseGuard).
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
@@ -23,6 +23,9 @@ import {
   type ReadingStatus,
 } from '@/lib/library/books'
 import { saveBook } from '@/app/atelier/(portal)/library/actions'
+import { searchLinkTargets } from '@/app/atelier/(portal)/journal/link-targets'
+import { coverNotes, coverTitle, type CoverReading } from '@/lib/library/cover-reading'
+import { BookCoverField } from './BookCoverField'
 import { AuthorField, type AuthorValue } from './AuthorField'
 import { acquisitionLabel, kindLabel, libraryErrorText, statusLabel } from './library-ui'
 
@@ -36,6 +39,8 @@ type Draft = {
   place: string
   url: string
   notes: string
+  /** The cover photo kept on the book; a new one is held only once the PC finished reading it (the database keeps no other). */
+  coverKey: string | null
 }
 
 function draftOf(b: Book | null, seed?: { title?: string }): Draft {
@@ -49,10 +54,23 @@ function draftOf(b: Book | null, seed?: { title?: string }): Draft {
     place: b?.place ?? '',
     url: b?.url ?? '',
     notes: b?.notes ?? '',
+    coverKey: b?.coverKey ?? null,
   }
 }
 
-const baselineOf = (d: Draft) => JSON.stringify([d.title.trim(), d.kind, d.status, d.author.contactId, d.author.name.trim(), d.readOn, d.acquisition, d.place.trim(), d.url.trim(), d.notes.trim()])
+const baselineOf = (d: Draft) => JSON.stringify([d.title.trim(), d.kind, d.status, d.author.contactId, d.author.name.trim(), d.readOn, d.acquisition, d.place.trim(), d.url.trim(), d.notes.trim(), d.coverKey])
+
+/** « Prénom Nom » and « Nom Prénom » are the same name: compare the words, without accents or case. */
+const nameWords = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ')
+
+/** The existing author card that IS this name (exactly one), else null: a cover never links a person by a near match. */
+async function matchAuthorCard(name: string): Promise<{ id: number; label: string } | null> {
+  const word = name.split(/\s+/).sort((a, b) => b.length - a.length)[0]
+  if (!word || word.length < 2) return null
+  const found = (await searchLinkTargets('at', word).catch(() => [])).filter((x) => x.kind === 'contact' && nameWords(x.label.split(' · ')[0]) === nameWords(name))
+  return found.length === 1 ? { id: Number(found[0].id), label: found[0].label } : null
+}
 
 const fieldSt: CSSProperties = { width: '100%', boxSizing: 'border-box', fontSize: 15, padding: 10, minHeight: 44 }
 const labelSt: CSSProperties = { display: 'grid', gap: 4, fontSize: 12, color: 'var(--tx3)' }
@@ -84,6 +102,10 @@ export function BookForm({
   const [busy, setBusy] = useState(false)
   const [dateOk, setDateOk] = useState(true)
   const [dateKey, setDateKey] = useState(0)
+  // The author a cover reading typed in and no card matched: marked « nouvel auteur » until Pem changes it.
+  const [coverAuthor, setCoverAuthor] = useState<string | null>(null)
+  const draftRef = useRef(draft)
+  draftRef.current = draft
 
   // A book read again (saved elsewhere, another page of it) puts the form back to what is stored.
   useEffect(() => {
@@ -92,12 +114,42 @@ export function BookForm({
     setBaseline(baselineOf(d))
     setDateKey((k) => k + 1)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when another stored book arrives
-  }, [book?.id, book?.title, book?.status, book?.readOn, book?.authorId, book?.acquisition, book?.place, book?.url, book?.notes, book?.kind, book?.readOnPrecision, book?.readOnCirca])
+  }, [book?.id, book?.title, book?.status, book?.readOn, book?.authorId, book?.acquisition, book?.place, book?.url, book?.notes, book?.kind, book?.readOnPrecision, book?.readOnCirca, book?.coverKey])
 
   const dirty = useMemo(() => baselineOf(draft) !== baseline, [draft, baseline])
   useEffect(() => onDirty?.(dirty), [dirty, onDirty])
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }))
+
+  /**
+   * A cover reading came back: fill ONLY the empty fields (Titre; Auteur — an existing card when exactly one carries that name,
+   * else the name typed and marked « nouvel auteur »; Notes: « Éditeur · année · ISBN », other authors after it). A typed
+   * field is never overwritten. The cover itself is held (the job is done, so the database will keep it on Enregistrer).
+   * Nothing is saved here. Answers true when a field was filled.
+   */
+  async function applyCover({ key, reading, unreadable }: { key: string; reading: CoverReading; unreadable: boolean }): Promise<boolean> {
+    if (unreadable) {
+      setDraft((d) => ({ ...d, coverKey: key }))
+      return false
+    }
+    const cur = draftRef.current
+    const title = !cur.title.trim() ? coverTitle(reading) : ''
+    const wantAuthor = !cur.author.name.trim() && cur.author.contactId == null && reading.authors.length > 0
+    const card = wantAuthor ? await matchAuthorCard(reading.authors[0]) : null
+    const notes = !cur.notes.trim() ? coverNotes(reading, t('bk_cover_others')) : ''
+    setDraft((d) => {
+      // Re-checked against the draft as it is NOW: what was typed while the PC read is never overwritten.
+      const next = { ...d, coverKey: key }
+      if (title && !d.title.trim()) next.title = title
+      if (wantAuthor && !d.author.name.trim() && d.author.contactId == null) {
+        next.author = card ? { contactId: card.id, name: card.label } : { contactId: null, name: reading.authors[0] }
+      }
+      if (notes && !d.notes.trim()) next.notes = notes
+      return next
+    })
+    if (wantAuthor && !card) setCoverAuthor(reading.authors[0])
+    return !!title || wantAuthor || !!notes
+  }
 
   async function save(): Promise<boolean> {
     if (busy) return false
@@ -128,6 +180,8 @@ export function BookForm({
       read_on_precision: draft.readOn.on && draft.readOn.precision && draft.readOn.precision !== 'day' ? draft.readOn.precision : null,
       read_on_circa: !!draft.readOn.on && draft.readOn.circa,
     }
+    // A cover only when it is not the one the book already keeps (the database refuses a key that is not a finished reading of yours).
+    if (draft.coverKey !== (book?.coverKey ?? null)) input.cover_key = draft.coverKey
     if (draft.author.contactId != null) input.contact_id = draft.author.contactId
     else if (typedAuthor) input.author_name = typedAuthor
     else input.contact_id = null
@@ -152,6 +206,7 @@ export function BookForm({
 
   return (
     <div style={{ display: 'grid', gap: 12 }} data-testid="book-form">
+      <BookCoverField storedUrl={book?.coverUrl ?? null} onRead={applyCover} />
       <label style={labelSt}>
         {t('bk_f_title')}
         <input className="input" value={draft.title} autoFocus={!book} maxLength={300} onChange={(e) => set('title', e.target.value)} style={fieldSt} data-testid="book-title" />
@@ -159,6 +214,9 @@ export function BookForm({
       <div style={labelSt}>
         {t('bk_f_author')}
         <AuthorField value={draft.author} onChange={(v) => set('author', v)} />
+        {coverAuthor && draft.author.contactId == null && draft.author.name === coverAuthor ? (
+          <span data-testid="book-cover-new-author" style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('bk_cover_new_author')}</span>
+        ) : null}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
         <label style={labelSt}>

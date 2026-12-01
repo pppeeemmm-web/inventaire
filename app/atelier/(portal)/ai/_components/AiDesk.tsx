@@ -699,7 +699,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
   const running = jobs.some((j) => j.status === 'running')
   const when = (d: string) => new Date(d).toLocaleString(loc, { dateStyle: 'short', timeStyle: 'short' })
   const kindLabel = (k: string) =>
-    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k === 'web' ? t('ai_kind_web') : k === 'stream' ? t('ai_kind_stream') : k
+    k === 'voice' ? t('ai_kind_voice') : k === 'embed' ? t('ai_kind_embed') : k === 'describe' ? t('ai_kind_describe') : k === 'card' ? t('ai_kind_card') : k === 'equipment' ? t('ai_kind_equipment') : k === 'scan' ? t('ai_kind_scan') : k === 'cover' ? t('ai_kind_cover') : k === 'web' ? t('ai_kind_web') : k === 'stream' ? t('ai_kind_stream') : k
   const statusLabel = (s: string) =>
     s === 'waiting' ? t('ai_job_waiting') : s === 'running' ? t('ai_job_running') : s === 'done' ? t('ai_job_done') : t('ai_job_failed')
   const ollamaOk = data?.ollama != null

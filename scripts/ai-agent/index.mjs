@@ -23,6 +23,10 @@
  *   stream   → stream.mjs: the colour of a Journal item with none (Création · Affaires · Opérations), guessed and WRITTEN
  *              through guess_stream_mark — never over a colour set by hand (supabase/sql/stream_mark.sql). Queued by the
  *              agent itself each pass (scheduleStreamGuesses, 20 at most). `node scripts/ai-agent/stream.mjs --try-cases`.
+ *   cover    → cover.mjs: a book's cover photo (Vault `covers/<uuid>.avif`, queued by sendBookCover from the book form) read by the
+ *              local vision model → { title, subtitle, authors, publisher, year, isbn, text, model } in `result`, a SUGGESTION the form
+ *              fills its EMPTY fields from; never written to a book (supabase/sql/ai_job_cover.sql). Claimed before every other kind (the
+ *              form waits 3 minutes); one still waiting after 10 minutes is closed « trop tard » unread. `node scripts/ai-agent/cover.mjs --try <file>`.
  * Every pass, after its jobs, readies the Journal tray (tray.mjs): the iPhone's synced photos, previews made on this PC only.
  *   npm run ai:agent -- --tray   the tray step alone
  * Uses the service key from .env.local (never leaves the PC). Nothing is sent to any other AI service.
@@ -35,6 +39,7 @@ import { supabaseAdmin } from '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 import { ensureOllamaRunning } from '../embed-worker/ensure-ollama.mjs'
 import { checkCardKey, readCard } from './card.mjs'
+import { COVER_MAX_AGE_MS, COVER_MODEL, checkCoverKey, readCover } from './cover.mjs'
 import { nameEquipmentLines } from './equipment.mjs'
 import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
@@ -43,8 +48,9 @@ import { runWebJob, scheduleSiteRereads } from './web.mjs'
 import { runStreamJob, scheduleStreamGuesses } from './stream.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
-const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web', 'stream']
-const MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b']
+const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web', 'stream', 'cover']
+// The cover reader's model is listed so Bureau IA says « manquant » when it is not on this PC (AI_COVER_MODEL changes it).
+const MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b', ...(COVER_MODEL === 'gemma3:4b' ? [] : [COVER_MODEL])]
 const POLL_MS = 15_000
 const HEARTBEAT_MS = 60_000
 const LOG_TAIL = 4000
@@ -109,6 +115,22 @@ async function runCardJob(job) {
   }
 }
 
+/**
+ * Cover job: the key must be `covers/<this job's uuid>.avif` (checkCoverKey — team members queue the payload themselves, so this
+ * is what keeps the robot inside `covers/`), then the local vision model reads the photo. The reading is a SUGGESTION in `result`.
+ */
+async function runCoverJob(job) {
+  const refused = checkCoverKey(job.payload?.key, job.target_id)
+  if (refused) return { code: 1, out: `refused: ${refused}` }
+  await ensureOllamaRunning()
+  try {
+    const r = await readCover(job.payload.key)
+    return { code: 0, out: `${r.model}: read`, result: r }
+  } catch (e) {
+    return { code: 1, out: e instanceof Error ? e.message : String(e) }
+  }
+}
+
 /** Equipment job: the spoken list named line by line by the local model → a SUGGESTION in `result`. */
 async function runEquipmentJob(job) {
   await ensureOllamaRunning()
@@ -141,6 +163,7 @@ async function runJob(job) {
   const kind = job.kind
   if (kind === 'scan') return runScanJob(job)
   if (kind === 'card') return runCardJob(job)
+  if (kind === 'cover') return runCoverJob(job)
   if (kind === 'equipment') return runEquipmentJob(job)
   if (kind === 'web') {
     await ensureOllamaRunning()
@@ -192,14 +215,33 @@ async function heartbeat() {
 }
 
 /**
- * Take the oldest waiting job of a kind this agent runs; null when none (or another agent took it first). Stream colour
+ * A cover queued while the PC was off (or busy past the form's 3 minutes) is never read: the form has given up, the team has no
+ * UPDATE on `ai_job` and a waiting row adds 1 to Pem's badge. Closed here as failed « trop tard », without a Vault read.
+ */
+async function expireStaleCovers() {
+  const cutoff = new Date(Date.now() - COVER_MAX_AGE_MS).toISOString()
+  const { data, error } = await sb
+    .from('ai_job')
+    .update({ status: 'failed', done_at: new Date().toISOString(), error: 'trop tard', result: { log: 'trop tard: la couverture attendait depuis plus de 10 minutes, elle n’a pas été lue' } })
+    .eq('kind', 'cover')
+    .eq('status', 'waiting')
+    .lt('created_at', cutoff)
+    .select('id')
+  if (error) log('stale covers failed:', error.message)
+  else if (data?.length) log(`${data.length} cover(s) waited too long — closed unread`)
+}
+
+/**
+ * Take the oldest waiting job of a kind this agent runs; null when none (or another agent took it first). Covers come
+ * first (a person is waiting on the form for 3 minutes; a voice note ahead of one would make it fail); stream colour
  * guesses come last: twenty of them never hold up a voice note or a scan queued after them.
  */
 async function claim() {
+  await expireStaleCovers()
   let job = null
-  for (const last of [false, true]) {
+  for (const pass of ['cover', 'other', 'stream']) {
     let q = sb.from('ai_job').select('id').eq('status', 'waiting').order('created_at').limit(1)
-    q = last ? q.eq('kind', 'stream') : q.in('kind', KINDS.filter((k) => k !== 'stream'))
+    q = pass === 'cover' ? q.eq('kind', 'cover') : pass === 'stream' ? q.eq('kind', 'stream') : q.in('kind', KINDS.filter((k) => k !== 'stream' && k !== 'cover'))
     const { data, error } = await q
     if (error) {
       log('read failed:', error.message)

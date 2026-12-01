@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
+import { useUnsavedCloseGuard } from '@/hooks/useUnsavedCloseGuard'
 import { BookForm } from '@/components/atelier/library/BookForm'
 import { libraryErrorText } from '@/components/atelier/library/library-ui'
 import { linkBookToEntry, searchBooksToLink } from '@/app/atelier/(portal)/library/actions'
@@ -20,6 +21,10 @@ export function LineBookPanel({ entryId, text, isAdmin, onClose, onDone }: { ent
   const [results, setResults] = useState<Array<{ id: string; title: string; author: string | null }>>([])
   const [busy, setBusy] = useState(false)
   const seq = useRef(0)
+  // A new book filled in (by hand or from a cover) and closed without saving: asked, never lost.
+  const [dirty, setDirty] = useState(false)
+  const saveRef = useRef<(() => Promise<boolean>) | null>(null)
+  const { attemptClose, unsavedDialog } = useUnsavedCloseGuard({ isDirty: dirty && mode === 'new', onClose, performSave: async () => (saveRef.current ? saveRef.current() : true) })
   const firstWords = text.replace(/\s+/g, ' ').trim().split(/[.!?\n]/)[0].slice(0, 80)
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export function LineBookPanel({ entryId, text, isAdmin, onClose, onDone }: { ent
 
   return (
     <div role="dialog" aria-label={t('bk_menu_book')} data-testid="line-book-panel" style={{ display: 'grid', gap: 10, padding: 14, border: '1px solid var(--bd2)', borderRadius: 12, background: 'var(--bg1)' }}>
+      {unsavedDialog}
       <div style={{ fontWeight: 600 }}>{t('bk_menu_book')}</div>
       <div style={{ display: 'flex', gap: 6 }}>
         <button type="button" className="btn sm" aria-pressed={mode === 'pick'} onClick={() => setMode('pick')} style={{ minHeight: 44, opacity: mode === 'pick' ? 1 : 0.6 }}>
@@ -72,10 +78,10 @@ export function LineBookPanel({ entryId, text, isAdmin, onClose, onDone }: { ent
           ))}
         </div>
       ) : (
-        <BookForm book={null} entryId={entryId} seedTitle={firstWords} onCancel={onClose} onSaved={() => onDone()} />
+        <BookForm book={null} entryId={entryId} seedTitle={firstWords} onCancel={attemptClose} onDirty={setDirty} saveRef={saveRef} onSaved={() => onDone()} />
       )}
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button type="button" className="btn ghost sm" onClick={onClose} style={{ minHeight: 44 }}>
+        <button type="button" className="btn ghost sm" onClick={attemptClose} style={{ minHeight: 44 }}>
           {t('bk_close')}
         </button>
       </div>

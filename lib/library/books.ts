@@ -20,7 +20,7 @@ export const isAcquisition = (s: string | null | undefined): s is Acquisition =>
 
 /** Columns every book read asks for. */
 export const BOOK_COLUMNS =
-  'id, name, kind, reading_status, read_on, read_on_precision, read_on_circa, acquisition, local_location, external_url, notes, contact_id, concept_id, oeuvre_id, oeuvre_ids, expense_id, created_at' as const
+  'id, name, kind, reading_status, read_on, read_on_precision, read_on_circa, acquisition, local_location, external_url, notes, contact_id, concept_id, oeuvre_id, oeuvre_ids, expense_id, cover_key, created_at' as const
 
 /** A book as the screens read it (author resolved to a name). */
 export type Book = {
@@ -40,6 +40,10 @@ export type Book = {
   conceptId: string | null
   workIds: number[]
   expenseId: string | null
+  /** The cover photo kept on the book (`document.cover_key`, always `covers/<uuid>.avif`); null = none. */
+  coverKey: string | null
+  /** A short-lived link to it, signed by the read that returned the book (never hand-built); null when none or not signed. */
+  coverUrl: string | null
   createdAt: string | null
 }
 
@@ -58,4 +62,6 @@ export type BookInput = {
   contact_id?: number | null
   author_name?: string
   concept_id?: string | null
+  /** A cover made by `sendBookCover` (the database refuses any other key); null clears it; left out keeps it. */
+  cover_key?: string | null
 }
