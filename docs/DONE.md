@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-01 — Kaizen bug batch #85–#94 (release 3.26)
+- A card's Notes take any length: `Contact.Notes` varchar(255) → text, the one dependent trigger recreated as it was (Kaizen #91; `contact_notes_text.sql` live on Pem's « OK, apply it »).
 - « Écarter la correction » puts the original text back (#85, admin); the PC tray: tick all, Shift+click, « Envoi n / N » (#86), a day with nothing takes photos (#87), photos already in the Journal no longer offered (#88); a research paper sits on its reading day, publication date on the card (#89, Pem: « only one date … the reading date »); a proposed phone's country code in its field (#90); the book sheet beside the columns (#93); paste / drop on « Scanner un document » (#94) (`4e3a2cc`, Sonnet side session); the Vault and the idea desk fit the phone at 375 / 360 px (`883a305`). #89 found no duplicate: two papers on one subject.
 
 ## 2026-12-01 — names as links (release 3.25)
