@@ -13,6 +13,22 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.29 (2026-12-01) — the ask in the idea sheets; cleaner cover readings; hiding a line all or nothing.
+  wn_idea_sheets_ask_t: { fr: 'Idées et Labo : « Choisir · Chercher » avant d’enregistrer', en: 'Ideas and Lab: « Choose · Look up » before saving' },
+  wn_idea_sheets_ask_d: {
+    fr: 'Dans un essai du Labo, « Planter une idée » et ce qu’on écrit dans une idée, un @nom ni choisi ni cherché est demandé avant d’enregistrer, comme dans le Journal.',
+    en: 'In a Lab trial, « Plant an idea » and what you write into an idea, an @name neither picked nor looked up is asked about before saving, as in the Journal.',
+  },
+  wn_cover_reading_cleaner_t: { fr: 'Couverture : une lecture plus juste', en: 'Cover: a cleaner reading' },
+  wn_cover_reading_cleaner_d: {
+    fr: 'Pour un magazine, les noms des titres d’articles ne deviennent plus des auteurs ; une couverture que le PC n’a pas pu lire n’est pas gardée sur le livre.',
+    en: 'For a magazine, names in article headlines no longer become authors; a cover the PC could not read is not kept on the book.',
+  },
+  wn_journal_hide_whole_t: { fr: 'Journal : masquer une ligne d’un seul coup', en: 'Journal: hiding a line in one go' },
+  wn_journal_hide_whole_d: {
+    fr: 'Masquer une ligne masque ses corrections dans la même étape ; la réafficher ne ramène que les corrections masquées avec elle (jamais une correction écartée).',
+    en: 'Hiding a line hides its corrections in the same step; showing it again brings back only the corrections hidden with it (never a discarded one).',
+  },
   // 3.28 (2026-12-01) — a book's cover read by the PC; # finds works without accents.
   wn_book_cover_photo_t: { fr: 'Livre : photographiez la couverture', en: 'Books: photograph the cover' },
   wn_book_cover_photo_d: {

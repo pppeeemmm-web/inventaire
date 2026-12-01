@@ -6,6 +6,8 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- #84 « Where does creation live? » (flagged on old Kaizen Création card #23): Pem « No, it's old stuff » → the old Création cards stay as they are, no relabel, no new page; #84 closed with no change.
+
 - Book cover: Pem « No, if it's saved in the iPhone » → an unreadable cover is not kept on the book (`44ae926`).
 - Old worktrees `glimpse-stress-tmp` (68 uncommitted changes of a #43 / #69 stress copy, landed since; patch kept in the lead's scratchpad) and `stress-live` removed on Pem's « we go ahead ».
 - AI bench: session « AI bench » started (Sonnet) on Pem's earlier « Okay »; samples stay outside the repo.

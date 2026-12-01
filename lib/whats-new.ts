@@ -121,13 +121,14 @@
 // '3.20' (2026-11-30): a scan keeps its pages as images, « Ouvrir » shows them, « PDF » on request; Vault image previews back.
 // '3.21' (2026-11-30): the Bibliothèque — other people's books, with their author.
 // '3.22' (2026-12-01): private Journal lines + « Tous · Moi · <person> »; a colour tap saves at once.
+// '3.29' (2026-12-01): « Choisir · Chercher » in the Lab and idea sheets; covers: no authors from a magazine, an unreadable cover not kept; hiding a line all or nothing.
 // '3.28' (2026-12-01): a book's cover photo read by the PC; `#` finds a work without its accents; Capture's idea field by typing.
 // '3.27' (2026-12-01): ideas — a card says what the idea is about, an idea is found by typing (Kaizen #76, #81).
 // '3.26' (2026-12-01): Kaizen bug batch #85–#94 — the PC tray, research on its reading day, the book sheet, scan paste / drop.
 // '3.25' (2026-12-01): names in a line become proposed links; « + Personne » looks the card up; « Choisir · Chercher ».
 // '3.24' (2026-12-01): a voice note, photo or scan goes private with its Journal line.
 // '3.23' (2026-12-01): Kaizen batch — a done reminder folds, a voice note shows its idea, suggested works give their number, « dans le Coffre », the PC tray says what it sent.
-export const WHATS_NEW_RELEASE = '3.28'
+export const WHATS_NEW_RELEASE = '3.29'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -153,6 +154,9 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'idea_sheets_ask', day: '2026-12-01', spot: 'concepts' },
+  { id: 'cover_reading_cleaner', day: '2026-12-01', spot: 'library' },
+  { id: 'journal_hide_whole', day: '2026-12-01', spot: 'journal', admin: true },
   { id: 'book_cover_photo', day: '2026-12-01', spot: 'library' },
   { id: 'work_search_accents', day: '2026-12-01', spot: 'journal' },
   { id: 'idea_search_typing', day: '2026-12-01', spot: 'journal' },
