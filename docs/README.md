@@ -3,7 +3,7 @@
 **Truth order:** live code → [`CLAUDE.md`](../CLAUDE.md) → [`SITE_MAP.md`](../SITE_MAP.md) → files below.
 **DB schema:** always live (Supabase MCP / `lib/types/supabase.generated.ts`) — never from guides.
 
-**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → `design/2026-11-21/BuildingPrinciples.md` (read before any plan) → `design/2026-11-20/MasterPlan.md` §5 (marching order) → `STRATEGY.md` (owner intent). **Open handoff:** none. A closed one moves to `archive/` the same day.
+**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → `design/2026-11-21/BuildingPrinciples.md` (read before any plan) → `design/2026-12-01/GraphFoundation.md` (the graph every link, suggestion and recall goes through — read before anything that links) → `design/2026-11-20/MasterPlan.md` §5 (marching order) → `STRATEGY.md` (owner intent). **Open handoff:** none. A closed one moves to `archive/` the same day.
 
 | Doc | Use when | Verified |
 |-----|----------|----------|
