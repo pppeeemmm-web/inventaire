@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — after 3.29 (committed locally)
+- The ✦ work guess stops repeating the same works: rule C, per-work z over the Journal lines + cap 2 per work per 14 days (Kaizen #95; `b68a9f8`, SQL `journal_link_hubs` live on Pem's OK). The AI bench (`06dcd99`). The missing specs, 18 / 18 together on the copy (`d966271`).
+
 ## 2026-12-01 — book covers read by the PC, # without accents (release 3.28)
 - Hiding a Journal line is all or nothing, and showing it again brings back only the corrections hidden with it (`4318198`, door `set_journal_entry_hidden` live on Pem's « OK, apply it »; a voice-note delete's corrections return with their line, by design — lead's decision).
 - « Choisir · Chercher » also asks in the Lab trial sheet, « Planter une idée » and a moment written into an idea (shared `guardSave`, `1e58a48`, Pem « Certainly now »). The cover reader no longer takes a magazine's headline names for authors (`58e0155`, found on the real robot run).

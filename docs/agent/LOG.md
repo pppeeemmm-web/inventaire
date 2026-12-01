@@ -6,6 +6,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- The graph: Pem found the Journal, ideas and people were built beside the graph (`nodes` + `tblrelations`) and similarity results thrown away — « the graph concept was the basis … so much the basis that it was forgotten ». Foundation page `design/2026-12-01/GraphFoundation.md` (`90459b0`, survey with sources). The method: Pem wants « methodology, not patches » — stale files, TODO not closed, fresh sessions asking again; proposal (pyramid, routine, stamps `T-nnn`, STATE checked at push) not built. Pem: hand both to a Fable session for the overview → `docs/HANDOFF_GraphAndMethod.md` (open handoff).
+- `journal_link_hubs.sql` (#95 rule C) applied live by the lead on Pem's « you can apply the SQL »; checked after: one 7-argument function, definer, service_role only, md5 `11c274eb…`; the PC's ✦ suggestions resume. Kaizen #95 marked after the push of `b68a9f8`.
+- Landed worktrees `ai-bench`, `hub-fix`, `missing-tests` removed (Pem « close the tasks that are hanging »).
+
 - #83 → artist matching (Pem): no note-to-note linking (« huge scope »); instead a matching table of artists and their name variants, queried — a note naming several artists comes up under each, with a computed weight Pem does not need to see; called only on demand (artist card section unfolded, search, a tap on a name), never on page loads or while typing; the pairing done by the local PC worker at write time. Pem: an artist needs a card (« that was why I did » the Turrell one); card 993's name stays as it is (« Not a chance »); build now as a freeze exception (« not a big build »). SQL its own OK.
 - #95: the session's measure showed the repeats were mostly the 12 Nov batch (old K = 3 rule); closeness does not separate Pem's yes from no; rule C (per-work z over Journal lines + cap 2 per 14 days) gives variety (40 works instead of 31, max ×2); lead « OK build »; ideas unchanged.
 - Missing tests landed (`d966271`, 18 / 18 together on the copy); AI bench landed (`06dcd99`).
