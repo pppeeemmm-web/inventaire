@@ -1,7 +1,7 @@
 # The method — how the work is done so nothing drops
 
-Status: **reference — agreed with Pem 01/12.** The tools of §5 are not built yet (plan, step 2); until each lands, the
-rule it replaces stays in `CLAUDE.md` (§6). Companions: [principles](./PRINCIPLES.md) · [plan](./PLAN.md).
+Status: **reference — agreed with Pem 01/12.** The tools of §5 are built (plan, step 2, 01/12) except the side-session model guard, still
+unproven live; until a tool is proven, the rule it replaces stays in `CLAUDE.md` (§6). Companions: [principles](./PRINCIPLES.md) · [plan](./PLAN.md).
 
 Pem, 01/12: « I don't want to build patches » · « methodology is not patching » · « there have to be rules, but I don't
 want the set rules to become such a mammoth that we're not going to be able to move on » · « agility is the main thing.
@@ -107,7 +107,7 @@ Nothing in this routine is new in spirit; steps 2 (graph question, who builds) a
 | « Now » printed at session start | cause 2 | `.claude/hooks/session-start.mjs` (it already prints git state and Kaizen) |
 | Graph check: every table that links two records is either wired to the graph or listed with its reason and Pem's OK | cause 1 | `scripts/checks/`, beside `access-allow.json`; run by `ship.ps1` |
 | `By:` on feat / fix commits (`lead`, `sonnet`, `haiku`, or a mix) and a tally printed at each push | cause 4 | `ship.ps1`, `land.ps1` |
-| A side session cannot start without a named model; the top model needs the word design, SQL or security in its brief | cause 4 | `.claude/hooks/guard.mjs` — to verify that the start can be intercepted |
+| A side session cannot start without a named model; the top model needs the word design, SQL or security in its brief | cause 4 | `.claude/hooks/guard.mjs` `session` (matcher `mcp__ccd_session__start_session`) — built; the hook docs say MCP tools reach PreToolUse by name, and it refuses sample input (no model, top model, fork). **Not proven live:** a hook is read when a session starts, and the one test start was refused by auto mode. Proof = the first fresh session on this branch calls `start_session` with no model and is refused. Until then every brief to a side session carries the line « model: <named>; top model only for design, SQL or security », and the `By:` tally shows what ran |
 | The four feel rules as shared pieces with a check each (one tap-answer helper, one folding list, one glimpse card, one link field) | cause 5 | `scripts/check-shared-pieces.mjs` (exists; today it holds the link field and the work thumbnail) |
 | The three questions at the top of every scope sheet | causes 1, 4, 6 | `scripts/scope.mjs` |
 
