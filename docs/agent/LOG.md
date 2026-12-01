@@ -6,6 +6,9 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- Pem « Push it » → 3.29 pushed (`0cdfbcc`), deployed. « Réessayez » after the usage limit: both side sessions resumed; STATE refreshed (`2776077`).
+- Kaizen #95 « you roughly always suggest the same works » triaged by the lead: friction, real — hubs in the ✦ work guess (69 proposals, 38 works, three works a quarter of them, 47 refused); fix proposed, measured first on the 69 decisions; waits for Pem's go.
+
 - #84 « Where does creation live? » (flagged on old Kaizen Création card #23): Pem « No, it's old stuff » → the old Création cards stay as they are, no relabel, no new page; #84 closed with no change.
 
 - Book cover: Pem « No, if it's saved in the iPhone » → an unreadable cover is not kept on the book (`44ae926`).
