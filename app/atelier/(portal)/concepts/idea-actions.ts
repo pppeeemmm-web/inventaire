@@ -21,7 +21,7 @@ const STAGES = ['graine', 'pousse', 'mure'] as const
 /** Database refusal → a code the screen words (`idea_err_*`). */
 function code(e: { message?: string; code?: string } | null): string {
   const m = e?.message ?? ''
-  for (const k of ['idea_loop', 'idea_stage_not_allowed', 'idea_author_frozen', 'not_allowed', 'empty', 'not_found']) if (m.includes(k)) return k
+  for (const k of ['idea_loop', 'idea_stage_not_allowed', 'idea_author_frozen', 'lab_admin_only', 'not_allowed', 'empty', 'not_found']) if (m.includes(k)) return k
   if (e?.code === '23503') return 'in_use'
   if (e?.code === '42501') return 'not_allowed'
   return 'failed'
@@ -123,6 +123,55 @@ export async function renameIdea(id: string, title: string): Promise<{ ok: true 
   const t = title.trim().slice(0, 200)
   if (!t) return { error: 'empty' }
   return updateOne(id, { titre: t }, 'title')
+}
+
+export type IdeaThemeAnswer = {
+  ok: true
+  changed: boolean
+  /** The pair's state for the caller after the call: a link (`fact`), a proposal waiting for the idea's owner, a refusal. */
+  state: 'fact' | 'proposed' | 'refused' | null
+  theme: { id: number; name: string }
+}
+
+function themeAnswer(data: unknown, themeId: number): IdeaThemeAnswer {
+  const res = data as { changed?: boolean; state?: string | null; theme?: { name?: string } } | null
+  const state = res?.state === 'fact' || res?.state === 'proposed' || res?.state === 'refused' ? res.state : null
+  // Only what changed comes back (principle 6): the screen moves its chip, no whole-desk read.
+  return { ok: true, changed: res?.changed === true, state, theme: { id: themeId, name: res?.theme?.name?.trim() || '—' } }
+}
+
+/**
+ * Links (`on`) or unlinks an idea and a theme: one connection in the graph, written by the database door
+ * `idea_theme_link` (supabase/sql/idea_theme_link.sql; scope sheet docs/design/inputs/IdeaThemeLink.scope.md).
+ * The idea's owner (Pem, or the team member who wrote it) links and unlinks; anyone else proposes, or withdraws their
+ * own proposal (Pem 02/12). `changed: false` = nothing moved — the screen says so, never « ok » (principle 3).
+ */
+export async function ideaThemeLink(conceptId: string, themeId: number, on: boolean): Promise<IdeaThemeAnswer | Err> {
+  if (!UUID_RE.test(conceptId) || !Number.isInteger(themeId) || themeId <= 0) return { error: 'not_found' }
+  const { supabase, user } = await signedIn()
+  if (!user) return { error: 'auth' }
+  // Not in the generated types until `gen:types` runs after the SQL is live.
+  const { data, error } = await supabase.rpc('idea_theme_link' as never, { p_concept: conceptId, p_theme: themeId, p_on: on } as never)
+  if (error) {
+    const c = code(error)
+    if (c === 'failed') await logError('idea_theme_link failed', error, { source: 'ideas.ideaThemeLink', metadata: { conceptId, themeId, on } })
+    return { error: c }
+  }
+  return themeAnswer(data, themeId)
+}
+
+/** The idea's owner refuses a waiting proposal: kept as refused, never proposed again (G4). Others: not_allowed. */
+export async function ideaThemeRefuse(conceptId: string, themeId: number): Promise<IdeaThemeAnswer | Err> {
+  if (!UUID_RE.test(conceptId) || !Number.isInteger(themeId) || themeId <= 0) return { error: 'not_found' }
+  const { supabase, user } = await signedIn()
+  if (!user) return { error: 'auth' }
+  const { data, error } = await supabase.rpc('idea_theme_refuse' as never, { p_concept: conceptId, p_theme: themeId } as never)
+  if (error) {
+    const c = code(error)
+    if (c === 'failed') await logError('idea_theme_refuse failed', error, { source: 'ideas.ideaThemeRefuse', metadata: { conceptId, themeId } })
+    return { error: c }
+  }
+  return themeAnswer(data, themeId)
 }
 
 /** Admin only (database rule). Refused while moments or branches point to the idea. */

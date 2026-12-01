@@ -299,6 +299,8 @@ function filSentence(item: FilItem, t: (k: DictKey) => string): string {
         .replace('{action}', item.contact ? t(`fil_c_${item.contact.action}` as DictKey) : '')
     case 'idea':
       return fill('fil_s_idea')
+    case 'idea_theme':
+      return fill('fil_s_idea_theme').replace('{theme}', item.ideaTheme?.theme ?? '')
     case 'kaizen_item':
       return fill('fil_s_kaizen')
     case 'pending_change':

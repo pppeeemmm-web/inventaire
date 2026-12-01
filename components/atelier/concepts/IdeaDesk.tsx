@@ -12,7 +12,9 @@ import { useCallback, useEffect, useState, useTransition, type CSSProperties, ty
 import { LinkedText } from '@/components/journal/LinkedText'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import { useI18n } from '@/lib/i18n/context'
+import type { DictKey } from '@/lib/i18n/dictionary'
 import { toast } from '@/lib/ui/toast'
+import { surfaceError } from '@/lib/error-reporter/client'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { EntryCard } from '@/components/journal/JournalStream'
@@ -21,7 +23,9 @@ import { LabPanel } from '@/components/atelier/concepts/LabPanel'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ideaErrorText, STAGES, stageOffer, type Stage } from '@/components/atelier/concepts/idea-ui'
 import StageIcon from '@/components/atelier/concepts/StageIcon'
-import { deleteIdea, saveIdeaText, setIdeaParent, setIdeaStage, writeInIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
+import { deleteIdea, ideaThemeLink, ideaThemeRefuse, saveIdeaText, setIdeaParent, setIdeaStage, writeInIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
+import { searchThemeTargets, type ThemeTarget } from '@/app/atelier/(portal)/journal/link-targets'
+import Link from 'next/link'
 import { promoteConcept } from '@/app/atelier/(portal)/concepts/actions'
 import { convertConceptToProcess } from '@/app/atelier/(portal)/pipeline/actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
@@ -135,6 +139,7 @@ export function IdeaDesk({
     if (h.what === 'stage') return t('it_hist_stage').replace('{seed}', t(`ideas_maturity_${h.to}` as never))
     if (h.what === 'title') return t('it_hist_title').replace('{title}', h.to ?? '—')
     if (h.what === 'text') return t('it_hist_text')
+    if (h.what === 'theme') return (h.to ? t('it_hist_theme_on') : t('it_hist_theme_off')).replace('{name}', h.to ?? h.from ?? '—')
     return t(h.to ? 'it_hist_parent' : 'it_hist_trunk')
   }
 
@@ -471,6 +476,16 @@ export function IdeaDesk({
             {/* `#2161` in a title is a real work link with its preview, as everywhere (Kaizen #40). */}
             <StageIcon stage={i.stage} size={22} /> <LinkedText line text={i.title} />
           </h2>
+          <ThemeLinks
+            ideaId={id}
+            themes={desk.themes}
+            proposals={desk.themeProposals}
+            owns={desk.ownsIdea}
+            narrow={!wide}
+            // A Laboratoire idea is written by Pem only (the door refuses the team: lab_admin_only).
+            canEdit={desk.isAdmin || !desk.lab}
+            onChanged={(themes, themeProposals) => setDesk((d) => (d ? { ...d, themes, themeProposals } : d))}
+          />
         </div>
       </div>
     </div>
@@ -534,6 +549,192 @@ export function IdeaDesk({
           branches
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * The idea's themes (IdeaThemeLink.scope.md): each link a real link to the theme (Catalogue → Thèmes opens on it).
+ * The idea's owner (Pem, or its author) links, unlinks (×) and decides proposals (✓ / ×); anyone else proposes with
+ * « + Thème » and may withdraw their own proposal (Pem 02/12). A proposal looks different (dotted, « proposé »,
+ * principle 13). Every change goes through the doors; the chips follow their answer (no whole-desk read).
+ */
+type ThemeChip = { id: number; name: string }
+type ThemeProposal = ThemeChip & { by: string | null; mine: boolean }
+
+function ThemeLinks({
+  ideaId,
+  themes,
+  proposals,
+  owns,
+  narrow,
+  canEdit,
+  onChanged,
+}: {
+  ideaId: string
+  themes: ThemeChip[]
+  proposals: ThemeProposal[]
+  owns: boolean
+  narrow: boolean
+  canEdit: boolean
+  onChanged: (themes: ThemeChip[], proposals: ThemeProposal[]) => void
+}) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState<ThemeTarget[]>([])
+  const [busy, setBusy] = useState(false)
+  const tap = narrow ? 44 : 32
+  const byName = (a: ThemeChip, b: ThemeChip) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })
+
+  useEffect(() => {
+    if (!open) return
+    const term = q.trim()
+    if (!term) {
+      setResults([])
+      return
+    }
+    let alive = true
+    const timer = setTimeout(() => {
+      void searchThemeTargets(term).then((res) => {
+        if (alive) setResults(res)
+      })
+    }, 200)
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [q, open])
+
+  /** `link` / `unlink` through idea_theme_link, `refuse` through idea_theme_refuse. */
+  async function change(themeId: number, what: 'link' | 'unlink' | 'refuse') {
+    setBusy(true)
+    let res: Awaited<ReturnType<typeof ideaThemeLink>>
+    try {
+      res = what === 'refuse' ? await ideaThemeRefuse(ideaId, themeId) : await ideaThemeLink(ideaId, themeId, what === 'link')
+    } catch (e) {
+      // Network or server-action failure: said once (toast + error log), the buttons come back.
+      surfaceError(t('it_err_failed'), e, { source: 'IdeaDesk.ThemeLinks' })
+      return
+    } finally {
+      setBusy(false)
+    }
+    if ('error' in res) {
+      toast.error(ideaErrorText(res.error, t))
+      return
+    }
+    const said: DictKey = !res.changed
+      ? res.state === 'refused'
+        ? 'it_theme_was_refused'
+        : what === 'link'
+          ? res.state === 'proposed'
+            ? 'it_theme_already_proposed'
+            : 'it_theme_already'
+          : 'it_theme_not_linked'
+      : what === 'refuse'
+        ? 'it_theme_refused'
+        : what === 'unlink'
+          ? res.state === null && !owns
+            ? 'it_theme_withdrawn'
+            : 'it_theme_removed'
+          : res.state === 'proposed'
+            ? 'it_theme_proposed'
+            : 'it_theme_linked'
+    if (res.changed) toast.success(t(said))
+    else toast.info(t(said))
+    if (what === 'link') {
+      setOpen(false)
+      setQ('')
+      setResults([])
+    }
+    // The chips follow the database's answer for this pair.
+    const restThemes = themes.filter((th) => th.id !== res.theme.id)
+    const restProposals = proposals.filter((p) => p.id !== res.theme.id)
+    const nextThemes = res.state === 'fact' ? [...restThemes, res.theme].sort(byName) : restThemes
+    const nextProposals =
+      res.state === 'proposed' ? [...restProposals, proposals.find((p) => p.id === res.theme.id) ?? { ...res.theme, by: null, mine: true }].sort(byName) : restProposals
+    onChanged(nextThemes, nextProposals)
+  }
+
+  if (!themes.length && !proposals.length && !canEdit) return null
+  const chip: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 2, minHeight: tap, borderRadius: 999, border: '1px solid var(--bd2)', fontSize: 12.5, maxWidth: '100%' }
+  const proposed: CSSProperties = { ...chip, border: '1px dashed var(--bd2)', color: 'var(--tx2)' }
+  const link: CSSProperties = { alignSelf: 'stretch', display: 'inline-flex', alignItems: 'center', padding: '0 4px 0 10px', color: 'inherit', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }
+  const iconBtn: CSSProperties = { minWidth: tap, minHeight: tap, background: 'none', border: 0, color: 'var(--tx3)', cursor: 'pointer', fontSize: 15 }
+  return (
+    <div style={{ marginTop: 6 }} data-testid="idea-themes">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+        <span style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--tx3)' }}>{t('it_themes')}</span>
+        {themes.map((th) => (
+          <span key={th.id} style={chip} data-testid={`idea-theme-${th.id}`}>
+            <Link href={`/atelier/themes?theme=${th.id}`} style={{ ...link, color: 'var(--tx)' }}>
+              {th.name}
+            </Link>
+            {owns && canEdit ? (
+              <button type="button" aria-label={t('it_theme_remove').replace('{name}', th.name)} disabled={busy} onClick={() => void change(th.id, 'unlink')} style={iconBtn}>
+                ×
+              </button>
+            ) : (
+              <span style={{ width: 8 }} />
+            )}
+          </span>
+        ))}
+        {proposals.map((p) => (
+          <span key={`p${p.id}`} style={proposed} data-testid={`idea-theme-proposed-${p.id}`} title={p.by ? t('it_theme_proposed_by').replace('{who}', p.by) : undefined}>
+            <Link href={`/atelier/themes?theme=${p.id}`} style={link}>
+              {p.name} · {t('it_theme_proposed_tag')}
+            </Link>
+            {owns && canEdit ? (
+              <>
+                <button type="button" aria-label={t('it_theme_accept').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'link')} style={{ ...iconBtn, color: 'var(--ac)' }}>
+                  ✓
+                </button>
+                <button type="button" aria-label={t('it_theme_refuse').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'refuse')} style={iconBtn}>
+                  ×
+                </button>
+              </>
+            ) : p.mine && canEdit ? (
+              <button type="button" aria-label={t('it_theme_withdraw').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'unlink')} style={iconBtn}>
+                ×
+              </button>
+            ) : (
+              <span style={{ width: 8 }} />
+            )}
+          </span>
+        ))}
+        {canEdit ? (
+          <button type="button" className="btn ghost sm" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ minHeight: tap }} data-testid="idea-theme-add">
+            {open ? <span aria-label={t('it_theme_close')}>×</span> : owns ? t('it_theme_add') : t('it_theme_propose')}
+          </button>
+        ) : null}
+      </div>
+      {open && canEdit ? (
+        <div style={{ marginTop: 6, display: 'grid', gap: 4, maxWidth: narrow ? '100%' : 360 }}>
+          {!owns ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('it_theme_propose_hint')}</span> : null}
+          <input
+            className="input"
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setOpen(false)
+            }}
+            placeholder={t('it_theme_search_ph')}
+            aria-label={t('it_theme_search_ph')}
+            style={{ minHeight: 44, fontSize: narrow ? 16 : 14, width: '100%', boxSizing: 'border-box' }}
+            data-testid="idea-theme-search"
+          />
+          {q.trim() && !results.length ? <span style={{ fontSize: 12.5, color: 'var(--tx3)' }}>{t('it_theme_none_found')}</span> : null}
+          {results.map((r) => {
+            const taken = themes.some((th) => th.id === r.id) || proposals.some((p) => p.id === r.id)
+            return (
+              <button key={r.id} type="button" disabled={busy || taken} onClick={() => void change(r.id, 'link')} style={{ ...rowSt, minHeight: 44, opacity: taken ? 0.5 : 1 }}>
+                {r.label}
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
     </div>
   )
 }

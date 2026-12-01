@@ -9,7 +9,7 @@ type T = (k: never) => string
 /** A door's refusal code → a sentence (`it_err_*`). */
 export function ideaErrorText(code: string, t: T): string {
   const tt = t as unknown as (k: string) => string
-  const known = ['idea_loop', 'idea_stage_not_allowed', 'not_allowed', 'empty', 'not_found', 'in_use', 'auth', 'link_failed', 'admin']
+  const known = ['idea_loop', 'idea_stage_not_allowed', 'not_allowed', 'empty', 'not_found', 'in_use', 'auth', 'link_failed', 'admin', 'lab_admin_only']
   return known.includes(code) ? tt(`it_err_${code}`) : tt('it_err_failed')
 }
 

@@ -69,6 +69,11 @@ export function Themes({
 
   // Interaction State
   const [hoverTheme, setHoverTheme] = useState<number | null>(null)
+  // `?theme=<id>` opens that theme (an idea's theme chip lands here, IdeaThemeLink.scope.md).
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get('theme'))
+    if (Number.isInteger(id) && id > 0) setHoverTheme(id)
+  }, [])
   const [hoverGroup, setHoverGroup] = useState<string | null>(null)
 
   const oeuvreById = useMemo(() => new Map(oeuvres.map((o) => [o.OeuvreID, o])), [oeuvres])

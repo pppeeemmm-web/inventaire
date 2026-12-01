@@ -54,7 +54,9 @@ export function IdeaSessionCard({ s, time }: { s: IdeaSession; time: (iso: strin
           ? t('js_idea_text_short')
           : c.what === 'title'
             ? t('js_idea_title')
-            : t(c.to ? 'js_idea_parent' : 'js_idea_trunk')
+            : c.what === 'theme'
+              ? (c.to ? t('js_idea_theme_on') : t('js_idea_theme_off')).replace('{name}', c.to ?? '')
+              : t(c.to ? 'js_idea_parent' : 'js_idea_trunk')
   const range = time(s.first) === time(s.last) ? time(s.first) : `${time(s.first)} – ${time(s.last)}`
   const summary = (s.ideas.length === 1 ? t('js_ideas_one') : t('js_ideas_n').replace('{n}', String(s.ideas.length))) +
     ' · ' + (s.total === 1 ? t('js_ideas_change_one') : t('js_ideas_change_n').replace('{n}', String(s.total)))

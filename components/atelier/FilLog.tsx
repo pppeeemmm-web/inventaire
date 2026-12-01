@@ -16,6 +16,8 @@ const KIND_LABEL = {
   // Draft orders leave no log line (« Retirer » cancels the order itself); listed for the type.
   work_order: 'ord_title',
   contact_change: 'fil_log_kind_contact_change',
+  // A theme proposal leaves no log line (its decision is the link's own state); listed for the type.
+  idea_theme: 'fil_idea_theme',
 } as const satisfies Record<FilKind, string>
 
 export function FilLog() {

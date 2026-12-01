@@ -826,7 +826,9 @@ export function JournalDayExtras({
                       ? t('js_idea_text')
                       : c.what === 'title'
                         ? t('js_idea_title')
-                        : t(c.to ? 'js_idea_parent' : 'js_idea_trunk')}
+                        : c.what === 'theme'
+                          ? (c.to ? t('js_idea_theme_on') : t('js_idea_theme_off')).replace('{name}', c.to ?? '')
+                          : t(c.to ? 'js_idea_parent' : 'js_idea_trunk')}
               </span>
               {c.count > 1 ? <span>· {t('js_idea_times').replace('{n}', String(c.count))}</span> : null}
               {c.by ? <span>· {c.by}</span> : null}

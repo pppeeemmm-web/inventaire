@@ -228,6 +228,8 @@ export const journalStreamMessages = defineMessages({
   js_idea_title: { fr: 'renommée', en: 'renamed' },
   js_idea_parent: { fr: 'greffée sur une autre idée', en: 'grafted onto another idea' },
   js_idea_trunk: { fr: 'devenue un tronc', en: 'became a trunk' },
+  js_idea_theme_on: { fr: 'liée au thème {name}', en: 'linked to the theme {name}' },
+  js_idea_theme_off: { fr: 'un thème retiré', en: 'a theme removed' },
   js_idea_times: { fr: '×{n}', en: '×{n}' },
   js_idea_text_short: { fr: 'texte', en: 'text' },
   js_ideas_card: { fr: 'Idées', en: 'Ideas' },

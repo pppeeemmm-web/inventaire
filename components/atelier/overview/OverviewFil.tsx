@@ -208,6 +208,8 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
         ? t('fil_order_title').replace('{ref}', item.order?.ref ?? '')
         : item.kind === 'idea'
         ? t('fil_idea')
+        : item.kind === 'idea_theme'
+        ? t('fil_idea_theme')
         : item.kind === 'kaizen_item'
           ? t('fil_kaizen')
           : fiche

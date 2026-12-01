@@ -16,6 +16,8 @@ Journal joins the graph, step 4 the rating, Q1 the rest). This page holds the wo
 - **The Journal's links** are in the connection table since step 3: the database mirrors `journal_entry_link` into
   `tblrelations` (`source_kind = journal`), with `made_by` (pem / team / pc) and `state` (fact / proposed / refused).
   Only facts are read as links.
+- **Ideas ↔ themes** (`idea_theme_link.sql`): an idea links to a theme by one door, a row written directly
+  (`relation_type idea_theme`, `source_kind idea`, facts); the idea's desk shows them, the theme's panel lists its ideas.
 - **Not in the graph yet:** `lab_link`, `work_source_link` and the other link tables on the graph check's list
   (plan, step 2).
 
@@ -48,7 +50,7 @@ Never: loading the Journal or its days, typing, lists, reports, the public site 
 
 A connection is readable only by someone who can read both ends: a private note's connections never reach the team.
 A Journal connection is readable only by whoever can read the note and its other end: a hidden line and a private
-card are no ends. Other connections: the team.
+card are no ends. An idea → theme connection is readable only by whoever can read the idea. Other connections: the team.
 
 ## Sources
 

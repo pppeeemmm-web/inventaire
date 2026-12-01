@@ -49,3 +49,26 @@ export async function saveThemeNotes(id: number, text: string): Promise<{ ok: tr
   revalidatePath('/atelier/themes')
   return { ok: true, notes }
 }
+
+/**
+ * The ideas linked to one theme (graph connections `idea_theme`, facts; IdeaThemeLink.scope.md), A → Z. Read through
+ * `edge_fact` as the reader: an idea they cannot read is not listed. Read when the theme is shown, never on load (G5).
+ */
+export async function readThemeIdeas(themeId: number): Promise<{ ideas: Array<{ id: string; title: string }> } | Err> {
+  if (!Number.isInteger(themeId) || themeId <= 0) return { error: 'not_found' }
+  const { error: authErr, supabase } = await teamClient()
+  if (authErr || !supabase) return { error: authErr ?? 'auth' }
+  const { data, error } = await supabase
+    .from('edge_fact')
+    .select('source_pk, source_label')
+    .eq('relation_type', 'idea_theme')
+    .eq('target_node_type', 'theme')
+    .eq('target_pk', String(themeId))
+    .limit(500)
+  if (error) return { error: error.message }
+  const ideas = (data ?? [])
+    .filter((r): r is { source_pk: string; source_label: string | null } => !!r.source_pk)
+    .map((r) => ({ id: r.source_pk, title: r.source_label?.trim() || '—' }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }))
+  return { ideas }
+}

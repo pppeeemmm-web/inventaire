@@ -1,6 +1,8 @@
 'use server'
 
-// One picker for `#` (a work or an idea) and `@` (a person), wherever text is typed (principle 13).
+// One picker for `#` (a work or an idea) and `@` (a person), wherever text is typed (principle 13). Themes are found
+// here too (`searchThemeTargets`: the idea's « + Thème », IdeaThemeLink.scope.md), with the same matching rule; they are
+// kept out of `LinkTarget` because a note cannot carry a theme link.
 // Reads only. Contact RLS lets the team read private cards; this search drops them for non-admins. Team only.
 
 import { createClient } from '@/lib/supabase/server'
@@ -128,4 +130,30 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { 
     out.push(...books.slice(0, 3).map((b) => ({ kind: 'document' as const, id: b.id, label: b.title, sub: b.author })))
   }
   return out.slice(0, MAX_RESULTS + (withBooks ? 3 : 0))
+}
+
+/** A theme found by name (id = theme.id). */
+export type ThemeTarget = { kind: 'theme'; id: number; label: string }
+
+/** Themes by name: every typed word anywhere, accents and case off (`lib/ideas/match.ts`, as idea titles). Team only. */
+export async function searchThemeTargets(q: string): Promise<ThemeTarget[]> {
+  const term = clean(String(q ?? ''))
+  if (!term) return []
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return []
+  const { data: isTeam } = await supabase.rpc('is_team')
+  if (!isTeam) return []
+  const { data } = await supabase.from('theme').select('id, name').order('name').limit(IDEA_SCAN_MAX)
+  const needles = foldIdeaText(term).split(' ').filter(Boolean)
+  const out: ThemeTarget[] = []
+  for (const th of data ?? []) {
+    const name = th.name?.trim()
+    if (!name) continue
+    const hay = foldIdeaText(name)
+    if (needles.every((n) => hay.includes(n))) out.push({ kind: 'theme', id: th.id, label: name })
+  }
+  return out.slice(0, MAX_RESULTS)
 }

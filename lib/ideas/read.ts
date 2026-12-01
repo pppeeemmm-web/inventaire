@@ -37,7 +37,7 @@ export type IdeaListRow = {
   lastAt: string
 }
 
-export type IdeaHistory = { id: number; what: 'planted' | 'stage' | 'title' | 'text' | 'parent'; from: string | null; to: string | null; at: string; by: string | null }
+export type IdeaHistory = { id: number; what: 'planted' | 'stage' | 'title' | 'text' | 'parent' | 'theme'; from: string | null; to: string | null; at: string; by: string | null }
 
 /** A moment; a photo's text is one too (`photo` set: the idea page draws the image above the caption). */
 export type IdeaMoment = JournalDayEntry & { photo?: { id: string; image_key: string; caption: string | null } }
@@ -51,6 +51,12 @@ export type IdeaDesk = {
   /** Kaizen #43 slice 2: what its author locked here (voice note, photo, paper) — « 🔒 Privé · <name> » only. */
   locked: LockedMedia[]
   works: Array<{ id: number; title: string | null; thumb: string | null; mentions: number }>
+  /** Themes the idea is linked to (graph connections `idea_theme`, facts), A → Z. */
+  themes: Array<{ id: number; name: string }>
+  /** Themes proposed by someone who does not own the idea, waiting for its owner (Pem 02/12), A → Z. */
+  themeProposals: Array<{ id: number; name: string; by: string | null; mine: boolean }>
+  /** The reader owns the idea (Pem, or its author): links, unlinks and decides proposals; others propose. */
+  ownsIdea: boolean
   branches: IdeaListRow[]
   /** Ideas named in this idea's moments, or whose moments name it. */
   linked: Array<{ id: string; title: string; stage: IdeaStage; day: string }>
@@ -147,12 +153,14 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
   }
   if (!row) return { error: 'not_found' }
 
-  const [linksRes, historyRes, docsRes, branchRes, locked] = await Promise.all([
+  const [linksRes, historyRes, docsRes, branchRes, locked, themesRes] = await Promise.all([
     supabase.from('journal_entry_link').select('entry_id').eq('concept_id', id).not('validated_at', 'is', null).is('rejected_at', null).limit(1000),
     supabase.from('concept_change').select('id, what, from_value, to_value, changed_at, changed_by').eq('concept_id', id).order('changed_at', { ascending: false }).limit(200),
     supabase.from('document').select('id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at, reading_status').eq('concept_id', id).order('created_at', { ascending: false }).limit(200),
     supabase.from('concept').select('id').eq('parent_id', id).limit(500),
     fetchLockedMedia(supabase, { concept: id }),
+    // Its themes: the graph's facts (edge_fact reads tblrelations as the reader: the idea's own read rule applies).
+    supabase.from('edge_fact').select('target_pk, target_label').eq('relation_type', 'idea_theme').eq('source_node_type', 'concept').eq('source_pk', id).limit(200),
   ])
 
   // The moments: the linked entries, read through the Journal's day read (one read per run of their days).
@@ -266,7 +274,27 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
     up = p.parent_id as string | null
   }
 
-  const names = await namesOf(supabase, [...new Set([row.created_by, ...(historyRes.data ?? []).map((h) => h.changed_by)].filter((x): x is string => !!x))])
+  // Theme proposals waiting (the idea's own read rule applies to the rows: tblrelations as the reader).
+  const proposals: Array<{ themeNode: string; by: string | null }> = []
+  {
+    const { data: me } = await supabase.from('nodes').select('node_id').eq('node_type', 'concept').eq('source_pk', id).maybeSingle()
+    if (me) {
+      const { data: rows } = await supabase
+        .from('tblrelations')
+        .select('target_uid, created_by')
+        .eq('source_uid', me.node_id)
+        .eq('relation_type', 'idea_theme')
+        .eq('state', 'proposed')
+        .limit(200)
+      for (const r of rows ?? []) if (r.target_uid) proposals.push({ themeNode: r.target_uid, by: r.created_by })
+    }
+  }
+  const proposalThemes = proposals.length
+    ? ((await supabase.from('entity').select('node_id, source_pk, display_label').in('node_id', proposals.map((p) => p.themeNode))).data ?? [])
+    : []
+  const proposalTheme = new Map(proposalThemes.map((e) => [e.node_id as string, { id: Number(e.source_pk), name: (e.display_label as string | null)?.trim() || '—' }]))
+
+  const names = await namesOf(supabase, [...new Set([row.created_by, ...(historyRes.data ?? []).map((h) => h.changed_by), ...proposals.map((p) => p.by)].filter((x): x is string => !!x))])
   const base: IdeaListRow = self ?? {
     id, title: row.titre?.trim() || '—', stage: asStage(row.maturity), parentId: row.parent_id, parentTitle: path.at(-1)?.title ?? null,
     mine: row.created_by === c.userId, author: row.created_by ? names.get(row.created_by) ?? null : null, becameWork: row.oeuvre_id,
@@ -300,6 +328,18 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
     })),
     locked,
     works: [...workCount].map(([wid, w]) => ({ id: wid, title: w.title, thumb: w.thumb, mentions: w.n })),
+    themes: (themesRes.data ?? [])
+      .map((r) => ({ id: Number(r.target_pk), name: r.target_label?.trim() || '—' }))
+      .filter((r) => Number.isInteger(r.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })),
+    themeProposals: proposals
+      .flatMap((p) => {
+        const th = proposalTheme.get(p.themeNode)
+        return th && Number.isInteger(th.id) ? [{ ...th, by: p.by ? names.get(p.by) ?? null : null, mine: p.by === c.userId }] : []
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })),
+    // Same rule as the door: Pem, or the idea's author (an idea with no author is Pem's).
+    ownsIdea: c.isAdmin || (row.created_by != null && row.created_by === c.userId),
     branches,
     linked,
     path,

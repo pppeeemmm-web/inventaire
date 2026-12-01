@@ -117,7 +117,7 @@ export type JournalDayIdeaChange = {
   at: string
   conceptId: string
   title: string | null
-  what: 'planted' | 'stage' | 'title' | 'text' | 'parent'
+  what: 'planted' | 'stage' | 'title' | 'text' | 'parent' | 'theme'
   to: string | null
   count: number
   by: string | null

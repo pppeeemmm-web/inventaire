@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import { THEME_NOTES_MAX } from '@/lib/theme-notes'
-import { saveThemeNotes } from '../theme-notes-actions'
+import { readThemeIdeas, saveThemeNotes } from '../theme-notes-actions'
 
 /**
  * Theme notes (TODO 23) on Catalogue → Thèmes: under the mosaic on desktop, right under the tapped row on the
@@ -38,6 +39,23 @@ export function ThemeNotesPanel({
   const current = shownId != null ? (notesById[shownId] ?? '') : ''
   const editing = editingId != null
   const tooLong = draft.trim().length > THEME_NOTES_MAX
+  // The theme's ideas (IdeaThemeLink.scope.md): read once the shown theme settles (hovering across rows reads nothing),
+  // kept per theme for this visit.
+  const [ideasById, setIdeasById] = useState<Record<number, Array<{ id: string; title: string }> | 'error'>>({})
+  useEffect(() => {
+    if (shownId == null || ideasById[shownId] !== undefined) return
+    let alive = true
+    const timer = setTimeout(() => {
+      void readThemeIdeas(shownId).then((res) => {
+        if (alive) setIdeasById((m) => ({ ...m, [shownId]: 'error' in res ? 'error' : res.ideas }))
+      })
+    }, 350)
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [shownId, ideasById])
+  const ideas = shownId != null ? ideasById[shownId] : undefined
 
   function startEdit() {
     if (shownId == null) return
@@ -147,6 +165,31 @@ export function ThemeNotesPanel({
       ) : (
         <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('thn_empty')}</p>
       )}
+      {theme && !editing ? (
+        <div data-testid="theme-ideas" style={{ marginTop: 10, borderTop: '1px solid var(--bd)', paddingTop: 8 }}>
+          <div className="t-mono-sm" style={{ fontSize: 9, letterSpacing: 2, color: 'var(--tx3)', marginBottom: 4 }}>{t('thn_ideas').toUpperCase()}</div>
+          {ideas === undefined ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('thn_ideas_loading')}</p>
+          ) : ideas === 'error' ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--rust)' }}>{t('thn_ideas_error')}</p>
+          ) : ideas.length ? (
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {ideas.map((i) => (
+                <li key={i.id} style={{ minWidth: 0, maxWidth: '100%' }}>
+                  <Link
+                    href={`/atelier/concepts?concept=${i.id}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', minHeight: narrow ? 44 : 30, padding: '0 10px', borderRadius: 999, border: '1px solid var(--bd2)', fontSize: 12.5, color: 'var(--tx)', textDecoration: 'none', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  >
+                    {t('thn_idea_prefix')} {i.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--tx3)' }}>{t('thn_ideas_none')}</p>
+          )}
+        </div>
+      ) : null}
     </section>
   )
 }

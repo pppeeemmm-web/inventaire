@@ -10,7 +10,8 @@
 // others (open), pending_changes (work facts waiting for approval — approve / reject reuse Audit's
 // actions), draft orders a team member made (R7 v2: « a hand change in the work card becomes a draft
 // order … submitted to me to check »; they stay until signed or cancelled in Commandes — « Retirer »
-// cancels the draft). Items Pem leaves alone fold into « Refroidies » after COOL_DAYS (approvals and
+// cancels the draft), theme proposals on ideas (idea_theme_link.sql, Pem 02/12: a team member's theme on an idea that
+// is not theirs waits for its owner — « Garder » accepts, « Retirer » refuses). Items Pem leaves alone fold into « Refroidies » after COOL_DAYS (approvals and
 // draft orders never cool).
 
 import { revalidatePath } from 'next/cache'
@@ -25,8 +26,9 @@ import { approvePendingChange, rejectPendingChange } from '@/app/atelier/(portal
 import { cancelWorkOrder } from '@/app/atelier/(portal)/sales/orders-actions'
 import { saveContact, type ContactFields } from '@/app/atelier/(portal)/contacts/save-contact'
 import { archiveContact, savePersonLink, setContactSpheres, type LinkInput } from '@/app/atelier/(portal)/contacts/people-actions'
+import { ideaThemeLink, ideaThemeRefuse } from '@/app/atelier/(portal)/concepts/idea-actions'
 
-export type FilKind = 'note_line' | 'idea' | 'kaizen_item' | 'pending_change' | 'work_order' | 'contact_change'
+export type FilKind = 'note_line' | 'idea' | 'kaizen_item' | 'pending_change' | 'work_order' | 'contact_change' | 'idea_theme'
 export type ContactChangeAction = 'changed' | 'spheres' | 'link_add' | 'link_remove' | 'archived' | 'recalled'
 export type FilSection = 'creation' | 'fiches' | 'kaizen'
 export type FilDecision = 'keep' | 'discard'
@@ -52,6 +54,8 @@ export type FilItem = {
   image?: string | null
   /** Draft order (R7): the order to open, its kind and the other party. */
   order?: { id: string; ref: string | null; kind: string; party: string }
+  /** A theme proposed on an idea (id = `<concept uuid>:<theme id>`): the idea to open, the theme proposed. */
+  ideaTheme?: { conceptId: string; themeId: number; theme: string }
   /** Team change to a person (People.md §3): whose card, what was done, list kinds touched (not revertible). */
   contact?: { id: number; name: string; action: ContactChangeAction; lists: string | null }
   flagged: boolean
@@ -175,7 +179,7 @@ export async function listFil(): Promise<{ items: FilItem[] } | Err> {
   const { supabase, user } = g
   const me = user.id
 
-  const [linesRes, kaizenRes, pendingRes, statesRes, ordersRes, contactLogRes] = await Promise.all([
+  const [linesRes, kaizenRes, pendingRes, statesRes, ordersRes, contactLogRes, themeProposalsRes] = await Promise.all([
     supabase.from('note_line').select('*').is('discarded_at', null).order('created_at', { ascending: false }).limit(500),
     supabase.from('kaizen_item').select('id, created_at, title, body, author_id, section, work_ids, done_at').is('done_at', null).order('created_at', { ascending: false }).limit(300),
     supabase.from('pending_changes').select('*').eq('status', 'pending').order('created_at', { ascending: false }).limit(200),
@@ -187,8 +191,16 @@ export async function listFil(): Promise<{ items: FilItem[] } | Err> {
       .eq('event_type', 'contact_team_change')
       .order('created_at', { ascending: false })
       .limit(200),
+    // Theme proposals waiting on ideas (state 'proposed'); deciding one moves its state, so no « seen » mark.
+    supabase
+      .from('tblrelations')
+      .select('source_uid, target_uid, created_by, created_at')
+      .eq('relation_type', 'idea_theme')
+      .eq('state', 'proposed')
+      .order('created_at', { ascending: false })
+      .limit(200),
   ])
-  for (const r of [linesRes, kaizenRes, pendingRes, statesRes, ordersRes, contactLogRes]) {
+  for (const r of [linesRes, kaizenRes, pendingRes, statesRes, ordersRes, contactLogRes, themeProposalsRes]) {
     if (r.error) {
       await logError('fil list failed', r.error, { source: 'fil.listFil' })
       return { error: r.error.message }
@@ -263,6 +275,7 @@ export async function listFil(): Promise<{ items: FilItem[] } | Err> {
     ...pending.map((p) => p.author_id),
     ...drafts.map((d) => d.created_by),
     ...contactLog.map((r) => r.author_id),
+    ...(themeProposalsRes.data ?? []).map((r) => r.created_by),
   ].filter((x): x is string => !!x)
   const contactIds = [...new Set([...contactLog.map((r) => Number(r.row_id)).filter((n) => Number.isInteger(n)), ...linkContactIds])]
   const [works, names, contactRows] = await Promise.all([
@@ -397,6 +410,35 @@ export async function listFil(): Promise<{ items: FilItem[] } | Err> {
     })
   }
 
+  const proposalRows = themeProposalsRes.data ?? []
+  if (proposalRows.length) {
+    const uids = [...new Set(proposalRows.flatMap((r) => [r.source_uid, r.target_uid]).filter((x): x is string => !!x))]
+    const { data: ends } = await supabase.from('entity').select('node_id, node_type, source_pk, display_label').in('node_id', uids)
+    const end = new Map((ends ?? []).map((e) => [e.node_id as string, e]))
+    for (const r of proposalRows) {
+      const idea = r.source_uid ? end.get(r.source_uid) : undefined
+      const theme = r.target_uid ? end.get(r.target_uid) : undefined
+      if (!idea?.source_pk || !theme?.source_pk || idea.node_type !== 'concept' || theme.node_type !== 'theme') continue
+      const themeId = Number(theme.source_pk)
+      const themeName = (theme.display_label as string | null)?.trim() || '—'
+      items.push({
+        key: `idea_theme:${idea.source_pk}:${themeId}`,
+        kind: 'idea_theme',
+        id: `${idea.source_pk}:${themeId}`,
+        section: 'creation',
+        author: name(r.created_by),
+        at: r.created_at,
+        title: (idea.display_label as string | null)?.trim() || null,
+        body: themeName,
+        work: null,
+        ideaTheme: { conceptId: idea.source_pk as string, themeId, theme: themeName },
+        flagged: false,
+        // A proposal waits for Pem: it never cools.
+        cooled: false,
+      })
+    }
+  }
+
   // Flagged first (« Une idée pour Pem ? »), then newest.
   items.sort((a, b) => Number(b.flagged) - Number(a.flagged) || b.at.localeCompare(a.at))
   return { items }
@@ -418,6 +460,18 @@ export async function decideFil(kind: FilKind, id: string, decision: FilDecision
   if (!g.ok) return { error: g.error }
   const { supabase, user } = g
   const now = new Date().toISOString()
+
+  // A theme proposed on an idea: « Garder » accepts it (the link), « Retirer » refuses it (kept, never proposed again).
+  if (kind === 'idea_theme') {
+    const m = /^([0-9a-f-]{36}):(\d+)$/i.exec(id)
+    if (!m) return { error: 'not_found' }
+    const res = decision === 'keep' ? await ideaThemeLink(m[1], Number(m[2]), true) : await ideaThemeRefuse(m[1], Number(m[2]))
+    if ('error' in res) return { error: res.error }
+    // Nothing moved (withdrawn or decided meanwhile): said in words, never « ok » (principle 3).
+    if (!res.changed && !(decision === 'keep' && res.state === 'fact')) return { error: resolveMessage('fr', 'fil_idea_theme_gone') }
+    revalidatePath('/hub/fil')
+    return { ok: true }
+  }
 
   if (kind === 'pending_change') {
     const res = decision === 'keep' ? await approvePendingChange(Number(id)) : await rejectPendingChange(Number(id), '')
