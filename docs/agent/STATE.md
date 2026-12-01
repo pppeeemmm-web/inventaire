@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 3.12 → 3.16 pushed; a Kaizen side session sorts and fixes Pem's flags, led by the lead).
+Last updated: 2026-12-01 night (desk — releases 3.22 → 3.25 pushed: private lines / voice notes / photos / scans, names as links, Kaizen #72–#82; the Kaizen bug batch on Sonnet in its own worktree).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -96,48 +96,35 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **01/12 night (releases 3.22 → 3.24; last push `3721d31`, deployed `b825bb6`+; supersedes the lines below on these items):**
-  - **Live:** #43 slice 1 + 2 (private lines, voice notes, photos, scans — `f3ce747`, `ceb3bd7` landed locally); #72; Kaizen batch
+- **01/12 night (releases 3.22 → 3.25; last push `4b82444`):**
+  - **Live:** #43 slice 1 + 2 (private lines, voice notes, photos, scans — `f3ce747`, `ceb3bd7`); #69 + #92 names as links (`1a8ca4c`, SQL `journal_name_links` live); #72; Kaizen batch
     #73 #74 #75 #77 #78 #79 #80 #82 (marked done, « À vérifier »). SQL live tonight on Pem's OKs: `stream_private_media` (in
     session local_3248c423) and `stream_private_media_2` (the lead). #43 slice 2 passed the lead's security review (B1 scan PDF
     re-registration, B2 re-lock address, B3 the _2 SQL) after fixes.
-  - **#69 + #92 (names as links, « Choisir · Chercher »):** SQL checked against live by the lead, private cards excluded; Pem
-    « OK at landing ». Screens built (session `kaizen`, now Sonnet), rebasing onto main after #43; then the lead lands, applies
-    `journal_name_links.sql`, writes 3.25. The PC name pass stays OFF (`JOURNAL_NAMES`) until Pem sees the dry count and
-    picks « all lines » or « last 30 days + 105 ».
-  - **Kaizen bug batch** (session « Kaizen bugs #85–#94 (Sonnet) », worktree `kaizen-bugs-c4e702`, Pem GO): #85 #86 #87 #88 #89
+  - **#69 + #92 live:** the PC name pass stays OFF (`JOURNAL_NAMES`) until Pem picks the range; dry count 01/12: 81 lines,
+    4 proposals (Ian Stewart on 99; Traquandi, Salon de Montrouge and #2238 on 105) — « all » and « last 30 days + 105 » give
+    the same. Turn on = `JOURNAL_NAMES=on` in the PC worker's env, on Pem's word.
+  - **Kaizen bug batch** (session « Kaizen bugs #85–#94 (Sonnet) », worktree `kaizen-bugs-c4e702`, Pem GO; #89 = Pem: a research
+    paper sits on its reading date): #85 #86 #87 #88 #89
     #90 #91 #93 #94 — diagnose all, fix outside the #43 / #69 files first. Still in TODO: #76, #81, #83, #84.
-  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` answered « As recommended »; build timing open (freeze).
+  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` answered « As recommended » (cover kept in
+    `document.cover_key`); build timing open (freeze).
   - **Invoice / docket reader:** designed (`design/2026-12-01/InvoiceReader.md`), Pem's answers in §6: micro-BNC at first,
     payment method kept, « Créer la fiche » always, PDFs by email; build S1 with the batch « Lot de factures » before the
     test week, not tonight.
   - **Open for Pem:** the bag of dockets waits for S1; Evans / Gladstone wording; SIRET / URSSAF / accountant; the badge.
   - **Cleanup left:** worktrees `glimpse-stress-tmp` (uncommitted, unneeded — Pem's OK), `gifted-jennings-d5b424` (locked),
-    `stress-live`, `stream-private-2-c6cc5e` (landed — remove after the push).
+    `stress-live`; the folders of `stream-private-2-c6cc5e` and `kaizen-flags-ab3af5` (landed, out of git, still locked by a process).
 - **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
   file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
   guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
   scans as AVIF pages (`document.page_count` live on Pem's OK; Vault image previews back), the Bibliothèque
   (`34bdc81`), suite chips + same-day suite once only, « → Idée » on Recherche cards. Kaizen #67, #68, #70, #71 marked
   done.
-- **Kaizen side session `kaizen` (local_2ad78027…, worktree `app-worktrees/kaizen-flags-ab3af5`):** sorts Pem's open
-  « App » flags, builds only what the lead GO's; the lead lands with `land.ps1` (or copies one slice's files when two
-  share the worktree), writes What's new / TODO, pushes on Pem's word. Left at session end: **#72** (colours inline in
-  Bureau IA + instant save in the Journal picker, GO'd, uncommitted, specs on the copy) and the **#69** scope sheet
-  (`NamesAsLinks.scope.md`, parked; SQL `journal_name_links.sql` its own OK; test case: entry 105 → @card 21 + #2238).
-  New flag **#73** (« Just say it's a document we can find in the vault », /atelier/journal) not yet sorted.
-- **#43 slice 1 (private lines + « Tous · Moi · <person> »):** built in `stream-private-351b90`, its SQL `stream_private.sql` live (applied in the Post-3.17 session on Pem's OK; the lead checked the doors exist, anon has none); rebased onto `d48c768` (staged, uncommitted; typecheck / lint / i18n clean); `tests/stream-private.spec.ts` to re-run before landing; landing on Pem's word. Then **#43 slice 2**: fresh session cut from the slice-1 landing commit; brief = shared note `stream-private-slice1-handover.md`; SQL to Pem through the lead (Pem « After part 1 lands »).
-- **#72 (colours inline):** uncommitted in the Kaizen worktree on `d48c768` (6 files); its specs did NOT pass (`stream-decide-bar` inline test timed out, its bar test needs the copy without auto sign-in; `stream-marks` stopped) — not to land until both pass. The copy may hold a leftover « Note devinée… » line and stream jobs from the stopped run.
-- **#69 scope sheet** (parked at `side-session-notes/local_1fbb9811…/NamesAsLinks.scope.md`): reviewed before build (merge_contacts keeps the best row, a pick ticks a proposal, books out, proposals dropped for non-admins); §3 questions for Pem — first run (dry count, then all / last 30 days), a team pick on a proposed line, proposals for non-admins, parked lines left out.
-- **#43 private stream (other session, worktree `stream-private-351b90`):** its scratch SQL tests wiped the shared copy
-  on 30/11 (rebuilt from live's schema the same night, 1 200 works); TODO §1 asks for a guard on scratch-only tests.
-- **Open for Pem:** the Bureau IA badge (count only what he decides + a dot when the PC should run) — proposed, no
-  answer; the invoice / docket reader — design now and build after the test week, or an exception; the open
-  `document_team_all` rule (any team member writes any paper) — SQL, his call; Evans (card 2) and Gladstone (card 963)
-  wording; SIRET / URSSAF and an accountant (accounts design, TODO §3); the exact undo for #72 (SQL) if he wants it.
-- **Waiting on Pem (30/11 late):** confirm the #43 lock proposal (`design/2026-11-30/StreamPrivate.md` §6), then a
-  scope sheet for slice 1; the date of the Eric Petr book purchase (Journal line with `@`); *La pierre* = the stones book? « No address »
-  warning queued to the Kaizen session. Answers: LOG « late night ».
+- **Still open from 30/11:** the Bureau IA badge (count only what Pem decides + a dot when the PC should run) — proposed, no
+  answer; Evans (card 2) and Gladstone (card 963) wording; SIRET / URSSAF and an accountant (accounts design, TODO §3); the
+  exact undo for #72 (SQL) if he wants it; the date of the Eric Petr book purchase. A guard on scratch-only SQL tests (they
+  once wiped the shared copy) is TODO §1.
 - **Cleanup + backup (Pem « do the backup. Not now, but shortly »):** now unblocked (stream landed). List first, back up
   `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` (uncommitted) outside the repo, delete
   `app/.next` and the empty leftover folders; nothing removed without Pem's OK.
