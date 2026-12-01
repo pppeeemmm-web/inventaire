@@ -74,7 +74,7 @@ Checks
 - [ ] **Lawyer / accountant:** [`legal-policy.md`](./legal/legal-policy.md), [`website-pages.md`](./legal/website-pages.md), [`policy-notes.md`](./legal/policy-notes.md), the order papers ([`R7_Papers_Wording.md`](./design/order-papers/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
 - [ ] **Your look (desk):** R4 (Chronologie — the name stays —, map « Création », thumbnails), R6 (Studio → Expositions: enter one past show).
 - [ ] **Site module:** fill email, phone and Instagram.
-- [ ] **Restore drill (O4):** run it once ([`RUNBOOK.md`](./RUNBOOK.md)) — 20 minutes together.
+- [ ] **Backups after the restore drill:** say yes or no to the daily dump keeping its read rules (drop `--no-privileges` in `scripts/backup.sh`); copy `.env.local` to your private backup; a second copy of `PEM-Archive` → [`RUNBOOK.md`](./RUNBOOK.md) « Open after the drill ».
 - [ ] **A note's thread, a link to a day, a person's first trace:** look at the mockup, answer its five questions, say when to build (freeze) → [ThreadsDaysFirstTrace](./design/threads-days/ThreadsDaysFirstTrace.md).
 - [ ] **« c. » dates:** the « à préciser » list hides from the team the papers (Vault documents) of private people (Pem « I leave it to you » → hide; needs SQL); a certificate after a « c. » date is firmed up (nothing built; « c. » stays « c. » until then).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.

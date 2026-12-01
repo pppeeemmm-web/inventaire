@@ -4,6 +4,13 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-01 evening — restore drill (PLAN step 1, side session)
+
+- Pem downloaded the 30/11 dump himself; restored on the throwaway copy only, counts read on live (read-only). Three gaps → `RUNBOOK.md` « Recovery — full restore »; none fixed in the backup itself yet.
+- Pem « Yes » → the model recipe lives in the repo (`scripts/ollama/qwen3-context.Modelfile`, `612e8ce`, committed by the lead); base `qwen3:14b`.
+- Pem: `daily/` has one file per day back to September; no second copy of `PEM-Archive` known (« don't search »); the 13:56 stamp « not a concern now ».
+- Pem « OK » to swap the copy's fake data for the backup; his account on the copy got a throwaway password (Google sign-in cannot run locally). Pem: « Why can't you do it yourself? » → checking the restored app is Claude's part, not Pem's.
+
 ## 2026-12-01 — docs cleanup, lead session
 
 - Pem's GO « you have a Go to start with a fresh one » (two pieces, docs only) → drafts 1–3 became `docs/PRINCIPLES.md`, `METHOD.md`, `PLAN.md` (`git mv`, reworded as reference, Pem's quotes kept); `CLAUDE.md` § principles rewritten to match (graph G1–G5, building 1–14, feel F1–F6); README read order; the two old pages point to `PRINCIPLES.md` until moved.

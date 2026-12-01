@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — restore drill (PLAN step 1)
+- Restore drill (O4) run once with Pem: the 30/11 dump restored on the throwaway copy in 3 s, counts matched live (every difference explained by changes after the dump), the app ran on it at the commit of the dump's day; three gaps found and written in [`RUNBOOK.md`](./RUNBOOK.md) « Recovery — full restore » (no grants in the dump, `auth` owner, code newer than data). The hand-made model's base identified as `qwen3:14b`, recipe in the repo (`612e8ce`). Commit: see git log « restore drill ».
+
 ## 2026-12-01 — after 3.29 (committed locally)
 - The ✦ work guess stops repeating the same works: rule C, per-work z over the Journal lines + cap 2 per work per 14 days (Kaizen #95; `b68a9f8`, SQL `journal_link_hubs` live on Pem's OK). The AI bench (`06dcd99`). The missing specs, 18 / 18 together on the copy (`d966271`).
 

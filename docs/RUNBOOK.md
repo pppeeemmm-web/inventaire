@@ -16,7 +16,7 @@ Claude session.
    helper, human or AI.
 4. **Deploy and roll back:** a push to `main` deploys; roll back on Vercel by promoting the previous deployment (no git
    needed).
-5. **Backups and restore:** below; the drill's real steps and times are added when it is run.
+5. **Backups and restore:** below; the drill's real steps and times, run 01/12/2026.
 6. **People:** add / remove a team member; the leaver checklist.
 7. **What not to touch:** the triggers on works, the order guards, the read rules — one line each saying why.
 8. **The PC:** restart its jobs after a Windows update; rebuild its vectors (`embed:worker --reembed-all`), with the time
@@ -120,22 +120,53 @@ Uses the **same** `SUPABASE_DB_URL` and `R2_BACKUP_*` secrets as the daily dump.
 
 **Recovery use:** open in Excel / LibreOffice / Google Sheets for catalogue relationships when Postgres or the app is unavailable. Not a substitute for `pg_dump` — no row-level restore, no images.
 
-### Recovery — full restore
+### Recovery — full restore (as run in the drill of 01/12/2026)
 
-When you need to restore (test or real incident):
+Run once on 01/12/2026 with Pem, into the throwaway Docker copy (`supabase_db_stress`, `scripts/stress/README.md`),
+never into live. Dump used: `daily_art-db-2026-11-30T1356Z.sql.gz` (7.3 MB, 33 MB unzipped). Times are what it took.
 
-1. Download the latest dump from the Cloudflare R2 dashboard (or `aws s3 cp ... --endpoint-url=https://<account>.r2.cloudflarestorage.com`).
-2. Decompress: `gunzip art-db-<stamp>.sql.gz`.
-3. Spin up a **fresh** Supabase project (or local Postgres) — never restore into the live project unless you're sure.
-4. Restore: `psql "<NEW_PROJECT_CONNECTION_STRING>" < art-db-<stamp>.sql`
-5. Sanity-check row counts:
-   ```sql
-   select count(*) from "Oeuvres";
-   select count(*) from "Contact";
-   select count(*) from pending_changes;
-   select count(*) from oeuvre_versions;
+1. **Download** (Pem, his Cloudflare login, ~3 min): R2 → `art-db-backups` → `daily/` → newest file. The browser saves
+   it as `daily_art-db-<stamp>.sql.gz`. One file per day, back to September, no gaps (Pem, 01/12).
+2. **Unzip** (<1 s): `gunzip -k <file>` — put it in its own empty folder.
+3. **Restore into a fresh database** (3 s, 0 errors) — run as the database's admin, `supabase_admin` on a Supabase
+   Postgres image (needed for the extensions and the `auth` / `storage` schemas). From Git Bash set
+   `MSYS_NO_PATHCONV=1`, or `/tmp/…` paths get rewritten:
+   ```bash
+   docker exec supabase_db_stress psql -U supabase_admin -d postgres -c "create database restore_drill"
+   docker cp <file>.sql supabase_db_stress:/tmp/drill.sql
+   docker exec supabase_db_stress psql -U supabase_admin -d restore_drill -f /tmp/drill.sql
    ```
-6. Image files are NOT in this backup — they live in R2 `paintings`/`vault` buckets and are protected by the Phase D `recycle/` soft-delete pattern.
+4. **Count against live** (~5 min, read-only on live): every table of `public`, `auth`, `storage`. Works 1 181 = 1 181,
+   versions 11 771 = 11 771, connections (`tblrelations`) 3 800 = 3 800. Contacts 63 vs 84 and journal entries 82 vs
+   106 were fully explained by what changed after the dump (the 63 older contacts all there; 31 entries added, 7
+   deleted since — the 7 deleted ones were in the backup). Nodes 1 390 + 21 + 31 − 7 = 1 435 ✓. Compare by id or
+   `created_at`, not by total alone.
+5. **Make the app run on it** (~10 min the first time; most of the drill). Restoring into a running Supabase stack's
+   own database gave 17 harmless « already exists » errors on Supabase's built-in parts, and then three real gaps:
+   - **No permissions.** The dump is made with `--no-privileges`, so no role (visitor, signed in, server) could read any
+     table. Fixed on the copy by reading live's grants (817 lines: tables, columns, functions, sequences) and
+     replaying them. On a real incident live is gone: **the grants must be in the backup** — see « Open » below.
+   - **The login service would not start.** The `auth` schema and its tables came back owned by the admin, not by
+     `supabase_auth_admin`. Fixed with `alter schema auth owner to supabase_auth_admin`, the same for its tables and
+     functions (`storage` → `supabase_storage_admin`), usage on `auth` for `anon` / `authenticated` / `service_role`,
+     then a restart of the auth, rest and storage containers.
+   - **Today's code on yesterday's data crashes.** The app at `main` asked for a column added after the dump
+     (`document.reading_status`) → 500 on the Contacts page. **Run the app at the commit of the dump's day:**
+     `git log -1 --before="<dump time UTC>" origin/main` (here `a8e00e1`), checked out in the stress worktree.
+6. **Sign in.** Pem signs in with Google, which a copy on this PC cannot offer. For the drill his account on the
+   copy only got a throwaway password. On a fresh hosted project: switch Google sign-in on there first.
+7. **Look** (Claude, in the browser pane): the Journal on 30/11, the works list (1 180 counted), a work's card, a
+   contact's card with their works — all load; 77 pages, no server error. Images do not show: they are not in this
+   backup (R2 `paintings` / `vault`, second copy in `%USERPROFILE%\PEM-Archive`).
+
+Total: about 25 minutes of work, of which 3 minutes of Pem's.
+
+**Open after the drill:**
+- `scripts/backup.sh` drops `--no-privileges` so the grants come back with the data (Pem's OK needed; the dump then
+  also carries the grant lines — check one restore after the change).
+- `PEM-Archive` has no second copy (none known to Pem, 01/12): an external disk or a trusted person.
+- The newest dump on 01/12 evening was 30/11 13:56, not a 03:17 run of 01/12; Pem: one per day, not a concern now.
+- Pem copies `.env.local` to his private backup.
 
 ### Recovery — single row / table
 
@@ -149,6 +180,12 @@ Faster than a full restore for a one-off "I just deleted the wrong row":
 3. Load into a scratch DB, query for the row, then re-INSERT into prod.
 
 ### Recovery drill schedule
-Once per quarter, do steps 1–5 of "full restore" into a throwaway project to confirm the dumps are actually readable. A backup you never test is wishful thinking, not a backup.
+Once per quarter, steps 1–7 of « full restore » above into the throwaway copy, never live. Last run: 01/12/2026
+(counts matched; three gaps found, see above). A backup you never test is wishful thinking, not a backup.
+
+**The PC's side** (not in the dump; checked 01/12/2026): `.env.local` (the app's keys) — to copy to Pem's
+private backup; the hand-made model `qwen3-context` — its recipe is in the repo
+(`scripts/ollama/qwen3-context.Modelfile`, base `qwen3:14b`, rebuilds with `ollama create`). The weekly archive ran
+Sunday 29/11 10:00 with no failure (1 180 works, 2 634 images, 24 documents, `archive-info.json`); next 06/12.
 
 **Archive reminder (2026-11-13):** each `npm run archive` run inserts a `system_log` row (`event_type = 'ARCHIVE_RUN'`); Overview → Local jobs shows the age of the last copy and turns red after 14 days.
