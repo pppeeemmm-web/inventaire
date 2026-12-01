@@ -32,10 +32,10 @@ like `card`, `scan`, `equipment`. No new table, no new screen.
 ## 2. Pem decides
 
 1. **Keep the cover as the book's picture?**
-   - **A (recommended):** yes — saved with the book (`document.storage_path` = the cover key, `mime_type` image/avif); the book
-     page and the Bibliothèque list show it small; the Vault preview shows it. Costs one SQL change to the door `save_reading`
-     (accept `cover_key`, only a `covers/…avif` key) and two reads (book page, list). Without it the photo sits in `covers/`
-     with nothing pointing at it.
+   - **A (recommended):** yes — saved with the book in its own column `document.cover_key` (not `storage_path`, which means
+     « the copy is a file » and is refused for a book with a URL or a place — review W1); the book page and the Bibliothèque
+     list show it small; the Vault is unchanged (a book there opens its book page). Costs one SQL change (the column + the door
+     `save_reading`) and two reads (book page, list). Without it the photo sits in `covers/` with nothing pointing at it.
    - B: reading only; the photo is not shown anywhere.
    Proposed slicing either way: **slice 1** = the reading (sections 3–5 below), **slice 2** = A (section 6), same day.
 2. **Model:** both models are on the PC. The build tries `gemma3:4b` (cards) and `qwen2.5vl:7b` (scans) on 3 real covers
@@ -86,6 +86,35 @@ like `card`, `scan`, `equipment`. No new table, no new screen.
 - [ ] Vault (`Vault.tsx`, `vault/actions.ts` 165) — a book now has a `storage_path` → must: the preview shows the cover; the book guard still refuses edit / move / delete; « Bibliothèque » folder unchanged → test: Vault spec on the copy.
 - [ ] `deleteBook` (actions.ts 112) — must: the cover goes to the recycle bin with the book (soft delete, as other Vault files) → test: copy spec.
 - [ ] Image URL — must: through the Vault preview helper the Vault already uses, never a hand-built R2 URL; `next.config.ts` img-src already has `*.r2.cloudflarestorage.com` → test: book page shows the cover on the copy, no CSP error in the console.
+
+## 7b. After the before-build review (flow-reviewer, 2026-12-01) — these lines replace or add to the ones above
+
+**Slice 1**
+- [ ] `scripts/ai-agent/index.mjs:46` `KINDS` — today no `cover`; `claim()` (202) and the restart reset (304) only see listed kinds → must: + `'cover'` (without it every cover job stays waiting: blocker) → test: copy robot run; a job left `running` is reset on restart.
+- [ ] `index.mjs:47` `MODELS` — must: + the chosen cover model, so Bureau IA says « manquant » when it is not on the PC → test: heartbeat row lists it.
+- [ ] `index.mjs` claim order — today oldest first; a voice job (Whisper, minutes) ahead of a cover makes the 3-min window fail → must: covers claimed before other kinds (as stream is put last) → test: with a voice job waiting, the cover is claimed first.
+- [ ] `index.mjs` stale covers — a cover queued while the PC is off is never cancelled (team has no UPDATE) and adds 1 to Pem's badge (`ai/actions.ts:589`) → must: the robot closes a waiting cover older than 10 min as failed « trop tard » without reading it → test: a cover job dated 11 min ago → failed, no Vault read.
+- [ ] Desk, PC off — must: the form's « Lecture au PC… » line offers « Lancer le PC » (`pem-ai:run`, as `components/journal/PcTray.tsx:92-96`) → test: link present on desk, absent on phone.
+- [ ] `index.mjs:5-27` header, `docs/ARCHITECTURE.md:103` ai_job writers row — must: name `cover`, `sendBookCover`, payload / result shape → test: diff.
+- [ ] `app/atelier/(portal)/ai/_components/AiDesk.tsx:702` kind label — today falls back to the raw word → must: `k === 'cover' ? t('ai_kind_cover')` → test: Bureau IA row reads « Couverture de livre ».
+- [ ] `ai/actions.ts:383` admin « last ten » — must (on purpose): shows team members' cover jobs and their logs to the admin → test: none.
+- [ ] Cap — `ai_job_web_privacy.sql:76-79` caps web lookups; nothing caps covers → must: `sendBookCover` refuses (« queue ») when the user already has 10 waiting cover jobs → test: the 11th → `queue`.
+- [ ] `lib/vault-r2-put.ts:60-68` storage ledger — always writes `classification: 'linked'` to a document; a slice-1 cover has none → must: the cover's ledger row is marked transient with the job key; `scripts/storage-ledger-backfill.mjs:205` knows `covers/` → test: ledger row on the copy. (Follow-up line if it grows.)
+- [ ] Upload size (replaces §4 « ≤12 MB ») — a Server Action body is capped at 4.5 MB on Vercel → must: BookForm calls `downscaleImageFileForMobileIfNeeded` before sending (as `CaptureCardClient.tsx`) → test: a 6 MB JPEG from the 375 px spec gets through.
+- [ ] Dirty guard (replaces the §6 claim) — only BookPage passes `onDirty`; `LibraryHome.tsx:171` and `LineBookPanel.tsx:75` pass none → must: both pass `onDirty` + `useUnsavedCloseGuard` → test: new form filled from a cover, closed → asked.
+- [ ] Author (replaces §1.4) — a name set from outside never searches (`AuthorField.tsx:29`) and Enregistrer would make a new « Auteur » card (`BookForm.tsx:132`) → must: after a reading, `searchLinkTargets('at', name)`; exactly one matching card → `contactId` set; otherwise the name stays typed with a visible « nouvel auteur » mark; authors 2–4 go to Notes → test: a read name equal to an existing card → `contactId` set, no new card.
+- [ ] `readBookCover` — must: drops `result.log` and `payload` (already in §4) → test: unit.
+- [ ] `supabase/sql/ai_job_web.test.sql:34` — builds its own 7-kind fixture, proves nothing for cover → test: rely on the `pg_get_constraintdef` line in §3.
+
+**Slice 2 (A) — replaces §7's storage_path lines**
+- [ ] SQL: `document.cover_key text` with CHECK `cover_key ~ '^covers/[0-9a-f-]{36}.avif
+
+- Spines, shelves, many books in one photo; online ISBN lookup (outside); the invoice / docket reader (`docs/TODO.md` line « Invoice reader », its own design).
+`; `save_reading` accepts `p->>'cover_key'` only when a cover job of this user with `status = 'done'` and `result` not null names that key (a hand-inserted waiting job is refused) → test: copy `.test.sql`: a book with `external_url` + a cover saves (W1); a waiting job's key refused; another user's refused; replace works.
+- [ ] `lib/library/books.ts` `BOOK_COLUMNS` / `BookInput`, `lib/library/read.ts`, `library/actions.ts:103` `toBook` — must: read / pass `cover_key` → test: typecheck + library-tab spec 5/5.
+- [ ] `BookForm.tsx:55` `baselineOf` and the reset deps (95) — must: `coverKey` in `Draft`, baseline and deps; a new cover alone enables Save on an existing book (224) → test: edit a book, cover only → Save enabled, saved.
+- [ ] Vault (`Vault.tsx:73-78`) — must: unchanged (a book opens its book page; no preview there) → test: clicking a book in the Vault still opens the book page.
+- [ ] `deleteBook` — must: the cover key goes to the recycle bin (`vaultR2SoftDelete`) after the door says ok → test: copy spec.
 
 ## 8. Not in this build
 
