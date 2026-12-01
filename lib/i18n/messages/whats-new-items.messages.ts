@@ -29,10 +29,10 @@ export const whatsNewItemMessages = defineMessages({
     fr: 'Journal : une suggestion d’œuvre donne son numéro (#1234), utile quand l’œuvre n’a pas d’image ; le survol montre le nom entier.',
     en: 'Journal: a suggested work shows its number (#1234), useful when it has no picture; hovering shows the full name.',
   },
-  wn_in_the_vault_labels_t: { fr: 'Journal : « dans le Coffre »', en: 'Journal: « in the Vault »' },
+  wn_in_the_vault_labels_t: { fr: 'Journal : Ressources du Coffre', en: 'Journal: Vault resources' },
   wn_in_the_vault_labels_d: {
-    fr: 'Journal : les recherches et les documents scannés disent qu’ils sont dans le Coffre.',
-    en: 'Journal: research notes and scans say they are in the Vault.',
+    fr: 'Journal : les recherches et les documents scannés sont des « Ressources du Coffre » — un seul nom pour les papiers du Coffre.',
+    en: 'Journal: research notes and scans are « Vault resources » — one name for the Vault’s papers.',
   },
   wn_pc_tray_result_t: { fr: 'Sur ce PC : ce qui est parti', en: 'On this PC: what was sent' },
   wn_pc_tray_result_d: {
