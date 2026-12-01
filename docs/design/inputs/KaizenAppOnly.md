@@ -68,6 +68,20 @@ A voice note is a way in, not a kind: it lands as a thought; the PC may propose 
   when something needs Pem (« 2 erreurs nouvelles », « 3 changements à valider »); the full ledger stays one tap away.
 - Bureau IA and Aide leave the Kaizen group (their own places); « Suggestions 💡 » goes.
 
+## Pem's answers on the map (01/12, night)
+
+- The map: agreed — « it's all doors and homes ». Nothing may be lost: a thought (written or voice) stays in the
+  Journal; linked to an idea it gets the idea's mention and stays on its day.
+- **Idées → « Graines »** (seeds) leaning; « Pensées » also said, name not final (« there's something better »).
+- **Kaizen keeps its name**: « Kaizen (L'app) ». Agreed: one list, Système into App, quiet monitoring, Bureau IA and
+  Aide out of the group, « Suggestions 💡 » gone.
+- **Reminders**: land on the stream as a line, **private by default**; Pem unlocks one to bring it to the team. One source
+  for all his tasks, to-dos and reminders, private ones included.
+- Team members' input: held for Pem to accept — as built.
+- **Two places validate today**: the Fil (team inputs) and Audit Log « Validation » (changes to works). Pem: « a bit
+  mixed up » → one place where Pem validates, folded into the quiet monitoring line.
+- The 6 open Business items: become business ideas (green), shown to Pem first.
+
 ## Next
 
 Pem's answers on the map and the proposal → the 6 Business items and the ⚑ note sorted with him → the Kaizen screen
