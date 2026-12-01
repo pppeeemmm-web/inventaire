@@ -3,7 +3,7 @@
 Pem, 30/11: « if I feed an invoice and the supplier is not known, … extract the supplier, extract the addresses, all the
 details, create a contact card, submit it to me, link up wherever the expense needs to show up, and even connect it to the
 supplies that have been bought ». 01/12: « Docket / invoice reader: design it now » → « Designer. »
-Status: **design only.** Build after the 10–17 Dec test week unless Pem makes it an exception. TODO §3 « Invoice reader »;
+Status: **design only.** Pem 01/12: build **before the 10–17 Dec test week, but not tonight**, with a **batch** way in (« I have a full bag of them »). TODO §3 « Invoice reader »;
 §5 11e (docket scan). Older notes: `TODO_NOTES.md#docket-scan` (the Google Drive path, dropped 30/11).
 
 ## 1. What kind of thing, which home (BuildingPrinciples §2, 8)
@@ -65,17 +65,34 @@ stays: **the PC proposes, Pem decides; nothing is written to an expense, a card 
 5. **After.** The expense shows in Fiscal with its paper (`ExpenseFiles`), on the supplier's card history, on the order.
    The Journal shows the scan as today, with « → Dépense #… » once entered.
 
+## 3b. The bag of dockets (batch) — Pem 01/12: « I want a batch scanning because I have a full bag of them »
+
+One docket = one paper stays the rule; the batch only makes many of them in one go. Two ways in, both ending as a
+« Lot de factures » on the desk:
+1. **Desk scanner** (IJ Scan Utility is on the PC): 4–6 dockets on the glass per pass, each saved as its own image if the
+   scanner crops them apart (to try once with Pem), else one image per pass; drop the whole folder on the desk drop zone.
+2. **iPhone, Notes → « Scanner des documents »** in automatic mode: docket after docket, about 2 s each, one PDF for the
+   whole bag; get the PDF to the PC (Files / iCloud or a mail to himself — Pem's own tools) and drop it on the desk.
+   (iOS does not offer the app's share target, so the PDF goes through the PC.)
+
+The desk « Lot de factures »: many images, or a multi-page PDF → **one Vault paper per page / image** (kind `facture`,
+« Invoices »), each with its text reading then its `invoice` job; a thumbnail strip shows them as they land; a page can be
+joined to the previous one (a two-page invoice) or dropped before sending. The PC reads them over the night; Bureau IA
+« Factures à saisir » fills up and Pem goes through it at his pace. A PDF invoice from an email takes the same drop.
+Until it is built: keep the bag as it is (originals are kept 10 years); nothing to scan yet.
+
 ## 4. Slices (each its own scope sheet, landed the same day)
 
-- **S1 — read and enter.** The scan choice, `invoice` job + robot, the Bureau IA list, matching of supplier (existing
-  only) and « déjà saisie », « Créer la dépense » with the paper. SQL: `ai_job` kind `invoice` + team insert rule (as
-  `cover`), the one door `enter_invoice` (expense + paper, all or nothing).
+- **S1 — read and enter, with the batch.** The scan choice, the desk « Lot de factures » (images / multi-page PDF → one
+  paper each, §3b), `invoice` job + robot, the Bureau IA list, matching of supplier (existing only) and « déjà saisie »,
+  « Créer la dépense » with the paper and how it was paid. SQL: `ai_job` kind `invoice` + team insert rule (as `cover`),
+  `expense.payment_method` (card / cash / transfer / cheque), the one door `enter_invoice` (expense + paper, all or nothing).
 - **S2 — new supplier card + order link.** « Créer la fiche » from the read fields (similar-card warning as today);
   linking an open supply order. Also moves `createExpenseForOrder` (`supply-order-actions.ts:250`, a direct table insert)
   behind the expense door (principle 2).
 - **S3 — lines to stock.** Read lines matched to `stock_item` names; an order's lines received from the docket.
-- **S4 — batch and PDFs.** Many dockets in one sitting (scan, scan, scan — each its own job; the list fills as the PC
-  reads); PDFs dropped on the desk; Factur-X XML read directly. Reception through an approved platform = Pem + accountant.
+- **S4 — Factur-X.** The XML inside a Factur-X PDF read directly (exact, no OCR). Reception through an approved platform =
+  Pem + accountant.
 
 ## 5. Gaps found in the code (to settle in S1's sheet)
 
@@ -85,7 +102,17 @@ stays: **the PC proposes, Pem decides; nothing is written to an expense, a card 
 - `createExpenseForOrder` writes the table directly (not the door) — fix in S2.
 - Scans have no Vault routing rule; a docket scan must land in « Invoices » (`KIND_FOLDER` facture → Invoices).
 
-## 6. Questions for Pem (quick-fire)
+## 6. Pem's answers (01/12)
+
+1. Regime: « micro-BNC at first », unless a big purchase (none expected); a first-year allowance on contributions and the
+   artist-author status are for the accountant. → Dockets are for running the studio (costs, stock, prices), not for tax.
+2. Dockets come mostly from art supplies, framing, meals, miscellaneous. → categories to guess first.
+3. Keep how it was paid: « Certainly ». → `expense.payment_method` in S1.
+4. An unknown shop: always offer « Créer la fiche » (« Of course »). → S2, the read fields prefilled.
+5. PDF invoices by email « from whatever company ». → the desk drop takes PDFs in S1; Factur-X in S4.
+6. Build « before [the test week], but not now », with a batch way in (§3b).
+
+## 6b. The questions as asked
 
 1. Your regime: micro-BNC or déclaration contrôlée? (Accountant — decides whether dockets are for tax or for management.)
 2. What do most dockets come from: art supplies, framing, transport, meals, printing, rent?

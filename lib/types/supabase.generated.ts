@@ -1019,6 +1019,7 @@ export type Database = {
           oeuvre_id: number | null
           oeuvre_ids: number[] | null
           page_count: number | null
+          private_by: string | null
           process_id: string | null
           read_on: string | null
           read_on_circa: boolean
@@ -1053,6 +1054,7 @@ export type Database = {
           oeuvre_id?: number | null
           oeuvre_ids?: number[] | null
           page_count?: number | null
+          private_by?: string | null
           process_id?: string | null
           read_on?: string | null
           read_on_circa?: boolean
@@ -1087,6 +1089,7 @@ export type Database = {
           oeuvre_id?: number | null
           oeuvre_ids?: number[] | null
           page_count?: number | null
+          private_by?: string | null
           process_id?: string | null
           read_on?: string | null
           read_on_circa?: boolean
@@ -1758,6 +1761,7 @@ export type Database = {
           image_key: string
           meta: Json | null
           oeuvre_id: number | null
+          private_by: string | null
         }
         Insert: {
           author_id?: string
@@ -1770,6 +1774,7 @@ export type Database = {
           image_key: string
           meta?: Json | null
           oeuvre_id?: number | null
+          private_by?: string | null
         }
         Update: {
           author_id?: string
@@ -1782,6 +1787,7 @@ export type Database = {
           image_key?: string
           meta?: Json | null
           oeuvre_id?: number | null
+          private_by?: string | null
         }
         Relationships: [
           {
@@ -5369,6 +5375,7 @@ export type Database = {
           id: string
           kind: string
           oeuvre_id: number | null
+          private_by: string | null
           process_id: string | null
           routed_at: string | null
           sketchbook_id: string | null
@@ -5388,6 +5395,7 @@ export type Database = {
           id?: string
           kind?: string
           oeuvre_id?: number | null
+          private_by?: string | null
           process_id?: string | null
           routed_at?: string | null
           sketchbook_id?: string | null
@@ -5407,6 +5415,7 @@ export type Database = {
           id?: string
           kind?: string
           oeuvre_id?: number | null
+          private_by?: string | null
           process_id?: string | null
           routed_at?: string | null
           sketchbook_id?: string | null
@@ -6607,6 +6616,10 @@ export type Database = {
       }
     }
     Functions: {
+      _ai_job_open: {
+        Args: { p_kind: string; p_target: string }
+        Returns: boolean
+      }
       _concept_shown: { Args: { p_concept: string }; Returns: boolean }
       _contact_card: { Args: { p_id: number }; Returns: Json }
       _contact_node: { Args: { p_contact: number }; Returns: string }
@@ -6630,6 +6643,11 @@ export type Database = {
       _inspiration_photo_shown: { Args: { p_photo: string }; Returns: boolean }
       _journal_entry_held: { Args: { p_entry: number }; Returns: boolean }
       _journal_entry_mine: { Args: { p_entry: number }; Returns: boolean }
+      _journal_entry_private_ok: {
+        Args: { p_author: string; p_corrects: number }
+        Returns: boolean
+      }
+      _ledger_key_open: { Args: { p_key: string }; Returns: boolean }
       _merge_person_links: {
         Args: { p_keep: number; p_lose: number }
         Returns: undefined
@@ -6831,6 +6849,28 @@ export type Database = {
           voices: number
         }[]
       }
+      locked_media: {
+        Args: {
+          p_concept?: string
+          p_contact?: number
+          p_document?: string[]
+          p_folder?: string
+          p_kinds?: string[]
+          p_oeuvre?: number
+          p_photo?: string[]
+          p_voice?: string[]
+        }
+        Returns: {
+          author: string
+          concept_id: string
+          contact_id: number
+          created_at: string
+          folder: string
+          id: string
+          kind: string
+          oeuvre_id: number
+        }[]
+      }
       make_studio: {
         Args: {
           p_address_id: number
@@ -6853,6 +6893,10 @@ export type Database = {
       merge_contacts: {
         Args: { p_keep: number; p_lose: number }
         Returns: number
+      }
+      move_locked_media_key: {
+        Args: { p_id: string; p_key: string; p_kind: string }
+        Returns: Json
       }
       my_contact_id: { Args: never; Returns: number }
       name_lookups_for_entries: {
@@ -7007,6 +7051,10 @@ export type Database = {
       save_stock_item: { Args: { p: Json }; Returns: Json }
       set_contact_spheres: {
         Args: { p_contact: number; p_keys: string[] }
+        Returns: Json
+      }
+      set_journal_visibility: {
+        Args: { p_entry: number; p_private: boolean }
         Returns: Json
       }
       set_place_active: {
