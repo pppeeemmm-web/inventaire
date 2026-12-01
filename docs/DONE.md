@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-01 — closed by commits
+- [T-058] **Backups after the restore drill:** say yes or no to the daily dump keeping its read rules (drop `--no-privileges` in `scripts/backup.sh`) → [`RUNBOOK.md`](./RUNBOOK.md) « Open after the drill ». — closed by `032393e` (the daily dump keeps its grants; Pem « Yes, fix it », 01/12; the .env.local and PEM-Archive copies were done earlier)
 - [T-051] Idea glimpse (#68, live): the phone hub's idea suggestion shows the cover but no glimpse (principle 10). — closed by `ad62760`
 
 ## 2026-12-01 — restore drill (PLAN step 1)
