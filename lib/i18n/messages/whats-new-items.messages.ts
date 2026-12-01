@@ -14,6 +14,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
   // 3.29 (2026-12-01) — the ask in the idea sheets; cleaner cover readings; hiding a line all or nothing.
+  wn_phone_idea_glimpse_t: { fr: 'Téléphone : une idée proposée dit de quoi elle parle', en: 'Phone: a suggested idea says what it is about' },
+  wn_phone_idea_glimpse_d: {
+    fr: 'Dans les suggestions du jour sur le téléphone, une idée proposée ✦ montre deux lignes de ce qu’elle contient, comme au bureau, pour juger la proposition sur place.',
+    en: 'In the phone’s suggestions of the day, a ✦ suggested idea shows two lines of what it holds, as on the desk, so the guess can be judged on the spot.',
+  },
   wn_idea_sheets_ask_t: { fr: 'Idées et Labo : « Choisir · Chercher » avant d’enregistrer', en: 'Ideas and Lab: « Choose · Look up » before saving' },
   wn_idea_sheets_ask_d: {
     fr: 'Dans un essai du Labo, « Planter une idée » et ce qu’on écrit dans une idée, un @nom ni choisi ni cherché est demandé avant d’enregistrer, comme dans le Journal.',

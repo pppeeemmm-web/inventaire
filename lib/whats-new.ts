@@ -128,7 +128,8 @@
 // '3.25' (2026-12-01): names in a line become proposed links; « + Personne » looks the card up; « Choisir · Chercher ».
 // '3.24' (2026-12-01): a voice note, photo or scan goes private with its Journal line.
 // '3.23' (2026-12-01): Kaizen batch — a done reminder folds, a voice note shows its idea, suggested works give their number, « dans le Coffre », the PC tray says what it sent.
-export const WHATS_NEW_RELEASE = '3.29'
+// '3.30' (2026-12-01): the phone's ✦ idea suggestion says what the idea is about.
+export const WHATS_NEW_RELEASE = '3.30'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -154,6 +155,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'phone_idea_glimpse', day: '2026-12-01', spot: 'journal' },
   { id: 'idea_sheets_ask', day: '2026-12-01', spot: 'concepts' },
   { id: 'cover_reading_cleaner', day: '2026-12-01', spot: 'library' },
   { id: 'journal_hide_whole', day: '2026-12-01', spot: 'journal', admin: true },
