@@ -160,6 +160,7 @@ Speed and code health
 
 ## 5. Parked — no GO
 
+- [ ] [T-167] « Not for sale » (NFS) stamp on a work — like archive, almost a veto (Pem, from Kaizen #31 on #2166) → [KaizenAppOnly](./design/inputs/KaizenAppOnly.md).
 
 - [T-118] Products beyond editions (prints of other kinds, licences, merchandise): the 18/11 design note is in `archive/design/2026-11-18/Products_Engine.notes.md`; editions are built.
 - [T-119] A list for the insurer: the policy as a Vault paper, a value per work (price or last order line), one saved report « Liste pour l'assureur » per place (value, photo, last condition, total). To ask the insurer first: are works at the studio covered, at what value, what list they want.

@@ -82,6 +82,24 @@ A voice note is a way in, not a kind: it lands as a thought; the PC may propose 
   mixed up » → one place where Pem validates, folded into the quiet monitoring line.
 - The 6 open Business items: become business ideas (green), shown to Pem first.
 
+## Pem's answers, second round (01/12, night)
+
+- **The validation light**: the Fil is **green** when quiet and **changes colour** (red) when something waits for Pem —
+  it shows up only then. This is the « quiet monitoring » line.
+- **The name stays open.** A seed is bound to become a tree; a thought may stay a thought. What matters: **even the
+  simplest thing is kept**, and when Pem builds up an idea later, the app **nudges**: « two years ago you said this, you
+  were already on track » — the timeline connected. That is the graph's meaning links (PLAN Q1: the PC proposes old
+  lines close to an idea). Name candidate to show Pem: « Pistes » (a lead you are on; it can stay small).
+- **The 6 Business items** (nothing moved yet):
+  - #14 Priorities + #21 Marseille printer of the Carte → one business idea, the **postcard set**.
+  - #29 Golden Boy 1998, Era 1, XL print, costs → business idea, **a print**: a ramification of the same family
+    (postcard → print) — child ideas of one parent.
+  - #27 Strong's tests, PURINOS, ALPHA Strong → **creative** brainstorming on selections, sitting on the Greek terms:
+    link to those themes.
+  - #31 NFS on #2166 → a **« not for sale » stamp** on a work: like archive, « almost a veto ». Pem: a good idea → TODO §5.
+  - #32 « Meet / Zoomo » → a call to organise a meeting: a team reminder; the shared calendars, meeting rooms and team
+    tools Pem has in view for the near future.
+
 ## Next
 
 Pem's answers on the map and the proposal → the 6 Business items and the ⚑ note sorted with him → the Kaizen screen
