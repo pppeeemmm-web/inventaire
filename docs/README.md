@@ -3,7 +3,7 @@
 **Truth order:** live code → [`CLAUDE.md`](../CLAUDE.md) → [`SITE_MAP.md`](../SITE_MAP.md) → files below.
 **DB schema:** always live (Supabase MCP / `lib/types/supabase.generated.ts`) — never from guides.
 
-**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → [`PRINCIPLES.md`](./PRINCIPLES.md) (the graph, building, the feel — read before any plan) → [`METHOD.md`](./METHOD.md) (how the work is done) → [`PLAN.md`](./PLAN.md) (the order of work) → `STRATEGY.md` (owner intent). **Docs cleanup under way:** [`design/2026-12-01/DocsCleanup.table.md`](./design/2026-12-01/DocsCleanup.table.md) — the old top pages are merged into the new set, then moved to `archive/`, batch by batch on Pem's OK.
+**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → [`PRINCIPLES.md`](./PRINCIPLES.md) (the graph, building, the feel — read before any plan) → [`METHOD.md`](./METHOD.md) (how the work is done) → [`PLAN.md`](./PLAN.md) (the order of work) → `STRATEGY.md` (owner intent).
 
 | Doc | Use when | Verified |
 |-----|----------|----------|

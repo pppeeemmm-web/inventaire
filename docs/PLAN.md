@@ -16,8 +16,8 @@ the latest end, if each step starts when the one before ends.
 | # | Step | What Pem gets | Size | SQL | By |
 |---|---|---|---|---|---|
 | 0 | The foundation reviewed with Pem, one round of corrections; the three pages put in place (principles, method, plan) | the pages every session reads say the same thing | 1 session | no | 2 Dec |
-| 0b | **Docs cleanup, first half — a clean slate before anything is built** (`design/2026-12-01/DocsCleanup.table.md`): the new set in place, the 25 top pages merged into it and retired, every pointer rewritten | no old names in what a session reads; the tools of step 2 are written once, against the final names | first guess 2–3 sessions; the inventory gives the real figure | no | 4 Dec |
-| 0c | **Docs cleanup, second half:** the 173 design notes sorted (open / reference / built / dropped) | only open designs in view | first guess 2–3 sessions, scout and Sonnet | no | runs beside steps 2–4, a batch at a time on Pem's OK |
+| 0b | **Docs cleanup, first half — a clean slate before anything is built** (done 01/12 — `archive/design/2026-12-01/DocsCleanup.table.md`): the new set in place, the 25 top pages merged into it and retired, every pointer rewritten | no old names in what a session reads; the tools of step 2 are written once, against the final names | first guess 2–3 sessions; the inventory gives the real figure | no | 4 Dec |
+| 0c | **Docs cleanup, second half** (done 01/12 — `archive/design/2026-12-01/DesignNotes.table.md`): the 173 design notes sorted (open / reference / built / dropped) | only open designs in view | first guess 2–3 sessions, scout and Sonnet | no | runs beside steps 2–4, a batch at a time on Pem's OK |
 
 Why the cleanup is split (Pem 01/12: « we might as well start with a clean slate. But you decide »): the top pages
 come **first**, because the method tools and every scope sheet point at pages by name — building the tools and then
