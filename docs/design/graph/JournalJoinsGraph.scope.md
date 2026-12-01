@@ -52,16 +52,21 @@ Read on live 2026-12-01: 162 Journal links (Pem 39, PC 123: 27 ticked, 85 refuse
   when the card has that variant. **E3** a variant shared by two cards proposes neither. **E4** merge keeps variants.
 - **F1** Turrell's card, section unfolded: linked lines and proposals, marked apart; nothing read before unfolding.
   **F2** a line → person link and a person → line link both show. **F3** desk and 375 px.
-- **C1** Constellation: same map as before. **X1** archive: no `journal` connection in `private/`.
+- **C1** Constellation: the map as before, plus the Journal facts (Q4); no proposal, no refusal. **X1** archive: no `journal` connection in `private/`.
 - **Pem's case:** on the copy, a line naming Turrell and Rothko → both cards show it under « Dans le Journal ».
 
-## Questions for Pem (answered before the build)
+## Pem's answers (01/12)
 
-- **Q1** Refused proposals stay in the graph as « refused » (never shown; the PC never proposes them again; step 4 can
-  learn from them). OK?
-- **Q2** On the card, open proposals show too, small and marked « proposé », under the linked lines. Or linked only?
-- **Q3** When two cards are merged, both cards' « Autres noms » are kept, and the lost card's name becomes one more. OK?
-- **Q4** The Constellation keeps drawing works only; Journal links stay out of it for now. OK?
+- **Q1** Refused stays in the graph as « refused », never shown — Pem: « That's fine »; a mistaken refusal is redone by hand.
+- **Q2** The card shows everything: linked lines, then open proposals marked « proposé » — Pem: « show everything ».
+  Refused stays hidden (Q1).
+- **Q3** Merge keeps both cards' « Autres noms » and the lost card's name — Pem: « You keep everything if it's relevant ».
+- **Q4** Pem: « if the journal is the place where we build links, therefore the constellation needs to have them as
+  well ». → The Constellation draws Journal **facts** (a note is a dot named by its first words, only for who may read
+  it); proposals and refusals stay off the map (G2). Changes line C1 and the Constellation line below.
+  Found after: the map draws **works only** today (`ConstellationCanvas.tsx:463` keeps work ↔ work links; themes,
+  owners and groups are not drawn as dots). Notes on the map need a layout with more than one kind of dot — a design
+  of its own. Asked of Pem: in this build, or as its own step right after.
 
 ## Live SQL
 
@@ -211,7 +216,7 @@ and on the three write rules and the read rule it replaces.
 - [ ] `scripts/archive-export.mjs` (14, 147, 389) — copies every connection to `private/` with the service key → **must**: leave out `source_kind = journal` rows (they copy `journal_entry_link`, already filtered for others' private lines at :160) → test X1
 
 **Server doors and reads (actions, routes, lib)**
-- [ ] `app/atelier/(portal)/constellation/actions.ts` (77, 131, 150) — reads every connection to draw the map; insert / delete by id → **must**: read without `journal` rows (the map stays works and their links; Q4); writes unchanged, a `journal` row is refused by the write rule → test C1
+- [ ] `app/atelier/(portal)/constellation/actions.ts` (77, 131, 150) — reads every connection to draw the map; insert / delete by id → **must**: read facts only (`state = fact`), Journal facts included (Q4); a note node is drawn with its label from `entity` (RLS: only for who may read it); writes unchanged, a `journal` row is refused by the write rule → test C1: the map as before plus Pem's Journal facts; a team member does not see a link to another member's private line
 - [ ] `app/atelier/see-again/actions.ts` (5, 71) — unchanged — filters work-link types → test R1
 - [ ] `app/atelier/works/actions.ts` (211) — unchanged — purge deletes by integer work ids; mirror rows have none, and a linked work cannot be purged (link holds it) → test R1
 - [ ] `app/atelier/works/work-link-actions.ts` (5, 26) — unchanged — filters work-link types → test R1
