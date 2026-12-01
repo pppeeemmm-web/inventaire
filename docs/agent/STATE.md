@@ -109,7 +109,7 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
     picker / day read and #92: (a) « + Personne » from @ queues a name lookup for the new card (SQL); (b) an @word left
     neither picked nor looked up is ASKED « choisir ou chercher » on save (Pem « As recommended »). (c) the bare cards
     983, 985, 986, 990, 995: not picked.
-  - **#43 slice 2:** sheet + SQL drafts uncommitted in `app-worktrees/stream-private-2-c6cc5e`; its session still had live work.
+  - **#43 slice 2:** SQL `stream_private_media.sql` LIVE (migration 20261201004155, 01:41) on Pem's « OK, apply » in the main session « Lead: check and apply #43 slice 2 SQL live » (local_3248c423, archived): private_by on voice_note / inspiration_photo / document, `document_team_all` replaced by select / insert / update / delete rules (the open rule Pem had to decide is closed), storage ledger read admin-only, guards and doors md5-guarded. The SQL file and the screens stay uncommitted in `app-worktrees/stream-private-2-c6cc5e`; `stream_private_media_2.sql` (move_locked_media_key) is NOT live — lead check + Pem. The lead to read the applied SQL against live once.
   - **« Kaizen waiting »** (cwd = the main checkout) was still running at session end; it opened `app-worktrees/kaizen-79`
     (one copy change) although #79 waits for Pem to show where « Ressource » appears — check before landing anything.
   - **Open for Pem:** #79 (where « Ressource »), #80 (test remark: hide / test mark / delete), docket / invoice reader

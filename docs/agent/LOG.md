@@ -9,6 +9,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - « Push it » ×2: 3.22 (#43 slice 1, #72) and 3.23 (Kaizen batch #73 #74 #75 #77 #78 #82).
 - Book cover reader: Pem « I'm sure one of the LLMs can », « GO, scope it », then « As recommended » (cover kept on the book in its own column, both models tried, ISBN only when printed, no online lookup). Build timing open (freeze).
 - #69: Pem « go » to the sheet's four §3 proposals (in the Kaizen session). #92: « Both a and b »; (b) = ask on save (« As recommended », lead's conversation).
+- #43 slice 2 SQL `stream_private_media` applied live at 01:41 on Pem's « OK, apply » in a main session opened by the slice-2 session (local_3248c423), after Pem chose « Main session applies » there; the lead first took it for a side-session write — it was not.
 - « Land and archive any idle session »: nothing was ready to land; archived the #43 slice-1 build session and Post-3.17; the #69 and #43 slice-2 sessions refused (live background work); worktrees `kaizen-batch` and `stream-private-351b90` removed (landed, clean).
 
 ## 2026-11-30 last hours — releases 3.19 → 3.21
