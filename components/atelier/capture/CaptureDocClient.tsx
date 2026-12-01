@@ -53,6 +53,19 @@ export function CaptureDocClient() {
     if (added.length) setShots((prev) => [...prev, ...added].slice(0, 24))
   }, [])
 
+  // On the desk (no camera): pictures can also be pasted (Ctrl+V) or dropped on the page (Kaizen #94: « nothing happening »).
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'))
+      if (files.length) {
+        e.preventDefault()
+        addFiles(files)
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [addFiles])
+
   const onFiles = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const list = e.target.files
     if (!list?.length) return
@@ -136,6 +149,11 @@ export function CaptureDocClient() {
   return (
     <main
       data-testid="capture-doc-root"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault()
+        addFiles(Array.from(e.dataTransfer.files))
+      }}
       style={{
         padding: 'max(16px, env(safe-area-inset-top)) 16px max(80px, calc(24px + env(safe-area-inset-bottom)))',
         maxWidth: 560,
@@ -176,6 +194,11 @@ export function CaptureDocClient() {
         />
       </label>
 
+      {shots.length === 0 ? (
+        <p role="status" data-testid="capture-doc-empty" className="t-mono-sm" style={{ fontSize: 12, color: 'var(--tx2)', margin: '0 0 12px', lineHeight: 1.5 }}>
+          {t('capture_doc_empty_hint')}
+        </p>
+      ) : null}
       {shots.length > 0 ? (
         <>
           <div className="t-eyebrow" style={{ marginBottom: 4 }}>{t('capture_doc_shots_heading')}</div>

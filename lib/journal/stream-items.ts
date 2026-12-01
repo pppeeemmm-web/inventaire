@@ -4,6 +4,7 @@ import 'server-only'
 // waiting colour) and Bureau IA (the PC's guesses). Read with the caller's client: what they may not read is « gone ».
 import type { createClient } from '@/lib/supabase/server'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
+import { RESEARCH_DAY_COLUMNS, researchDay } from '@/lib/journal/research'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { streamItemKeyId, type StreamItemKey } from '@/lib/journal/streams'
 
@@ -46,7 +47,7 @@ export async function describeStreamItems(supabase: Supabase, keys: StreamItemKe
     voices.length ? loose.from('voice_note').select('id, subject, transcript, created_at').in('id', voices) : Promise.resolve({ data: [] }),
     // A voice note the caller sees through its line only (another member's): named from that line.
     voices.length ? loose.from('journal_entry').select('voice_note_id, body, event_on').in('voice_note_id', voices).is('corrects_id', null) : Promise.resolve({ data: [] }),
-    docs.length ? loose.from('document').select('id, kind, name, doc_date, created_at').in('id', docs) : Promise.resolve({ data: [] }),
+    docs.length ? loose.from('document').select(`id, kind, name, doc_date, ${RESEARCH_DAY_COLUMNS}`).in('id', docs) : Promise.resolve({ data: [] }),
   ])
   const latest = new Map<number, { body: string; at: string }>()
   for (const f of (fixes.data ?? []) as Array<{ corrects_id: number; body: string; created_at: string }>) {
@@ -67,8 +68,8 @@ export async function describeStreamItems(supabase: Supabase, keys: StreamItemKe
     const key = streamItemKeyId({ voice: id })
     if (!out.has(key) && !isPlaceholderText(line.body)) out.set(key, { kind: 'voice', text: firstWords(line.body), day: line.event_on, href: hrefOf(line.event_on) })
   }
-  for (const r of (d.data ?? []) as Array<{ id: string; kind: string; name: string | null; doc_date: string | null; created_at: string }>) {
-    const day = r.kind === 'recherche' ? r.doc_date : calendarDayInParisFromIso(r.created_at)
+  for (const r of (d.data ?? []) as Array<{ id: string; kind: string; name: string | null; doc_date: string | null; read_on: string | null; read_on_precision: string | null; read_on_circa: boolean | null; created_at: string }>) {
+    const day = r.kind === 'recherche' ? researchDay(r) : calendarDayInParisFromIso(r.created_at)
     out.set(streamItemKeyId({ document: r.id }), { kind: r.kind === 'recherche' ? 'research' : 'scan', text: firstWords(r.name), day, href: hrefOf(day) })
   }
   return out

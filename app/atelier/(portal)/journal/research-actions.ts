@@ -4,7 +4,7 @@
 // asked with the reader's own rights; the file is then read from the Vault on the server.
 import { createClient } from '@/lib/supabase/server'
 import { vaultR2GetText } from '@/lib/vault-r2-get'
-import { RESEARCH_KEY_RE, RESEARCH_KIND } from '@/lib/journal/research'
+import { RESEARCH_DAY_COLUMNS, RESEARCH_KEY_RE, RESEARCH_KIND, researchDay } from '@/lib/journal/research'
 
 export type ResearchNote = { id: string; name: string; day: string | null; markdown: string }
 
@@ -14,7 +14,7 @@ export async function readResearchNote(docId: string): Promise<{ ok: true; note:
   if (!isTeam) return { error: 'auth' }
   const { data: doc } = await supabase
     .from('document')
-    .select('id, name, doc_date, storage_path')
+    .select(`id, name, storage_path, ${RESEARCH_DAY_COLUMNS}`)
     .eq('id', String(docId))
     .eq('kind', RESEARCH_KIND)
     .maybeSingle()
@@ -22,5 +22,5 @@ export async function readResearchNote(docId: string): Promise<{ ok: true; note:
   if (!doc || !RESEARCH_KEY_RE.test(key)) return { error: 'gone' }
   const markdown = await vaultR2GetText(key)
   if (!markdown?.trim()) return { error: 'gone' }
-  return { ok: true, note: { id: String(doc.id), name: String(doc.name ?? ''), day: doc.doc_date ? String(doc.doc_date) : null, markdown } }
+  return { ok: true, note: { id: String(doc.id), name: String(doc.name ?? ''), day: researchDay(doc as Parameters<typeof researchDay>[0]) || null, markdown } }
 }

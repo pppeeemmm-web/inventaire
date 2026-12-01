@@ -572,11 +572,15 @@ export async function setJournalEntryHidden(id: number, hidden: boolean): Promis
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { error: 'auth' }
-  const { error } = await supabase
-    .from('journal_entry')
-    .update(hidden ? { hidden_at: new Date().toISOString(), hidden_by: user.id } : { hidden_at: null, hidden_by: null })
-    // Its corrections follow (search, Notes and the archive read them on their own).
-    .or(`id.eq.${id},corrects_id.eq.${id}`)
+  const upd = hidden ? { hidden_at: new Date().toISOString(), hidden_by: user.id } : { hidden_at: null, hidden_by: null }
+  const root = await supabase.from('journal_entry').update(upd).eq('id', id)
+  // Its corrections follow (search, Notes and the archive read them on their own) — only the ones this very hide
+  // touched: hiding skips a correction already hidden (a discarded one, a PC proposal), un-hiding restores only the
+  // ones hidden with the entry (`hidden_by` set; a discarded correction or a PC proposal has none): Kaizen #85.
+  const fixes = hidden
+    ? await supabase.from('journal_entry').update(upd).eq('corrects_id', id).is('hidden_at', null)
+    : await supabase.from('journal_entry').update(upd).eq('corrects_id', id).not('hidden_by', 'is', null)
+  const error = root.error ?? fixes.error
   if (error) return { error: error.message.includes('journal_admin_only') ? 'admin_only' : error.message }
   revalidatePath('/atelier/journal')
   return { ok: true }
@@ -726,6 +730,37 @@ export async function setJournalEntryVerified(id: number, verified: boolean): Pr
   if (!changed?.length) return { error: 'not_found' }
   revalidatePath('/atelier/journal')
   return { ok: true }
+}
+
+/**
+ * « Rétablir le texte d'origine » (admin; Kaizen #85: « no way to discard the proposed correction »). The Journal is
+ * append-only, so a correction is never deleted: every visible correction of the entry is hidden (readers ignore a
+ * hidden correction, `latestCorrections`) and marked verified, so a hidden machine proposal (engine « → proposition »,
+ * unverified) is not offered again as a PC proposal. The first text shows again. A correction Pem typed is hidden too:
+ * his words stay in the table, out of the stream. `hidden_by` stays empty on purpose: un-hiding the entry (`setJournalEntryHidden`) restores only corrections hidden with it, never this one. Errors: 'auth' | 'admin_only' | 'not_found' | 'nothing' (no visible
+ * correction: nothing changed, never « ok ») | the database's message.
+ */
+export async function revertJournalCorrection(id: number): Promise<{ ok: true; hidden: number } | Err> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'auth' }
+  const { data: isAdmin } = await supabase.rpc('is_admin')
+  if (isAdmin !== true) return { error: 'admin_only' }
+  if (!Number.isInteger(id) || id <= 0) return { error: 'not_found' }
+  const { data: root } = await supabase.from('journal_entry').select('id, corrects_id').eq('id', id).maybeSingle()
+  if (!root || root.corrects_id != null) return { error: 'not_found' }
+  const { data: changed, error } = await supabase
+    .from('journal_entry')
+    .update({ hidden_at: new Date().toISOString(), hidden_by: null, verification: 'verified' })
+    .eq('corrects_id', id)
+    .is('hidden_at', null)
+    .select('id')
+  if (error) return { error: error.message.includes('journal_admin_only') ? 'admin_only' : error.message }
+  if (!changed?.length) return { error: 'nothing' }
+  revalidatePath('/atelier/journal')
+  return { ok: true, hidden: changed.length }
 }
 
 /**

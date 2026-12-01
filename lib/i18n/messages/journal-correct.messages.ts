@@ -6,6 +6,8 @@ export const journalCorrectMessages = defineMessages({
   je_fix_open: { fr: 'Corriger', en: 'Correct' },
   je_fix_save: { fr: 'Enregistrer la correction', en: 'Save the correction' },
   je_fix_ok: { fr: 'Le texte est juste', en: 'The text is right' },
+  je_fix_revert: { fr: 'Écarter la correction · rétablir l’original', en: 'Discard the correction · restore the original' },
+  je_fix_reverted: { fr: 'Correction écartée : le texte d’origine est rétabli', en: 'Correction discarded: the original text is back' },
   je_fix_cancel: { fr: 'Annuler', en: 'Cancel' },
   je_fix_unverify: { fr: 'Remettre non vérifiée', en: 'Mark unverified' },
   je_fix_hint: {

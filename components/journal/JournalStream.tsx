@@ -1552,10 +1552,16 @@ export function JournalStream({
       const res = await fetch(`/api/journal/stream?before=${after}&days=5`, { cache: 'no-store' }).catch(() => null)
       if (!res?.ok) return
       const page = (await res.json()) as JournalStreamPage
+      // The PC tray offers photos for days that hold nothing yet (Kaizen #87: « nothing on the day »): that day gets
+      // its (empty) section so the tray strip has a place to sit.
+      const pageDays =
+        dayTop && day <= today && page.days[0]?.day !== day
+          ? [{ day, counts: { bucket: day, entries: 0, voices: 0, photos: 0, remarks: 0, creation: 0, proposals: 0, sessionWorks: 0 }, extras: { isAdmin: page.isAdmin, entries: [], changes: [], voices: [], creation: [], conceptOptions: [], inspirations: [], remarks: [] }, sessionWorks: [] } as JournalStreamDay, ...page.days]
+          : page.days
       stretch.current += 1
-      setDays(page.days)
+      setDays(pageDays)
       setNext(page.next)
-      const top = page.days[0]?.day ?? day
+      const top = pageDays[0]?.day ?? day
       setNewerFrom(top < today ? top : null)
       setNewerFailed(false)
       // The desk scrolls its own pane, the phone the window.
@@ -1563,7 +1569,7 @@ export function JournalStream({
       if (box) box.scrollTop = 0
       else window.scrollTo({ top: 0 })
     },
-    [days, setScale, today],
+    [days, setScale, today, dayTop],
   )
 
   // Scrolling up from a past stretch: the next 13 days after the newest one read (a window of 13 days holds at most 13

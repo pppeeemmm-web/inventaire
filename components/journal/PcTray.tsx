@@ -13,6 +13,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { doorErrorText, putImageOnDay } from '@/components/journal/DeskImageCapture'
+import { trayAlreadyInJournal } from '@/app/atelier/(portal)/journal/tray-actions'
 
 /* ── what the agent writes (tray.json) ── */
 /** The photo's own data as tray.mjs reads it (EXIF of the original file; `taken` = the phone's clock, Paris). */
@@ -205,6 +206,20 @@ export function usePcTray(enabled: boolean) {
     }
   }, [])
 
+  // Photos already in the Journal (put from the phone, another browser, or after this PC's memory was cleared) are
+  // not offered again (Kaizen #88): asked once per tray list, only for the days on screen; a failed read changes nothing.
+  const asked = useRef<string>('')
+  useEffect(() => {
+    if (!file) return
+    const ids = file.items.filter((it) => !sent.has(it.id) && !dismissed.has(it.id) && it.day >= file.from).map((it) => it.id)
+    const key = `${file.updatedAt}:${ids.length}`
+    if (!ids.length || asked.current === key) return
+    asked.current = key
+    void trayAlreadyInJournal(ids).then((r) => {
+      if ('ids' in r && r.ids.length) void remember('sent', (cur) => new Set([...cur, ...r.ids]))
+    })
+  }, [file, sent, dismissed, remember])
+
   const open = useMemo(() => (file?.items ?? []).filter((it) => !sent.has(it.id) && !dismissed.has(it.id)), [file, sent, dismissed])
   const shown = useMemo(() => open.filter((it) => showOld || it.day >= (file?.from ?? '')), [open, showOld, file])
   const byDay = useMemo(() => {
@@ -272,16 +287,27 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
   // What the last « Mettre sur ce jour » did, kept on screen (Kaizen #74: a toast alone went unseen and the
   // strip just shrank); « Voir » scrolls to the new photos on the day and flashes them.
   const [lastPut, setLastPut] = useState<{ text: string; ids: string[] } | null>(null)
+  // The tile last clicked (Shift + click ticks the series between it and the next click) and the sending progress.
+  const [anchor, setAnchor] = useState<string | null>(null)
+  const [progress, setProgress] = useState(0)
   if (!items.length && !lastPut) return null
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
   const label = dayLabel(day)
-  const toggle = (id: string) =>
+  const toggle = (id: string, range = false) => {
+    const a = items.findIndex((x) => x.id === anchor)
+    const b = items.findIndex((x) => x.id === id)
     setPicked((cur) => {
       const n = new Set(cur)
-      if (n.has(id)) n.delete(id)
+      if (range && a >= 0 && b >= 0) {
+        // Shift + click: the whole series takes the state the clicked tile is about to get.
+        const on = !cur.has(id)
+        for (const it of items.slice(Math.min(a, b), Math.max(a, b) + 1)) (on ? n.add(it.id) : n.delete(it.id))
+      } else if (n.has(id)) n.delete(id)
       else n.add(id)
       return n
     })
+    setAnchor(id)
+  }
   const chosen = items.filter((it) => picked.has(it.id))
 
   const put = async () => {
@@ -292,14 +318,18 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
     let alreadyDay: string | null = null
     let queued = 0
     const done: string[] = []
+    const kept: string[] = []
+    setProgress(0)
     let lastNew: string | null = null
     const newIds: string[] = []
     for (const it of chosen) {
+      setProgress(done.length + kept.length)
       try {
         const blob = await tray.readFile(it.send)
         const res = await putImageOnDay(blob, it.name.replace(/\.[^.]+$/, '.jpg'), day, it.id, trayMetaForDoor(it))
         if ('error' in res) {
           toast.error(`${it.name} — ${doorErrorText(res.error, t)}`)
+          kept.push(it.id)
           continue
         }
         done.push(it.id)
@@ -316,14 +346,17 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
         // eslint-disable-next-line pem-i18n/no-silent-catch -- shown as a toast with the file name
       } catch (e) {
         toast.error(`${it.name} — ${t('je_err_fmt').replace('{msg}', e instanceof Error ? e.message : String(e))}`)
+        kept.push(it.id)
       }
     }
     await tray.markSent(done)
-    setPicked(new Set())
+    // A photo the door refused stays ticked and on the strip (Kaizen #87: it must not look as if it had gone).
+    setPicked(new Set(kept))
     setBusy(false)
     const parts = [ok ? t('jt_put_done').replace('{n}', String(ok)).replace('{day}', label) : '', already ? t('jt_put_already').replace('{n}', String(already)).replace('{day}', alreadyDay ? dayLabel(alreadyDay) : label) : '', queued ? t('jt_put_queued').replace('{n}', String(queued)) : ''].filter(Boolean)
+    if (kept.length) parts.push(t('jt_put_kept').replace('{n}', String(kept.length)))
     if (parts.length) {
-      toast.success(parts.join(' · '))
+      if (ok || already || queued) toast.success(parts.join(' · '))
       setLastPut({ text: parts.join(' · '), ids: newIds })
     }
     if (ok) onSaved(day, ok === 1 && lastNew ? lastNew : '', ok === 1)
@@ -372,6 +405,15 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
       ) : null}
       {openStrip && items.length ? (
         <div style={{ border: '1px dashed var(--bd2)', borderRadius: 10, padding: 10, marginTop: 8, background: 'var(--bg0)' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+            <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setPicked(new Set(items.map((it) => it.id)))} data-testid={`jt-all-${day}`} style={{ minHeight: 36 }}>
+              {t('jt_pick_all')}
+            </button>
+            <button type="button" className="btn ghost sm" disabled={busy || !picked.size} onClick={() => setPicked(new Set())} data-testid={`jt-none-${day}`} style={{ minHeight: 36 }}>
+              {t('jt_pick_none')}
+            </button>
+            <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('jt_pick_hint')}</span>
+          </div>
           <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 8 }}>{t('jt_day_head').replace('{folder}', items[0].rel.includes('/') ? items[0].rel.split('/')[0] : 'Sync all')}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {items.map((it) => {
@@ -382,7 +424,7 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
                   type="button"
                   aria-pressed={on}
                   title={it.name}
-                  onClick={() => toggle(it.id)}
+                  onClick={(e) => toggle(it.id, e.shiftKey)}
                   data-testid={`jt-tile-${it.id}`}
                   style={{ position: 'relative', padding: 0, border: `2px solid ${on ? 'var(--ac)' : 'transparent'}`, borderRadius: 10, background: 'none', cursor: 'pointer' }}
                 >
@@ -399,7 +441,7 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
             <button type="button" className="btn sm" disabled={!chosen.length || busy} onClick={() => void put()} data-testid={`jt-put-${day}`} style={{ minHeight: 36, ...(chosen.length ? MAIN_ACTION_STYLE : {}) }}>
-              {t('jt_put').replace('{n}', String(chosen.length))}
+              {busy ? t('jt_put_busy').replace('{done}', String(progress)).replace('{n}', String(chosen.length)) : t('jt_put').replace('{n}', String(chosen.length))}
             </button>
             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void skip()} style={{ minHeight: 36 }}>
               {t('jt_skip')}

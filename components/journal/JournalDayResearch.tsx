@@ -7,6 +7,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { useI18n } from '@/lib/i18n/context'
+import { formatDated } from '@/lib/dated'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
 import type { JournalDayResearch as Research } from '@/lib/journal/research'
@@ -18,7 +19,7 @@ const MarkdownDoc = dynamic(() => import('@/components/shared/MarkdownDoc').then
 const btn: CSSProperties = { minHeight: 44 }
 
 function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: boolean; onChanged?: () => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [idea, setIdea] = useState<AttachedIdea>(note.idea)
   // The day read again (a save elsewhere, a return to the page): the card follows what the database says.
   const readIdea = note.idea?.id ?? null
@@ -26,6 +27,8 @@ function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: b
   useEffect(() => setIdea(readIdea && readTitle ? { id: readIdea, title: readTitle } : null), [readIdea, readTitle])
   const [open, setOpen] = useState(false)
   const [peek, setPeek] = useState(false)
+  // The paper's own date (the card sits on its reading day, Kaizen #89): shown, never used to place it.
+  const published = note.published ? formatDated(note.published.date, note.published.precision, note.published.circa, lang === 'fr' ? 'fr-FR' : 'en-GB', { monthStyle: 'short' }) : ''
   const [markdown, setMarkdown] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [missing, setMissing] = useState(false)
@@ -75,6 +78,7 @@ function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: b
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t('research_label')}</span>
           <span style={{ display: 'block', fontSize: 15, overflowWrap: 'anywhere' }}>{note.name}</span>
+          {published ? <span data-testid="journal-research-published" style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t('research_published_fmt').replace('{date}', published)}</span> : null}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--tx3)', flexShrink: 0 }}>{open ? '▴' : '▾'}</span>
       </button>

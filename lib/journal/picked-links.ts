@@ -56,8 +56,9 @@ export async function queueNameLookups(
   source: string,
 ): Promise<string | undefined> {
   if (!names.length || entryId == null || !Number.isInteger(entryId) || entryId <= 0) return undefined
-  const { data: texts } = await supabase.from('journal_entry').select('body, voice_note_id').or(`id.eq.${entryId},corrects_id.eq.${entryId}`).limit(20)
-  const bodies = (texts ?? []).map((r) => String(r.body ?? ''))
+  const { data: texts } = await supabase.from('journal_entry').select('body, voice_note_id, hidden_at, corrects_id').or(`id.eq.${entryId},corrects_id.eq.${entryId}`).limit(20)
+  // A hidden correction (discarded) feeds no name proposal (Kaizen #85).
+  const bodies = (texts ?? []).filter((r) => r.corrects_id == null || !r.hidden_at).map((r) => String(r.body ?? ''))
   // A voice note's `@` is often typed in its subject (the door reads it there too).
   const noteIds = [...new Set((texts ?? []).map((r) => r.voice_note_id).filter((x): x is string => !!x))]
   if (noteIds.length) {

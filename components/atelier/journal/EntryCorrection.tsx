@@ -14,6 +14,7 @@ import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import {
   correctJournalEntry,
+  revertJournalCorrection,
   setJournalEntryVerified,
   type JournalDayEntry,
 } from '@/app/atelier/(portal)/journal/entry-actions'
@@ -142,6 +143,19 @@ export function EntryCorrectAction({
         <button type="button" className="btn ghost sm" disabled={pending} onClick={() => setOpen(false)} style={{ minHeight: 44 }}>
           {t('je_fix_cancel')}
         </button>
+        {/* A correction is showing in place of the first text (a machine's or Pem's): take it back (Kaizen #85). */}
+        {entry.original ? (
+          <button
+            type="button"
+            className="btn ghost sm"
+            disabled={pending}
+            data-testid={`journal-entry-revert-${entry.id}`}
+            onClick={() => run(() => revertJournalCorrection(entry.id), t('je_fix_reverted'))}
+            style={{ minHeight: 44 }}
+          >
+            {t('je_fix_revert')}
+          </button>
+        ) : null}
         {!unverified && !changed && !entry.original ? (
           <button type="button" className="btn ghost sm" disabled={pending} onClick={() => run(() => setJournalEntryVerified(entry.textId ?? entry.id, false))} style={{ minHeight: 44, marginLeft: 'auto', color: 'var(--tx3)' }}>
             {t('je_fix_unverify')}

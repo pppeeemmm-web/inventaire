@@ -159,7 +159,10 @@ export function LibraryHome() {
   )
 
   return (
-    <div data-testid="library-tab" style={{ flex: 1, minWidth: 0, overflow: 'auto', padding: 'max(16px, 2vw)', display: 'grid', gap: 14, alignContent: 'start' }}>
+    <div data-testid="library-tab" style={{ flex: 1, minWidth: 0, overflow: 'auto', padding: 'max(16px, 2vw)', display: 'grid',
+        // The book sheet is a 520 px panel fixed on the right (BookPage): on the desk the columns squeeze beside it
+        // instead of running under it (Kaizen #93).
+        ...(selected && !narrow ? { paddingRight: 'calc(min(520px, 100vw) + 16px)' } : {}), gap: 14, alignContent: 'start' }}>
       <div>
         <h2 style={{ margin: 0, fontSize: 20 }}>{t('bk_title')}</h2>
         <p style={{ margin: '4px 0 0', color: 'var(--tx2)', fontSize: 13, maxWidth: 640, lineHeight: 1.5 }}>{t('bk_intro')}</p>

@@ -240,8 +240,9 @@ const usable = (s) => {
 
 /** A line's text: its latest correction, else its own body. */
 async function lineText(sb, id) {
-  const { data } = await sb.from('journal_entry').select('id, body, corrects_id, created_at').or(`id.eq.${id},corrects_id.eq.${id}`).order('created_at', { ascending: true })
-  const rows = data ?? []
+  const { data } = await sb.from('journal_entry').select('id, body, corrects_id, created_at, hidden_at').or(`id.eq.${id},corrects_id.eq.${id}`).order('created_at', { ascending: true })
+  // A hidden correction (discarded, or a PC proposal not taken) is not the line's text (Kaizen #85); the line's own row stays.
+  const rows = (data ?? []).filter((r) => r.id === id || !r.hidden_at)
   const last = [...rows].reverse().find((r) => r.corrects_id === id) ?? rows.find((r) => r.id === id)
   return usable(last?.body)
 }

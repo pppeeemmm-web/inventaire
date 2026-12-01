@@ -362,6 +362,18 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
 
     const [emailList, setEmailList] = useState<ContactEmail[]>(initialEmails)
     const [phoneList, setPhoneList] = useState<ContactPhone[]>(initialPhones)
+    /** A number written with its country (« +34 … », « 0034 … ») and an empty code field: split it as the save does (Kaizen #90). */
+    const splitPhoneCodes = async (only?: number) => {
+      const { normalizePhone } = await import('@/lib/contacts/phone')
+      setPhoneList((prev) =>
+        prev.map((p, i) => {
+          if ((only != null && i !== only) || (p.country_code ?? '').trim() || !/^\s*(\+|00)/.test(p.phone ?? '')) return p
+          const n = normalizePhone({ country_code: null, phone: p.phone })
+          return n.country_code ? { ...p, country_code: n.country_code, phone: n.phone } : p
+        }),
+      )
+    }
+    const splitPhoneCode = (i: number) => splitPhoneCodes(i)
     const [webList, setWebList] = useState<ContactWebsite[]>(initialWebsites)
     const [socialList, setSocialList] = useState<ContactSocial[]>(initialSocials)
 
@@ -391,6 +403,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         const add = s.emails.filter((e) => !prev.some((x) => sameEmail(x.email, e.email)) && !oldEmail.some((x) => sameEmail(x, e.email)))
         return [...prev, ...add.map((e, i) => ({ contact_id: cid, email: e.email, label: e.label, is_primary: prev.length === 0 && i === 0 }))]
       })
+      void splitPhoneCodes()
       setPhoneList((prev) => {
         const add = s.phones.filter((ph) => !prev.some((x) => samePhone(x.phone, ph.phone)) && !oldPhones.some((x) => samePhone(x, ph.phone)))
         return [...prev, ...add.map((ph, i) => ({ contact_id: cid, phone: ph.phone, country_code: ph.country_code, label: ph.label, is_primary: prev.length === 0 && i === 0 }))]
@@ -1212,6 +1225,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                     onChange={(ev) =>
                       setPhoneList(phoneList.map((x, j) => (i === j ? { ...x, phone: ev.target.value } : x)))
                     }
+                    // « +34 902 76 05 11 » typed or proposed: the code goes to its own field now (Kaizen #90), as the save does.
+                    onBlur={() => void splitPhoneCode(i)}
                     placeholder={t('contactEditorPhonePh')}
                     style={{ ...FIS, flex: narrow ? undefined : 2 }}
                   />
