@@ -565,23 +565,31 @@ export async function decideTeamInput(
   return { ok: true, review: (data[0] as { review: 'parked' | 'refused' | null }).review, ...(cascadeError ? { linkError: cascadeError } : {}) }
 }
 
-/** Admin only (DB guard `journal_admin_only`). Never deletes: the entry is hidden from the team. */
+/**
+ * Admin only. Never deletes: the entry is hidden from the team. One door in the database
+ * (`set_journal_entry_hidden`, journal_hide.sql): the entry and its corrections (search, Notes and the archive read them
+ * on their own) are written in one step, all or nothing. Hiding skips a correction already hidden (a discarded one, a PC
+ * proposal, a voice-note delete's); un-hiding restores only the corrections carrying the entry's own hide stamp — never
+ * one hidden at another moment by something else (a discarded correction, a PC proposal, an earlier voice-note delete:
+ * Kaizen #85). A voice-note delete hides the line and its corrections in one act with one stamp: un-hiding the line brings
+ * that act's corrections back, by design. Answers 'admin_only' | 'not_found' (no such line for this caller, or a
+ * correction id) | the database's message; an entry already in the asked state is « ok », nothing written.
+ */
 export async function setJournalEntryHidden(id: number, hidden: boolean): Promise<{ ok: true } | Err> {
+  if (!Number.isInteger(id) || id <= 0) return { error: 'not_found' }
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { error: 'auth' }
-  const upd = hidden ? { hidden_at: new Date().toISOString(), hidden_by: user.id } : { hidden_at: null, hidden_by: null }
-  const root = await supabase.from('journal_entry').update(upd).eq('id', id)
-  // Its corrections follow (search, Notes and the archive read them on their own) — only the ones this very hide
-  // touched: hiding skips a correction already hidden (a discarded one, a PC proposal), un-hiding restores only the
-  // ones hidden with the entry (`hidden_by` set; a discarded correction or a PC proposal has none): Kaizen #85.
-  const fixes = hidden
-    ? await supabase.from('journal_entry').update(upd).eq('corrects_id', id).is('hidden_at', null)
-    : await supabase.from('journal_entry').update(upd).eq('corrects_id', id).not('hidden_by', 'is', null)
-  const error = root.error ?? fixes.error
+  const { data, error } = await (supabase as unknown as { rpc: (f: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }> }).rpc(
+    'set_journal_entry_hidden',
+    { p_entry: id, p_hidden: hidden },
+  )
   if (error) return { error: error.message.includes('journal_admin_only') ? 'admin_only' : error.message }
+  const r = (data ?? {}) as { ok?: boolean; refused?: 'admin_only' | 'not_found' }
+  if (r.refused) return { error: r.refused }
+  if (!r.ok) return { error: 'unknown' }
   revalidatePath('/atelier/journal')
   return { ok: true }
 }
@@ -737,7 +745,7 @@ export async function setJournalEntryVerified(id: number, verified: boolean): Pr
  * append-only, so a correction is never deleted: every visible correction of the entry is hidden (readers ignore a
  * hidden correction, `latestCorrections`) and marked verified, so a hidden machine proposal (engine « → proposition »,
  * unverified) is not offered again as a PC proposal. The first text shows again. A correction Pem typed is hidden too:
- * his words stay in the table, out of the stream. `hidden_by` stays empty on purpose: un-hiding the entry (`setJournalEntryHidden`) restores only corrections hidden with it, never this one. Errors: 'auth' | 'admin_only' | 'not_found' | 'nothing' (no visible
+ * his words stay in the table, out of the stream. This hide has its own stamp, never the entry's: un-hiding the entry (`setJournalEntryHidden`) restores only corrections stamped by that entry's own hide, never this one. Errors: 'auth' | 'admin_only' | 'not_found' | 'nothing' (no visible
  * correction: nothing changed, never « ok ») | the database's message.
  */
 export async function revertJournalCorrection(id: number): Promise<{ ok: true; hidden: number } | Err> {

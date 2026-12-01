@@ -1,3 +1,5 @@
+-- HISTORICAL for hide / un-hide: the two-statement model at the end of this file is the OLD setJournalEntryHidden (before
+-- journal_hide.sql). It still proves the « Écarter » revert statement; hide / un-hide are proved by journal_hide.test.sql.
 -- Kaizen #85 — proof on the throwaway copy (supabase_db_stress), nothing stays (rollback). It runs the door's own
 -- statements (revertJournalCorrection, setJournalEntryHidden) on one line with a typed correction, a PC proposal
 -- (hidden, unverified, engine « → proposition ») and checks: revert hides the correction and settles it; the PC
