@@ -88,6 +88,11 @@ A stamp is a claim, so one check keeps it honest: `npm run todo:check` lists sta
    fold? does each thing say what it is? can I link from here? A « no » is fixed before the review, not reported after.
 5. **Close.** Review ticks the sheet → commit with `Closes:` and `By:` (§5) → What's new → LOG the decisions → push only
    on Pem's word → Kaizen flag marked after the deploy.
+6. **Review** (Pem 02/12: « how did we fare? what did we learn? … procedures that take too long, that failed often —
+   self-monitoring for Kaizen »). One « Retour » entry per batch in `docs/agent/LOG.md`, five answers: what took the
+   longest (**measured**, from the tools, not remembered) · what failed more than once · what we waited for that we did
+   not need · what Pem had to say twice · **one thing we change** because of it (or « nothing to change », said). The
+   monthly check reads the reviews together.
 
 **Push or pull request?** Both stay (`CLAUDE.md`). A direct push to `main` (live in about a minute) for small desk work
 Pem watches. A pull request when Pem wants to **try before it is live** — anything he must feel in the hand, such as
@@ -95,7 +100,7 @@ the five rating dots or a new section on a card — and for any work he does not
 phone and runs the checks on GitHub's side, independent of the session. The preview reads and writes the live
 database, so its SQL must already be live and what is saved there is real. Claude never merges.
 
-Nothing in this routine is new in spirit; steps 2 (graph question, who builds) and 4 (the walk) are the additions.
+Nothing in this routine is new in spirit; steps 2 (graph question, who builds), 4 (the walk) and 6 (the review) are the additions.
 
 ---
 
@@ -110,6 +115,7 @@ Nothing in this routine is new in spirit; steps 2 (graph question, who builds) a
 | A side session cannot start without a named model; the top model needs the word design, SQL or security in its brief | cause 4 | `.claude/hooks/guard.mjs` `session` (matcher `mcp__ccd_session__start_session`) — built; the hook docs say MCP tools reach PreToolUse by name, and it refuses sample input (no model, top model, fork). **Not proven live:** a hook is read when a session starts, and the one test start was refused by auto mode. Proof = the first fresh session on this branch calls `start_session` with no model and is refused. Until then every brief to a side session carries the line « model: <named>; top model only for design, SQL or security », and the `By:` tally shows what ran |
 | The four feel rules as shared pieces with a check each (one tap-answer helper, one folding list, one glimpse card, one link field) | cause 5 | `scripts/check-shared-pieces.mjs` (exists; today it holds the link field and the work thumbnail) |
 | The three questions at the top of every scope sheet | causes 1, 4, 6 | `scripts/scope.mjs` |
+| The time each check and each test run took, printed and kept, for the review's « what took the longest » | step 6 | `ship.ps1`, `scripts/stress/e2e.mjs` — to build, its own GO |
 
 The `By:` tally is a count, not a block: no tool can judge whether an edit was « mechanical ». It makes the figure
 visible to Pem at every push, which is what was missing.

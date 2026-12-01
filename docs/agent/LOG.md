@@ -4,6 +4,29 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 — Retour (METHOD §4 step 6) — batch of 01–02/12: step 3, ⚑ dictation, idea ↔ theme, private reminders
+
+- **Longest:** waiting on the test copy — specs in development mode compile each page on first visit (one timed out at
+  4 min on the overview); two build sessions queued for one copy. Not yet measured by the tools (METHOD §5, last row).
+- **Failed more than once:** archiving a session (auto mode refused the first call twice, a hook rewrites its input);
+  my shell-escaped script edits (twice: a newline and a NUL byte written raw); a first write against the Journal's
+  append-only rule (refused, rolled back, redone through its move door).
+- **Waited for, not needed:** the lead waiting for a session to confirm it had freed the copy before giving the next
+  one its « go »; the copy compiling pages a finished build serves at once.
+- **Pem said twice:** « keep moving », « you're idle, communicate » — several times.
+- **Changed:** the lead acts on every session message in the same turn (memory `feedback-no-idle-between-sessions`);
+  the copy's test command runs a finished build, reused while the code is unchanged (`82f7798`, `af283f8`).
+
+## 2026-12-02 — Retour — the overview session (01–02/12), passed on at Pem's request
+
+- **Good:** checking the live database before judging the handoff found the real cause; testing the guard file after
+  Pem's paste caught the break within minutes.
+- **Wrong, one fault — asserting without looking:** the keyboard layout stated from general knowledge; Pem sent to add a
+  connector on a screen with no such button; a file opened for editing in a pane that cannot edit; a paste instruction
+  that could swallow a line break, given without warning.
+- **Too long:** the Supabase permission question, five exchanges for a fix that should have been tried end to end first.
+- **Changed:** a step given to Pem to do by hand is tried first, or says plainly that it was not.
+
 ## 2026-12-01 night — Kaizen #96 and Kaizen's scope
 
 - Paused on Pem's word (weekly allowance 78%): two builds left uncommitted in their worktrees, nothing live — idea ↔ theme
