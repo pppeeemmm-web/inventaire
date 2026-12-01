@@ -6,6 +6,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — Kaizen #96 and Kaizen's scope
 
+- Paused on Pem's word (weekly allowance 78%): two builds left uncommitted in their worktrees, nothing live — idea ↔ theme
+  (`idea_theme_link.sql`, Pem's 6 answers given, Q1 changed: team links on own ideas only, on Pem's a proposal) and
+  reminders private by default (`private_reminders.sql`, `reminders_move_suivi_loose.sql`; screens and 2 specs left).
+  Hand-over notes in the session notes folder. Next: land both, check SQL against live, Pem's OK, push.
 - The 6 open Kaizen Business notes (Terena Gill) sorted with Pem and written live on his word: 4 ideas (« Cartes et
   tirages » + 2 children, « Sélections ») on their first days, 1 reminder, 6 items closed; NFS stamp parked (T-167).
 - ⚑ dictation on the iPhone fixed in the shared helper (`1f1e0b5`); finished worktrees removed after every push (Pem:
