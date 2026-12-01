@@ -1002,6 +1002,7 @@ export type Database = {
           cert_id: string | null
           concept_id: string | null
           contact_id: number | null
+          cover_key: string | null
           created_at: string
           doc_date: string | null
           doc_date_circa: boolean
@@ -1037,6 +1038,7 @@ export type Database = {
           cert_id?: string | null
           concept_id?: string | null
           contact_id?: number | null
+          cover_key?: string | null
           created_at?: string
           doc_date?: string | null
           doc_date_circa?: boolean
@@ -1072,6 +1074,7 @@ export type Database = {
           cert_id?: string | null
           concept_id?: string | null
           contact_id?: number | null
+          cover_key?: string | null
           created_at?: string
           doc_date?: string | null
           doc_date_circa?: boolean
@@ -2057,6 +2060,7 @@ export type Database = {
       journal_entry: {
         Row: {
           ai_links_at: string | null
+          ai_names_at: string | null
           author_id: string | null
           body: string
           client_id: string | null
@@ -2083,6 +2087,7 @@ export type Database = {
         }
         Insert: {
           ai_links_at?: string | null
+          ai_names_at?: string | null
           author_id?: string | null
           body: string
           client_id?: string | null
@@ -2109,6 +2114,7 @@ export type Database = {
         }
         Update: {
           ai_links_at?: string | null
+          ai_names_at?: string | null
           author_id?: string | null
           body?: string
           client_id?: string | null
@@ -6616,6 +6622,7 @@ export type Database = {
       }
     }
     Functions: {
+      _accent_fold: { Args: { t: string }; Returns: string }
       _ai_job_open: {
         Args: { p_kind: string; p_target: string }
         Returns: boolean
@@ -6648,6 +6655,10 @@ export type Database = {
         Returns: boolean
       }
       _ledger_key_open: { Args: { p_key: string }; Returns: boolean }
+      _link_rank: {
+        Args: { p_rejected: string; p_validated: string }
+        Returns: number
+      }
       _merge_person_links: {
         Args: { p_keep: number; p_lose: number }
         Returns: undefined
@@ -6656,6 +6667,7 @@ export type Database = {
         Args: { p_moment: number; p_private: boolean }
         Returns: boolean
       }
+      _name_fold: { Args: { t: string }; Returns: string }
       _no_term_loans_refresh: { Args: never; Returns: undefined }
       _no_term_loans_text: { Args: never; Returns: string }
       _oeuvre_node: { Args: { p_oeuvre: number }; Returns: string }
@@ -6678,6 +6690,7 @@ export type Database = {
         Args: { p_circa: boolean; p_on: string; p_precision: string }
         Returns: string
       }
+      _re_escape: { Args: { t: string }; Returns: string }
       _recipe_lines: { Args: { p_recipe: string }; Returns: Json }
       _stream_entry_readable: { Args: { p_entry: number }; Returns: boolean }
       _stream_item_markable: {
@@ -6816,6 +6829,15 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_team: { Args: never; Returns: boolean }
+      journal_accept_proposed_link: {
+        Args: {
+          p_concept?: string
+          p_contact?: number
+          p_entry: number
+          p_oeuvre?: number
+        }
+        Returns: Json
+      }
       journal_entry_is_test: { Args: { p_id: number }; Returns: boolean }
       journal_move_entry: {
         Args: {
@@ -6834,6 +6856,15 @@ export type Database = {
           p_min?: number
         }
         Returns: number
+      }
+      journal_propose_name_links: {
+        Args: {
+          p_also?: number[]
+          p_dry?: boolean
+          p_limit?: number
+          p_since?: string
+        }
+        Returns: Json
       }
       journal_purge_ids: { Args: never; Returns: number[] }
       journal_purge_tests: { Args: { p_dry_run?: boolean }; Returns: Json }
@@ -6968,6 +6999,10 @@ export type Database = {
       places_check: { Args: never; Returns: Json }
       private_link_count_open: { Args: { p_token: string }; Returns: undefined }
       private_link_count_pdf: { Args: { p_token: string }; Returns: undefined }
+      queue_card_lookup: {
+        Args: { p_contact: number; p_context?: string }
+        Returns: Json
+      }
       queue_name_lookup: {
         Args: { p_context: string; p_entry: number; p_name: string }
         Returns: Json
@@ -7049,6 +7084,14 @@ export type Database = {
       }
       save_recipe: { Args: { p: Json }; Returns: Json }
       save_stock_item: { Args: { p: Json }; Returns: Json }
+      search_work_titles: {
+        Args: { p_limit?: number; p_q: string }
+        Returns: {
+          OeuvreID: number
+          Titre: string
+          txtImageNameLink: string
+        }[]
+      }
       set_contact_spheres: {
         Args: { p_contact: number; p_keys: string[] }
         Returns: Json

@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — book covers read by the PC, # without accents (release 3.28)
+- « 📷 Couverture » in the book form (desk and phone): the photo goes to the Vault as `covers/<uuid>.avif` (key made on the server), the studio PC reads title, authors, publisher, year and a printed ISBN with qwen2.5vl:7b (chosen against gemma3:4b on Pem's four photos), the form fills only empty fields, Enregistrer keeps the cover on the book (`document.cover_key`; `save_reading` accepts only a cover from the person's own finished reading); freeze exception, Pem 01/12 (`34df503`, SQL `ai_job_cover.sql` + `bibliotheque_cover.sql` live on Pem's « OK, apply them », Sonnet side session).
+- `#` finds a work with accents and case off, every word anywhere (`search_work_titles`, security invoker, live on the same OK); Capture inspiration's idea field is found by typing (`a8c106c`).
+
 ## 2026-12-01 — ideas found by typing (release 3.27)
 - An idea's card and a research note's preview leave out import / origin lines (« Copy of … imported », « Venue d'un rappel… », « Venue de Kaizen… », bare links); nothing left → no card; the research preview opens from its title, its idea chip is the shared idea card (#76 — Pem's screenshot was the research preview, not the idea glimpse). One matcher (accents and case off, every word anywhere) for the `#` picker, « → Idée » and a new idea field you type into on the voice note « Relier » panel and the entry form (#81) (`482248a`, Sonnet side session, sheet `design/2026-12-01/KaizenIdeas.scope.md`).
 

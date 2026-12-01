@@ -6,6 +6,12 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- Pem « OK, apply them » (lead's conversation) → applied live by the lead, in order: `search_work_titles.sql`, `ai_job_cover.sql`, `bibliotheque_cover.sql` (md5 guard on `save_reading` passed). Checked after: kinds list has `cover`, `ai_job_team_cover_select` present, `document.cover_key` + unique index, both functions authenticated-only; live `save_reading` md5 `975ca236…` = the copy's body without its CR line endings.
+- Pem « Yes, with Capture »: accent-blind `#` work search + Capture's idea field (Sonnet session), landed `a8c106c`.
+- Cover photos for the model test: Pem shared `Desktop\Sync once for claude\Books` « once »; the lead picked IMG_1088, IMG_1099, IMG_0591, IMG_0495; qwen2.5vl:7b kept.
+- Pem on the five unused Ollama models: « are you sure? » — not used by the app; `qwen3-context` looks hand-made, keep it; removing the others waits for Pem's word.
+- #84 « Where does creation live? »: the lead framed three questions (what he expected from the old « Création » card, relabel the old cards, one home = the Journal filtered to Création); waiting for Pem.
+
 - Pem « Okay » to removing the unchecked signing action → `getDocSignedUrls` removed (`3095f39`); `loadCvText` kept (private, config-chosen paper only).
 - Name pass (#69): Pem « 30 days, and then we'll re-examine » → `JOURNAL_NAMES=on`, `JOURNAL_NAMES_SINCE=2026-11-01` in the PC's `.env.local`; re-examine at the test week start (10 Dec), lead's proposal.
 - Book cover reader: Pem « maybe now, yeah » → built now as a freeze exception, slices 1 + 2, Sonnet side session; its SQL still asks Pem's own OK.

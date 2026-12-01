@@ -13,6 +13,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.28 (2026-12-01) — a book's cover read by the PC; # finds works without accents.
+  wn_book_cover_photo_t: { fr: 'Livre : photographiez la couverture', en: 'Books: photograph the cover' },
+  wn_book_cover_photo_d: {
+    fr: 'Dans la fiche d’un livre, « 📷 Couverture » : le PC lit le titre, l’auteur, l’éditeur et l’ISBN imprimés et remplit les champs vides ; vous vérifiez, puis Enregistrer. La couverture reste sur le livre.',
+    en: 'In a book’s form, « 📷 Cover »: the PC reads the printed title, author, publisher and ISBN and fills the empty fields; you check, then Save. The cover stays on the book.',
+  },
+  wn_work_search_accents_t: { fr: '# trouve une œuvre sans les accents', en: '# finds a work without its accents' },
+  wn_work_search_accents_d: {
+    fr: 'Après #, « eglise » trouve « Église… », et plusieurs mots se cherchent dans n’importe quel ordre ; l’idée d’une photo d’inspiration se cherche aussi en tapant.',
+    en: 'After #, « eglise » finds « Église… », and several words are found in any order; an inspiration photo’s idea is also found by typing.',
+  },
   // 3.27 (2026-12-01) — ideas: found by typing, cards without import notes.
   wn_idea_search_typing_t: { fr: 'Idées : on les trouve en tapant', en: 'Ideas: found by typing' },
   wn_idea_search_typing_d: {
