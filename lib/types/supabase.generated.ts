@@ -578,6 +578,7 @@ export type Database = {
           Nom: string | null
           NomInstitution: string | null
           Notes: string | null
+          other_names: string[]
           Pays: string | null
           PersonneResponsable: string | null
           Prénom: string | null
@@ -623,6 +624,7 @@ export type Database = {
           Nom?: string | null
           NomInstitution?: string | null
           Notes?: string | null
+          other_names?: string[]
           Pays?: string | null
           PersonneResponsable?: string | null
           Prénom?: string | null
@@ -668,6 +670,7 @@ export type Database = {
           Nom?: string | null
           NomInstitution?: string | null
           Notes?: string | null
+          other_names?: string[]
           Pays?: string | null
           PersonneResponsable?: string | null
           Prénom?: string | null
@@ -5190,9 +5193,11 @@ export type Database = {
           relation_type: string | null
           source_id: number | null
           source_kind: string | null
+          made_by: string | null
           source_ref: string | null
           source_uid: string | null
           strength: number | null
+          state: string
           target_id: number | null
           target_uid: string | null
         }
@@ -5204,9 +5209,11 @@ export type Database = {
           relation_type?: string | null
           source_id?: number | null
           source_kind?: string | null
+          made_by?: string | null
           source_ref?: string | null
           source_uid?: string | null
           strength?: number | null
+          state?: string
           target_id?: number | null
           target_uid?: string | null
         }
@@ -5218,9 +5225,11 @@ export type Database = {
           relation_type?: string | null
           source_id?: number | null
           source_kind?: string | null
+          made_by?: string | null
           source_ref?: string | null
           source_uid?: string | null
           strength?: number | null
+          state?: string
           target_id?: number | null
           target_uid?: string | null
         }

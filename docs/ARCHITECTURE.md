@@ -60,6 +60,10 @@ Production stage (not a status): `Catalogué` + `NeedsPhotograph`. Cascade Catal
 | after | `oeuvre_added_moment` → `moment_on_work_added` / `oeuvre_purged_moment` → `moment_on_work_purged` (security definer) | INSERT / DELETE | A work created by a signed-in person → one `moment` kind `work_added` dated the Paris day + its `moment_work`; machine inserts none; a purged work takes it along ([`moment_work_added.sql`](../supabase/sql/moment_work_added.sql), live 2026-11-28) |
 | after | `graph_oeuvre_embedding_dirty` | `Titre`, `Commentaires`, `Technique`, `Support`, `Année`, `annee_precision`, `annee_circa`, `production_started_on`, `production_started_precision`, `production_completed_on`, `production_completed_precision` (the last five from `circa_dates.sql`: the year's span and period read them) | Marks the work's index text for re-embedding (`Commentaires` is retired and empty since 2026-11-18; note lines feed the index instead, §8) |
 | after | `graph_sync_oeuvre_contact_edges` | `AcheteurID`, `ContactID`, `LocalisationID` | Graph edges work ↔ contacts |
+| after | `graph_sync_journal_link` (on `journal_entry_link`) | INSERT / UPDATE / DELETE | Mirrors the Journal link into `tblrelations` (`source_kind = journal`, `made_by`, `state`) ([`journal_graph.sql`](../supabase/sql/journal_graph.sql)) |
+| after | `graph_register_document_node` / `graph_unregister_document_node` (on `document`) | INSERT / DELETE | Index node kind `document` in `nodes` (no vector yet) |
+| — | read rule on `tblrelations`: `graph_journal_edge_readable(source_ref)` (invoker) | SELECT | A Journal row is readable only by who can read the note and its other end; other rows: the team. Write rules on `tblrelations` refuse `journal` rows (only the trigger writes them) |
+| — | `Contact.other_names` | `save_contact`, name pass, merge | Other names of a person, read by the Journal name pass |
 
 Column-specific triggers (`UPDATE OF …`) fire on the columns **in the UPDATE statement**, not on values another trigger changes.
 

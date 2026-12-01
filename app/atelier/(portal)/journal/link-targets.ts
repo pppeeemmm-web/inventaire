@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { searchBooks } from '@/lib/library/read'
 import { ideaGlimpse } from '@/lib/ideas/glimpse'
-import { rankIdeas } from '@/lib/ideas/match'
+import { rankIdeas, foldIdeaText } from '@/lib/ideas/match'
 
 /** `document`: a Bibliothèque book (id = the paper's uuid, label = its title, `sub` = its author). `concept`: `sub` = its glimpse (#68). */
 export type LinkTarget = { kind: 'oeuvre' | 'concept' | 'contact' | 'document'; id: number | string; label: string; thumb?: string | null; sub?: string | null }
@@ -60,13 +60,35 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { 
     // Team RLS can read private cards; only an admin may see their names.
     if (!isAdmin) query = query.or('is_private.is.null,is_private.eq.false')
     const { data } = await query.limit(MAX_RESULTS)
-    return (data ?? [])
+    const named: LinkTarget[] = (data ?? [])
       .map((c) => ({
         kind: 'contact' as const,
         id: c.ContactID,
         label: contactListLabel({ Prénom: c.Prénom, Nom: c.Nom, NomInstitution: c.NomInstitution }),
       }))
       .sort(byLabel)
+    if (named.length >= MAX_RESULTS) return named
+    // « Autres noms »: other spellings (Contact.other_names), matched in JS (accents and case off). A variant ranks after a name.
+    // Until the column is live the read errors and is ignored.
+    let variantQuery = supabase
+      .from('Contact')
+      .select('ContactID, "Prénom", Nom, NomInstitution, other_names')
+      .neq('other_names', '{}')
+      .is('archived_at', null)
+    if (!isAdmin) variantQuery = variantQuery.or('is_private.is.null,is_private.eq.false')
+    const { data: withVariants, error: variantErr } = await variantQuery.limit(IDEA_SCAN_MAX)
+    if (variantErr) return named
+    const needle = foldIdeaText(term)
+    const seen = new Set(named.map((n) => n.id))
+    const variants: LinkTarget[] = (withVariants ?? [])
+      .filter((c) => !seen.has(c.ContactID) && (c.other_names ?? []).some((n: string) => foldIdeaText(n).includes(needle)))
+      .map((c) => ({
+        kind: 'contact' as const,
+        id: c.ContactID,
+        label: contactListLabel({ Prénom: c.Prénom, Nom: c.Nom, NomInstitution: c.NomInstitution }),
+      }))
+      .sort(byLabel)
+    return [...named, ...variants].slice(0, MAX_RESULTS)
   }
 
   const out: LinkTarget[] = []

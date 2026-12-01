@@ -74,6 +74,8 @@ export async function loadPortfolioGraphContext(
       .select(
         'relation_type, source_legacy_int_id, target_node_type, target_label, target_pk',
       )
+      // a note's legacy id can equal a work id
+      .eq('source_node_type', 'oeuvre')
       .in('source_legacy_int_id', chunk)
 
     if (error) {

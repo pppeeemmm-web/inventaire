@@ -76,6 +76,8 @@ export async function fetchConstellationGraphBundle(): Promise<ConstellationGrap
     supabase
       .from('tblrelations')
       .select('id, source_id, target_id, source_uid, target_uid, relation_type, strength, description')
+      // Journal facts are kept on purpose; the canvas draws only work↔work rows today (Pem 01/12: the Constellation draws Journal links in its own design step).
+      .eq('state', 'fact')
       .range(0, 9999),
     supabase.from('oeuvre_theme').select('oeuvre_id, theme_id').range(0, 49999),
     supabase.from('working_group_work').select('oeuvre_id, group_id').range(0, 49999),

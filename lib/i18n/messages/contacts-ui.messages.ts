@@ -149,6 +149,11 @@ export const contactsUiMessages = defineMessages({
   contact_editor_prec_year: { fr: 'Année', en: 'Year' },
   contact_editor_died_before_born: { fr: 'Le décès précède la naissance.', en: 'Death is before birth.' },
   contact_editor_died_hint: { fr: 'La personne reste dans les listes.', en: 'The person stays in the lists.' },
+  contact_editor_other_names: { fr: 'Autres noms', en: 'Other names' },
+  contact_editor_other_names_hint: {
+    fr: 'Autres façons d’écrire ce nom (ex. J Turell) — le Journal les reconnaît.',
+    en: 'Other ways to write this name (e.g. J Turell) — the Journal recognises them.',
+  },
   contact_editor_tabs_label: { fr: 'Sections de la fiche', en: 'Card sections' },
   contact_editor_tab_identity: { fr: 'Identité', en: 'Identity' },
   contact_editor_tab_addresses: { fr: 'Adresses', en: 'Addresses' },

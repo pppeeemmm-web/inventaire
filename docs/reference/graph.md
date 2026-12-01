@@ -6,14 +6,18 @@ Journal joins the graph, step 4 the rating, Q1 the rest). This page holds the wo
 ## What exists
 
 - **Nodes** (`nodes`: one per record, with its meaning vector, `nomic-embed-text`, 768 numbers), computed on the PC by
-  `npm run embed:worker`. 7 kinds are nodes today: works, people, Journal notes, ideas, themes, working groups,
-  exhibitions. Papers, books, applications, events, Lab entries and places are not (plan, Q1).
+  `npm run embed:worker`. 7 kinds have a vector today: works, people, Journal notes, ideas, themes, working groups,
+  exhibitions. Papers are nodes too (kind `document`, no vector yet). Books, applications, events, Lab entries and
+  places are not nodes (plan, Q1).
 - **Connections** (`tblrelations`: `source_uid` → `target_uid`, `relation_type`, `strength`, `description`,
   `source_kind`, `source_ref`), about 3 780: work → theme, owner, location, working group, buyer (copied by the
   database's `graph_sync_*` functions) and the work ↔ work links Pem draws in the Constellation (influence, proximity,
   series). The Constellation draws these (`constellation.md`).
-- **Not in the graph yet:** the Journal's links (`journal_entry_link`, 162 on 01/12) until step 3; `lab_link`,
-  `work_source_link` and the other link tables on the graph check's list (plan, step 2).
+- **The Journal's links** are in the connection table since step 3: the database mirrors `journal_entry_link` into
+  `tblrelations` (`source_kind = journal`), with `made_by` (pem / team / pc) and `state` (fact / proposed / refused).
+  Only facts are read as links.
+- **Not in the graph yet:** `lab_link`, `work_source_link` and the other link tables on the graph check's list
+  (plan, step 2).
 
 ## Kinds of connection, by where they come from (G2)
 
@@ -43,7 +47,8 @@ Never: loading the Journal or its days, typing, lists, reports, the public site 
 ## Private stays private
 
 A connection is readable only by someone who can read both ends: a private note's connections never reach the team.
-Today any team member reads every connection; the read rule comes with step 3.
+A Journal connection is readable only by whoever can read the note and its other end: a hidden line and a private
+card are no ends. Other connections: the team.
 
 ## Sources
 

@@ -11,6 +11,7 @@ export const GRAPH_NODE_TYPES = [
   'working_group',
   'exhibition',
   'journal_entry',
+  'document',
 ] as const
 
 export type GraphNodeType = (typeof GRAPH_NODE_TYPES)[number]

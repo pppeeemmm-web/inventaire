@@ -271,7 +271,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
           .select('ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, archived_at')
           .order('ContactID'),
         sb.from('Contact')
-          .select('ContactID, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, born_circa, died_on, died_precision, died_circa'),
+          .select('ContactID, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, born_circa, died_on, died_precision, died_circa, other_names'),
         sb.from('contact_place_lines')
           .select(ADDRESS_LINE_COLS)
           .order('position'),
@@ -296,7 +296,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
       if (listRes.data) setContacts(listRes.data as ContactRow[])
 
       const extraMap: Record<number, ContactRow> = {}
-      for (const r of (extraRes.data ?? []) as ContactRow[]) extraMap[r.ContactID] = r
+      for (const r of (extraRes.data ?? []) as unknown as ContactRow[]) extraMap[r.ContactID] = r
       setExtra(extraMap)
 
       const addrMap: Record<number, ContactAddress[]> = {}

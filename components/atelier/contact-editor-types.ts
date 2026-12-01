@@ -24,6 +24,8 @@ export interface ContactRow {
   died_precision?: string | null
   born_circa?: boolean | null
   died_circa?: boolean | null
+  /** « Autres noms » (journal_graph.sql): other spellings the Journal recognises. */
+  other_names?: string[] | null
   PersonneResponsable?: string | null
   RoleResponsable?: string | null
   Actif?: boolean | null

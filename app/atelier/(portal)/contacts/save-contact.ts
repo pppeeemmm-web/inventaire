@@ -48,7 +48,7 @@ export type ContactFields = Partial<
     | 'Actif'
     | 'is_private'
     | 'is_team_member'
-  > & { Type: string | null; IsTeamMember: boolean | null; PropriétaireOeuvre: boolean | null }
+  > & { Type: string | null; IsTeamMember: boolean | null; PropriétaireOeuvre: boolean | null; other_names: string[] }
 >
 
 type Row<T> = Omit<T, 'contact_id'> & { contact_id?: number }
@@ -128,11 +128,27 @@ function rawRead<T extends object>(o: T | null | undefined): T | null {
   return out as T
 }
 
+function normalizeOtherNames(names: unknown[]): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const n of names) {
+    if (typeof n !== 'string') continue
+    const s = n.trim()
+    const key = s.toLowerCase()
+    if (!s || seen.has(key)) continue
+    seen.add(key)
+    out.push(s)
+  }
+  return out
+}
+
 function cleanFields(fields: ContactFields | null | undefined): ContactFields | undefined {
   if (!fields) return undefined
   const f = blankToNull(fields as Record<string, unknown>) as ContactFields
   // One spelling for the framer role (the editor offered both).
   if (f.Role === 'Encadreur') f.Role = 'Framer'
+  // « Autres noms »: trimmed, no empty entry, no duplicate (case-insensitive, first spelling kept). The DB refuses '' / null inside.
+  if (Array.isArray(f.other_names)) f.other_names = normalizeOtherNames(f.other_names)
   return f
 }
 

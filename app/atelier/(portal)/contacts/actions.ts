@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { isSupabaseMissingTableError } from '@/lib/supabase/missing-table'
 import { contactListLabel } from '@/lib/contacts/contact-display'
+import { foldIdeaText } from '@/lib/ideas/match'
 import type { ImportedContact } from '@/lib/contact-import-types'
 import { saveContact, type SaveContactResult } from './save-contact'
 import { logError } from '@/lib/error-reporter/server'
@@ -438,10 +439,21 @@ export async function saveContactWithConflictCheck(
       query = query.ilike('Nom', nom || '').ilike('Prénom', prenom || '')
     }
 
-    const { data: matches } = await query
-    
+    const { data: found } = await query
+    const matches: { ContactID: number; is_private: boolean | null }[] = [...(found ?? [])]
+    if (!email) {
+      // A card whose « Autres noms » holds this full name counts too (ignored until the column is live).
+      const { data: withVariants, error: vErr } = await serviceClient.from('Contact').select('ContactID, is_private, other_names').neq('other_names', '{}').limit(1000)
+      if (!vErr) {
+        const keys = nameKeys(nom, prenom, inst)
+        for (const r of withVariants ?? []) {
+          if (!matches.some((m) => m.ContactID === r.ContactID) && (r.other_names ?? []).some((n: string) => keys.has(foldName(n)))) matches.push({ ContactID: r.ContactID, is_private: r.is_private })
+        }
+      }
+    }
+
     // We found a match that the current user might not see
-    const privateMatch = matches?.find((m: { ContactID: number; is_private: boolean | null }) => m.is_private)
+    const privateMatch = matches.find((m: { ContactID: number; is_private: boolean | null }) => m.is_private)
     if (privateMatch) {
       conflictWithId = privateMatch.ContactID
     }
@@ -486,6 +498,17 @@ export async function saveContactWithConflictCheck(
 }
 
 export type SimilarContact = { id: number; label: string; by: 'email' | 'name' }
+
+const foldName = foldIdeaText
+
+/** Folded forms of a new card's full name (« Prénom Nom », « Nom Prénom ») and its institution, to compare with `other_names`. */
+function nameKeys(nom: string | null | undefined, prenom: string | null | undefined, inst: string | null | undefined): Set<string> {
+  const keys = new Set<string>()
+  const full = [prenom, nom].filter(Boolean).join(' ')
+  const rev = [nom, prenom].filter(Boolean).join(' ')
+  for (const k of [full, rev, inst]) if (k?.trim()) keys.add(foldName(k))
+  return keys
+}
 
 /** `ilike` without wildcards: the typed text matched as is, case-insensitive. */
 function ilikeExact(s: string): string {
@@ -550,6 +573,15 @@ export async function findSimilarContacts(input: {
       (data as Hit[]).filter((r) => (nom || blank(r.Nom)) && (prenom || blank(r.Prénom))),
       'name',
     )
+    // A card whose « Autres noms » holds the full name (or institution) is a likely duplicate too; ignored until the column is live.
+    const { data: withVariants, error: vErr } = await supabase.from('Contact').select(`${cols}, other_names`).neq('other_names', '{}').limit(1000)
+    if (!vErr) {
+      const keys = nameKeys(nom, prenom, inst)
+      add(
+        (withVariants as (Hit & { other_names: string[] | null })[]).filter((r) => (r.other_names ?? []).some((n: string) => keys.has(foldName(n)))),
+        'name',
+      )
+    }
   }
 
   return { matches: [...byId.values()].slice(0, 5) }

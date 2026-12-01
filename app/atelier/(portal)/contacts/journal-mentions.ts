@@ -1,14 +1,15 @@
 'use server'
 
-// « Dans le Journal » on a contact card: the Journal entries that name this person with `@`
-// (journal_entry_link.contact_id, supabase/sql/journal_step_b2.sql). Read only, team only.
-// The column is not in the generated types (and not live before the SQL runs): read through a loose cast;
-// before the SQL is live the link read errors and the answer is an empty list.
+// « Dans le Journal » on a contact card: the Journal entries linked to this person, read from the graph
+// (PLAN step 3): the person's node in `nodes`, then `tblrelations` rows with source_kind 'journal' (state fact or
+// proposed) where the person is either end, then the other end's `journal_entry` nodes. Read only, team only,
+// user client so the read rule hides what the reader may not see. `proposed` = no fact row for that entry.
+// Read through a loose cast (graph tables / journal_graph.sql not live yet).
 
 import { createClient } from '@/lib/supabase/server'
 
 /** `day` = the entry's first day; `precision` / `circa` say how it is known (printed with formatDated, lib/dated.ts). */
-export type ContactJournalMention = { entryId: number; day: string; precision: string; circa: boolean; snippet: string; photoKey: string | null }
+export type ContactJournalMention = { entryId: number; day: string; precision: string; circa: boolean; snippet: string; photoKey: string | null; proposed: boolean }
 
 type Loose = { from: (t: string) => any }
 
@@ -26,15 +27,51 @@ export async function readContactJournalMentions(
   if (!isTeam) return { error: 'auth' }
   const loose = supabase as unknown as Loose
 
-  const { data: links, error: linkErr } = await loose
-    .from('journal_entry_link')
-    .select('entry_id, created_at')
-    .eq('contact_id', contactId)
-    .not('validated_at', 'is', null)
+  const { data: me, error: meErr } = await loose
+    .from('nodes')
+    .select('node_id')
+    .eq('node_type', 'contact')
+    .eq('source_pk', String(contactId))
+    .maybeSingle()
+  if (meErr) return { error: meErr.message }
+  if (!me) return { ok: true, items: [] }
+  const node: string = me.node_id
+
+  const { data: rels, error: relErr } = await loose
+    .from('tblrelations')
+    .select('source_uid, target_uid, state, created_at')
+    .eq('source_kind', 'journal')
+    .in('state', ['fact', 'proposed'])
+    .or(`source_uid.eq.${node},target_uid.eq.${node}`)
     .order('created_at', { ascending: false })
-    .limit(50)
-  if (linkErr) return { ok: true, items: [] }
-  const entryIds: number[] = Array.from(new Set<number>((links ?? []).map((l: { entry_id: number }) => Number(l.entry_id))))
+    .limit(100)
+  if (relErr) return { error: relErr.message }
+  type Rel = { source_uid: string; target_uid: string; state: string }
+  // other end's node id -> fact? (a fact row wins over a proposed one); Map keeps most-recent-first order
+  const otherState = new Map<string, boolean>()
+  for (const r of (rels ?? []) as Rel[]) {
+    const other = r.source_uid === node ? r.target_uid : r.source_uid
+    const fact = r.state === 'fact'
+    otherState.set(other, (otherState.get(other) ?? false) || fact)
+  }
+  if (!otherState.size) return { ok: true, items: [] }
+
+  const { data: nodeRows, error: nodeErr } = await loose
+    .from('nodes')
+    .select('node_id, source_pk')
+    .eq('node_type', 'journal_entry')
+    .in('node_id', Array.from(otherState.keys()))
+  if (nodeErr) return { error: nodeErr.message }
+  const isFact = new Map<number, boolean>()
+  const entryIds: number[] = []
+  const nodeEntry = new Map<string, number>()
+  for (const n of (nodeRows ?? []) as Array<{ node_id: string; source_pk: string }>) nodeEntry.set(n.node_id, Number(n.source_pk))
+  for (const [nid, fact] of otherState) {
+    const eid = nodeEntry.get(nid)
+    if (eid == null || !Number.isFinite(eid)) continue
+    if (!isFact.has(eid)) entryIds.push(eid)
+    isFact.set(eid, (isFact.get(eid) ?? false) || fact)
+  }
   if (!entryIds.length) return { ok: true, items: [] }
 
   const { data: entries, error: entErr } = await loose
@@ -84,7 +121,9 @@ export async function readContactJournalMentions(
       circa: !!e.event_circa,
       snippet: snippetOf(latestFix.get(id) ?? e.body ?? ''),
       photoKey: e.photo_id ? (photoKey.get(e.photo_id) ?? null) : null,
+      proposed: !isFact.get(id),
     })
   }
-  return { ok: true, items }
+  // linked first, then proposed; each group keeps most recent link first
+  return { ok: true, items: [...items.filter((i) => !i.proposed), ...items.filter((i) => i.proposed)] }
 }

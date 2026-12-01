@@ -163,6 +163,8 @@ async function main() {
       db[t] = db[t].filter((r) => !notMine.has(r.entry_id) && !notMine.has(r.target_entry_id))
     db.studio_task = db.studio_task.filter((r) => !notMine.has(r.journal_entry_id))
   }
+  // Journal mirror rows copy journal_entry_link, which is already exported and filtered for other people's private lines.
+  db.tblrelations = db.tblrelations.filter((r) => r.source_kind !== 'journal')
   // Kaizen #43 slice 2: a voice note, photo or paper locked by someone else is left out too (rows here, files in the
   // bucket mirror below) — Pem's own locked items stay.
   const othersLocked = (r) => r.private_by && !pemUsers.has(r.private_by)

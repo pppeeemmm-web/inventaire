@@ -40,6 +40,9 @@ export function ContactJournalSection({ contactId }: { contactId: number }) {
 
   const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 
+  const proposedCount = items ? items.filter((i) => i.proposed).length : 0
+  const linkedCount = items ? items.length - proposedCount : 0
+
   return (
     <div style={{ marginTop: 16, borderTop: '1px solid var(--bd)', paddingTop: 8 }} data-testid="contact-journal">
       <button
@@ -50,7 +53,8 @@ export function ContactJournalSection({ contactId }: { contactId: number }) {
       >
         <span style={{ fontSize: 10, color: 'var(--tx3)' }}>{open ? '▾' : '▸'}</span>
         <span style={{ fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--tx3)' }}>{t('cj_title')}</span>
-        {items && items.length > 0 ? <span className="t-mono-sm" style={{ fontSize: 10, color: 'var(--tx3)' }}>{items.length}</span> : null}
+        {linkedCount > 0 ? <span className="t-mono-sm" style={{ fontSize: 10, color: 'var(--tx3)' }}>{linkedCount}</span> : null}
+        {proposedCount > 0 ? <span style={{ fontSize: 9, color: 'var(--tx3)' }}>{t('cj_proposed_count').replace('{n}', String(proposedCount))}</span> : null}
       </button>
       {open ? (
         items == null ? (
@@ -66,15 +70,19 @@ export function ContactJournalSection({ contactId }: { contactId: number }) {
               <a
                 key={it.entryId}
                 href={`/atelier/journal?day=${it.day}`}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, padding: '6px 0', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid var(--bd)', minWidth: 0 }}
+                data-proposed={it.proposed ? 'true' : undefined}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, padding: '6px 0', color: it.proposed ? 'var(--tx3)' : 'inherit', textDecoration: 'none', borderBottom: '1px solid var(--bd)', minWidth: 0 }}
               >
                 {thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={thumb} alt="" width={40} height={40} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 3, flexShrink: 0 }} />
                 ) : null}
                 <span style={{ minWidth: 0, flex: 1 }}>
-                  <span className="t-mono-sm" style={{ display: 'block', fontSize: 10, color: 'var(--tx3)' }}>{it.precision === 'day' && !it.circa ? dayLabel(it.day) : formatDated(it.day, it.precision, it.circa, locale, { monthStyle: 'short' })}</span>
-                  <span style={{ display: 'block', fontSize: 12, overflowWrap: 'anywhere' }}>{it.snippet}</span>
+                  <span className="t-mono-sm" style={{ display: 'block', fontSize: 10, color: 'var(--tx3)' }}>
+                    {it.precision === 'day' && !it.circa ? dayLabel(it.day) : formatDated(it.day, it.precision, it.circa, locale, { monthStyle: 'short' })}
+                    {it.proposed ? <span style={{ marginLeft: 6, fontSize: 9, fontStyle: 'italic', border: '1px dashed var(--bd)', borderRadius: 3, padding: '0 4px' }}>{t('cj_proposed')}</span> : null}
+                  </span>
+                  <span style={{ display: 'block', fontSize: it.proposed ? 11 : 12, fontStyle: it.proposed ? 'italic' : undefined, overflowWrap: 'anywhere' }}>{it.snippet}</span>
                 </span>
               </a>
             )

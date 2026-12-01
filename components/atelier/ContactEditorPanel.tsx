@@ -134,10 +134,32 @@ function Grid2({ narrow, children }: { narrow: boolean; children: React.ReactNod
   )
 }
 
+/** `Contact.other_names` when the loaded card carries it (undefined when the loader did not select it). */
+function contactOtherNames(c: ContactRow | null | undefined): string[] | undefined {
+  const v = (c as { other_names?: string[] | null } | null | undefined)?.other_names
+  return Array.isArray(v) ? v : undefined
+}
+
+/** Same rule as the door: trimmed, no empty entry, no duplicate (case-insensitive). */
+function splitOtherNames(s: string): string[] {
+  const seen = new Set<string>()
+  return s
+    .split(',')
+    .map((x) => x.trim())
+    .filter((x) => {
+      const k = x.toLowerCase()
+      if (!x || seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+}
+
 type FormState = {
   NomInstitution: string
   Nom: string
   Prénom: string
+  /** « Autres noms »: the names separated by commas (split on save). */
+  otherNames: string
   Genre: string
   Role: string
   Email: string
@@ -315,6 +337,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       NomInstitution: contact?.NomInstitution ?? '',
       Nom: contact?.Nom ?? '',
       Prénom: contact?.Prénom ?? '',
+      otherNames: (contactOtherNames(contact) ?? []).join(', '),
       Genre: contact?.Genre ?? '',
       Role: contact?.Role ?? '',
       Email: contact?.Email ?? '',
@@ -588,6 +611,10 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
           NomInstitution: form.NomInstitution,
           Nom: form.Nom,
           Prénom: form.Prénom,
+          // « Autres noms »: sent only when it differs from the card as read (a loader that omits the column never wipes it).
+          ...(JSON.stringify(splitOtherNames(form.otherNames)) !== JSON.stringify(splitOtherNames((contactOtherNames(contact) ?? []).join(', ')))
+            ? { other_names: splitOtherNames(form.otherNames) }
+            : {}),
           Genre: form.Genre,
           Role: form.Role,
           IndicatifPays1: form.IndicatifPays1,
@@ -616,6 +643,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               NomInstitution: contact!.NomInstitution ?? null,
               Nom: contact!.Nom ?? null,
               Prénom: contact!.Prénom ?? null,
+              ...(contactOtherNames(contact) ? { other_names: contactOtherNames(contact) } : {}),
               Genre: contact!.Genre ?? null,
               Role: contact!.Role ?? null,
               IndicatifPays1: contact!.IndicatifPays1 ?? null,
@@ -1089,6 +1117,15 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               </FRow>
               <FRow label={t('contactEditorLastName')}>
                 <input value={form.Nom} onChange={f('Nom')} onBlur={b('Nom')} style={FIS} />
+              </FRow>
+              <FRow label={t('contact_editor_other_names')}>
+                <input
+                  value={form.otherNames}
+                  onChange={(e) => setForm((s) => ({ ...s, otherNames: e.target.value }))}
+                  data-testid="contact-other-names"
+                  style={FIS}
+                />
+                <div style={{ fontSize: 10, opacity: 0.7, marginTop: 4 }}>{t('contact_editor_other_names_hint')}</div>
               </FRow>
               <FRow label={t('contactEditorGenre')}>
                 <select value={form.Genre} onChange={f('Genre')} style={FIS}>
