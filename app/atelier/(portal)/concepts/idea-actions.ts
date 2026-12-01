@@ -1,6 +1,6 @@
 'use server'
 
-// Idées — the doors (design docs/design/2026-11-23/IdeasDesign.md, SQL supabase/sql/ideas_tree.sql, live 2026-11-23).
+// Idées — the doors (design docs/archive/design/2026-11-23/IdeasDesign.md, SQL supabase/sql/ideas_tree.sql, live 2026-11-23).
 // The database holds the rules: anyone on the team plants and writes ideas; the stage is moved by the idea's author
 // (or an admin); a branch never grows on itself; only an admin deletes, and never while moments or branches point
 // to it. These doors pass the request and say a refusal in words (a code the screen translates); none answers « ok »

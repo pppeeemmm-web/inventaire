@@ -1,6 +1,6 @@
 'use client'
 
-// Œuvres on the phone (docs/design/2026-11-28/PhonePattern.md, last section): the shared search / chips toolbar, the
+// Œuvres on the phone (docs/archive/design/2026-11-28/PhonePattern.md, last section): the shared search / chips toolbar, the
 // « Filtres » sheet, « n sur N », rows or a 3-column grid in pages of 40, a long press selects. Filter, sort and
 // selection state stay in Inventory; every write goes through the same calls as the desk.
 

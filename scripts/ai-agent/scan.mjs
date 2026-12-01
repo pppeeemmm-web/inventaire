@@ -11,7 +11,7 @@
  *     reading it at each quarter turn: wrong both ways), so nothing here guesses a rotation;
  *   - asked for Markdown it printed « - » between the words; asked for plain text it does not.
  *
- * First real scan (Ganesh, FT, 2026-11-29, docs/design/2026-11-29/ScanReader.md): the page came on its side; upright,
+ * First real scan (Ganesh, FT, 2026-11-29, docs/archive/design/2026-11-29/ScanReader.md): the page came on its side; upright,
  * the vision model silently left out a whole column. So Tesseract (OCR, installed on the PC) reads first: it finds which
  * way up the page is, reads every column, never writes a sentence that is not printed, and scores each word. The vision
  * model is used only when Tesseract is not installed.
@@ -25,7 +25,7 @@ import path from 'node:path'
 import { requireEnv } from '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 
-/** A page-scan's page 1 (docs/design/2026-11-30/ScanAvif.scope.md): its pages are `p01.avif` … `pNN.avif` beside it,
+/** A page-scan's page 1 (docs/archive/design/2026-11-30/ScanAvif.scope.md): its pages are `p01.avif` … `pNN.avif` beside it,
  *  NN = the row's `page_count`. A copy of lib/vault/scan-pages.ts SCAN_PAGE_ONE_RE (scan.test.mjs checks they match). */
 export const SCAN_PAGE_ONE_RE = /^scans\/(\d{4}-\d{2}-\d{2}_[A-Za-z0-9_]{0,40}_[0-9a-f]{8})\/p01\.avif$/
 /** The only keys a scan job may name (written by submitDocScanCapture in app/atelier/capture/actions.ts): a page-scan's

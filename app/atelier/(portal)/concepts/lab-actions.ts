@@ -1,6 +1,6 @@
 'use server'
 
-// Laboratoire — the doors (docs/design/2026-11-28/Laboratoire.md, build step 3; SQL laboratoire.sql, live 2026-11-28).
+// Laboratoire — the doors (docs/archive/design/2026-11-28/Laboratoire.md, build step 3; SQL laboratoire.sql, live 2026-11-28).
 // Pem only (admin): save_recipe refuses anyone else, and concept_lab_guard / journal_link_lab_guard hold the same rule
 // for the ideas and the trial links. These doors pass the request and say a refusal as a code (`lab_err_*`); none
 // answers « ok » when nothing changed. No whole-Atelier refresh: the screen reads the idea again (/api/ideas).

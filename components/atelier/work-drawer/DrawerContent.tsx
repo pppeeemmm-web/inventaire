@@ -163,7 +163,7 @@ export function DrawerContent({
   const router = useRouter()
   const isPanel = mode === 'panel'
   const narrow = useMediaQuery('(max-width: 767px)')
-  // Work card R3 (docs/design/2026-11-16/WorkCard.notes.md): « Replié » (default) = top block in
+  // Work card R3 (docs/archive/design/2026-11-16/WorkCard.notes.md): « Replié » (default) = top block in
   // full, Création + Objet closed, empty fields in one grey line; « Développé » = both open, empty
   // parts greyed in place. The choice is remembered on this browser.
   const [view, setView] = useState<'folded' | 'open'>('folded')

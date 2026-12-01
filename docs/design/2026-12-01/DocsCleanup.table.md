@@ -53,7 +53,7 @@ unchanged but its status line) · **archive** (built, replaced or history) · **
 | Page | Lines | Why | Pointers |
 |---|---|---|---|
 | `DESIGN_DRAWER.md` | 171 | R3, the work drawer, is built (`DONE.md` 17/11, What's new 3.1.33–3.1.34) | 0 code, 3 docs |
-| `SITE_REVIEW_2026-11-16.md` | 68 | its open part lives in `design/2026-11-17/R8_SiteAssessment.notes.md` (TODO R8); the review itself is a dated reading. The « daily feed » idea checked against TODO §5 before it goes | 0 code, 4 docs |
+| `SITE_REVIEW_2026-11-16.md` | 68 | its open part lives in `design/public-site/R8_SiteAssessment.notes.md` (TODO R8); the review itself is a dated reading. The « daily feed » idea checked against TODO §5 before it goes | 0 code, 4 docs |
 
 ### Batch E — `TODO_NOTES.md` (lead decides, Sonnet moves)
 

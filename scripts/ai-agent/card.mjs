@@ -1,5 +1,5 @@
 /**
- * Business card → contact suggestion, on the studio PC (AI desk phase 3, docs/design/2026-11-18/AiDesk.notes.md).
+ * Business card → contact suggestion, on the studio PC (AI desk phase 3, docs/archive/design/2026-11-18/AiDesk.notes.md).
  * Reads the card photo the capture screen kept in the Vault, asks the local vision model (Ollama gemma3:4b) for the
  * text and the fields. Nothing leaves the PC except the Vault read. The result is a SUGGESTION: it reaches the contact
  * only when an admin opens it in the contact editor and saves.

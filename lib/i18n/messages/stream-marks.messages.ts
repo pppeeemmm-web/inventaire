@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Stream colours, step 2 (docs/design/2026-11-30/StreamDecide.md): a guessed colour, the picker, a waiting change. */
+/** Stream colours, step 2 (docs/archive/design/2026-11-30/StreamDecide.md): a guessed colour, the picker, a waiting change. */
 export const streamMarksMessages = defineMessages({
   sm_guessed: { fr: 'Couleur devinée par le PC', en: 'Colour guessed by the PC' },
   sm_edge_aria: { fr: 'Changer la couleur', en: 'Change the colour' },

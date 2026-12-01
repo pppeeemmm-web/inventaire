@@ -1,6 +1,6 @@
 'use client'
 
-// Phone header pieces shared by every phone screen (docs/design/2026-11-18/PhoneNav.notes.md, option A):
+// Phone header pieces shared by every phone screen (docs/archive/design/2026-11-18/PhoneNav.notes.md, option A):
 // ☰ opens the menu sheet at once, over the page (no Overview detour); « Aujourd'hui » is the one name
 // of home. This file stays tiny: the sheet itself is its own chunk, fetched after first paint so the
 // tap never waits on it and the light /hub routes keep their JS budget.

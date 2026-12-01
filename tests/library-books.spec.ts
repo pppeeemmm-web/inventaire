@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 
 /**
- * @writes — Bibliothèque books (docs/design/2026-11-30/ReadingList.md; scope sheet docs/design/2026-12-01/Bibliotheque.scope.md,
+ * @writes — Bibliothèque books (docs/archive/design/2026-11-30/ReadingList.md; scope sheet docs/archive/design/2026-12-01/Bibliotheque.scope.md,
  * slices A + B). Saves for real through the door `save_reading`: runs only on the throwaway copy (`E2E_TARGET=stress`, the
  * fake team account), never on live (playwright.config.ts leaves `@writes` out there). The copy needs
  * supabase/sql/bibliotheque.sql applied.

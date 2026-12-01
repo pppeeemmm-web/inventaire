@@ -3,7 +3,7 @@ import zlib from 'node:zlib'
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
 /**
- * @writes — Editions, what was left (docs/design/2026-11-28/Editions.md §7, Pem 29/11 « finish them »).
+ * @writes — Editions, what was left (docs/archive/design/2026-11-28/Editions.md §7, Pem 29/11 « finish them »).
  * Runs only on the throwaway copy: `npm run test:e2e:stress -- tests/editions-finish.spec.ts`.
  *
  * A limited edition of 30 + 5 EA printed in two runs (20 + 3 EA, then 10 + 2 EA). Numbering runs across the whole

@@ -1,7 +1,7 @@
 'use client'
 
 // The author of a book: an existing person card (found by name) or a new one, made by the book's door in the same step
-// and tagged « Auteur » (docs/design/2026-11-30/ReadingList.md §2). Reads through the shared `@` search.
+// and tagged « Auteur » (docs/archive/design/2026-11-30/ReadingList.md §2). Reads through the shared `@` search.
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'

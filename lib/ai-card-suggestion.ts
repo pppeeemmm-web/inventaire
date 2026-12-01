@@ -1,5 +1,5 @@
 /**
- * AI desk phase 3 (docs/design/2026-11-18/AiDesk.notes.md): what a business card read by the PC agent may add to a
+ * AI desk phase 3 (docs/archive/design/2026-11-18/AiDesk.notes.md): what a business card read by the PC agent may add to a
  * contact. One rule, used by Bureau IA (to list the changes) and by the contact editor (to pre-fill them):
  * a name / institution only fills an EMPTY field (the card's job title is not used: the contact's « Rôle » is a
  * category list, not a title); an email, phone, website or address is added only when the

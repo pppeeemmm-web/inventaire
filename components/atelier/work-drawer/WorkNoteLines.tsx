@@ -1,7 +1,7 @@
 'use client'
 
 // R1 step 6 slice 4b — a work's notes as separate lines (note_line, target 'work'), oldest first, each
-// with author + date (docs/design/2026-11-17/R1_InputsFeed.notes.md, open question 3 « (a) »). Anyone
+// with author + date (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md, open question 3 « (a) »). Anyone
 // on the team adds a line; it stands at once and reaches Pem's Fil. Team nudge: a line longer than one
 // line of text offers « Une idée pour Pem ? » (flagged_for_pem → first in the Fil). A line Pem took out
 // of the Fil comes back from RLS only to Pem and its author; it shows dimmed, marked « retirée du Fil ».

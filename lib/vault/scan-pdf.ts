@@ -1,6 +1,6 @@
 import 'server-only'
 
-// The PDF of a page-scan, made on request (docs/design/2026-11-30/ScanAvif.scope.md decision 3): one A4 page per
+// The PDF of a page-scan, made on request (docs/archive/design/2026-11-30/ScanAvif.scope.md decision 3): one A4 page per
 // picture, as the scan door made it before the pages became AVIF images. A picture wider than tall gets a landscape
 // page, so its text is never laid on its side. pdfkit takes JPEG / PNG only: an AVIF page is decoded to JPEG first.
 import sharp from 'sharp'

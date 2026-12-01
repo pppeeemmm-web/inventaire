@@ -1,6 +1,6 @@
 'use server'
 
-// Book cover reader — the two doors (docs/design/2026-12-01/BookCover.scope.md §4; SQL supabase/sql/ai_job_cover.sql).
+// Book cover reader — the two doors (docs/archive/design/2026-12-01/BookCover.scope.md §4; SQL supabase/sql/ai_job_cover.sql).
 //   sendBookCover(formData)  the photo of a cover → the Vault (`covers/<uuid>.avif`, the key MADE HERE, never taken from the browser)
 //                            + one `ai_job` kind 'cover' for the studio PC, queued with the user's own client (RLS: team, own
 //                            requested_by, waiting, no result, a key that is the job's own covers/<uuid>.avif).

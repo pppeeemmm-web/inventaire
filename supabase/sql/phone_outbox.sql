@@ -1,4 +1,4 @@
--- Phone outbox (docs/design/2026-11-29/PhoneOutbox.md). Applied on live 2026-11-29 on Pem's « Apply both » (migration phone_outbox), verified by a live re-read; then `npm run gen:types` and docs/ARCHITECTURE.md
+-- Phone outbox (docs/archive/design/2026-11-29/PhoneOutbox.md). Applied on live 2026-11-29 on Pem's « Apply both » (migration phone_outbox), verified by a live re-read; then `npm run gen:types` and docs/ARCHITECTURE.md
 -- `npm run gen:types` and docs/ARCHITECTURE.md (journal_entry row: `client_id` frozen, trigger journal_entry_client_id_fixed).
 -- No switch in the code: until this is live, `createJournalEntry` sees the column missing and writes without it.
 --

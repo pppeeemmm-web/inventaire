@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
 /**
- * @writes — the « Test » stamp (docs/design/2026-11-29/TestStamp.md, SQL supabase/sql/journal_test_stamp.sql). The copy's
+ * @writes — the « Test » stamp (docs/archive/design/2026-11-29/TestStamp.md, SQL supabase/sql/journal_test_stamp.sql). The copy's
  * app signs in as the fake team account; Pem's side signs in as the fake admin in a second context. Runs only on the
  * throwaway copy: `npm run test:e2e:stress -- tests/test-stamp.spec.ts`.
  *

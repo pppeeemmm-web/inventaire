@@ -1,5 +1,5 @@
 /**
- * Book cover → a reading for the book form, on the studio PC (Book cover reader, docs/design/2026-12-01/BookCover.scope.md).
+ * Book cover → a reading for the book form, on the studio PC (Book cover reader, docs/archive/design/2026-12-01/BookCover.scope.md).
  * Reads the cover photo the book form's door (`sendBookCover`) kept in the Vault under `covers/<uuid>.avif`, asks a local
  * vision model (Ollama) for what is PRINTED on it, and answers { title, subtitle, authors, publisher, year, isbn, text, model }.
  * Nothing leaves the PC except the Vault read — no outside service, no ISBN lookup online. The robot NEVER writes a book: the

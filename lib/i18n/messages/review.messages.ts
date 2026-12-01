@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Review window (« ⚑ Revue ») — docs/design/2026-11-28/ReviewTool.md. */
+/** Review window (« ⚑ Revue ») — docs/archive/design/2026-11-28/ReviewTool.md. */
 export const reviewMessages = defineMessages({
   review_button: { fr: 'Revue', en: 'Review' },
   review_open: { fr: 'Signaler un bug ou noter une idée', en: 'Report a bug or note an idea' },

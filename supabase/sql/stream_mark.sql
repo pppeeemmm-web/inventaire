@@ -1,7 +1,7 @@
 -- Stream colours, step 2 — the colours of the day's items, guessed by the studio PC and changed by hand.
--- Design: docs/design/2026-11-30/StreamDecide.md (Pem's answers of 30/11: « I'll trust your guesses, but I will be
--- able to change them »), scope sheet docs/design/2026-11-30/StreamColours2.scope.md (part 1: this file + its test).
--- Step 1 (colours by kind, no SQL): docs/design/2026-11-29/StreamColours.md.
+-- Design: docs/archive/design/2026-11-30/StreamDecide.md (Pem's answers of 30/11: « I'll trust your guesses, but I will be
+-- able to change them »), scope sheet docs/archive/design/2026-11-30/StreamColours2.scope.md (part 1: this file + its test).
+-- Step 1 (colours by kind, no SQL): docs/archive/design/2026-11-29/StreamColours.md.
 --
 -- NOT LIVE. Written by a side session, proved on the throwaway copy (stream_mark.test.sql); the lead checks it against
 -- live and asks Pem; live only on Pem's OK in the lead's conversation.

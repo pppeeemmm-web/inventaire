@@ -1,6 +1,6 @@
 'use client'
 
-// « + Nouvelle commande » (TODO R7 slice 2, docs/design/2026-11-17/R7_Orders.notes.md).
+// « + Nouvelle commande » (TODO R7 slice 2, docs/archive/design/2026-11-17/R7_Orders.notes.md).
 // Kind first, then works, the other party + address, then only that kind's terms. Creates a
 // draft: nothing moves until the order is signed (Pem 2026-11-17).
 

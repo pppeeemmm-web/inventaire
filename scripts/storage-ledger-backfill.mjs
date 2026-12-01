@@ -88,7 +88,7 @@ async function buildReferenceMap(supabase, bucketByRole) {
     addRef(refs, vaultBucket, row.cover_key, { table: 'document', column: 'cover_key', row_id: row.id })
   }
 
-  // A page-scan (docs/design/2026-11-30/ScanAvif.scope.md): pages 2..N and its PDF are not any row's `storage_path`;
+  // A page-scan (docs/archive/design/2026-11-30/ScanAvif.scope.md): pages 2..N and its PDF are not any row's `storage_path`;
   // they belong to the document whose page 1 they sit beside. A copy of lib/vault/scan-pages.ts SCAN_PAGE_ONE_RE
   // (scripts/ai-agent/scan.test.mjs checks the copies match). Before scan_page_count.sql is live the read is skipped.
   const PAGE_ONE = /^scans\/(\d{4}-\d{2}-\d{2}_[A-Za-z0-9_]{0,40}_[0-9a-f]{8})\/p01\.avif$/

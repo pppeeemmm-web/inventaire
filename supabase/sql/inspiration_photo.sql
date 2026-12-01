@@ -1,7 +1,7 @@
 -- APPLIED 2026-11-18 (live migration `inspiration_photo`, by the lead, with the `revoke … from authenticated` below).
 -- Inspiration photo (R1 / R2, Pem 2026-11-18: « Go » for the SQL).
 -- A photo taken on the phone (Photo · doc → Inspiration) that joins the day's entries in the Journal and
--- can also be linked to a work and / or an idée (concept). docs/design/2026-11-17/PhoneToday.notes.md
+-- can also be linked to a work and / or an idée (concept). docs/archive/design/2026-11-17/PhoneToday.notes.md
 -- (v3 answer 3, « Needs a home »), R1_InputsFeed.notes.md (only Pem writes the Journal, the team reads).
 --
 -- Images: AVIF, 2100 px long side + 400 px thumb, R2 EU endpoint, keys

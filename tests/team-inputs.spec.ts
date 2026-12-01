@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
 /**
- * @writes — team inputs (design docs/design/2026-11-29/TeamInputs.md, SQL supabase/sql/team_inputs.sql). The copy's app
+ * @writes — team inputs (design docs/archive/design/2026-11-29/TeamInputs.md, SQL supabase/sql/team_inputs.sql). The copy's app
  * signs in as the fake team account; Pem's side signs in as the fake admin in a second browser context. Runs only on the
  * throwaway copy: `npm run test:e2e:stress -- tests/team-inputs.spec.ts`.
  *

@@ -1,6 +1,6 @@
 'use server'
 
-// « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; design docs/design/2026-11-18/AiDesk.notes.md):
+// « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; design docs/archive/design/2026-11-18/AiDesk.notes.md):
 // which AI engines this server can use, what is waiting for the PC's local jobs, and the command that runs each
 // queue. « Tout lancer » queues `ai_job` rows (queueAllPending); phase 3 lists the business cards the PC agent read and records
 // the admin's decision (decideAiJob) — a card's fields reach the contact only through the contact editor's Save.

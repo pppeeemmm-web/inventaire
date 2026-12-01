@@ -1,4 +1,4 @@
--- LIVE 2026-11-28 (Pem « Yes, apply both », migration `place_works`). The tidy-up session's door (docs/design/2026-11-28/QrLabels.md §14; Places.md §5 `placeWorks`).
+-- LIVE 2026-11-28 (Pem « Yes, apply both », migration `place_works`). The tidy-up session's door (docs/archive/design/2026-11-28/QrLabels.md §14; Places.md §5 `placeWorks`).
 -- Proven on a throwaway Postgres with place_works.test.sql and on the stress copy (rolled back) before it went live.
 --
 -- One call = one batch of scans (from the phone, maybe sent late after a cellar without signal). One answer per line

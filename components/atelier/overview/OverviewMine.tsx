@@ -1,6 +1,6 @@
 'use client'
 
-// R1 step 6 slice 4b — a team member's « Pour vous » (docs/design/2026-11-17/R1_InputsFeed.notes.md
+// R1 step 6 slice 4b — a team member's « Pour vous » (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md
 // « Where the feed lives », open question 4): their own lines (works, ideas, « Proposer une idée »),
 // newest first, and what happened to each — still standing, or taken out by Pem (with the date).
 // That is the notification: in-app only. RLS lets an author read their own discarded lines.

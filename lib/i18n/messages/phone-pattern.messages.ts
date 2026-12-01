@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** The shared phone pieces of every list tab (docs/design/2026-11-28/PhonePattern.md). */
+/** The shared phone pieces of every list tab (docs/archive/design/2026-11-28/PhonePattern.md). */
 export const phonePatternMessages = defineMessages({
   phone_filters: { fr: 'Filtres', en: 'Filters' },
   phone_filters_clear: { fr: 'Tout effacer', en: 'Clear all' },

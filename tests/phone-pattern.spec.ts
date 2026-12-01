@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Phone guard (docs/design/2026-11-28/PhonePattern.md): every Atelier tab at 375 px.
+ * Phone guard (docs/archive/design/2026-11-28/PhonePattern.md): every Atelier tab at 375 px.
  * - nothing visible pokes out of the screen sideways (the shell is fixed and scrolls inside, so the document's
  *   own width proves nothing — each visible element is measured, except inside a row that scrolls or clips on
  *   purpose, like the sections pills);

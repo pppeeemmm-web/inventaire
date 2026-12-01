@@ -1,4 +1,4 @@
-// `node --test scripts/ai-agent/scan.test.mjs` — which keys a scan job may name (docs/design/2026-11-30/ScanAvif.scope.md),
+// `node --test scripts/ai-agent/scan.test.mjs` — which keys a scan job may name (docs/archive/design/2026-11-30/ScanAvif.scope.md),
 // and that the three copies of the page-1 pattern agree: lib/vault/scan-pages.ts (the app), scan.mjs (this PC agent)
 // and scripts/storage-ledger-backfill.mjs (the ledger).
 import test from 'node:test'

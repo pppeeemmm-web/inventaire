@@ -1,6 +1,6 @@
 'use client'
 
-// Shared swipe deck — R1 + R2 build step 4 (docs/design/2026-11-17/R1_InputsFeed.notes.md, Build plan):
+// Shared swipe deck — R1 + R2 build step 4 (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md, Build plan):
 // one card at a time; swipe left = discard, right = keep (or the ✕ / ✓ buttons, or ← / → keys).
 // Nothing is final at once: the card leaves, a toast offers « Annuler » for ~6 s, and only then is the
 // decision sent. Leaving the page sends what is still waiting. First users: Hub Triage; later the Fil.

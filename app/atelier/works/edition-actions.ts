@@ -1,7 +1,7 @@
 'use server'
 
 // Editions — the work card's « Édition » block and the order form's copy picker
-// (docs/design/2026-11-28/Editions.md). The database holds every rule (supabase/sql/editions.sql):
+// (docs/archive/design/2026-11-28/Editions.md). The database holds every rule (supabase/sql/editions.sql):
 // these doors only read, write one row, and hand a refusal back as its code.
 
 import { createClient } from '@/lib/supabase/server'

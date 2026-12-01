@@ -17,7 +17,7 @@ const num = (s: string) => {
 /**
  * Reverse price (admin only, read only): from the net wanted back to the list price per channel.
  * Reads the work's linked expenses (same open read as WorkCostBlock); writes nothing.
- * Design: docs/design/2026-11-23/ReversePricing.md.
+ * Design: docs/design/reverse-pricing/ReversePricing.md.
  */
 export function WorkReversePriceBlock({
   oeuvreId,

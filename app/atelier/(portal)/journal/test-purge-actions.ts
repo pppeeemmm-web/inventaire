@@ -1,6 +1,6 @@
 'use server'
 
-// The Test stamp's purge (docs/design/2026-11-29/TestStamp.md step 4; SQL supabase/sql/journal_test_stamp.sql): admin
+// The Test stamp's purge (docs/archive/design/2026-11-29/TestStamp.md step 4; SQL supabase/sql/journal_test_stamp.sql): admin
 // only. The database holds every rule — which entries are tests, which are kept (Laboratoire), the delete itself, all or
 // nothing (`journal_purge_tests`); this door checks who asks, sends the files the door returns to the R2 recycle bin and
 // tells the truth. No path refresh: the stream reads its days again (JOURNAL_DAYS_CHANGED_EVENT).

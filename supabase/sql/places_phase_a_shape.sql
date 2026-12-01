@@ -1,5 +1,5 @@
 -- Places — phase A: the shape only.
--- Design: docs/design/2026-11-23/Places.md §3 (approved by Pem 2026-11-23).
+-- Design: docs/archive/design/2026-11-23/Places.md §3 (approved by Pem 2026-11-23).
 --
 -- Additive. Nothing the app reads today changes:
 --   * new columns on public.place (nullable or defaulted);

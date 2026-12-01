@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
 /**
- * @writes — active studios (docs/design/2026-11-29/ActiveStudios.md, SQL supabase/sql/active_studios.sql). The copy's
+ * @writes — active studios (docs/archive/design/2026-11-29/ActiveStudios.md, SQL supabase/sql/active_studios.sql). The copy's
  * app signs in as the fake team account; Pem's side signs in as the fake admin in a second context, at phone width.
  * Runs only on the throwaway copy: `npm run test:e2e:stress -- tests/active-studios.spec.ts`.
  *

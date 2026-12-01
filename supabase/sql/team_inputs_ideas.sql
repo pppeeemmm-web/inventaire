@@ -1,4 +1,4 @@
--- Team inputs, part 2 (design docs/design/2026-11-29/TeamInputs.md §10). LIVE 2026-11-29 on Pem's OK of these exact
+-- Team inputs, part 2 (design docs/archive/design/2026-11-29/TeamInputs.md §10). LIVE 2026-11-29 on Pem's OK of these exact
 -- statements (« Yes, apply both », A and B together), proven first on the throwaway Docker copy; applied without the
 -- begin / commit lines. Checked after: 31 / 31 ideas still shown to the team; journal_scale md5 now 207c9643….
 -- A. An idea a team member plants waits with its first moment.

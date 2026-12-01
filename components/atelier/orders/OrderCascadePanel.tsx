@@ -1,6 +1,6 @@
 'use client'
 
-// R7b — the chain under one order (docs/design/2026-11-18/R7b_OrderCascade.notes.md):
+// R7b — the chain under one order (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md):
 // delivery choice + shipping line, prep demands per work, its shipment(s), COA, invoice.
 // Rendered in the order view (Commandes). Phone: one column, 44 px taps.
 

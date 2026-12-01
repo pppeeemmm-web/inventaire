@@ -1,6 +1,6 @@
 import 'server-only'
 
-// Team inputs (design docs/design/2026-11-29/TeamInputs.md, SQL supabase/sql/team_inputs.sql): what a team member put
+// Team inputs (design docs/archive/design/2026-11-29/TeamInputs.md, SQL supabase/sql/team_inputs.sql): what a team member put
 // in waits for Pem (`journal_entry.review`). Reads only — not Server Actions (principle 6); the decide door is
 // `decideTeamInput` (entry-actions). Admin only: a team member gets null / an empty list (RLS would show them only
 // their own items anyway). Counts are asked of the database (principle 7).

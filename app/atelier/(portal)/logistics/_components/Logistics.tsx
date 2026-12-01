@@ -1,7 +1,7 @@
 'use client'
 
 // Logistics — every shipment / pick-up / return under way, as R7b checklist cards
-// (docs/design/2026-11-18/R7b_OrderCascade.notes.md). Shipments are opened from their orders;
+// (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md). Shipments are opened from their orders;
 // a shipment carries every order going to the same place. Finished ones on request.
 
 import { useCallback, useEffect, useState } from 'react'

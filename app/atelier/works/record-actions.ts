@@ -1,6 +1,6 @@
 'use server'
 
-// R3 step 3 — phone recording drawer (docs/design/2026-11-16/WorkCard.notes.md « Phone recording drawer »).
+// R3 step 3 — phone recording drawer (docs/archive/design/2026-11-16/WorkCard.notes.md « Phone recording drawer »).
 // Read-only lookup for « Reprise d'une œuvre » and « peinte sur l'ancien support de… »: a work by
 // number (« 2233 », « #2233 ») or by title. Team reads (RLS on Oeuvres).
 

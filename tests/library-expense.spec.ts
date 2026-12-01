@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 
 /**
  * @writes — Bibliothèque slice C: « Créer la dépense » on a book, and the purchase in the author's history
- * (docs/design/2026-11-30/ReadingList.md §6; scope sheet docs/design/2026-12-01/Bibliotheque.scope.md, [C] lines).
+ * (docs/archive/design/2026-11-30/ReadingList.md §6; scope sheet docs/archive/design/2026-12-01/Bibliotheque.scope.md, [C] lines).
  * Saves for real (a book, its author card, a Fiscal expense): throwaway copy only (`E2E_TARGET=stress`).
  */
 const stamp = Date.now().toString(36)

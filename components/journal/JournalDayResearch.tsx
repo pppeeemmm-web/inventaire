@@ -1,6 +1,6 @@
 'use client'
 
-// Research notes of the day, in the Journal stream (docs/design/2026-11-29/ResearchEntries.md): one plain line per
+// Research notes of the day, in the Journal stream (docs/archive/design/2026-11-29/ResearchEntries.md): one plain line per
 // note. A tap opens it in place, formatted; « Replier » folds it back; « Ouvrir dans un onglet » is the reading page.
 // On a desk, resting the pointer on the line shows the note's first lines. The idea it hangs from shows as a chip (it
 // opens the idea); Pem links or unlinks it with « → Idée » (AttachToIdea, Pem 30/11). Otherwise read only.

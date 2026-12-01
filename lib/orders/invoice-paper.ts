@@ -1,4 +1,4 @@
-// R7b invoice / credit note PDF (docs/design/2026-11-18/R7b_OrderCascade.notes.md « Invoice »).
+// R7b invoice / credit note PDF (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md « Invoice »).
 // Built from the invoice's frozen `lines` — never from the live orders — so a re-print matches the
 // issued one. Wording is a draft for the accountant (legal/legal-policy §4), not tax advice.
 // pdfkit rules (CLAUDE.md): no 8-char hex colours; text without `height` may add a page.

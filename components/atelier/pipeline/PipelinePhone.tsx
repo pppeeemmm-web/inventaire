@@ -1,6 +1,6 @@
 'use client'
 
-// Suivi on the phone (docs/design/2026-11-28/PhonePattern.md, last section): reminders on top, the dossiers ordered by
+// Suivi on the phone (docs/archive/design/2026-11-28/PhonePattern.md, last section): reminders on top, the dossiers ordered by
 // their next open step, search + chips + « Filtres » sheet, a dossier opens as a sheet (steps, statut, links, edit).
 // « … » → the month as a list. Every write is Pipeline's own (same calls as the desk drawer and Gantt).
 

@@ -1,6 +1,6 @@
 'use client'
 
-// « ⏰ → Rappel » on a Journal line (Pem 2026-11-30, docs/design/2026-11-30/Reminders.md §3 step 2): the line stays as
+// « ⏰ → Rappel » on a Journal line (Pem 2026-11-30, docs/archive/design/2026-11-30/Reminders.md §3 step 2): the line stays as
 // it is and gets a date (optional) and a person. Its open reminder shows as a ⏰ chip; the chip opens this panel to
 // change the date / the person or tick it ✓. Same doors as the « À faire » card (reminder_add / _set / _done).
 

@@ -1,7 +1,7 @@
 # Delacroix's Journal as Hannoosh rebuilt it — reading note
 
 Status: reading note by Claude, 2026-11-30, from Pem's copy of the article. Answers the three open questions of
-[`Survey_DelacroixJournal.md`](../../design/2026-11-21/Survey_DelacroixJournal.md) §3. Nothing to build from it
+[`Survey_DelacroixJournal.md`](../../design/surveys/Survey_DelacroixJournal.md) §3. Nothing to build from it
 without Pem's word.
 
 **The article, full text in the Vault:** [Hannoosh 2010 — Histoire d'une édition : le Journal de Delacroix (article,
@@ -57,6 +57,6 @@ retrospective index of the Journal, made by rereading it.
 2. A link to a day in any text: « Yeah, it's a good idea. »
 3. The day a person first appears: « why not », then « design it ».
 
-All three designed together → [`ThreadsDaysFirstTrace.md`](../../design/2026-11-30/ThreadsDaysFirstTrace.md) + mockup.
+All three designed together → [`ThreadsDaysFirstTrace.md`](../../design/threads-days/ThreadsDaysFirstTrace.md) + mockup.
 (Note: « Ajouter une suite » and the desk « aller au » already came from the first reading of this article on
 2026-11-22, `JournalDesign.md` §2.)

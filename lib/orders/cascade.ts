@@ -1,4 +1,4 @@
-// R7b — the order drives the chain (docs/design/2026-11-18/R7b_OrderCascade.notes.md). Browser-safe:
+// R7b — the order drives the chain (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md). Browser-safe:
 // shipment steps, prep demands, invoice settings. Tables: supabase/sql/r7b_order_cascade.sql
 // (applied live 2026-11-18, Pem « ok »).
 

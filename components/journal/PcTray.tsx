@@ -2,7 +2,7 @@
 
 // « Sur ce PC » — the iPhone's photos synced to this PC (Syncthing / Synctrain), readied by the PC agent
 // (scripts/ai-agent/tray.mjs) in the folder PEM-Tray: previews, 2100 px copies, tray.json. Design
-// docs/design/2026-11-23/JournalDesk.md §6. The page reads that folder through Chrome's folder access (linked
+// docs/archive/design/2026-11-23/JournalDesk.md §6. The page reads that folder through Chrome's folder access (linked
 // once, kept by Chrome); nothing leaves the PC until Pem ticks photos and clicks « Mettre sur ce jour », which
 // sends each copy through the same door as a paste (`putImageOnDay`, one-time id = the agent's id from the
 // original file's bytes). What was sent or set aside is remembered here (IndexedDB, this PC only).

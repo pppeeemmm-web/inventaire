@@ -41,9 +41,9 @@ const OrdersTab = dynamic(() => import('@/app/atelier/(portal)/sales/_components
 const PipelineTab = dynamic(() => import('@/app/atelier/(portal)/pipeline/_components/Pipeline').then((m) => ({ default: m.Pipeline })), { loading: () => <TabPanelFallback />, ssr: false })
 const Fiscal = dynamic(() => import('@/app/atelier/(portal)/fiscal/_components/Fiscal').then((m) => ({ default: m.Fiscal })), { loading: () => <TabPanelFallback />, ssr: false })
 const Kaizen = dynamic(() => import('@/app/atelier/(portal)/kaizen/_components/Kaizen').then((m) => ({ default: m.Kaizen })), { loading: () => <TabPanelFallback />, ssr: false })
-// Idées: the tree of ideas fed by the Journal (docs/design/2026-11-23/IdeasDesign.md).
+// Idées: the tree of ideas fed by the Journal (docs/archive/design/2026-11-23/IdeasDesign.md).
 const IdeasHome = dynamic(() => import('@/components/atelier/concepts/IdeasHome').then((m) => ({ default: m.IdeasHome })), { loading: () => <TabPanelFallback />, ssr: false })
-// R6: « Expositions & événements » replaces the former Exhibitions screen (docs/design/2026-11-17/R6_Events.notes.md).
+// R6: « Expositions & événements » replaces the former Exhibitions screen (docs/archive/design/2026-11-17/R6_Events.notes.md).
 const EventsTab = dynamic(() => import('@/components/atelier/events/EventsTab').then((m) => ({ default: m.EventsTab })), { loading: () => <ExhibitionsTabSkeleton />, ssr: false })
 const Themes = dynamic(() => import('@/app/atelier/(portal)/themes/_components/Themes').then((m) => ({ default: m.Themes })), { loading: () => <TabPanelFallback />, ssr: false })
 const Reports = dynamic(() => import('@/app/atelier/(portal)/reports/_components/Reports').then((m) => ({ default: m.Reports })), { loading: () => <TabPanelFallback />, ssr: false })
@@ -370,7 +370,7 @@ export function SegmentRoutePanel({
       return <Logistics cM={cM} />
     case 'sales':
       // R7: the tab opens on Orders (all four kinds); the former Sales tab stays folded below
-      // until its figures move to Revenue & expenses (docs/design/2026-11-17/R7_Orders.notes.md).
+      // until its figures move to Revenue & expenses (docs/archive/design/2026-11-17/R7_Orders.notes.md).
       return (
         <OrdersTab
           contacts={contacts}

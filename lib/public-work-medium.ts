@@ -37,7 +37,7 @@ export function publicWorkMedium(
   return raw || null
 }
 
-/** Public caption of an edition: « Édition de 30 + 5 EA », « Édition ouverte », « · Épuisée » (docs/design/2026-11-28/Editions.md). */
+/** Public caption of an edition: « Édition de 30 + 5 EA », « Édition ouverte », « · Épuisée » (docs/archive/design/2026-11-28/Editions.md). */
 export function publicWorkEdition(
   w: { edition?: { kind: 'limited' | 'open'; size: number | null; ea: number | null; soldOut: boolean } | null },
   t: (k: 'ed_public_fmt' | 'ed_public_open' | 'ed_set_ea' | 'ed_sold_out') => string,

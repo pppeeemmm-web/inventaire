@@ -1,4 +1,4 @@
-// Active studios (docs/design/2026-11-29/ActiveStudios.md): « active » is read from a place's in-use dates
+// Active studios (docs/archive/design/2026-11-29/ActiveStudios.md): « active » is read from a place's in-use dates
 // (`place.valid_from` / `valid_to`, null = open-ended) against today — never typed, never stored.
 
 export type InUse = { valid_from?: string | null; valid_to?: string | null }

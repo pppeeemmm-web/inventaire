@@ -1,7 +1,7 @@
 'use client'
 
 // R6 « Expositions & événements » (Studio group, the former Exhibitions tab, route /atelier/exhibitions).
-// Brief: docs/design/2026-11-17/R6_Events.notes.md (v2 + Round 2). An event's moves are R7 orders.
+// Brief: docs/archive/design/2026-11-17/R6_Events.notes.md (v2 + Round 2). An event's moves are R7 orders.
 //
 // Speed: the list loads once (names, dates, counts); an event loads its own detail once (cached while the tab
 // is open); every save is one field patch and updates the row in place — no list re-fetch after a save or a click.

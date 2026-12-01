@@ -1,6 +1,6 @@
 'use server'
 
-// R1 step 6 slice 4b (docs/design/2026-11-17/R1_InputsFeed.notes.md, open question 3 « Chosen: (a)
+// R1 step 6 slice 4b (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md, open question 3 « Chosen: (a)
 // separate lines »): a comment on a work is one note_line (target 'work'), with author + date, live at
 // once; Pem's Fil reads it. Append-only (supabase/sql/r1_feed.sql): no edit, no delete here.
 // RLS hides a line Pem took out of the Fil from everyone but Pem and its author — that is the

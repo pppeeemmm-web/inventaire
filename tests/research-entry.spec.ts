@@ -13,7 +13,7 @@ const psql = (sql: string): string => {
 }
 const NOTE = 'docs/agent/research/2026-11-29_pricing-and-discretion.md'
 const KEY = 'research/2026-11-29_pricing-and-discretion.md'
-const TABLES = 'docs/design/2026-11-23/PriceSurvey.md'
+const TABLES = 'docs/design/surveys/PriceSurvey.md'
 const TABLES_KEY = 'research/2026-11-23_PriceSurvey.md'
 
 test.describe('Research note in the stream @writes', () => {

@@ -1,6 +1,6 @@
 'use client'
 
-// Work card R3 top block (docs/design/2026-11-16/WorkCard.notes.md): the 3 production stages as
+// Work card R3 top block (docs/archive/design/2026-11-16/WorkCard.notes.md): the 3 production stages as
 // coloured buttons with dates (tap = move there; Catalogué carries « photo requise / photo ✓ »),
 // ownership as cyan chips incl. « Don… », owner / custodian as links ↗ (contact card over the work),
 // the custodian's address. Contact confidentiality lives in Objet (`ContactConfidentialityPart`).

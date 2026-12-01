@@ -1,6 +1,6 @@
 'use server'
 
-// Journal Step B doors (design docs/design/2026-11-22/JournalDesign.md §5; SQL supabase/sql/journal_step_b.sql):
+// Journal Step B doors (design docs/archive/design/2026-11-22/JournalDesign.md §5; SQL supabase/sql/journal_step_b.sql):
 // labels beside an entry, a suite (a later note written beside the one it answers), and moving an entry to
 // another day. The database holds each rule (RLS, guards, `journal_move_entry`); these doors check who asks,
 // tell the truth (refused or nothing changed is never « ok ») and refresh nothing wide: the stream reads the

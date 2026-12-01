@@ -1,4 +1,4 @@
--- Journal Step B, part 1 (design docs/design/2026-11-22/JournalDesign.md §5; Pem 2026-11-23 « Start Step B SQL »).
+-- Journal Step B, part 1 (design docs/archive/design/2026-11-22/JournalDesign.md §5; Pem 2026-11-23 « Start Step B SQL »).
 -- Three things, nothing moved, nothing deleted:
 --   1. Labels beside an entry (journal_entry_label): several per entry, added and removed by the team; the
 --      entry's own `kind` stays frozen as its origin.

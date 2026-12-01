@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** R7b order cascade — prep, shipment checklist, pick-up, COA, invoice, claims (docs/design/2026-11-18/R7b_OrderCascade.notes.md). */
+/** R7b order cascade — prep, shipment checklist, pick-up, COA, invoice, claims (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md). */
 export const cascadeMessages = defineMessages({
   // Delivery
   cas_delivery: { fr: 'Livraison', en: 'Delivery' },

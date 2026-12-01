@@ -1,5 +1,5 @@
 -- « À faire » — a plain reminder from the Journal or the overview card (Pem 2026-11-30).
--- Design: docs/design/2026-11-30/Reminders.md (scenario + Flow trace) · mockup Reminders.mockup.html.
+-- Design: docs/archive/design/2026-11-30/Reminders.md (scenario + Flow trace) · mockup Reminders.mockup.html.
 -- Home: studio_task, kind 'rappel' (PRINCIPLES (map of homes) « any other task »). No new table.
 -- A reminder is a Journal line with a date and a person on it: every rappel points to a journal_entry.
 -- Doors: reminder_add · reminder_set · reminder_done (write), todo_list (read: rappels + open Pipeline reminders).

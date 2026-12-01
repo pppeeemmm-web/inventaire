@@ -1,6 +1,6 @@
 'use server'
 
-// The provenance box (docs/design/2026-11-29/CircaAndProvenance.md §4 + §6): a work's past, one step per line.
+// The provenance box (docs/archive/design/2026-11-29/CircaAndProvenance.md §4 + §6): a work's past, one step per line.
 // A step is a `moment` of kind `provenance_<quoi>` with its people (roles « de » / « à ») and the work, written only by
 // the door `save_provenance_step` (supabase/sql/provenance_step.sql — admin, all or nothing). When the step is the
 // latest, the door also sets today's owner / holder (and Don / Vendu, so public) through the work row's own triggers.

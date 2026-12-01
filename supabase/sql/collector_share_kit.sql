@@ -1,7 +1,7 @@
 -- APPLIED 2026-11-18, migration collector_share_kit (Pem's own OK; lead checked policies + grants after).
 -- The two `inquiry` insert policies below were dropped by inquiry_door_only.sql (2026-11-30): do not recreate them.
 -- Collector share kit (TODO 11b, Pem build GO 2026-11-18).
--- Design: docs/design/2026-11-18/Collector_ShareKit.notes.md (Pem's 8 answers at the bottom).
+-- Design: docs/archive/design/2026-11-18/Collector_ShareKit.notes.md (Pem's 8 answers at the bottom).
 --
 -- What it does, in one transaction:
 --   1. Reshapes `private_link` (0 rows ever, read live 2026-11-18) into a « kit »: the collector (Contact), FR/EN,

@@ -111,7 +111,7 @@ $remote = G rev-parse --short origin/main
 if ($remote -ne $head) { throw "Push ran but origin/main ($remote) != HEAD ($head)." }
 Write-Host "pushed to origin/main $head ($ahead commit(s)); working tree clean"
 
-# Research notes carried by this push are filed in the Hub's Vault (Pem 2026-11-29, docs/design/2026-11-29/ResearchEntries.md):
+# Research notes carried by this push are filed in the Hub's Vault (Pem 2026-11-29, docs/archive/design/2026-11-29/ResearchEntries.md):
 # one Vault document per note, shown on its day in the Journal stream. A failed filing says so and never fails the push.
 $notes = @((G diff --name-only $before HEAD) -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^docs/agent/research/.+\.md$' -or $_ -match '^docs/design/\d{4}-\d{2}-\d{2}/(Survey_.+|PriceSurvey|ReversePricing)\.md$' } | Where-Object { Test-Path $_ })
 if ($notes.Count) {

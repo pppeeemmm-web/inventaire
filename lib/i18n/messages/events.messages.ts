@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** R6 « Expositions & événements » (docs/design/2026-11-17/R6_Events.notes.md v2 + Round 2). */
+/** R6 « Expositions & événements » (docs/archive/design/2026-11-17/R6_Events.notes.md v2 + Round 2). */
 export const eventsMessages = defineMessages({
   ev_title: { fr: 'Expositions & événements', en: 'Exhibitions & events' },
   ev_title_short: { fr: 'Expositions', en: 'Exhibitions' },

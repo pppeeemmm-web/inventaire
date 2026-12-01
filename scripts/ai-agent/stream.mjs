@@ -1,6 +1,6 @@
 /**
  * Stream colours (`ai_job` kind 'stream', supabase/sql/stream_mark.sql), on the studio PC. Design:
- * docs/design/2026-11-30/StreamDecide.md §2 (Pem 30/11: « I'll trust your guesses, but I will be able to change them »).
+ * docs/archive/design/2026-11-30/StreamDecide.md §2 (Pem 30/11: « I'll trust your guesses, but I will be able to change them »).
  *
  * Each pass, scheduleStreamGuesses() looks for items of the Journal stream with no colour of any kind and no guess yet
  * — a written note, a voice note, a scan read by this PC, a research note — oldest first, at most 20, and queues one

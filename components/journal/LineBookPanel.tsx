@@ -1,6 +1,6 @@
 'use client'
 
-// A Journal line's « 📖 Livre » (docs/design/2026-11-30/ReadingList.md §3.2): make a book from the line (the form, the
+// A Journal line's « 📖 Livre » (docs/archive/design/2026-11-30/ReadingList.md §3.2): make a book from the line (the form, the
 // line's first words as the title) or link the line to a book already in the Bibliothèque. Both go through the one door
 // `save_reading` (the paper, its author card and the link, all or nothing).
 

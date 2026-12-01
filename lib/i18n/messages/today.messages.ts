@@ -111,7 +111,7 @@ export const todayMessages = defineMessages({
   /** Phone Atelier menu, top block (R2 phone 6): Aujourd'hui · Fil · Idées (= the concepts tab). */
   today_nav_today: { fr: 'Aujourd’hui', en: 'Today' },
   today_nav_ideas: { fr: 'Idées', en: 'Ideas' },
-  /** Phone navigation (docs/design/2026-11-18/PhoneNav.notes.md, option A): ☰ menu sheet, home chip, Écrire sheet, day tools. */
+  /** Phone navigation (docs/archive/design/2026-11-18/PhoneNav.notes.md, option A): ☰ menu sheet, home chip, Écrire sheet, day tools. */
   pn_menu_title: { fr: 'Aller à', en: 'Go to' },
   pn_close: { fr: 'Fermer', en: 'Close' },
   pn_search_placeholder: { fr: '#numéro ou titre d’une œuvre', en: '#number or title of a work' },

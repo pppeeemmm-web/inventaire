@@ -1,6 +1,6 @@
 'use client'
 
-// Day screen tools (docs/design/2026-11-18/PhoneNav.notes.md, shared fix 1): what the phone Journal day
+// Day screen tools (docs/archive/design/2026-11-18/PhoneNav.notes.md, shared fix 1): what the phone Journal day
 // page did with an entry, now on Aujourd'hui — « Relier » / « Supprimer » a voice note, hide / verify an
 // entry (admin), and the admin « Modifier la séance ». Same server actions and rules as the Journal.
 // Its own chunk: loaded only when « ⋯ » or « Modifier la séance » is tapped.

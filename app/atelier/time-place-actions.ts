@@ -3,7 +3,7 @@
 // R4 (Pem 2026-11-17): « where and when » for the whole catalogue — the Carte « Création » mode and the
 // Chronologie tab read this one bundle. Reads only (RLS as the signed-in team member); the shell's loaded
 // batch of works is not enough here (the first keyset chunk), so the works come in full, few columns.
-// Brief: docs/design/2026-11-17/R4_TimelineMap.notes.md.
+// Brief: docs/archive/design/2026-11-17/R4_TimelineMap.notes.md.
 
 import { createClient } from '@/lib/supabase/server'
 import { loadPeriodSourceData } from '@/app/atelier/works/period-source-actions'

@@ -1,6 +1,6 @@
 /**
  * PEM AI agent — runs on the studio PC (Pem « go for ai build », local only, 2026-11-18).
- * docs/design/2026-11-18/AiDesk.notes.md, table `ai_job` (supabase/sql/ai_job.sql).
+ * docs/archive/design/2026-11-18/AiDesk.notes.md, table `ai_job` (supabase/sql/ai_job.sql).
  *
  *   npm run ai:agent             run what is waiting now, one job after the other, then exit (the default:
  *                                Pem 2026-11-19 « on when I need it » — started by Bureau IA's « Lancer sur ce PC »

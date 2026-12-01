@@ -1,5 +1,5 @@
--- Places — phase B: addresses -> places, the switch (design docs/design/2026-11-23/Places.md §4, §5, §7 steps 4–8;
--- plan docs/design/2026-11-23/Places_PhaseB_Plan.md, Pem's GO 2026-11-23, option B for versions).
+-- Places — phase B: addresses -> places, the switch (design docs/archive/design/2026-11-23/Places.md §4, §5, §7 steps 4–8;
+-- plan docs/archive/design/2026-11-23/Places_PhaseB_Plan.md, Pem's GO 2026-11-23, option B for versions).
 -- Needs places_phase_a_shape.sql, places_phase_a_fixes.sql and places_phase_b_backfill.sql (functions) first.
 --
 -- One transaction, all or nothing. Lands together with the code that reads place_id (same push, within the minute).
@@ -77,7 +77,7 @@ select 'PLACES_PHASE_B',
               (select count(*) from public.work_order where place_id is not null),
               (select count(*) from public.shipment where place_id is not null)),
        'Oeuvres',
-       jsonb_build_object('design', 'docs/design/2026-11-23/Places.md §7', 'map', 'place_address_map');
+       jsonb_build_object('design', 'docs/archive/design/2026-11-23/Places.md §7', 'map', 'place_address_map');
 
 -- 4. rules in the database --------------------------------------------------------------------------------------------
 

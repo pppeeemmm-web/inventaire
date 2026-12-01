@@ -1,6 +1,6 @@
 'use client'
 
-// A Markdown text shown as a formatted document (research notes — docs/design/2026-11-29/ResearchEntries.md).
+// A Markdown text shown as a formatted document (research notes — docs/archive/design/2026-11-29/ResearchEntries.md).
 // The text is cut into blocks by `marked`'s lexer and drawn as React elements: no HTML string is ever injected, so a
 // tag typed in a note shows as text. Links open in a new tab and only when they are http(s). A wide table scrolls
 // inside its own frame; the page never widens.

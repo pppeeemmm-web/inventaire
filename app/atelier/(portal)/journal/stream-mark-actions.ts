@@ -1,6 +1,6 @@
 'use server'
 
-// Stream colours, step 2 — the doors (design docs/design/2026-11-30/StreamDecide.md §4; SQL supabase/sql/stream_mark.sql).
+// Stream colours, step 2 — the doors (design docs/archive/design/2026-11-30/StreamDecide.md §4; SQL supabase/sql/stream_mark.sql).
 // The database holds every rule (who may read the item, which items carry a colour, Pem's colour wins, a team
 // member's change waits): these doors check who asks, pass the choice to set_stream_mark / decide_stream_mark with the
 // user's own client, tell the truth (a refusal, or « nothing changed », is never « ok ») and return the one item's

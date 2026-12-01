@@ -1,7 +1,7 @@
 # Stress copy — how to run it
 
 A private copy of PEM Hub on this PC: same tables and rules as the real site, fake data, fake image
-storage. Nothing here reaches the real site or the real database. Report: `docs/design/2026-11-18/StressTest.notes.md`.
+storage. Nothing here reaches the real site or the real database. Report: `docs/archive/design/2026-11-18/StressTest.notes.md`.
 
 **What Docker does here:** Docker Desktop runs small ready-made servers (« containers ») on this PC.
 The Supabase tool asks it for a database, a login service and an API, all local, filled with fake data.
@@ -40,7 +40,7 @@ Stop: `& .\scripts\stress\up.ps1 -Down` (closes both windows, stops the database
   (no seed mark, `seed.mjs` changed, data missing), runs the field specs, stops what it started. Writes a one-screen
   result (`E2E_RESULT_FILE`, default `scripts/stress/dump/e2e-result.md`): commit + draft hash, pass / fail per spec,
   live `oeuvre_versions` / `work_order` counts before and after (read only). A spec that saves for real is tagged
-  `@writes` in its `describe` title: skipped on live, run only here (`docs/design/2026-11-23/TestsOnDockerCopy.md`).
+  `@writes` in its `describe` title: skipped on live, run only here (`docs/design/test-copy/TestsOnDockerCopy.md`).
   The first one: `tests/three-doors.spec.ts` (public enquiry, Production columns, Fiscal expense).
 - `node scripts/stress/run-chains.mjs [sale|races|…]` — the order / payment / shipment chains.
 - `node scripts/stress/races-plus.mjs 3` — two clicks at once (double sale, double payment), 3 rounds.

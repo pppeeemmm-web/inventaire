@@ -1,6 +1,6 @@
 'use client'
 
-// Overview calendar (docs/design/2026-11-23/OverviewGlance.md §3.3b): every dated thing the page already
+// Overview calendar (docs/archive/design/2026-11-23/OverviewGlance.md §3.3b): every dated thing the page already
 // loads — open pipeline deadlines (◆), events = deadlines of an exposition / collaboration / edition (●),
 // unread reminders (◔) — as a month. Smallest by default (mini month + the agenda that fits); « Agrandir »
 // gives the month titles instead of dots. No read of its own: `overviewCalendarEvents` comes from the

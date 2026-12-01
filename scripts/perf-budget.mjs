@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * JS budget for the phone's light routes (R2 speed, design rule 6 — docs/design/2026-11-17/PhoneToday.notes.md).
+ * JS budget for the phone's light routes (R2 speed, design rule 6 — docs/archive/design/2026-11-17/PhoneToday.notes.md).
  * Reads the production build output (`.next/`, after `next build`) and adds up the JS a route needs for its
  * first screen: the shared runtime (`rootMainFiles`) + the root layout + the route's layouts + its page.
  * Chunks loaded later (sheets fetched after first paint, other routes) are not counted.

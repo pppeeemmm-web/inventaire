@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Studio equipment (docs/design/2026-11-28/Equipment.md). */
+/** Studio equipment (docs/archive/design/2026-11-28/Equipment.md). */
 export const equipmentMessages = defineMessages({
   supplies_view_equipment: { fr: 'Équipement', en: 'Equipment' },
   eq_title_root: { fr: 'Atelier', en: 'Studio' },
@@ -63,7 +63,7 @@ export const equipmentMessages = defineMessages({
   eq_photo_saved: { fr: 'Photo enregistrée', en: 'Photo saved' },
   eq_photo_after_save: { fr: 'Photo possible après le premier enregistrement.', en: 'Photo available after the first save.' },
   eq_error: { fr: 'Pas enregistré : {e}', en: 'Not saved: {e}' },
-  // QR labels for places (docs/design/2026-11-28/QrLabels.md)
+  // QR labels for places (docs/archive/design/2026-11-28/QrLabels.md)
   eq_err_code_taken: { fr: 'ce code est déjà pris par un autre lieu', en: 'another place already has this code' },
   eq_err_bad_code: { fr: 'code refusé : majuscules, chiffres et tirets, commence par une lettre (16 max)', en: 'code refused: capitals, digits and dashes, starting with a letter (16 max)' },
   eq_place_gone: { fr: '« {name} » n’existe plus — vous êtes dans le lieu qui le contenait.', en: '« {name} » no longer exists — you are in the place that held it.' },

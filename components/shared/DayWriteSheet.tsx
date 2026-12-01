@@ -1,10 +1,10 @@
 'use client'
 
-// « Écrire » on the phone (docs/design/2026-11-18/PhoneNav.notes.md, shared fix 2): a writing sheet over
+// « Écrire » on the phone (docs/archive/design/2026-11-18/PhoneNav.notes.md, shared fix 2): a writing sheet over
 // the page, saved as a Journal entry of that day — no jump into the Atelier. Same rules as the Journal
 // form (append only; `#1234` in the text links the work). Its own chunk, loaded when Écrire is tapped
 // (PhoneInputBar fetches it after first paint).
-// Outbox (docs/design/2026-11-29/PhoneOutbox.md): no network, or « Garder les envois jusqu'au Wi-Fi » on → the line waits on
+// Outbox (docs/archive/design/2026-11-29/PhoneOutbox.md): no network, or « Garder les envois jusqu'au Wi-Fi » on → the line waits on
 // the phone with its one-time id and its day, and lands on that day whenever it is sent.
 import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useEffect, useRef, useState, useTransition } from 'react'

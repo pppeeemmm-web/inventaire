@@ -1,6 +1,6 @@
 'use client'
 
-// One book's page: a drawer on the desk, a full sheet on the phone (docs/design/2026-11-30/ReadingList.md §3). The form
+// One book's page: a drawer on the desk, a full sheet on the phone (docs/archive/design/2026-11-30/ReadingList.md §3). The form
 // (BookForm → the door save_reading), where the copy is, its moments (the Journal lines that name it, as their own cards —
 // each also lives on its day), the idea it started, the works it fed, other books by the author. Reads GET /api/library.
 

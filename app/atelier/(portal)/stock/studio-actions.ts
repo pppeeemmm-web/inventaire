@@ -1,6 +1,6 @@
 'use server'
 
-// Active studios (docs/design/2026-11-29/ActiveStudios.md). Admin only (Pem 2026-11-28 « only I can decide »): every
+// Active studios (docs/archive/design/2026-11-29/ActiveStudios.md). Admin only (Pem 2026-11-28 « only I can decide »): every
 // export checks the signed-in user and is_admin() first (principle 4); the rule itself is held by the database
 // (`make_studio` / `set_place_active` / trigger `trg_place_studio_admin`, supabase/sql/active_studios.sql).
 // Phone and desk call the same doors (principle 10).

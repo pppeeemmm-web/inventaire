@@ -1,5 +1,5 @@
--- Bibliothèque — other people's books, read / to read / to find (docs/design/2026-11-30/ReadingList.md, scope sheet
--- docs/design/2026-12-01/Bibliotheque.scope.md, slice A). Pem 30/11: « You build it now ».
+-- Bibliothèque — other people's books, read / to read / to find (docs/archive/design/2026-11-30/ReadingList.md, scope sheet
+-- docs/archive/design/2026-12-01/Bibliotheque.scope.md, slice A). Pem 30/11: « You build it now ».
 --
 -- A book is a Vault paper (`document`) with a reading status; no new table. A Journal line links to a paper through a
 -- fifth link target, `journal_entry_link.document_id`. One door, `save_reading`, writes the book (and its author card,

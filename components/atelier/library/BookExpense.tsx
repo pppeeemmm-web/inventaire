@@ -1,6 +1,6 @@
 'use client'
 
-// « Créer la dépense » on a book (slice C, docs/design/2026-11-30/ReadingList.md §6): the purchase is a studio expense — one
+// « Créer la dépense » on a book (slice C, docs/archive/design/2026-11-30/ReadingList.md §6): the purchase is a studio expense — one
 // record, in Fiscal — carried by the book paper. Seller = the author's card unless another card is picked. Once made, the
 // block shows it; the scanned receipt attaches to the same expense later (Fiscal).
 

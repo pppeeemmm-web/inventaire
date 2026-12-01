@@ -1,7 +1,7 @@
 // A process's papers follow it in the Vault (Kaizen, Pem 2026-11-30: « that needs to be filed as such »; « Of course, as
 // much as possible »; a dossier closed by mistake and put back → its papers come back). One helper, called by the
 // doors that attach a paper or change a status (pipeline/actions.ts, vault/actions.ts). Not a door itself
-// (principle 4): it is given the caller's own client. Rules: docs/design/2026-11-30/ProcessPapers.scope.md.
+// (principle 4): it is given the caller's own client. Rules: docs/archive/design/2026-11-30/ProcessPapers.scope.md.
 import { resolveVaultFolder } from '@/lib/vault/folder-routing'
 
 /** The application types: their papers are filed into Applications/*. Other processes keep theirs where they are. */

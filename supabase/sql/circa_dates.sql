@@ -1,4 +1,4 @@
--- « c. » dates and decades — design docs/design/2026-11-29/CircaAndProvenance.md §1–3 + §6 (Pem's answers win).
+-- « c. » dates and decades — design docs/archive/design/2026-11-29/CircaAndProvenance.md §1–3 + §6 (Pem's answers win).
 --
 -- What it does (one transaction):
 --   1. One « c. » flag (boolean, default false) beside every dated field: the date is a guess at the precision shown.

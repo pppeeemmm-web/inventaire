@@ -1,7 +1,7 @@
 'use server'
 
 // Collector share kit — team actions (TODO 11b, Pem build GO 2026-11-18).
-// Design: docs/design/2026-11-18/Collector_ShareKit.notes.md. Any team member may make a kit (Pem answer 2).
+// Design: docs/archive/design/2026-11-18/Collector_ShareKit.notes.md. Any team member may make a kit (Pem answer 2).
 // A kit = one Contact + a frozen list of public works (answer 8) + a private link /c/<token> + a PDF in the Vault.
 // The app sends nothing: the team copies / shares the link through their own channel.
 

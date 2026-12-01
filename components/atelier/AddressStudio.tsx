@@ -1,6 +1,6 @@
 'use client'
 
-// « En faire un atelier » on a saved address (docs/design/2026-11-29/ActiveStudios.md). Admin only — the parent shows
+// « En faire un atelier » on a saved address (docs/archive/design/2026-11-29/ActiveStudios.md). Admin only — the parent shows
 // it to the admin, the door refuses anyone else. One studio per address: when one exists, its name and a link to it.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'

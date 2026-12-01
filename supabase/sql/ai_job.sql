@@ -1,4 +1,4 @@
--- AI desk, phase 2 + 3 (docs/design/2026-11-18/AiDesk.notes.md). Applied live 2026-11-18 (Pem « Yes, apply SQL »).
+-- AI desk, phase 2 + 3 (docs/archive/design/2026-11-18/AiDesk.notes.md). Applied live 2026-11-18 (Pem « Yes, apply SQL »).
 --
 -- ai_job: one row per piece of AI work waiting for the studio PC. The local agent (`npm run ai:agent`, on Pem's PC,
 -- service role from .env.local) picks « waiting » rows, runs the local models (Ollama / Whisper), writes `result`.

@@ -2,7 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 
 /**
- * @writes — stream colours, step 2 (docs/design/2026-11-30/StreamDecide.md; scope StreamColours2.scope.md part 3), on the
+ * @writes — stream colours, step 2 (docs/archive/design/2026-11-30/StreamDecide.md; scope StreamColours2.scope.md part 3), on the
  * throwaway copy only (stream_mark.sql applied there). A team member, on the phone (375, then 360 px): a colour guessed
  * by the PC shows with its hollow top end and is filtered like any colour; a voice note with no line and a scan carry
  * their own guessed edges (two scans, two edges); a long press opens the picker, their choice waits without moving the

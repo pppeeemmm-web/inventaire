@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Reverse pricing block on the work card (docs/design/2026-11-23/ReversePricing.md). */
+/** Reverse pricing block on the work card (docs/design/reverse-pricing/ReversePricing.md). */
 export const reversePricingMessages = defineMessages({
   rp_title: { fr: 'Prix inverse', en: 'Reverse price' },
   rp_summary: { fr: 'Liste {list} · plancher en gros {wholesale}', en: 'List {list} · wholesale {wholesale}' },

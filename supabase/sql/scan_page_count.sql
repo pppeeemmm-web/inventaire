@@ -1,4 +1,4 @@
--- A scan's pages kept as AVIF images (docs/design/2026-11-30/ScanAvif.scope.md, decision 1 B — the lead, 2026-11-30).
+-- A scan's pages kept as AVIF images (docs/archive/design/2026-11-30/ScanAvif.scope.md, decision 1 B — the lead, 2026-11-30).
 --
 -- The Document screen's scan door (`submitDocScanCapture`, app/atelier/capture/actions.ts) stores each page as its own
 -- Vault object `scans/<date>_<title40>_<8hex>/p01.avif` … `pNN.avif` (and, on request, `scan.pdf` beside them) and

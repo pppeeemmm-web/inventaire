@@ -1,4 +1,4 @@
--- R1 « Inputs → one feed » — build step 5 (docs/design/2026-11-17/R1_InputsFeed.notes.md).
+-- R1 « Inputs → one feed » — build step 5 (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md).
 -- Applied to the live DB 2026-11-17 with Pem's OK (« Apply it »), migration `r1_feed`.
 -- Live schema read 2026-11-17 (Supabase): concept.id uuid, Oeuvres."OeuvreID" integer,
 -- kaizen_item.id bigint, pending_changes.id bigint; is_team() / is_admin() via "Contact".

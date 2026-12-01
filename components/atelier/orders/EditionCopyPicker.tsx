@@ -1,6 +1,6 @@
 'use client'
 
-// Editions — the one copy picker every order door uses (docs/design/2026-11-28/Editions.md §3): the order form
+// Editions — the one copy picker every order door uses (docs/archive/design/2026-11-28/Editions.md §3): the order form
 // (also opened from an event's works table and the work card's gift) and the Pipeline's new sale / deposit. Per edition: set (num / EA / HC / PP / BAT),
 // a number (one copy) or a count (numbers not known), the studio's count and the numbers still free across the
 // whole edition (all runs). The rules are the database's (editions.sql); createWorkOrder receives `copy_lines`.

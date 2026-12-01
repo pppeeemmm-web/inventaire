@@ -1,7 +1,7 @@
 /**
  * Who made a change to a work (`oeuvre_versions.changed_by / approved_by / changed_via`, rule in
  * `supabase/sql/oeuvre_version_author.sql`). Pure: the server builds these, the badge only draws them.
- * Design: docs/design/2026-11-23/WorkChangeBadges.md §4.
+ * Design: docs/archive/design/2026-11-23/WorkChangeBadges.md §4.
  */
 import { contactAcronym } from '@/lib/session-user'
 

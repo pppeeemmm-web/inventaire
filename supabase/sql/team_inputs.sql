@@ -1,4 +1,4 @@
--- Team inputs (design docs/design/2026-11-29/TeamInputs.md). LIVE 2026-11-29 on Pem's OK of these exact statements
+-- Team inputs (design docs/archive/design/2026-11-29/TeamInputs.md). LIVE 2026-11-29 on Pem's OK of these exact statements
 -- (« Yes, go »), proven first on the throwaway Docker copy; applied without the begin / commit lines (the migration
 -- tool wraps them). Rebuilt functions start from their LIVE body (md5 checked 29/11):
 --   journal_entry_guard 4fcc820c4ae7b85eab0edaa28b0f9d6b · journal_entry_link_guard 8ee609d3e9802610b64106c1b55a983d

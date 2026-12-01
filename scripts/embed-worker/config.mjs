@@ -8,7 +8,7 @@ export const MAX_EMBEDDING_ATTEMPTS = 5
  * Journal ✦ link suggestions (`journal_propose_links`, supabase/sql/journal_link_hubs.sql).
  * One closest work and one closest idea per entry, at least 0.60 cosine (K 1, MIN 0.60).
  * IDEAS: also 0.05 above that idea's average closeness to all entries (MARGIN) — unchanged since R1 step 7.
- * WORKS (Kaizen #95, 2026-12-01, docs/design/2026-12-01/WorkGuessHubs.scope.md): « a work close to every Journal line
+ * WORKS (Kaizen #95, 2026-12-01, docs/archive/design/2026-12-01/WorkGuessHubs.scope.md): « a work close to every Journal line
  * kept coming up » — the old margin never bit (a work's average closeness spans 0.47–0.55). Now the line must be unusually
  * close to the work: z = (cos − the work's mean over all Journal lines) / its spread ≥ Z (1.0), best z of the 60 closest
  * works, and a work already proposed CAP (2) times for lines of the last CAP_DAYS (14) days is skipped. Replayed on Pem's

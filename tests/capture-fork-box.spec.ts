@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * The phone capture box (docs/design/2026-11-29/DoubleTapCapture.md): a double tap on an empty part of a phone
+ * The phone capture box (docs/archive/design/2026-11-29/DoubleTapCapture.md): a double tap on an empty part of a phone
  * screen, or `?capture=1`, opens one box with three forks — nothing chosen, no keyboard. Nothing is saved here.
  * Requires a logged-in session (ATELIER_E2E=1), like the other field specs.
  */

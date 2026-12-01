@@ -1,6 +1,6 @@
 'use client'
 
-// The Journal stream (design docs/design/2026-11-22/JournalDesign.md, mockup Journal_Mockup.html).
+// The Journal stream (design docs/archive/design/2026-11-22/JournalDesign.md, mockup Journal_Mockup.html).
 // One list of days, newest first; inside a day, cards in the order they were noted. Each day opens with a
 // sticky divider that is also its summary; tapping it folds the day. Older days load as the list is
 // scrolled (`/api/journal/stream`). A time scale shrinks the list to one line per day (« Mois ») or one

@@ -1,7 +1,7 @@
 -- `@name` looked up by the studio PC + contacts' web addresses re-read (kind 'web', reserved since ai_job.sql).
--- Design: docs/design/2026-11-28/NameLookup.md (Pem's answers 2026-11-28: the `@` with no match is the trigger, Google
+-- Design: docs/archive/design/2026-11-28/NameLookup.md (Pem's answers 2026-11-28: the `@` with no match is the trigger, Google
 -- is fine, keep everything the official pages print with the source page, historical names → « artiste historique »,
--- no card); docs/design/2026-11-18/AiDesk.notes.md (web addresses). Pem « build next », 2026-11-30. Pem's answers of
+-- no card); docs/archive/design/2026-11-18/AiDesk.notes.md (web addresses). Pem « build next », 2026-11-30. Pem's answers of
 -- 2026-11-30: the search is the agent's to choose (Wikidata → OpenStreetMap → the name as a web address; Mojeek is
 -- supported with MOJEEK_API_KEY but not used — free sources only; Google is not usable),
 -- « C'est une fiche existante » links to a chosen card, the Test purge removes the lookups of test entries (below),

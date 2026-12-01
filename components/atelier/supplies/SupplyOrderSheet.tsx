@@ -3,7 +3,7 @@
 // One supply order (TODO 11 + 11d): supplier, lines, steps, receiving into stock, expense, invoice files.
 // Desktop = right drawer, phone = full-screen sheet with a sticky footer. `mode: 'purchase'` = « + Achat »:
 // a walk-in purchase, received today in one go (with the ticket and the expense). Design:
-// docs/design/2026-11-18/Supplies_Orders.notes.md.
+// docs/archive/design/2026-11-18/Supplies_Orders.notes.md.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'

@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Phone faces of Œuvres and Suivi (docs/design/2026-11-28/PhonePattern.md, last section). */
+/** Phone faces of Œuvres and Suivi (docs/archive/design/2026-11-28/PhonePattern.md, last section). */
 export const phoneWorksSuiviMessages = defineMessages({
   // Œuvres
   inv_phone_count_fmt: { fr: '{n} sur {total}', en: '{n} of {total}' },

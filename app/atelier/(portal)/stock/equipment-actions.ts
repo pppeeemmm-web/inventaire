@@ -1,6 +1,6 @@
 'use server'
 
-// Studio equipment (docs/design/2026-11-28/Equipment.md steps 3–4): the studio tree with what sits where, the
+// Studio equipment (docs/archive/design/2026-11-28/Equipment.md steps 3–4): the studio tree with what sits where, the
 // one Stock door (`save_stock_item`, equipment.sql), places added to the tree.
 // Every export checks the team first (principle 4); writes go through the door or the RLS-guarded place table.
 import type { SupabaseClient } from '@supabase/supabase-js'

@@ -1,6 +1,6 @@
 'use client'
 
-// Overview — « coup d'œil » (design 2026-11-23, docs/design/2026-11-23/OverviewGlance.md + OverviewGlance_Mockup.html).
+// Overview — « coup d'œil » (design 2026-11-23, docs/archive/design/2026-11-23/OverviewGlance.md + OverviewGlance_Mockup.html).
 // Each signal appears once, as a card; the old strip + « Le reste » rail (the same counts twice) are gone.
 //   Desktop, one screen and nothing scrolls inside it: header · [ left column: Le Fil (admin) or the team member's
 //   own lines, then the calendar ] · [ one liquid grid: 9 signal cards + Dernières œuvres / À revoir / Idées ] · status bar.

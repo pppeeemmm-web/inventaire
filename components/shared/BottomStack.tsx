@@ -17,7 +17,7 @@ export const PEM_Z_INDEX = {
 } as const
 
 /**
- * Phone bottom chrome heights as CSS variables on `<html>` (docs/design/2026-11-18/LayoutFixes.notes.md):
+ * Phone bottom chrome heights as CSS variables on `<html>` (docs/archive/design/2026-11-18/LayoutFixes.notes.md):
  * `--pem-phone-bar-h` = the input bar (`PhoneInputBar`, safe-area padding included), `--pem-selection-bar-h` =
  * the phone selection bar (`CurationDock`). `--pem-bottom-chrome-h` (globals.css) = their sum: toasts and the
  * page's bottom padding sit above it. 0px while the element is not mounted.

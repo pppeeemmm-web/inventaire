@@ -134,7 +134,7 @@ export const voiceCaptureMessages = defineMessages({
   // Notes list
   vc_row_audio_fmt: { fr: 'Audio {d}', en: 'Audio {d}' },
   vc_row_text_only: { fr: 'texte seul', en: 'text only' },
-  // Pause / resume and import (design docs/design/2026-11-27/RecorderPause.md, Pem 2026-11-27 « Both »).
+  // Pause / resume and import (design docs/archive/design/2026-11-27/RecorderPause.md, Pem 2026-11-27 « Both »).
   vc_pause: { fr: 'Pause', en: 'Pause' },
   vc_resume: { fr: 'Reprendre', en: 'Resume' },
   vc_paused: { fr: 'En pause — l’écran reste allumé', en: 'Paused — the screen stays on' },

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { spawnSync } from 'node:child_process'
 
 /**
- * @writes — the phone outbox (docs/design/2026-11-29/PhoneOutbox.md): with « Garder les envois jusqu'au Wi-Fi » on, a
+ * @writes — the phone outbox (docs/archive/design/2026-11-29/PhoneOutbox.md): with « Garder les envois jusqu'au Wi-Fi » on, a
  * written line waits on the phone; « Envoyer » sends it once; a forced resend of the same one-time id writes nothing more;
  * a line written for yesterday lands on yesterday. Throwaway copy only (`@writes`): the database is read through
  * `docker exec supabase_db_stress psql` (the copy's container), never the live one.

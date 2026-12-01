@@ -1,6 +1,6 @@
 'use client'
 
-// Bibliothèque — other people's books by status (docs/design/2026-11-30/ReadingList.md §3, mockup
+// Bibliothèque — other people's books by status (docs/archive/design/2026-11-30/ReadingList.md §3, mockup
 // ReadingList.mockup.html). Desk: four columns (À trouver · À lire · En cours · Lu), « Laissé » folded under them; each
 // column its own page of 30 and its own count from the database. Phone: one status at a time (chips with counts), 44 px
 // rows. The book page opens beside / over the list (`?book=<id>` in the address, as `?concept=` for Idées).

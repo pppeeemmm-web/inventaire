@@ -1,5 +1,5 @@
 -- Two clicks at the same moment (two tabs, two people) — stress test 2026-11-18, B1 and B2
--- (docs/design/2026-11-18/StressTest.notes.md). The app checks then writes; two requests at once both
+-- (docs/archive/design/2026-11-18/StressTest.notes.md). The app checks then writes; two requests at once both
 -- passed the check. These two triggers make the database refuse the second one.
 -- APPLIED 2026-11-18 (migration order_race_guards), after the code was live (x-build-sha 6f43117), on Pem's
 -- « Yes, after landing ». Tested on the local stress copy first.

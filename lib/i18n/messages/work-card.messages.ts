@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Work card R3 (docs/design/2026-11-16/WorkCard.notes.md): header, top block, Création / Objet drawers, save bar. */
+/** Work card R3 (docs/archive/design/2026-11-16/WorkCard.notes.md): header, top block, Création / Objet drawers, save bar. */
 export const workCardMessages = defineMessages({
   wc_view_aria: { fr: 'Affichage de la fiche', en: 'Card view' },
   wc_view_folded: { fr: 'Replié', en: 'Folded' },

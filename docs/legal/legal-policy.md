@@ -1,6 +1,6 @@
 # Politique juridique de l'atelier / Studio legal policy
 
-**Status: policy draft, 2026-11-17. Documents only — no code, no SQL, nothing sent.** It sets the rules the studio's papers follow (which law, which court, how a paper is signed and kept, gifts, what stays open for the accountant) and lists the contract templates the studio needs. It builds on [`design/2026-11-17/R7_Papers_Wording.md`](../design/2026-11-17/R7_Papers_Wording.md) (what the four papers print today, clause by clause) and [`design/2026-11-17/R7_Open_Decisions.md`](../design/2026-11-17/R7_Open_Decisions.md) (Pem's answers).
+**Status: policy draft, 2026-11-17. Documents only — no code, no SQL, nothing sent.** It sets the rules the studio's papers follow (which law, which court, how a paper is signed and kept, gifts, what stays open for the accountant) and lists the contract templates the studio needs. It builds on [`design/order-papers/R7_Papers_Wording.md`](../design/order-papers/R7_Papers_Wording.md) (what the four papers print today, clause by clause) and [`archive/design/2026-11-17/R7_Open_Decisions.md`](../archive/design/2026-11-17/R7_Open_Decisions.md) (Pem's answers).
 
 > **Ce n'est pas un avis juridique ni fiscal. / This is not legal or tax advice.** It is a reading of public texts by someone who is not a lawyer or an accountant, so that Pem can brief one. Every rule below is a *proposal* until a lawyer (law, contracts) or the accountant (VAT, invoices, tax) confirms it. Nothing here should be printed on a paper sent to a third party before that read.
 

@@ -1,7 +1,7 @@
 'use client'
 
 // R1 step 6 slice 4b — the Fil as Overview's main column on desktop (admin only;
-// docs/design/2026-11-17/R1_InputsFeed.notes.md « Where the feed lives (agreed) », « Gestures »).
+// docs/archive/design/2026-11-17/R1_InputsFeed.notes.md « Where the feed lives (agreed) », « Gestures »).
 // Same items as /hub/fil (`listFil`), all three sections at once as a dense list: each row has
 // ✕ Retirer / ✓ Garder (Refuser / Valider for work facts); ← / → act on the selected row, ↑ / ↓ move.
 // Nothing is final at once: the row leaves, a toast offers « Annuler » for 6 s, then the decision is

@@ -1,4 +1,4 @@
-// R6 « Expositions & événements » — the shared model (docs/design/2026-11-17/R6_Events.notes.md v2 + Round 2).
+// R6 « Expositions & événements » — the shared model (docs/archive/design/2026-11-17/R6_Events.notes.md v2 + Round 2).
 // An event = a `suivi_process` row that is accepted and involves works. Its moves are R7 orders
 // (`work_order.process_id`); this file only names kinds, statuses, prep columns and step templates.
 

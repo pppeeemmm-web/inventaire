@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { test, expect, type Browser, type Page } from '@playwright/test'
 
 /**
- * @writes — the provenance box on the work card (docs/design/2026-11-29/CircaAndProvenance.md §4 + §6, SQL
+ * @writes — the provenance box on the work card (docs/archive/design/2026-11-29/CircaAndProvenance.md §4 + §6, SQL
  * supabase/sql/provenance_step.sql). Runs only on the throwaway copy, with circa_dates.sql and provenance_step.sql
  * applied there: `npm run test:e2e:stress -- tests/provenance-box.spec.ts` (playwright.config.ts leaves `@writes` out on
  * live). The door is admin only: the spec signs in as the copy's fake admin in its own browser context.

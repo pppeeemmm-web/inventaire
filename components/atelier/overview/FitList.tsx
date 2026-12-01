@@ -1,6 +1,6 @@
 'use client'
 
-// A region that never scrolls (Pem 2026-11-23, docs/design/2026-11-23/OverviewGlance.md §3.3a):
+// A region that never scrolls (Pem 2026-11-23, docs/archive/design/2026-11-23/OverviewGlance.md §3.3a):
 // it shows the items its height allows and says « + n autres » for the rest. The container must get its
 // height from the layout (flex: 1 / min-height: 0 / a grid cell) — not from its content.
 // `enabled = false` (the page itself scrolls: short screens, tablets): every item is shown, nothing is cut.

@@ -1,6 +1,6 @@
 'use server'
 
-// Bibliothèque — the doors (docs/design/2026-11-30/ReadingList.md, SQL supabase/sql/bibliotheque.sql, live 2026-11-30).
+// Bibliothèque — the doors (docs/archive/design/2026-11-30/ReadingList.md, SQL supabase/sql/bibliotheque.sql, live 2026-11-30).
 // ONE door writes a book: `save_reading(p_id, p, p_entry)` (team only; the paper, its author card and the Journal link,
 // all or nothing; a key left out of `p` keeps its stored value). The app passes the request and says a refusal in words
 // (a code the screen translates, `libraryErrorText`); it never answers « ok » when nothing changed (principle 3).

@@ -1,4 +1,4 @@
-// One command: the field e2e specs on the throwaway copy, never on the live catalogue (docs/design/2026-11-23/TestsOnDockerCopy.md).
+// One command: the field e2e specs on the throwaway copy, never on the live catalogue (docs/design/test-copy/TestsOnDockerCopy.md).
 // Usage (from the main checkout):  npm run test:e2e:stress [-- tests/x.spec.ts ...]
 //   1. live counts BEFORE (oeuvre_versions, work_order) — read only, Management API read-only endpoint, keys stay in this process
 //   2. up.ps1 -Prepare: Docker, ..\app-worktrees\stress-live at this checkout's commit + its uncommitted changes, the copy's database

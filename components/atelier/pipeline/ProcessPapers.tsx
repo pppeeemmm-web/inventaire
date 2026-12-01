@@ -4,7 +4,7 @@
 // application): the Vault documents attached to it, newest first — shared by the desk drawer (PipelineProcessDrawer)
 // and the phone sheet (PipelinePhone), and an exhibition / edition / event's own screen (EventView, `bare`: its section
 // carries the title). A tap opens the file (or its web link). Read again when the status changes,
-// since the papers may have moved folder. Rules: docs/design/2026-11-30/ProcessPapers.scope.md.
+// since the papers may have moved folder. Rules: docs/archive/design/2026-11-30/ProcessPapers.scope.md.
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { surfaceError } from '@/lib/error-reporter/client'

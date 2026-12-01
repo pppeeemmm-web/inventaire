@@ -1,4 +1,4 @@
--- Active studios (docs/design/2026-11-29/ActiveStudios.md). Applied on live 2026-11-29 on Pem's « Apply both » (migration active_studios), verified by a live re-read.
+-- Active studios (docs/archive/design/2026-11-29/ActiveStudios.md). Applied on live 2026-11-29 on Pem's « Apply both » (migration active_studios), verified by a live re-read.
 -- Proven on the throwaway copy with active_studios.test.sql. Supersedes place_validity_dates.sql (same column pair,
 -- never applied): applying this file makes that one a no-op.
 --

@@ -1,6 +1,6 @@
 'use client'
 
-// The « Test » switch of the writing places (docs/design/2026-11-29/TestStamp.md step 1; shown to everyone, off by
+// The « Test » switch of the writing places (docs/archive/design/2026-11-29/TestStamp.md step 1; shown to everyone, off by
 // default). One component for the note sheet, the desk composer, the voice sheet, the photo's text and the capture box.
 // Saved on → the door puts the « test » label on the entry in the same call.
 

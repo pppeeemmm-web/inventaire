@@ -1,7 +1,7 @@
 // Research notes on the day they were written (Pem 2026-11-29: « streams of research survey done with you, if they end
 // up in MDs, should be included into the hub … a very simple notification and the link to it »). Read only, no new
 // store: the note is a Vault `document` of kind « recherche » (its `.md` under `research/` in the Vault bucket), filed
-// from the repository by `scripts/research-file.mjs`. Design: docs/design/2026-11-29/ResearchEntries.md.
+// from the repository by `scripts/research-file.mjs`. Design: docs/archive/design/2026-11-29/ResearchEntries.md.
 import type { createClient } from '@/lib/supabase/server'
 import type { StreamMarks } from '@/lib/journal/streams'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'

@@ -1,4 +1,4 @@
-/** Book cover reader — the reading the PC robot proposes for the book form (docs/design/2026-12-01/BookCover.scope.md).
+/** Book cover reader — the reading the PC robot proposes for the book form (docs/archive/design/2026-12-01/BookCover.scope.md).
  *  Pure: shared by the server door (`readBookCover` reshapes what the job row holds, never trusting it) and the form.
  *  No 'server-only', no copy of any screen text. */
 

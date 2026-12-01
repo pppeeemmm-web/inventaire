@@ -1,4 +1,4 @@
-// R2 « Aujourd'hui » — the light phone route (docs/design/2026-11-17/PhoneToday.notes.md, Speed first).
+// R2 « Aujourd'hui » — the light phone route (docs/archive/design/2026-11-17/PhoneToday.notes.md, Speed first).
 // Server-rendered, outside the Atelier shell: no Overview bootstrap, no catalogue, no 1.8 MB shell JS.
 // Streaming: the header and the input bar (TodayFrame) go out at once; every query starts here in
 // parallel and each section streams in when its own data is ready — the slow « À revoir » read
@@ -6,7 +6,7 @@
 // `?day=YYYY-MM-DD` shows another day (‹ › in the header; never after today). « À revoir » and the
 // pulse line (Fil count, field inbox) belong to today only and are not read for another day.
 // The two folds (« Attributs d'œuvres modifiés », « Création ») are read only when opened.
-// Phone navigation (docs/design/2026-11-18/PhoneNav.notes.md): the phone Journal day page opens here,
+// Phone navigation (docs/archive/design/2026-11-18/PhoneNav.notes.md): the phone Journal day page opens here,
 // so the day also shows its voice notes, inspiration photos, the session note (+ admin « Modifier la
 // séance ») and, for an admin, hidden entries dimmed with their tools.
 import { readJournalStreamPage, readOpenSuggestions } from '@/lib/journal/stream'

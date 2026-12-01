@@ -1,6 +1,6 @@
 'use client'
 
-// « 📷 Couverture » in the book form (docs/design/2026-12-01/BookCover.scope.md §1, §6). A photo of the cover goes to the server
+// « 📷 Couverture » in the book form (docs/archive/design/2026-12-01/BookCover.scope.md §1, §6). A photo of the cover goes to the server
 // door `sendBookCover` (the Vault + one job for the studio PC), then this field asks every 4 s (its own job only, `readBookCover`)
 // for up to 3 minutes. The reading is a SUGGESTION: the form fills only its empty fields (`onRead`) and nothing is saved until
 // Enregistrer. This component never writes a book; it only says what is happening, in words.

@@ -1,6 +1,6 @@
 'use client'
 
-// The three stream colours of one item, chosen by hand (docs/design/2026-11-30/StreamDecide.md §4, mockup
+// The three stream colours of one item, chosen by hand (docs/archive/design/2026-11-30/StreamDecide.md §4, mockup
 // StreamColours2.mockup.html). One piece for the stream (the box: phone long press, desk click on the edge) and Bureau IA
 // (the guess's row, inline). Kaizen #72 (Pem 30/11: « Do I need a box… when I can do it inline with a confirmation when a
 // modification has happened? »): a tap on a colour saves at once, a line says what was saved, « Annuler » puts back the

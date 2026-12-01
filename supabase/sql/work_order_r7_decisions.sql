@@ -1,4 +1,4 @@
--- Orders (R7) — Pem's decisions of 2026-11-17 (docs/design/2026-11-17/R7_Open_Decisions.md).
+-- Orders (R7) — Pem's decisions of 2026-11-17 (docs/archive/design/2026-11-17/R7_Open_Decisions.md).
 --
 -- APPLIED 2026-11-17 (Pem: « Apply it »), migration work_order_r7_decisions. Additive: today's code keeps
 -- working before and after it. After applying: npm run gen:types (no type change expected — kind and

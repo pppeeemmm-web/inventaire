@@ -1,5 +1,5 @@
 import 'server-only'
-// The colours of the day's items (supabase/sql/stream_mark.sql, design docs/design/2026-11-30/StreamDecide.md §4).
+// The colours of the day's items (supabase/sql/stream_mark.sql, design docs/archive/design/2026-11-30/StreamDecide.md §4).
 // Read with the reader's own client: the read rule decides (a team member sees guessed and set colours of what they
 // can read, and only their own waiting changes; Pem sees all). Live rows only — history stays in the table.
 // Never throws: a failed read (or the table not there yet) leaves the items with their colour by kind.

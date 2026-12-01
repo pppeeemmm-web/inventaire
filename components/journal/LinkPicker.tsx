@@ -11,7 +11,7 @@
 //
 // Choosing a row replaces the typed word with `#Titre` / `@Nom` and keeps the target in `links`; the door writes the
 // real link row. `+ Personne « … »` creates the contact through the contact door (as the sale buyer picker does).
-// An `@word` left with no match at all (Pem 2026-11-28, docs/design/2026-11-28/NameLookup.md: « the @ is the trigger »)
+// An `@word` left with no match at all (Pem 2026-11-28, docs/archive/design/2026-11-28/NameLookup.md: « the @ is the trigger »)
 // stays as typed and joins `links` as `{ kind: 'name' }` — a dotted chip « recherche en attente »; the record's door
 // queues one lookup for the studio PC (lib/journal/picked-links.ts → queue_name_lookup). « + Personne » stays offered.
 // A record that cannot carry a lookup (a moment, a post) passes `{ lookups: false }`.

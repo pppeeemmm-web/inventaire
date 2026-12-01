@@ -1,6 +1,6 @@
 'use client'
 
-// The desk face of the Journal stream (design docs/design/2026-11-22/JournalDesign.md §4 desk, mockup
+// The desk face of the Journal stream (design docs/archive/design/2026-11-22/JournalDesign.md §4 desk, mockup
 // Journal_Mockup.html): toolbar (Jours / Mois / Années, « aller au »), the same stream and cards as the
 // phone, wide, and on the right the rail — what the clicked card is connected to (its works and the other
 // days that mention them, its ✦ suggestions, its ideas). Today ends with a composer. The Journal tab on the desk,

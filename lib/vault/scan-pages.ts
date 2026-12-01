@@ -1,4 +1,4 @@
-// A scan's pages kept as AVIF images (docs/design/2026-11-30/ScanAvif.scope.md; the lead's decisions 2026-11-30).
+// A scan's pages kept as AVIF images (docs/archive/design/2026-11-30/ScanAvif.scope.md; the lead's decisions 2026-11-30).
 // One Vault folder per scan: `scans/<date>_<title40>_<8hex>/p01.avif` … `pNN.avif`, and `scan.pdf` beside them once
 // someone asks for the PDF. `document.storage_path` = page 1 and `document.page_count` = N (supabase/sql/
 // scan_page_count.sql holds the rule), so every key is derived, never listed.

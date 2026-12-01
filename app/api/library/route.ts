@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readBookDesk, readLibraryCounts, readLibraryPage } from '@/lib/library/read'
 import { isReadingKind, isReadingStatus } from '@/lib/library/books'
 
-// Bibliothèque reads (docs/design/2026-11-30/ReadingList.md). A route and not a Server Action because reads must not
+// Bibliothèque reads (docs/archive/design/2026-11-30/ReadingList.md). A route and not a Server Action because reads must not
 // queue behind saves (PRINCIPLES commandment 6) — same reason as /api/ideas.
 // GET ?id=<uuid> → one book's page (book, moments, idea, works, same author).
 // GET ?counts=1&q=&kind= → counts per status (asked of the database).

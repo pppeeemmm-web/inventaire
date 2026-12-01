@@ -1,5 +1,5 @@
--- The provenance box — design docs/design/2026-11-29/CircaAndProvenance.md §4 + §6 (Pem's answers 7–11 are binding),
--- draft docs/design/2026-11-27/ProvenanceInput.md, custody docs/reference/custody.md.
+-- The provenance box — design docs/archive/design/2026-11-29/CircaAndProvenance.md §4 + §6 (Pem's answers 7–11 are binding),
+-- draft docs/archive/design/2026-11-27/ProvenanceInput.md, custody docs/reference/custody.md.
 --
 -- NEEDS circa_dates.sql FIRST (moment.circa, the « decade » precision). Stops at once if it is not there.
 --

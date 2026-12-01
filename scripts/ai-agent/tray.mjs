@@ -1,6 +1,6 @@
 /**
  * Journal tray — photos the iPhone sends to this PC by Syncthing (Synctrain), made ready for the desk Journal.
- * Design: docs/design/2026-11-23/JournalDesk.md §6 (Pem 2026-11-23).
+ * Design: docs/archive/design/2026-11-23/JournalDesk.md §6 (Pem 2026-11-23).
  *
  * Runs at the start of every PC agent pass (scripts/ai-agent/index.mjs), or alone: `npm run ai:agent -- --tray`.
  *   reads   JOURNAL_SYNC_DIR  (default %USERPROFILE%\Desktop\Sync all) — READ ONLY: nothing there is ever written,

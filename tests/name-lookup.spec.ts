@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * @writes — `@name` with no matching card (docs/design/2026-11-28/NameLookup.md, supabase/sql/ai_job_web.sql).
+ * @writes — `@name` with no matching card (docs/archive/design/2026-11-28/NameLookup.md, supabase/sql/ai_job_web.sql).
  * The shared picker keeps the text, shows it dotted « recherche en attente », and the record's door queues one
  * lookup for the studio PC; the saved entry shows the dotted chip until Bureau IA decides.
  * Saves for real: runs only on the throwaway copy (`E2E_TARGET=stress`, signed in as the fake team account), never

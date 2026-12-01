@@ -1,5 +1,5 @@
 
-// R7 order papers (docs/design/2026-11-17/R7_Orders.notes.md « Papers per kind »):
+// R7 order papers (docs/archive/design/2026-11-17/R7_Orders.notes.md « Papers per kind »):
 // one generator for the four kinds. Bon de commande (sale), bordereau de dépôt-vente
 // (consignment), contrat de prêt (loan), acte de don (gift), bon de confiage (« Confié »: a framer,
 // restorer, photographer — the work keeps its stage, Pem 2026-11-17). French with an English line,

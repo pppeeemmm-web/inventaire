@@ -1,4 +1,4 @@
--- Places — phase B, step 1: addresses -> places (design docs/design/2026-11-23/Places.md §7).
+-- Places — phase B, step 1: addresses -> places (design docs/archive/design/2026-11-23/Places.md §7).
 -- Needs places_phase_a_shape.sql first.
 --
 -- Defines two functions; calling them is the landing's job, in the same change that switches the

@@ -1,6 +1,6 @@
 /**
  * Supply orders (TODO 11 + 11d): an order to a supplier, received into stock, with its expense and invoice
- * files. Design + Pem's answers: docs/design/2026-11-18/Supplies_Orders.notes.md. Tables and the receive
+ * files. Design + Pem's answers: docs/archive/design/2026-11-18/Supplies_Orders.notes.md. Tables and the receive
  * function come from `supabase/sql/supply_orders.sql`. Pem 2026-11-18: no stock history and no undo of a
  * receipt for now (Count fixes a wrong figure); receiving switches the item's supplier to the order's.
  *

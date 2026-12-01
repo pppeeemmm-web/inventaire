@@ -1,5 +1,5 @@
 -- Works added as Journal moments (TODO §1 « Journal: each added work is a moment « Œuvre ajoutée » »;
--- Pem 2026-11-24: « they are moments as well in essence »). Design: docs/design/2026-11-26/WorksAddedMoments.md.
+-- Pem 2026-11-24: « they are moments as well in essence »). Design: docs/archive/design/2026-11-26/WorksAddedMoments.md.
 --
 -- LIVE 2026-11-28 on Pem's « Apply works added » (proved first on a throwaway Postgres: moment_work_added.test.sql).
 -- Live re-read: 5 work_added moments (#2408–#2409 22 Nov, #2410–#2412 24 Nov), 3 triggers, functions not callable.

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-// Double tap on an empty part of a phone screen (docs/design/2026-11-29/DoubleTapCapture.md, Pem 2026-11-29:
+// Double tap on an empty part of a phone screen (docs/archive/design/2026-11-29/DoubleTapCapture.md, Pem 2026-11-29:
 // « everywhere »). Touch and pen only — a mouse double click keeps its own meaning. Two short taps, close in
 // time and place, on something that does nothing by itself: never a link, a button, a field, a picture, a row
 // that opens something (cursor: pointer), nor anything while a dialog is open. A scroll or a hold is not a tap.

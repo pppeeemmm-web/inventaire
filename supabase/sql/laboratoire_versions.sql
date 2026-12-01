@@ -1,4 +1,4 @@
--- Laboratoire — recipe versions, build step 2 (docs/design/2026-11-28/TechniqueBook.md §4, §6; Pem « GO step 2 » 2026-11-29).
+-- Laboratoire — recipe versions, build step 2 (docs/design/laboratoire-network/TechniqueBook.md §4, §6; Pem « GO step 2 » 2026-11-29).
 -- Applied on live 2026-11-29 on Pem's « Apply lab versions » (migration laboratoire_versions), after the throwaway test
 -- laboratoire_versions.test.sql passed 2026-11-29 (scratch database in the Docker stress
 -- Postgres, all checks + grants; re-run clean).

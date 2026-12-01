@@ -1,4 +1,4 @@
-// Editions (multiples) — shared shapes and labels, client-safe (docs/design/2026-11-28/Editions.md).
+// Editions (multiples) — shared shapes and labels, client-safe (docs/archive/design/2026-11-28/Editions.md).
 // The rules live in the database (supabase/sql/editions.sql); this file only names and prints.
 
 export type EditionKind = 'limited' | 'open'

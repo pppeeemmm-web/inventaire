@@ -4,7 +4,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 /**
- * @writes — a page-scan deleted from the Vault, on the throwaway copy only (docs/design/2026-11-30/ScanAvif.scope.md):
+ * @writes — a page-scan deleted from the Vault, on the throwaway copy only (docs/archive/design/2026-11-30/ScanAvif.scope.md):
  * 1. while its held team entry points at it (`journal_entry.document_id`, ON DELETE RESTRICT), the delete is refused and
  *    said, and every page stays — the row goes first, the files after;
  * 2. with the entry gone (by hand, copy only), the delete takes the row and every page.

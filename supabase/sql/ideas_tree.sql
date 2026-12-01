@@ -1,4 +1,4 @@
--- Idées — the idea tree fed by the Journal (design docs/design/2026-11-23/IdeasDesign.md, approved by Pem 2026-11-23;
+-- Idées — the idea tree fed by the Journal (design docs/archive/design/2026-11-23/IdeasDesign.md, approved by Pem 2026-11-23;
 -- « start the build »). Nothing moved, nothing deleted.
 --   1. Branches: concept.parent_id (an idea grows on another idea, any depth, never a loop).
 --   2. Who planted it: concept.created_by (today's ideas → the admin; the author moves the stage).

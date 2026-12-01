@@ -1,6 +1,6 @@
 'use client'
 
-// The phone capture box (docs/design/2026-11-29/DoubleTapCapture.md, Pem 2026-11-29): a double tap, or
+// The phone capture box (docs/archive/design/2026-11-29/DoubleTapCapture.md, Pem 2026-11-29): a double tap, or
 // `?capture=1` on the address (the Back Tap Shortcut), opens one small box on the input bar with three forks —
 // note · voix · document. Nothing is chosen when it opens: no keyboard, no microphone. Each fork opens the door
 // the bar already has (the writing sheet, the recorder, the document screen); the box writes nothing itself.

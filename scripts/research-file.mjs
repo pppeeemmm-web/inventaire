@@ -1,5 +1,5 @@
 /**
- * Files research notes of the repository in the Hub's Vault (docs/design/2026-11-29/ResearchEntries.md).
+ * Files research notes of the repository in the Hub's Vault (docs/archive/design/2026-11-29/ResearchEntries.md).
  * Each note becomes ONE `document` row of kind « recherche » with its `.md` under `research/` in the Vault bucket;
  * the Journal stream shows it on its day (lib/journal/research.ts). Filing again replaces the file and updates the
  * same row (found by `storage_path`): never a duplicate.
@@ -20,7 +20,7 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import { requireEnv, supabaseAdmin } from './embed-worker/supabase-admin.mjs'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const EXTRA = ['docs/design/2026-11-23/PriceSurvey.md', 'docs/design/2026-11-23/ReversePricing.md']
+const EXTRA = ['docs/design/surveys/PriceSurvey.md', 'docs/design/reverse-pricing/ReversePricing.md']
 const KIND = 'recherche'
 const FOLDER = 'Recherche'
 

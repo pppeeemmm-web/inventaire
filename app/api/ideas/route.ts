@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { IDEA_STAGES, readIdeaDesk, readIdeaList, readLabBook, type IdeaStage } from '@/lib/ideas/read'
 
-// Idées reads (design docs/design/2026-11-23/IdeasDesign.md). A route and not a Server Action because reads must
+// Idées reads (design docs/archive/design/2026-11-23/IdeasDesign.md). A route and not a Server Action because reads must
 // not queue behind saves (PRINCIPLES commandment 6) — same reason as /api/journal/stream.
 // GET ?book=<uuid> → a Laboratoire field's book (its ideas in order, recipes and grids; Laboratoire.md step 4).
 // GET ?id=<uuid> → one idea's desk (its moments newest first, history, documents, works, branches, linked ideas).

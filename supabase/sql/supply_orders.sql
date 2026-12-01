@@ -1,5 +1,5 @@
 -- Supplies: orders, receiving into stock, invoice files on every expense (TODO 11 + 11d).
--- Design + Pem's answers: docs/design/2026-11-18/Supplies_Orders.notes.md.
+-- Design + Pem's answers: docs/archive/design/2026-11-18/Supplies_Orders.notes.md.
 -- APPLIED 2026-11-18 by the lead (Pem « Yes, apply and land »), migration supply_orders; checked: 8 policies, team-only grants. Then flipped
 -- SUPPLY_ORDERS_SQL_LIVE in lib/supply-orders.ts and runs `npm run gen:types`.
 --

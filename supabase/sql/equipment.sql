@@ -1,4 +1,4 @@
--- Studio equipment — database part (docs/design/2026-11-28/Equipment.md step 2; Pem « Parallel 2-4 » 2026-11-28).
+-- Studio equipment — database part (docs/archive/design/2026-11-28/Equipment.md step 2; Pem « Parallel 2-4 » 2026-11-28).
 -- Applied on live 2026-11-28 on Pem's « apply equipment », after the throwaway test (equipment.test.sql, 13/13).
 --
 -- 1. stock_item: place_id (where it sits in the studio tree — place kinds studio / zone / furniture / container),

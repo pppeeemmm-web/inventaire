@@ -1,4 +1,4 @@
--- DRAFT — NOT APPLIED. Design: docs/design/2026-11-23/WorkChangeBadges.md (2026-11-23, Pem's answers folded in).
+-- DRAFT — NOT APPLIED. Design: docs/archive/design/2026-11-23/WorkChangeBadges.md (2026-11-23, Pem's answers folded in).
 -- Apply only after Pem's OK, on the throwaway Docker copy first (supabase/CLAUDE.md).
 --
 -- oeuvre_version_author: every version row says who made the change (and who approved it, for a proposal),

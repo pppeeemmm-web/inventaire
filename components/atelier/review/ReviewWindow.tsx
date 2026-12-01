@@ -1,6 +1,6 @@
 'use client'
 
-// Review tool (docs/design/2026-11-28/ReviewTool.md, steps 2–3): « ⚑ Revue » in the Atelier header (or Ctrl+Shift+K)
+// Review tool (docs/archive/design/2026-11-28/ReviewTool.md, steps 2–3): « ⚑ Revue » in the Atelier header (or Ctrl+Shift+K)
 // opens a small window that stays on top of Chrome (Document Picture-in-Picture; elsewhere a panel in the page).
 // Bug → a Kaizen item in « App » (createKaizen + addKaizenScreenshot); Idée → a note on today's Journal page
 // (createJournalEntry). Context (page, build, device, pointed element) is filled by itself. No new door.

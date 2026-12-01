@@ -1,4 +1,4 @@
--- LIVE 2026-11-29 (migration `works_in_boxes`, Pem « apply works_in_boxes.sql »). Works in boxes (docs/design/2026-11-28/WorksInBoxes.md §4, Pem 2026-11-28/29). Two rules on Oeuvres:
+-- LIVE 2026-11-29 (migration `works_in_boxes`, Pem « apply works_in_boxes.sql »). Works in boxes (docs/archive/design/2026-11-28/WorksInBoxes.md §4, Pem 2026-11-28/29). Two rules on Oeuvres:
 --
 --   A. The stage rule keeps a box. `oeuvre_location_by_stage` moves a work of Pem's to Pem's place labelled for its
 --      stage (« atelier » / « principal ») unless it already sits inside that place's tree. A work placed in a zone, a

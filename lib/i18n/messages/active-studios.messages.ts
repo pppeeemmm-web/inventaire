@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Active studios (docs/design/2026-11-29/ActiveStudios.md): an address becomes a studio, in use from / until. */
+/** Active studios (docs/archive/design/2026-11-29/ActiveStudios.md): an address becomes a studio, in use from / until. */
 export const activeStudiosMessages = defineMessages({
   as_make: { fr: 'En faire un atelier', en: 'Make it a studio' },
   as_make_title: { fr: 'En faire un atelier', en: 'Make it a studio' },

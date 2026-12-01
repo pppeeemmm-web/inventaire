@@ -1,5 +1,5 @@
--- Private lines on the Journal stream — slice 1 (Kaizen #43, design docs/design/2026-11-30/StreamPrivate.md §6,
--- scope sheet docs/design/2026-12-01/StreamPrivate.slice1.scope.md). NOT applied live: Pem's OK comes through the lead.
+-- Private lines on the Journal stream — slice 1 (Kaizen #43, design docs/design/streams/StreamPrivate.md §6,
+-- scope sheet docs/archive/design/2026-12-01/StreamPrivate.slice1.scope.md). NOT applied live: Pem's OK comes through the lead.
 -- Proved on the throwaway Docker copy with stream_private.test.sql.
 --
 -- Rule (Pem 30/11, §6): private = only its author, Pem included. A line is locked or unlocked by its author only,

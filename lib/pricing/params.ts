@@ -1,4 +1,4 @@
-// Reverse pricing — the few numbers the calculator starts from (docs/design/2026-11-23/ReversePricing.md §9).
+// Reverse pricing — the few numbers the calculator starts from (docs/design/reverse-pricing/ReversePricing.md §9).
 // Edited in code once a year. No table. Fiscal.tsx still holds its own URSSAF_RATE copy: when the rate
 // changes, change both until Fiscal reads it from here.
 

@@ -1,7 +1,7 @@
 'use server'
 
 // Supply orders (TODO 11 + 11d) — Studio → Fournitures → Commandes. Design + Pem's answers:
-// docs/design/2026-11-18/Supplies_Orders.notes.md. SQL: supabase/sql/supply_orders.sql (team RLS; receiving
+// docs/archive/design/2026-11-18/Supplies_Orders.notes.md. SQL: supabase/sql/supply_orders.sql (team RLS; receiving
 // goes through the security-definer function receive_supply_order, one transaction for every line).
 // Behind SUPPLY_ORDERS_SQL_LIVE: until the lead applies the SQL every action returns `so_err_sql_waiting`.
 // Errors are returned as `so_err_*` i18n keys when known, else the raw message.

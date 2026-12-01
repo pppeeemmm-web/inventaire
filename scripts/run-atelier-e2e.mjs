@@ -6,7 +6,7 @@
  *   npm run test:e2e:stress                      (the throwaway copy: scripts/stress/e2e.mjs, which calls this with --target stress)
  * --target stress: base URL http://127.0.0.1:$STRESS_PORT (3077); refuses unless that server answers with the
  * x-stress-copy header (set only by scripts/stress/run-stress-dev.mjs). --target live refuses a spec file tagged @writes.
- * Design: docs/design/2026-11-23/TestsOnDockerCopy.md.
+ * Design: docs/design/test-copy/TestsOnDockerCopy.md.
  */
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'

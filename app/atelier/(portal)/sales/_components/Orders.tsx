@@ -1,6 +1,6 @@
 'use client'
 
-// Orders — read side (TODO R7, docs/design/2026-11-17/R7_Orders.notes.md + R7_Orders.mockup.html).
+// Orders — read side (TODO R7, docs/archive/design/2026-11-17/R7_Orders.notes.md + R7_Orders.mockup.html).
 // One list for sale / consignment / loan / gift. Desktop: list + the order side by side.
 // Phone (< 768 px): cards, tap → the order, « ‹ Commandes » back.
 

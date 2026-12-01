@@ -90,7 +90,7 @@ export const overviewDashMessages = defineMessages({
   od_unknown_tech: { fr: 'Sans technique', en: 'No technique' },
   od_other: { fr: 'Autres', en: 'Other' },
 
-  // Glance layout (docs/design/2026-11-23/OverviewGlance.md): fitted lists, widened cards, calendar.
+  // Glance layout (docs/archive/design/2026-11-23/OverviewGlance.md): fitted lists, widened cards, calendar.
   fit_more: { fr: '+ {n} autres', en: '+ {n} more' },
   fit_less: { fr: '− Réduire', en: '− Show less' },
   card_open_screen: { fr: 'Ouvrir l’écran →', en: 'Open the screen →' },

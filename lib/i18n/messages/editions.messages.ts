@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Editions (multiples): work card « Édition » block, copies on orders (docs/design/2026-11-28/Editions.md). */
+/** Editions (multiples): work card « Édition » block, copies on orders (docs/archive/design/2026-11-28/Editions.md). */
 export const editionsMessages = defineMessages({
   ed_title: { fr: 'Édition', en: 'Edition' },
   ed_kind_limited: { fr: 'Édition limitée', en: 'Limited edition' },

@@ -1,5 +1,5 @@
 /**
- * The provenance box's kinds (docs/design/2026-11-29/CircaAndProvenance.md §4): one step = a `moment` of kind
+ * The provenance box's kinds (docs/archive/design/2026-11-29/CircaAndProvenance.md §4): one step = a `moment` of kind
  * `provenance_<quoi>`. Same list as the CHECK in supabase/sql/provenance_step.sql. Browser- and server-safe.
  */
 export const PROVENANCE_KINDS = ['don', 'vente', 'succession', 'pret', 'depot', 'perdu', 'retrouve', 'autre'] as const

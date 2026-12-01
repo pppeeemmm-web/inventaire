@@ -1,5 +1,5 @@
 -- R6 « Expositions & événements » — the tables the event screen needs
--- (docs/design/2026-11-17/R6_Events.notes.md: v2, Round 2, « Needs a GO before building »).
+-- (docs/archive/design/2026-11-17/R6_Events.notes.md: v2, Round 2, « Needs a GO before building »).
 --
 -- APPLIED 2026-11-17 (Pem: « Apply it »), migrations r6_events + r6_events_grants (section E below).
 -- Additive only: nothing is dropped, renamed or rewritten; today's code works before and after it.

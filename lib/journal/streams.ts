@@ -1,6 +1,6 @@
-// The three streams of the day's page (docs/design/2026-11-29/StreamColours.md, step 1): a stream is a LABEL on an item,
+// The three streams of the day's page (docs/archive/design/2026-11-29/StreamColours.md, step 1): a stream is a LABEL on an item,
 // worked out from its kind when the page is drawn. An item may carry several; an item with none is always shown.
-// Step 2 (docs/design/2026-11-30/StreamDecide.md, supabase/sql/stream_mark.sql): a colour guessed by the studio PC or
+// Step 2 (docs/archive/design/2026-11-30/StreamDecide.md, supabase/sql/stream_mark.sql): a colour guessed by the studio PC or
 // set by hand is kept in `stream_mark` and wins over the kind; Pem's colour wins over a guess.
 export type Stream = 'creation' | 'business' | 'operations'
 

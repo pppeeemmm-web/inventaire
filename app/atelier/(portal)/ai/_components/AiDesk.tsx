@@ -1,6 +1,6 @@
 'use client'
 
-// « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; docs/design/2026-11-18/AiDesk.notes.md):
+// « Bureau IA », phase 1 (Pem « go for ai build », 2026-11-18; docs/archive/design/2026-11-18/AiDesk.notes.md):
 // engines as this server sees them + what waits for the studio PC's local jobs + the command for each queue.
 // « Tout lancer » queues one `ai_job` row per task with work waiting (queueAllPending); the PC agent (scripts/ai-agent) runs them. Commands stay as « by hand ».
 

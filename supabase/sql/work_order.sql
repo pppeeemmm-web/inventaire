@@ -1,5 +1,5 @@
 -- Orders (TODO R7, Pem 2026-11-17) — one order for every work that leaves Pem's hands.
--- Brief: docs/design/2026-11-17/R7_Orders.notes.md. Custody rules: docs/reference/custody.md.
+-- Brief: docs/archive/design/2026-11-17/R7_Orders.notes.md. Custody rules: docs/reference/custody.md.
 --
 -- APPLIED 2026-11-17 (Pem: « Apply step 1 ») as migrations work_order_r7_step1 +
 -- work_order_r7_step1_grants. Note: on insert, a status past « draft » stamps its date with now()

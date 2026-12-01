@@ -1,16 +1,16 @@
 'use client'
 
-// R2 — the one sticky input bar on every phone screen (docs/design/2026-11-17/PhoneToday.notes.md,
+// R2 — the one sticky input bar on every phone screen (docs/archive/design/2026-11-17/PhoneToday.notes.md,
 // « Rules shown »): Écrire · Vocal · Œuvre · Photo. Replaces the old Atelier `MobileActionBar`
 // (reminders stay in the menu and the pulse line).
-// Tap = do, hold = choose (docs/design/2026-11-27/PhoneBarTapHold.md, Pem 2026-11-27): a tap does the first choice
+// Tap = do, hold = choose (docs/archive/design/2026-11-27/PhoneBarTapHold.md, Pem 2026-11-27): a tap does the first choice
 // straight away; a hold stacks the others above the button — slide onto one and release, it opens; released, the
 // stack goes. Every choice opens exactly what it opened before. « Tous les choix » (screen reader) opens the old sheet.
 // Écrire opens a writing sheet over the page, saved on the day shown (PhoneNav.notes.md, option A):
 // `?write=1` (empty) or `?write=#1234` (a mention) on the URL, or the PHONE_WRITE_EVENT, open it too — except a
 // `?write=1` the page was opened with from outside (the Back Tap Shortcut), which opens the capture box below.
 // Double tap on an empty part of any phone screen, or `?capture=1` (the Back Tap Shortcut): the capture box with
-// three forks — note · voix · document — nothing chosen when it opens (docs/design/2026-11-29/DoubleTapCapture.md).
+// three forks — note · voix · document — nothing chosen when it opens (docs/archive/design/2026-11-29/DoubleTapCapture.md).
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'

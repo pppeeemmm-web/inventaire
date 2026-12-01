@@ -1,4 +1,4 @@
--- Names in a Journal text become PROPOSED links (Kaizen #69; docs/design/2026-11-30/NamesAsLinks.scope.md, agreed with
+-- Names in a Journal text become PROPOSED links (Kaizen #69; docs/archive/design/2026-11-30/NamesAsLinks.scope.md, agreed with
 -- Pem 2026-12-01: « go » to the four proposals of its §3).
 --
 -- When a line — typed, a voice transcript, a scan put in the Journal — names a person (a card), a portrait of that

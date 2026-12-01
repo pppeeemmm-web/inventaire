@@ -1,6 +1,6 @@
 -- Editions (R6 part 2, CatalogueGaps §B) — APPLIED 2026-11-28 (Pem: « Apply editions.sql »), migration `editions`;
 -- checked live after (read only): 4 + 3 columns, new unique in / old out, 0 anon grants, 4 triggers, helpers not callable.
--- Design: docs/design/2026-11-28/Editions.md. Proof: editions.test.sql (Docker copy, rolled back).
+-- Design: docs/archive/design/2026-11-28/Editions.md. Proof: editions.test.sql (Docker copy, rolled back).
 -- Read live 2026-11-28 (Supabase, read only): work_order_line_one_open, work_order_after_step,
 -- oeuvre_holder_check, oeuvre_order_exists (same md5 as the Docker copy), work_order_work constraints
 -- (UNIQUE (order_id, oeuvre_id)), work_order checks, grants. Live data: 9 orders, 9 lines, 0 editions.

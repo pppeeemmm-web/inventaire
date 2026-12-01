@@ -1,5 +1,5 @@
 /** Bibliothèque: other people's books are Vault papers (`document`) with a reading status. No table of their own
- *  (docs/design/2026-11-30/ReadingList.md). Shared by the screens, the doors and the Vault guards — no 'server-only'. */
+ *  (docs/archive/design/2026-11-30/ReadingList.md). Shared by the screens, the doors and the Vault guards — no 'server-only'. */
 
 export const READING_STATUSES = ['a_trouver', 'a_lire', 'en_cours', 'lu', 'laisse'] as const
 export type ReadingStatus = (typeof READING_STATUSES)[number]

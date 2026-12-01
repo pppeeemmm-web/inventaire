@@ -3,7 +3,7 @@
 /**
  * Who changed a work: initials in a person's colour (the admin keeps the accent), ⚙ for a machine, « ? » for an
  * unknown author, a small ✓ when an admin approved the person's proposal. Not a button. Design:
- * docs/design/2026-11-23/WorkChangeBadges.md §4; rule in supabase/sql/oeuvre_version_author.sql.
+ * docs/archive/design/2026-11-23/WorkChangeBadges.md §4; rule in supabase/sql/oeuvre_version_author.sql.
  */
 import type { CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'

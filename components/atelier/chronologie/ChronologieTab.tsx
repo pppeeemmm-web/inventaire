@@ -5,7 +5,7 @@
 // Création, Sorties (Œuvres + Séances open, the rest folded). Click a month or drag a span → the panel
 // below lists what happened then, with « Voir sur la carte » (Carte « Création », same span) and the
 // Journal of each day. `?place=` (from a Carte pin) keeps only the works made there; `?from=&to=` picks
-// a span. Brief: docs/design/2026-11-17/R4_TimelineMap.notes.md.
+// a span. Brief: docs/archive/design/2026-11-17/R4_TimelineMap.notes.md.
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'

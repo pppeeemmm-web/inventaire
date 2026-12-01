@@ -1,6 +1,6 @@
 'use server'
 
-// QR labels for studio places (docs/design/2026-11-28/QrLabels.md): codes, the place a QR points at, the works
+// QR labels for studio places (docs/archive/design/2026-11-28/QrLabels.md): codes, the place a QR points at, the works
 // stored at a place, the label sheet, the list export and the tidy-up session's scans (`place_works`, live
 // 2026-11-28). Every export checks the team first (principle 4). Writes: `place.code` through the RLS-guarded table
 // (as `addStudioPlace`), works' places only through the `place_works` door.

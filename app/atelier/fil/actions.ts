@@ -1,6 +1,6 @@
 'use server'
 
-// The Fil — R1 build step 6 (docs/design/2026-11-17/R1_InputsFeed.notes.md): everything the team puts
+// The Fil — R1 build step 6 (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md): everything the team puts
 // in, sorted by Pem in one place. Accepted by default; Pem flicks off what he disagrees with.
 // Admin only (feed_item_state RLS, supabase/sql/r1_feed.sql). The Fil only reads: nothing is moved
 // or locked where it was written. Every discard is logged (feed_item_state.state = 'discarded') and

@@ -1,5 +1,5 @@
 -- Journal hide: one door, all or nothing, un-hide restores only its own (TODO §1 « Bug batch leftovers »;
--- scope sheet docs/design/2026-12-01/JournalHide.scope.md).
+-- scope sheet docs/archive/design/2026-12-01/JournalHide.scope.md).
 --
 -- Before: `setJournalEntryHidden` wrote the entry, then its corrections, in two statements (a failure between them
 -- left the entry hidden with its corrections shown, or the reverse), and un-hid every correction whose `hidden_by`

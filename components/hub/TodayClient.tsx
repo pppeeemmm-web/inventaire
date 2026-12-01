@@ -1,7 +1,7 @@
 'use client'
 
-// R2 « Aujourd'hui » v1 — light view of the day (docs/design/2026-11-17/PhoneToday.notes.md).
-// Phone navigation (docs/design/2026-11-18/PhoneNav.notes.md, option A): this is THE day screen on the
+// R2 « Aujourd'hui » v1 — light view of the day (docs/archive/design/2026-11-17/PhoneToday.notes.md).
+// Phone navigation (docs/archive/design/2026-11-18/PhoneNav.notes.md, option A): this is THE day screen on the
 // phone — today or any other day; the phone Journal day page opens here. ☰ opens the menu sheet over
 // the page (the Bureau rows and the account moved there), Écrire writes on the day shown.
 // Streaming (Speed first, rule 2): `TodayFrame` (header, bar) is in the first HTML; each section below

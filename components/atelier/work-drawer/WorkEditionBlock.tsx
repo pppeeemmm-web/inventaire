@@ -3,7 +3,7 @@
 // « Édition » block on the work card (desk and phone: the same block, `narrow` stacks it).
 // Saved on its own through its doors (app/atelier/works/edition-actions.ts), outside the drawer's
 // baseline, like the production line. Counts come from the view `edition_stock` — never added up here.
-// Design: docs/design/2026-11-28/Editions.md §3.
+// Design: docs/archive/design/2026-11-28/Editions.md §3.
 
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'

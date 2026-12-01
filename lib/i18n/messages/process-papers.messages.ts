@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** A paper attached to its dossier (pipeline process), and a dossier's papers (docs/design/2026-11-30/ProcessPapers.scope.md). */
+/** A paper attached to its dossier (pipeline process), and a dossier's papers (docs/archive/design/2026-11-30/ProcessPapers.scope.md). */
 export const processPapersMessages = defineMessages({
   ppr_papers: { fr: 'Papiers', en: 'Papers' },
   ppr_papers_none: { fr: 'Aucun papier rattaché. Depuis le Coffre ou un scan : « → Dossier ».', en: 'No paper attached. From the Vault or a scan: « → Dossier ».' },

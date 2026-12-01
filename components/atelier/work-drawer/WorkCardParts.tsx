@@ -1,6 +1,6 @@
 'use client'
 
-// Work card R3 building blocks (docs/design/2026-11-16/WorkCard.notes.md): one drawer (Création /
+// Work card R3 building blocks (docs/archive/design/2026-11-16/WorkCard.notes.md): one drawer (Création /
 // Objet) with its one-line summary, one compact part row under a divider, chips at a fixed height,
 // « + champ » for an empty value, and read-first values that turn into inputs on tap.
 

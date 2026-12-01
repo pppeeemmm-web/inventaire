@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * @writes — « c. » dates and decades (docs/design/2026-11-29/CircaAndProvenance.md §3, §6), saved for real through the
+ * @writes — « c. » dates and decades (docs/archive/design/2026-11-29/CircaAndProvenance.md §3, §6), saved for real through the
  * shared date box (components/shared/DatedInput.tsx) and read back through the shared formatter (lib/dated.ts).
  * Runs only on the throwaway copy with supabase/sql/circa_dates.sql applied:
  *   npm run test:e2e:stress -- tests/circa-dates.spec.ts

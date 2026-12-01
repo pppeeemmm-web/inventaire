@@ -1,6 +1,6 @@
 'use client'
 
-// « Supprimer les tests » (docs/design/2026-11-29/TestStamp.md step 4): admin only, from the Journal menu (desk ⋯,
+// « Supprimer les tests » (docs/archive/design/2026-11-29/TestStamp.md step 4): admin only, from the Journal menu (desk ⋯,
 // phone ☰). Lists what the database's dry run says would go (day, first line, what it carries) and the kept ones;
 // « Annuler » first, « Oui, supprimer les n » at the far right (the shared ConfirmRow). After: toast, the stream reads
 // its days again.

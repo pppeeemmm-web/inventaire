@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * Bibliothèque — other people's books (docs/design/2026-11-30/ReadingList.md, scope sheet 2026-12-01). Read only:
+ * Bibliothèque — other people's books (docs/archive/design/2026-11-30/ReadingList.md, scope sheet 2026-12-01). Read only:
  * the desk tab, the phone list and its menu tile, 375 / 360 px with no sideways scroll, 44 px taps.
  * The specs that write are in `library-books.spec.ts` (@writes, the throwaway copy only).
  * Requires an authenticated session (ATELIER_E2E=1).

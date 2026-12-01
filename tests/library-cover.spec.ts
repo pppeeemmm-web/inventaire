@@ -7,7 +7,7 @@ import sharp from 'sharp'
 import { coverNotes, coverTitle, isUnreadable, shapeCoverReading } from '../lib/library/cover-reading'
 
 /**
- * Book cover reader — « 📷 Couverture » in the book form (docs/design/2026-12-01/BookCover.scope.md §1, §6, §7b).
+ * Book cover reader — « 📷 Couverture » in the book form (docs/archive/design/2026-12-01/BookCover.scope.md §1, §6, §7b).
  * Part 1 (no write): the shaping of a reading, and the button on the desk and at 375 / 360 px.
  * Part 2 (@writes, the throwaway copy only — `npm run test:e2e:stress` or STRESS_PORT=… E2E_TARGET=stress): the whole flow with
  * a STAND-IN for the PC robot — the spec finishes the waiting job in the copy's database (what scripts/ai-agent/cover.mjs

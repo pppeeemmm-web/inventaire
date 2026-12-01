@@ -1,4 +1,4 @@
--- Book cover reader, slice 1 (docs/design/2026-12-01/BookCover.scope.md §3; Pem 2026-12-01 « As recommended »).
+-- Book cover reader, slice 1 (docs/archive/design/2026-12-01/BookCover.scope.md §3; Pem 2026-12-01 « As recommended »).
 -- THROWAWAY COPY FIRST (ai_job_cover.test.sql), then Pem's OK in the lead's conversation. NOT applied live by a side session.
 --
 -- The book form's « 📖 Couverture » queues one ai_job of kind 'cover' (door: sendBookCover, app/atelier/(portal)/library/

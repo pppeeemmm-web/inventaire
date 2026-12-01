@@ -1,6 +1,6 @@
 'use client'
 
-// R1 step 6 — the Fil, phone deck (docs/design/2026-11-17/R1_InputsFeed.notes.md « Feed rules »,
+// R1 step 6 — the Fil, phone deck (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md « Feed rules »,
 // « Gestures »; PhoneToday.notes.md phone 7). Tabs Création · Fiches · Kaizen, one shared SwipeDeck
 // for the open tab: left = discard (Retirer / Refuser), right = keep (Garder / Valider), 6 s « Annuler ».
 // Items left alone more than 14 days fold into « Refroidies » (read only, never lost).

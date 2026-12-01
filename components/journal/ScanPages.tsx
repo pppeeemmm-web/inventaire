@@ -1,6 +1,6 @@
 'use client'
 
-// « Ouvrir » on a scan (docs/design/2026-11-30/ScanAvif.scope.md): one shared opener for every place that shows a scan
+// « Ouvrir » on a scan (docs/archive/design/2026-11-30/ScanAvif.scope.md): one shared opener for every place that shows a scan
 // or a Vault paper — the scan card (JournalDayScans), the scan's Journal card (EntryFold ScanHead), a team member's held
 // scan (TeamInputsDecide), a dossier's « Papiers » (ProcessPapers), an idea's documents (ConceptDocuments) and the Vault.
 // The server decides (door `scanPages`): a page-scan shows its pages, one under the other, with « PDF » (door

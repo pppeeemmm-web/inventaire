@@ -1,6 +1,6 @@
 'use client'
 
-// Desk Journal: paste or drop an image onto a day (design docs/design/2026-11-23/JournalDesk.md §4 A, §5).
+// Desk Journal: paste or drop an image onto a day (design docs/archive/design/2026-11-23/JournalDesk.md §4 A, §5).
 // Paste (Ctrl+V outside a text field) lands on the day on screen — the day whose divider is pinned at the top;
 // a drop lands on the day under the pointer. Same door as the phone (`addInspirationPhoto`), with the day sent
 // explicitly; the one-time id is made from the image's bytes, so the same image twice is one photo (the door

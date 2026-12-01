@@ -1,6 +1,6 @@
 'use client'
 
-// R7b shipment card (docs/design/2026-11-18/R7b_OrderCascade.notes.md): the checklist of one trip —
+// R7b shipment card (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md): the checklist of one trip —
 // steps in order, the fields of each step, the works and their orders, claims. Used in the order
 // (Commandes) and in Logistics. Phone: one column, 44 px taps, no fixed widths.
 

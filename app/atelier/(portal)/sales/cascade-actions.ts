@@ -1,6 +1,6 @@
 'use server'
 
-// R7b — the order drives the chain (docs/design/2026-11-18/R7b_OrderCascade.notes.md):
+// R7b — the order drives the chain (docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md):
 // prep demands on order lines, the shipment checklist (or a pick-up), several orders per shipment
 // when they go to the same place, COA made at payment, invoices with a gap-free number, claims.
 // Tables: supabase/sql/r7b_order_cascade.sql (applied 2026-11-18). Shipment step dates are stamped

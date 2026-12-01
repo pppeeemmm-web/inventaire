@@ -1,6 +1,6 @@
 'use client'
 
-// An idea's stage, drawn (Kaizen #47, Pem 2026-11-30 chose option C of docs/design/2026-11-30/SeedIcon.mockup.html):
+// An idea's stage, drawn (Kaizen #47, Pem 2026-11-30 chose option C of docs/archive/design/2026-11-30/SeedIcon.mockup.html):
 // a ground line, then a seed in the soil · a sprout · a tree. Replaces the emoji 🌰 🌱 🌳, which Windows drew as a
 // brown blob. One piece for every screen that shows a stage.
 

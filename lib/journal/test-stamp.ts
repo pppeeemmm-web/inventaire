@@ -1,6 +1,6 @@
 import 'server-only'
 
-// The Test stamp, written by each writing door in the same call as its entry (docs/design/2026-11-29/TestStamp.md
+// The Test stamp, written by each writing door in the same call as its entry (docs/archive/design/2026-11-29/TestStamp.md
 // step 1): the label row « test » on the entry just written. The entry stays whatever happens to its stamp; the door
 // says `testError` so the screen tells the truth (principle 3) and the stamp can be set by ⋯ → « Marquer comme test ».
 

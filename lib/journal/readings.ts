@@ -1,4 +1,4 @@
-// « Lu · <title> » on the day a book was read (Bibliothèque, docs/design/2026-11-30/ReadingList.md §3.5): a read, like
+// « Lu · <title> » on the day a book was read (Bibliothèque, docs/archive/design/2026-11-30/ReadingList.md §3.5): a read, like
 // other changes — read only, no new store. The book is the Vault paper with `reading_status = 'lu'` and a firm day
 // (`read_on` at day precision, not « c. »); a read held to a month, a year or a decade has no day to land on and stays on
 // the book page (and in « Dates à préciser »). Never throws: a failed read is empty (the stream goes on).

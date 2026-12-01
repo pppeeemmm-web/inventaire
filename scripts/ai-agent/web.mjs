@@ -1,8 +1,8 @@
 /**
  * Web job (`ai_job` kind 'web', supabase/sql/ai_job_web.sql), on the studio PC. Design:
- * docs/design/2026-11-28/NameLookup.md (Pem 2026-11-28: the `@` with no match is the trigger; keep everything the
+ * docs/archive/design/2026-11-28/NameLookup.md (Pem 2026-11-28: the `@` with no match is the trigger; keep everything the
  * official pages print, with the source page; a historical name → « artiste historique », no card) and the AI desk's
- * « web addresses » idea (docs/design/2026-11-18/AiDesk.notes.md). Pem « build next », 2026-11-30.
+ * « web addresses » idea (docs/archive/design/2026-11-18/AiDesk.notes.md). Pem « build next », 2026-11-30.
  *
  *   mode 'name' — payload { name, context, entry_id }: search the name with the words around it, open the official
  *                 pages, the local model fills a NEW contact card → result { verdict 'contact' | 'historical' | 'nothing' }.

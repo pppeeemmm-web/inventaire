@@ -1,7 +1,7 @@
 import { defineMessages } from '../message-core'
 
 /**
- * The « Test » stamp (docs/design/2026-11-29/TestStamp.md): the switch in the writing places, the card ⋯ items, the
+ * The « Test » stamp (docs/archive/design/2026-11-29/TestStamp.md): the switch in the writing places, the card ⋯ items, the
  * TEST badge, and the admin purge (Journal menu → « Supprimer les tests »).
  */
 export const testStampMessages = defineMessages({

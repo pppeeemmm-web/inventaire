@@ -1,6 +1,6 @@
 'use client'
 
-// Audit « Retirés du Fil » (R1 step 6, docs/design/2026-11-17/R1_InputsFeed.notes.md « Effect on
+// Audit « Retirés du Fil » (R1 step 6, docs/archive/design/2026-11-17/R1_InputsFeed.notes.md « Effect on
 // Audit »): every discard from the Fil, newest first, with « Rappeler ». A recalled item goes back
 // where it was and into the Fil; the row stays here, marked « Rappelé ».
 import { useCallback, useEffect, useState } from 'react'

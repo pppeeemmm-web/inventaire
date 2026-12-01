@@ -1,4 +1,4 @@
--- Book cover reader, slice 2 — the cover kept on the book (docs/design/2026-12-01/BookCover.scope.md §7 + §7b; Pem 2026-12-01
+-- Book cover reader, slice 2 — the cover kept on the book (docs/archive/design/2026-12-01/BookCover.scope.md §7 + §7b; Pem 2026-12-01
 -- « As recommended »: A, the cover kept in its own column). Needs ai_job_cover.sql (slice 1) applied first.
 -- THROWAWAY COPY FIRST (bibliotheque_cover.test.sql), then Pem's OK in the lead's conversation. NOT applied live by a side session.
 --

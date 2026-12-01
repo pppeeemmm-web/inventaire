@@ -1,6 +1,6 @@
 'use server'
 
-// Phone menu sheet (docs/design/2026-11-18/PhoneNav.notes.md, option A): the tile counts, the account
+// Phone menu sheet (docs/archive/design/2026-11-18/PhoneNav.notes.md, option A): the tile counts, the account
 // line and the « #numéro ou titre » search. Read when the sheet first opens, never on first paint.
 // Head counts only, team guard (RLS still applies). The Fil count is its own call: `countFil` reads the
 // whole Fil (admin only), so the other tiles never wait on it.

@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Phone « Aujourd'hui » at /hub (R2 step 2, docs/design/2026-11-17/PhoneToday.notes.md):
+ * Phone « Aujourd'hui » at /hub (R2 step 2, docs/archive/design/2026-11-17/PhoneToday.notes.md):
  * streamed day page (also /hub/today), shared PhoneInputBar; the former launcher rows (« Bureau ») are the
- * ☰ menu sheet's « Actions » fold since the phone navigation build (docs/design/2026-11-18/PhoneNav.notes.md).
+ * ☰ menu sheet's « Actions » fold since the phone navigation build (docs/archive/design/2026-11-18/PhoneNav.notes.md).
  * Requires authenticated session — same as other ATELIER_E2E tests.
  */
 test.describe('Hub « Aujourd’hui » (R2)', () => {
@@ -70,7 +70,7 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
 
   test('the phone Journal day opens in the day screen, with ?write= kept: from outside it opens the capture box', async ({ page }) => {
     // An address with `?write=1` opened from outside (the Back Tap Shortcut) is not the app's « Écrire »: the box with
-    // three forks opens, not the writing sheet (docs/design/2026-11-29/DoubleTapCapture.md).
+    // three forks opens, not the writing sheet (docs/archive/design/2026-11-29/DoubleTapCapture.md).
     await page.goto('/atelier/journal?today=1&write=1')
     await expect(page).toHaveURL(/\/hub/, { timeout: 45_000 })
     await expect(page.getByTestId('capture-fork-box')).toBeVisible({ timeout: 45_000 })

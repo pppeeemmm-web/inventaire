@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Idées — the tree of ideas fed by the Journal (docs/design/2026-11-23/IdeasDesign.md, Pem 2026-11-23). */
+/** Idées — the tree of ideas fed by the Journal (docs/archive/design/2026-11-23/IdeasDesign.md, Pem 2026-11-23). */
 export const ideaTreeMessages = defineMessages({
   it_tree: { fr: 'Arbre des idées', en: 'Tree of ideas' },
   it_by_last: { fr: 'Par dernier moment', en: 'By last moment' },

@@ -1,4 +1,4 @@
--- Journal Step B, part 2 (design docs/design/2026-11-22/JournalDesign.md §5, JournalDesk.md §6;
+-- Journal Step B, part 2 (design docs/archive/design/2026-11-22/JournalDesign.md §5, JournalDesk.md §6;
 -- Pem 2026-11-23 « Yes, plan it », answers: a person named in the Journal is never deleted — merge instead;
 -- removing a photo that has text hides its entry (it can come back); the photo's place (GPS) is kept, admin only).
 --   1. `@` links a person: journal_entry_link.contact_id. One target per link, immutable — except that

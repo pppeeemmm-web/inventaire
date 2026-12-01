@@ -1,5 +1,5 @@
--- Private voice notes, photos and scans — Kaizen #43 slice 2 (design docs/design/2026-11-30/StreamPrivate.md §6,
--- scope sheet docs/design/2026-12-01/StreamPrivate.slice2.scope.md). NOT applied live: Pem's OK comes through the lead.
+-- Private voice notes, photos and scans — Kaizen #43 slice 2 (design docs/design/streams/StreamPrivate.md §6,
+-- scope sheet docs/archive/design/2026-12-01/StreamPrivate.slice2.scope.md). NOT applied live: Pem's OK comes through the lead.
 -- Proved on the throwaway Docker copy with stream_private_media.test.sql (one transaction, rolled back).
 --
 -- Rule (Pem 30/11): « it shouldn't disappear, but it should be locked ». A voice note, photo or scan is locked with the

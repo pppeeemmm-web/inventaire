@@ -1,5 +1,5 @@
 /**
- * THE way a date of the hub is read, typed and shown (design docs/design/2026-11-29/CircaAndProvenance.md §3 + §6).
+ * THE way a date of the hub is read, typed and shown (design docs/archive/design/2026-11-29/CircaAndProvenance.md §3 + §6).
  *
  * A date = its stored first day + a precision (decade / year / month / day) + « c. » (a guess at that precision).
  * Stored as the period's first day: a decade `1990-01-01`, a year `1999-01-01`, a month `1999-03-01`. Sorting the

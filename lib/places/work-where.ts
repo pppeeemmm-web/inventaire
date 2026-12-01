@@ -1,5 +1,5 @@
 /**
- * « Where is this work » — one rule for every screen that shows a work's place (docs/design/2026-11-28/WorksInBoxes.md §2).
+ * « Where is this work » — one rule for every screen that shows a work's place (docs/archive/design/2026-11-28/WorksInBoxes.md §2).
  *
  * A work points at a place (`Oeuvres.place_id`). Usually that is one of its holder's addresses (`contact_place_lines`).
  * A work stored in a studio box points at a zone / furniture / box of the studio tree, which is never an address:

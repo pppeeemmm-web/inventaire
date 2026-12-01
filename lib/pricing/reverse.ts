@@ -4,7 +4,7 @@ import { listStep, type ChannelKnobs } from './params'
 //   K = costs (direct + running share + channel cost)
 //   floor price paid P = (N + K) / ((1 − c)(1 − r))     list needed L = P / (1 − d)
 //   wholesale W = (N + K) / (1 − r)                      (no commission, no discount)
-// Pure and read-only: nothing here writes (docs/design/2026-11-23/ReversePricing.md §3).
+// Pure and read-only: nothing here writes (docs/design/reverse-pricing/ReversePricing.md §3).
 
 export type ReverseRow = {
   id: ChannelKnobs['id']

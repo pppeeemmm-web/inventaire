@@ -1,6 +1,6 @@
 'use client'
 
-// R2 speed, design rule 5 (docs/design/2026-11-17/PhoneToday.notes.md): the service worker may show the
+// R2 speed, design rule 5 (docs/archive/design/2026-11-17/PhoneToday.notes.md): the service worker may show the
 // last copy of « Aujourd'hui » at once (app/sw.ts). This line tells it apart from a fresh page — the
 // server stamps when it rendered the page — says how old it is, and refreshes the page in place
 // (the input bar keeps what is being typed). It is gone once the fresh page is in.

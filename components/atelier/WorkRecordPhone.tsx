@@ -1,6 +1,6 @@
 'use client'
 
-// R3 step 3 — phone recording drawer (docs/design/2026-11-16/WorkCard.notes.md « Phone recording drawer »,
+// R3 step 3 — phone recording drawer (docs/archive/design/2026-11-16/WorkCard.notes.md « Phone recording drawer »,
 // mockup WorkCard.phone.html screens 1 / 1b). Shown by WorkForm for a NEW work on the phone; « Tous les
 // champs » goes back to the full form. Two modes:
 //  · Nouvelle œuvre — new number: photo, title, technique, support, dimensions, place, voice note;

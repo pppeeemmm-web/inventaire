@@ -1,4 +1,4 @@
--- Laboratoire as a network — build step 1 (docs/design/2026-11-28/TechniqueBook.md §4, §6; Pem « GO step 1 » 2026-11-29).
+-- Laboratoire as a network — build step 1 (docs/design/laboratoire-network/TechniqueBook.md §4, §6; Pem « GO step 1 » 2026-11-29).
 -- Applied on live 2026-11-29 on Pem's « Apply lab network » (migration laboratoire_network), after the throwaway test
 -- laboratoire_network.test.sql passed 2026-11-29 (scratch database in the Docker stress
 -- Postgres, all checks + grants; re-run of this file is clean).

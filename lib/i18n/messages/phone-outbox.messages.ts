@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Phone outbox (docs/design/2026-11-29/PhoneOutbox.md): the « hold until Wi-Fi » switch, the bar on /hub, written lines held. */
+/** Phone outbox (docs/archive/design/2026-11-29/PhoneOutbox.md): the « hold until Wi-Fi » switch, the bar on /hub, written lines held. */
 export const phoneOutboxMessages = defineMessages({
   ob_hold_label: { fr: 'Garder les envois jusqu’au Wi-Fi', en: 'Hold uploads until Wi-Fi' },
   ob_hold_hint: {

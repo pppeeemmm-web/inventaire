@@ -1,6 +1,6 @@
 'use client'
 
-// Work card R3 › Objet › Logistique (docs/design/2026-11-16/WorkCard.notes.md): the work's shipments
+// Work card R3 › Objet › Logistique (docs/archive/design/2026-11-16/WorkCard.notes.md): the work's shipments
 // (`shipment_work` → `shipment`, read as the Logistique tab reads them), the open one as a Top chip
 // (« Planifié → Encadreur · 20 nov. »), and `Oeuvres.DateLivraison` / `ReturnDate`, edited here and
 // saved with the card's own save (`date_livraison` / `return_date`).

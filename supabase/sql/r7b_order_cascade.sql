@@ -1,6 +1,6 @@
 -- R7b — the order drives the chain: prep demands, shipment checklist (or pick-up), COA on the line,
 -- shipping charged as a line, invoices with a gap-free number, insurance claims.
--- Design: docs/design/2026-11-18/R7b_OrderCascade.notes.md (Pem's answers 2026-11-18: prep = framing, mounting,
+-- Design: docs/archive/design/2026-11-18/R7b_OrderCascade.notes.md (Pem's answers 2026-11-18: prep = framing, mounting,
 -- dedication / signature; shipping + insurance paid by the buyer as a line; COA at « Paid »; pick-up at the studio
 -- or at an event).
 -- APPLIED LIVE 2026-11-18 (Pem: « ok »), migration r7b_order_cascade; RLS + grants + advisor checked after. Additive except on `shipment` / `shipment_work`, which held

@@ -1,4 +1,4 @@
-/** Laboratoire (docs/design/2026-11-28/Laboratoire.md; SQL supabase/sql/laboratoire.sql). Browser-safe. */
+/** Laboratoire (docs/archive/design/2026-11-28/Laboratoire.md; SQL supabase/sql/laboratoire.sql). Browser-safe. */
 
 export const LAB_ROLES = ['champ', 'chapitre', 'but', 'conjecture', 'regle', 'recette', 'matiere', 'terme'] as const
 export type LabRole = (typeof LAB_ROLES)[number]

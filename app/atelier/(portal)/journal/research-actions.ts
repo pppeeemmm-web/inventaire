@@ -1,6 +1,6 @@
 'use server'
 
-// The text of one research note (docs/design/2026-11-29/ResearchEntries.md): any team member reads it. The document is
+// The text of one research note (docs/archive/design/2026-11-29/ResearchEntries.md): any team member reads it. The document is
 // asked with the reader's own rights; the file is then read from the Vault on the server.
 import { createClient } from '@/lib/supabase/server'
 import { vaultR2GetText } from '@/lib/vault-r2-get'

@@ -1,6 +1,6 @@
 'use client'
 
-// Work card R3 hover captions (docs/design/2026-11-16/WorkCard.notes.md « Hover captions everywhere »):
+// Work card R3 hover captions (docs/archive/design/2026-11-16/WorkCard.notes.md « Hover captions everywhere »):
 // one small bubble — mouse hover / keyboard focus on desktop, long-press on touch, an ⓘ to tap where
 // a hover can't exist. Rendered in a portal (position: fixed, clamped to the viewport) so it is never
 // clipped by the panel and never adds a horizontal scroll. Copy comes from `work-card.messages.ts`.

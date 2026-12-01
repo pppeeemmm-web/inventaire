@@ -1,5 +1,5 @@
 -- Kaizen « Création » → Idées / work lines / Opérations (R1). Pem 2026-11-18: « OK as written » on the per-entry
--- table in docs/design/2026-11-18/KaizenCreation_to_Ideas.notes.md. DATA ONLY — no schema change, nothing deleted.
+-- table in docs/archive/design/2026-11-18/KaizenCreation_to_Ideas.notes.md. DATA ONLY — no schema change, nothing deleted.
 --   6 entries → `concept` (Idées; weight petite / recherche; the author and the date in its notes)
 --  10 entries → `note_line` on their works (18 lines: some entries name several works); title ideas flagged for Pem
 --   2 entries → Kaizen « Business » (Opérations & Stratégie), still open

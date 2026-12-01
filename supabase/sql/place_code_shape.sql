@@ -1,4 +1,4 @@
--- LIVE 2026-11-28 (Pem « Yes, apply both », migration `place_code_shape`). QR labels for studio places (docs/design/2026-11-28/QrLabels.md).
+-- LIVE 2026-11-28 (Pem « Yes, apply both », migration `place_code_shape`). QR labels for studio places (docs/archive/design/2026-11-28/QrLabels.md).
 -- Proven on a throwaway Postgres with place_code_shape.test.sql before it went live.
 --
 -- What it does: a place code (printed large on the label, typed in the scanner's box) has one shape —

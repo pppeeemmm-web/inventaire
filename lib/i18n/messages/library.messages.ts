@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Bibliothèque — other people's books, read / to read / to find (docs/design/2026-11-30/ReadingList.md). */
+/** Bibliothèque — other people's books, read / to read / to find (docs/archive/design/2026-11-30/ReadingList.md). */
 export const libraryMessages = defineMessages({
   bk_tab: { fr: 'Bibliothèque', en: 'Library' },
   bk_title: { fr: 'Bibliothèque', en: 'Library' },
@@ -121,7 +121,7 @@ export const libraryMessages = defineMessages({
   bk_err_failed: { fr: 'Le livre n’a pas pu être enregistré. Réessayez.', en: 'The book could not be saved. Try again.' },
   bk_err_cover_not_yours: { fr: 'Cette photo de couverture n’est pas prête ou n’est pas la vôtre : le livre n’est pas enregistré.', en: 'That cover photo is not ready or is not yours: the book is not saved.' },
   bk_err_cover_used: { fr: 'Cette couverture est déjà celle d’un autre livre : le livre n’est pas enregistré.', en: 'That cover is already another book’s: the book is not saved.' },
-  // Couverture — the photo read by the studio PC (docs/design/2026-12-01/BookCover.scope.md).
+  // Couverture — the photo read by the studio PC (docs/archive/design/2026-12-01/BookCover.scope.md).
   bk_cover_btn: { fr: '📷 Couverture', en: '📷 Cover' },
   bk_cover_change: { fr: '📷 Changer la couverture', en: '📷 Change the cover' },
   bk_cover_alt: { fr: 'Couverture du livre', en: 'Book cover' },

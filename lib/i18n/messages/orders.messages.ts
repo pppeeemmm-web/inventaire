@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Orders screen (TODO R7, brief docs/design/2026-11-17/R7_Orders.notes.md). */
+/** Orders screen (TODO R7, brief docs/archive/design/2026-11-17/R7_Orders.notes.md). */
 export const ordersMessages = defineMessages({
   ord_title: { fr: 'Commandes', en: 'Orders' },
   ord_intro: {

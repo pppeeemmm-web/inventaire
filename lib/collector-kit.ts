@@ -1,5 +1,5 @@
 // Collector share kit (TODO 11b, Pem build GO 2026-11-18) — shared types and pure helpers.
-// Design: docs/design/2026-11-18/Collector_ShareKit.notes.md (Pem's 8 answers override the draft).
+// Design: docs/archive/design/2026-11-18/Collector_ShareKit.notes.md (Pem's 8 answers override the draft).
 // Importable from client and server (no 'use server', no DB).
 
 import { MAX_WORKS } from '@/lib/portfolio-pdf-types'

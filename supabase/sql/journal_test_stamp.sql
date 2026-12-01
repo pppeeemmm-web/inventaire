@@ -1,4 +1,4 @@
--- « Test » stamp (docs/design/2026-11-29/TestStamp.md; Pem 2026-11-29: « the test stamp can be removed by admin only
+-- « Test » stamp (docs/archive/design/2026-11-29/TestStamp.md; Pem 2026-11-29: « the test stamp can be removed by admin only
 -- action », answers: the team stamps and un-stamps, only Pem deletes; the Vault document a test scan or share leaves
 -- goes too; the switch is shown to everyone).
 -- Applied on live 2026-11-29 on Pem's « Apply it » (migration journal_test_stamp), after the throwaway test (20 checks).

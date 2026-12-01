@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * Private lines + « Tous · Moi · <person> » (Kaizen #43, docs/design/2026-11-30/StreamPrivate.md §6, scope sheet
- * docs/design/2026-12-01/StreamPrivate.slice1.scope.md). Read only: the filter row on desk and phone, its choice kept on
+ * Private lines + « Tous · Moi · <person> » (Kaizen #43, docs/design/streams/StreamPrivate.md §6, scope sheet
+ * docs/archive/design/2026-12-01/StreamPrivate.slice1.scope.md). Read only: the filter row on desk and phone, its choice kept on
  * the device, the ⋯ « 🔒 Rendre privé » offered on one's own plain line. Locking for real is proved by
  * supabase/sql/stream_private.test.sql on the throwaway copy. Requires an authenticated session (ATELIER_E2E=1).
  */

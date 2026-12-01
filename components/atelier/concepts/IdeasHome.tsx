@@ -1,6 +1,6 @@
 'use client'
 
-// Idées — the tree of ideas fed by the Journal (design docs/design/2026-11-23/IdeasDesign.md, approved by Pem
+// Idées — the tree of ideas fed by the Journal (design docs/archive/design/2026-11-23/IdeasDesign.md, approved by Pem
 // 2026-11-23; mockup Ideas_Mockup.html). Desk: the tree on the left (trunks with their branches, most recently
 // fed first), the selected idea's desk beside it. Phone: the list by last moment with a seed filter; tapping
 // an idea opens its desk. The selected idea is in the address (`?concept=<id>`, as Journal chips link it).

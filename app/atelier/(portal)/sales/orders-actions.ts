@@ -1,6 +1,6 @@
 'use server'
 
-// Orders screen — read + write (TODO R7, docs/design/2026-11-17/R7_Orders.notes.md).
+// Orders screen — read + write (TODO R7, docs/archive/design/2026-11-17/R7_Orders.notes.md).
 // One list for sale / consignment / loan / gift (`work_order` + `work_order_work`, SQL
 // supabase/sql/work_order.sql). Writes: create a draft, move a step, cancel (slice 2).
 

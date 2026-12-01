@@ -28,8 +28,8 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
 - **Laboratoire (28/11):** a field in the Hub (idea « Laboratoire », artistic, research) to extract ordered knowledge
   — conjectures, goals, praxis — into a book (English, French alongside; order of the treatises: Cennini, Pacheco,
   Mayer, Doerner). Two conjectures in: « Oil: refractive index and saturation » and « Temperone (Kremer) —
-  Tintoretto's way? » (Kremer sheet filed, Thyssen visit 26/11). Designs: [`Laboratoire.md`](../design/2026-11-28/Laboratoire.md),
-  [`Equipment.md`](../design/2026-11-28/Equipment.md); research copies in [`research/`](./research/).
+  Tintoretto's way? » (Kremer sheet filed, Thyssen visit 26/11). Designs: [`Laboratoire.md`](../archive/design/2026-11-28/Laboratoire.md),
+  [`Equipment.md`](../archive/design/2026-11-28/Equipment.md); research copies in [`research/`](./research/).
 
 ## What the data say (keep, re-check monthly)
 - **Week-1 report (28/11):** [`reports/2026-11-28_system-overview.md`](./reports/2026-11-28_system-overview.md) — drawings mostly
@@ -48,8 +48,8 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
 - `nodes.created_at` holds real creation days for works (usable for « added on »).
 
 ## Open threads (detail in `docs/TODO.md` and the design notes)
-- Provenance box (rules answered 29/11, built after « c. »; Maroselli #2410–#2412 wait here) — `docs/design/2026-11-27/ProvenanceInput.md`.
-- « c. » everywhere + its count, provenance box → `design/2026-11-29/CircaAndProvenance.md` · virtual moments view · `@name` → proposed card.
+- Provenance box (rules answered 29/11, built after « c. »; Maroselli #2410–#2412 wait here) — `docs/archive/design/2026-11-27/ProvenanceInput.md`.
+- « c. » everywhere + its count, provenance box → `archive/design/2026-11-29/CircaAndProvenance.md` · virtual moments view · `@name` → proposed card.
 - Waiting on Pem: Supabase redirect tidy · one Lightroom export (darker image).
 
 ## How we work (learned 2026-11-26/27)
@@ -81,12 +81,12 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
   design / science, 453 links (Vault only, document `4423a9af…`, built by hand 30/11) · gallery pricing, discretion, exclusivity
   [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) · oil, refractive
   index [`research/2026-11-28_oil-refractive-index.md`](./research/2026-11-28_oil-refractive-index.md) · price by kind
-  of work [`PriceSurvey.md`](../design/2026-11-23/PriceSurvey.md) · reverse pricing
-  [`ReversePricing.md`](../design/2026-11-23/ReversePricing.md) · six surveys of 21/11 in
+  of work [`PriceSurvey.md`](../design/surveys/PriceSurvey.md) · reverse pricing
+  [`ReversePricing.md`](../design/reverse-pricing/ReversePricing.md) · six surveys of 21/11 in
   [`design/2026-11-21/`](../design/2026-11-21/): museum standards, journal and capture, legacy archive, contacts and
   care, links and digests, Delacroix's Journal.
-- **What Pem needs:** inputs interview [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) · flow streams
-  [`FlowStreams.notes.md`](../design/2026-11-29/FlowStreams.notes.md) · strategy [`STRATEGY.md`](../STRATEGY.md).
+- **What Pem needs:** inputs interview [`InputsInterview.md`](../design/inputs/InputsInterview.md) · flow streams
+  [`FlowStreams.notes.md`](../design/inputs/FlowStreams.notes.md) · strategy [`STRATEGY.md`](../STRATEGY.md).
 - **Rules:** [`CLAUDE.md`](../../CLAUDE.md) · [`PRINCIPLES.md`](../PRINCIPLES.md) ·
   [`ROLE.md`](./ROLE.md).
 - **System:** [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`SITE_MAP.md`](../../SITE_MAP.md) ·
@@ -162,24 +162,24 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
   removed); 19 local branches not in `main` kept (`git branch` lists them).
 - **Read-only SQL prompts:** the connector's current name is in `.claude/settings.json` allow; the read-only hook still
   asks on several statements in one call — send one query per call (changing the hook was refused by the safety check).
-- **Thread, day link `/`, first trace:** designed with Pem's answers (`design/2026-11-30/ThreadsDaysFirstTrace.md`);
+- **Thread, day link `/`, first trace:** designed with Pem's answers (`design/threads-days/ThreadsDaysFirstTrace.md`);
   one batch when the freeze allows or on Pem's word.
-- **Proofs waiting on Pem:** [`ToProve.md`](../design/2026-11-29/ToProve.md).
-- **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) — read
+- **Proofs waiting on Pem:** [`ToProve.md`](../design/inputs/ToProve.md).
+- **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/inputs/InputsInterview.md) — read
   before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
 - **Watch (kaizen, two ways, 29/11):** Pem feeds art-world practice, Claude watches AI and web practice. First item:
   [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) (gallery pricing,
   discretion, exclusivity; Limna / Artfacts / Arthur addenda; several sources unread, marked unverified; not yet
   checked by the lead; ends with questions for Pem).
 - **Stream colours, step 1 (29/11, Pem « Yes, step 1 »):** coloured edge by kind and three switches on the day's page,
-  no SQL → [`StreamColours.md`](../design/2026-11-29/StreamColours.md). Step 2 (colours set, suggested, confirmed; one
+  no SQL → [`StreamColours.md`](../archive/design/2026-11-29/StreamColours.md). Step 2 (colours set, suggested, confirmed; one
   table) starts after `@name` lands (Pem 30/11 « Yes, after @name »; SQL still its own OK). All twelve research notes are filed in the live Vault (read on live 29/11; the older ones by the survey session, `a53d548`).
 - **Research notes are entries in the Hub (29/11, Pem « excellent go »):** `scripts/research-file.mjs` files a note in the
   Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
-  → [`ResearchEntries.md`](../design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
+  → [`ResearchEntries.md`](../archive/design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
   Pem's word (29/11, `research:file --all`); from now on, the push that carries a note files it.
 - **Inputs review with Pem, end of 29/11 (live `54a4caf`):** every input lands where it is used →
-  [`InputsChecklist.md`](../design/2026-11-29/InputsChecklist.md). Live today: Tesseract scan reader, share → today's page,
+  [`InputsChecklist.md`](../design/inputs/InputsChecklist.md). Live today: Tesseract scan reader, share → today's page,
   search by words (notes, voice, scans), team inputs (accept / refuse / park, both SQL files live), placing a note on a
   day only (month / year refused), Bureau IA scans + Tesseract. Pem's checks once: TODO §6. In flight: the shared
   pieces (one `#`/`@` field + one link display + one work thumbnail with preview everywhere, enforced by a check) in
@@ -192,7 +192,7 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
   (with Pem), team inputs = scenario 8 (design + SQL OK first, `TeamInputs.md`), search by words (voice session
   worktree, uncommitted). Park = « I don't know yet », shown greyed (InputsInterview §9).
 - **Scan reader = Tesseract (29/11):** turns the page itself, reads every column, never invents; the vision model only
-  when Tesseract is missing → [`ScanReader.md`](../design/2026-11-29/ScanReader.md). Ganesh scan (job 18) read for
+  when Tesseract is missing → [`ScanReader.md`](../archive/design/2026-11-29/ScanReader.md). Ganesh scan (job 18) read for
   real. Open: a French page, garbled ends of pages that curve away, misread letters not marked on the card.
 - **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
   address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
@@ -227,7 +227,7 @@ Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
 - **Laboratoire network:** design + both SQL files landed on main 29/11 (`TechniqueBook.md`; `laboratoire_network.sql`
   and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
   checks the list), then the screens.
-- **Double tap (29/11, Pem « Yes, design it »):** `design/2026-11-29/DoubleTapCapture.md` + mockup — one box above the
+- **Double tap (29/11, Pem « Yes, design it »):** `archive/design/2026-11-29/DoubleTapCapture.md` + mockup — one box above the
   phone bar, note · voix · document, nothing chosen on opening; in-app double tap on the Journal and `?capture=1` for
   the Back Tap. Built on Pem's answers (« everywhere », the iPhone's chooser, « Écrire » unchanged, « now » — a stated
   freeze exception), 4 of 4 on the copy (`tests/capture-fork-box.spec.ts`). As built the line and 🎙️ open the existing

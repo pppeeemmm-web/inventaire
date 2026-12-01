@@ -4,7 +4,7 @@
  * 2026-11-17, « go all »). The old `Oeuvres.Commentaires` / `Historique` text is never touched.
  *
  * Shows the `note_line` rows (target_kind 'work') the old `Oeuvres.Commentaires` / `Oeuvres.Historique`
- * text would become, under Pem's answers (2026-11-17, preview docs/design/2026-11-17/R1_OldNotes.preview.md):
+ * text would become, under Pem's answers (2026-11-17, preview docs/archive/design/2026-11-17/R1_OldNotes.preview.md):
  *   1. Historique stays the work's log: only its hand-written lines move (one row each). Lines the app
  *      wrote (status / place changes, sessions, gifts, the `date - who - place` custody line) stay.
  *   2. Unknown author → Pem (the only admin account).

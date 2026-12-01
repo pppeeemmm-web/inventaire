@@ -1,4 +1,4 @@
--- Journal stream — day / month / year counts (design: docs/design/2026-11-22/JournalDesign.md §5, Step A).
+-- Journal stream — day / month / year counts (design: docs/archive/design/2026-11-22/JournalDesign.md §5, Step A).
 -- One read, no data moved: for each day (or month, year) that holds anything, how many cards of each kind.
 -- Serves the day dividers, the « Mois » and « Années » views and the paging of the stream (principle 7:
 -- counts are asked of the database). Security invoker: RLS of each table applies, so a team member counts

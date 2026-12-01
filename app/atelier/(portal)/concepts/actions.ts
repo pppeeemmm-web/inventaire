@@ -1,6 +1,6 @@
 'use server'
 
-// Idées (the concepts tab) server actions — R1 (docs/design/2026-11-17/R1_InputsFeed.notes.md).
+// Idées (the concepts tab) server actions — R1 (docs/archive/design/2026-11-17/R1_InputsFeed.notes.md).
 // Ideas and concepts are one kind. The team reads them, adds discussion lines (note_line, target
 // 'idea') and proposes new ones (note_line, target 'proposal'); only Pem (admin) edits an idea, its
 // weight (Petite / Recherche) and maturity (Graine · Pousse · Mûre). RLS on note_line does the

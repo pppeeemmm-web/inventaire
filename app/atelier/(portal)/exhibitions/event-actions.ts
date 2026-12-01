@@ -1,7 +1,7 @@
 'use server'
 
 // R6 « Expositions & événements » — reads and writes of the event screen
-// (docs/design/2026-11-17/R6_Events.notes.md v2 + Round 2; SQL draft supabase/sql/r6_events.sql).
+// (docs/archive/design/2026-11-17/R6_Events.notes.md v2 + Round 2; SQL draft supabase/sql/r6_events.sql).
 //
 // Speed (notes « Speed of the tab »): the list loads names, dates and counts only; the event loads its own
 // selection and order lines by id (not the shell's loaded batch); every write is ONE field patch and
