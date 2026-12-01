@@ -131,7 +131,8 @@
 // '3.30' (2026-12-01): the phone's ✦ idea suggestion says what the idea is about.
 // '3.31' (2026-12-01): the Journal's links join the graph — « Dans le Journal » on a card shows proposals too; « Autres noms ».
 // '3.32' (2026-12-01): « Dicter » in ⚑ Revue works on the phone and shows the words as you speak.
-export const WHATS_NEW_RELEASE = '3.32'
+// '3.33' (2026-12-02): an idea links to a theme; a team member's theme on someone else's idea is a proposal.
+export const WHATS_NEW_RELEASE = '3.33'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -157,6 +158,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'idea_theme_link', day: '2026-12-02', spot: 'concepts' },
   { id: 'review_dictation_phone', day: '2026-12-01' },
   { id: 'journal_graph_other_names', day: '2026-12-01', spot: 'contacts' },
   { id: 'phone_idea_glimpse', day: '2026-12-01', spot: 'journal' },

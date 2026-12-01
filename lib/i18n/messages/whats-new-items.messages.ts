@@ -14,6 +14,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
   // 3.29 (2026-12-01) — the ask in the idea sheets; cleaner cover readings; hiding a line all or nothing.
+  wn_idea_theme_link_t: { fr: 'Idées : une idée se lie à un thème', en: 'Ideas: an idea links to a theme' },
+  wn_idea_theme_link_d: {
+    fr: 'Sur une idée, « + Thème » la relie à un thème du catalogue ; le thème liste ensuite ses idées. Sur l’idée de quelqu’un d’autre, votre thème est une proposition que son auteur garde ou retire.',
+    en: 'On an idea, « + Theme » links it to a catalogue theme; the theme then lists its ideas. On someone else’s idea, your theme is a proposal its author keeps or removes.',
+  },
   wn_review_dictation_phone_t: { fr: '⚑ Revue : « Dicter » marche sur le téléphone', en: '⚑ Review: « Dictate » works on the phone' },
   wn_review_dictation_phone_d: {
     fr: 'Dans ⚑ Revue, les mots dictés s’affichent pendant que vous parlez et restent dans le texte quand vous arrêtez ou envoyez ; si le micro est refusé, le panneau dit quoi faire.',
