@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-01 — book covers read by the PC, # without accents (release 3.28)
+- « Choisir · Chercher » also asks in the Lab trial sheet, « Planter une idée » and a moment written into an idea (shared `guardSave`, `1e58a48`, Pem « Certainly now »). The cover reader no longer takes a magazine's headline names for authors (`58e0155`, found on the real robot run).
 - « 📷 Couverture » in the book form (desk and phone): the photo goes to the Vault as `covers/<uuid>.avif` (key made on the server), the studio PC reads title, authors, publisher, year and a printed ISBN with qwen2.5vl:7b (chosen against gemma3:4b on Pem's four photos), the form fills only empty fields, Enregistrer keeps the cover on the book (`document.cover_key`; `save_reading` accepts only a cover from the person's own finished reading); freeze exception, Pem 01/12 (`34df503`, SQL `ai_job_cover.sql` + `bibliotheque_cover.sql` live on Pem's « OK, apply them », Sonnet side session).
 - `#` finds a work with accents and case off, every word anywhere (`search_work_titles`, security invoker, live on the same OK); Capture inspiration's idea field is found by typing (`a8c106c`).
 
