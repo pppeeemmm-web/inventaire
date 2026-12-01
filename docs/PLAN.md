@@ -1,10 +1,9 @@
-# The plan — firm to 17 Dec, direction for 2027 (draft 3 of 4, 2026-12-01)
+# The plan — firm to the test week, direction for 2027
 
-Status: **local draft for Pem's review.** Nothing here is built; every build keeps its own GO, every SQL file its own
-OK in the lead's conversation. Companions: [principles](./Foundation_1_Principles.draft.md) ·
-[method](./Foundation_2_Method.draft.md) · [pages to correct](./Foundation_4_PagesToCorrect.draft.md).
-It continues `MasterPlan.md` §5 (freeze 10 Dec, test week 10 → 17 Dec, runbook) and `STRATEGY.md`; it does not replace
-them. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
+Status: **reference — agreed with Pem 01/12.** Every build keeps its own GO, every SQL file its own OK in the lead's
+conversation. Companions: [principles](./PRINCIPLES.md) · [method](./METHOD.md). Serves `STRATEGY.md`. The test week's
+full content (mock year, stress round, runbook outline) is merged here from the old master plan in the docs cleanup
+(step 0b); until then that page still holds it. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
 
 **Who builds after the test week** is left open by Pem (« we shall see in due time »); the runbook makes either answer
 work. So this plan is firm and sized to the test week, ordered by quarter after, reviewed with Pem each quarter. A dated plan twelve months out would be a promise nobody can keep.
@@ -18,8 +17,8 @@ the latest end, if each step starts when the one before ends.
 
 | # | Step | What Pem gets | Size | SQL | By |
 |---|---|---|---|---|---|
-| 0 | Review of these four drafts, one round of corrections; the three new pages put in place (principles, method, plan) | the pages every session reads say the same thing | 1 session | no | 2 Dec |
-| 0b | **Docs cleanup, first half — a clean slate before anything is built** (draft 4): the new set in place, the 25 top pages merged into it and retired, every pointer rewritten | no old names in what a session reads; the tools of step 2 are written once, against the final names | first guess 2–3 sessions; the inventory gives the real figure | no | 4 Dec |
+| 0 | The foundation reviewed with Pem, one round of corrections; the three pages put in place (principles, method, plan) | the pages every session reads say the same thing | 1 session | no | 2 Dec |
+| 0b | **Docs cleanup, first half — a clean slate before anything is built** (`design/2026-12-01/DocsCleanup.table.md`): the new set in place, the 25 top pages merged into it and retired, every pointer rewritten | no old names in what a session reads; the tools of step 2 are written once, against the final names | first guess 2–3 sessions; the inventory gives the real figure | no | 4 Dec |
 | 0c | **Docs cleanup, second half:** the 173 design notes sorted (open / reference / built / dropped) | only open designs in view | first guess 2–3 sessions, scout and Sonnet | no | runs beside steps 2–4, a batch at a time on Pem's OK |
 
 Why the cleanup is split (Pem 01/12: « we might as well start with a clean slate. But you decide »): the top pages
@@ -30,7 +29,7 @@ can run beside the builds without holding G1 back. The later dates in this table
 | 2 | Method tools | stamps, `Closes:`, « now » printed at start, `By:` tally, the graph check | 2 sessions | no | 4 Dec |
 | 3 | **G1 — the Journal joins the graph** | every `#` / `@` link reaches the graph at once; the artist's card shows « Dans le Journal » under each artist named (= #83) | 5–6 sessions | yes, one file | 9 Dec |
 | 4 | **Rating 0–5 and the faster tap** | five dots in place of ✓ / ✗ on every proposal; the tap changes the one line, no page reload | 3–4 sessions (to confirm by its scope sheet) | yes, one file | 11 Dec |
-| 5 | Test week (MasterPlan §5) | mock year, stress round, runbook, PC pass on a schedule, name-pass review | one week, starting when step 4 is in | — | about 18 Dec |
+| 5 | Test week | mock year, stress round, runbook, PC pass on a schedule, name-pass review | one week, starting when step 4 is in | — | about 18 Dec |
 
 **The order holds; the dates give way** (Pem 01/12: « don't mind the test, as a general rule. We are moving with
 agility. If something is in the way, we're not letting this choke us »). The test week starts when steps 0–4 are in,
@@ -95,7 +94,7 @@ owners already do (`graph_sync_*` functions). The graph gains the Journal; no Jo
 | Piece | What | Note |
 |---|---|---|
 | a. Mirror | trigger: insert / accept / refuse / delete of a Journal link → the matching connection, with its source (Pem, team, PC) and its state (proposed, accepted, refused) | proposals are mirrored as guesses, never as facts (G2) |
-| b. Backfill | the 162 existing links (counted on live 01/12; the handoff's 143 was an estimate) | 39 by Pem, 123 by the PC (27 accepted, 85 refused, 11 open) |
+| b. Backfill | the 162 existing links (counted on live 01/12; an earlier estimate said 143) | 39 by Pem, 123 by the PC (27 accepted, 85 refused, 11 open) |
 | c. Privacy | a connection is readable only by someone who can read both ends | today any team member reads every connection; private notes' links would show. Smallest safe form: one read rule on the connection table that asks the Journal's own rule for a note end. Cost: part of the same SQL file. |
 | d. Documents | 5 Journal links point at a paper; papers are not nodes | register `document` as a node kind (the function exists), no vector yet |
 | e. « Autres noms » | name variants on a person's card, used by the name pass that already proposes people from names in notes | this is the artist matching Pem asked for in #83; card 993 keeps its name |
@@ -115,7 +114,7 @@ private note's links; then Pem's OK; then live with the md5 guard on every funct
 **Why 5–6 sessions and not « 1–2 days »:** one SQL file with a trigger on a table that has four guards already, a read
 rule that must be right, a backfill, one new screen section on two devices, and its proof with three accounts.
 
-### Step 5 — the test week, what this plan adds to MasterPlan §5
+### Step 5 — the test week, what this plan adds
 
 - The PC agent on a schedule while the PC is on (a Windows task, Pem's OK), and a warning when « Dernier passage » is
   older than three days.
@@ -194,4 +193,4 @@ and none needs Pem now. If one of them turns out to need his word, it is asked t
 3. **Who builds after the test week** — Pem 01/12: « we shall see in due time, but we will have a runbook ready ». The
    runbook is written in the test week so that either answer works.
 
-Nothing is left for Pem to decide before reading the drafts.
+Nothing is left open for Pem in this plan.

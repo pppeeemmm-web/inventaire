@@ -1,3 +1,5 @@
+> **Replaced by [`docs/PRINCIPLES.md`](../../PRINCIPLES.md) (01/12).** Kept until the docs cleanup merges what is left of it and moves it to `archive/`.
+
 # The graph, from the ground up — foundation (2026-12-01)
 
 Status: **foundation, agreed in principle by Pem 2026-12-01; slices below not built.** Every later piece that links,

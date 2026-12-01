@@ -1,8 +1,7 @@
-# The method — how the work is done so nothing drops (draft 2 of 4, 2026-12-01)
+# The method — how the work is done so nothing drops
 
-Status: **local draft for Pem's review.** Nothing here is built. It replaces §3 of `HANDOFF_GraphAndMethod.md` once Pem
-agrees. Companion pages: [principles](./Foundation_1_Principles.draft.md) · [plan](./Foundation_3_Plan.draft.md) ·
-[pages to correct](./Foundation_4_PagesToCorrect.draft.md).
+Status: **reference — agreed with Pem 01/12.** The tools of §5 are not built yet (plan, step 2); until each lands, the
+rule it replaces stays in `CLAUDE.md` (§6). Companions: [principles](./PRINCIPLES.md) · [plan](./PLAN.md).
 
 Pem, 01/12: « I don't want to build patches » · « methodology is not patching » · « there have to be rules, but I don't
 want the set rules to become such a mammoth that we're not going to be able to move on » · « agility is the main thing.
@@ -14,7 +13,7 @@ If we skip the reading because there's a stamp, so much the better ».
 
 | # | What dropped | Seen | Root |
 |---|---|---|---|
-| 1 | The graph | `BuildingPrinciples.md` §2 names two homes for a link; principle 13 says « that record's link table ». Every session read it before planning. | The foundation page itself taught the split. A rule that lives only in a design page of the spring is not read. |
+| 1 | The graph | The principles page of 21/11 (§2) named two homes for a link; principle 13 says « that record's link table ». Every session read it before planning. | The foundation page itself taught the split. A rule that lives only in a design page of the spring is not read. |
 | 2 | « Now » | `agent/STATE.md` on 01/12 evening still said #83 and #95 were « to triage » and two builds were running; it is 239 lines, most of them history. | A page kept by hand, updated « before ending », is stale whenever a session is cut. |
 | 3 | TODO lines not closed | A fixed line stays in TODO until a separate step « at batch end ». | A line has no identity: nothing ties a commit to it. |
 | 4 | The cheaper models | The hook refuses the expensive general agents, but nothing asks the lead to delegate, and a side session started with no model named inherits the top one. | Half of the rule is enforced. |
@@ -31,7 +30,7 @@ short routine plus the few tools that hold it, and for every tool added, written
 | Kind | Place | Kept by |
 |---|---|---|
 | Why (intent) | `STRATEGY.md`, `agent/ROLE.md` | Pem's words, dated |
-| Principles | one page (draft 1) — summarised in `CLAUDE.md` | changed only with Pem |
+| Principles | `PRINCIPLES.md` — summarised in `CLAUDE.md` | changed only with Pem |
 | Rules of work | `CLAUDE.md` + the folder `CLAUDE.md` files | shrink as tools take over (§6) |
 | Map of the code | `ARCHITECTURE.md`, `SITE_MAP.md` | checks already enforce routes |
 | Work to do | `TODO.md`, every line stamped (§3) → `DONE.md` / `TODO_REFUSED.md` | the commit closes the line |
@@ -151,6 +150,6 @@ The method above serves building sessions. If building pauses, three things keep
 2. **The monthly check, one screen** (and the monthly tidy of principle 14: what a build listed as retired but could
    not safely remove at once)**:** backups ran · database size against the 500 MB free limit · PC last pass ·
    newer versions of the models in use · stamps older than 30 days.
-3. **The runbook** (`MasterPlan.md` §6), with the restore drill and the PC rebuild written step by step.
+3. **The runbook** (`RUNBOOK.md`, written from the backup page and the old runbook outline in the docs cleanup), with the restore drill and the PC rebuild written step by step.
 
 These are in the plan's firm part, before the test week ends.

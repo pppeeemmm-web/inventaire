@@ -3,7 +3,7 @@
 **Truth order:** live code → [`CLAUDE.md`](../CLAUDE.md) → [`SITE_MAP.md`](../SITE_MAP.md) → files below.
 **DB schema:** always live (Supabase MCP / `lib/types/supabase.generated.ts`) — never from guides.
 
-**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → `design/2026-11-21/BuildingPrinciples.md` (read before any plan) → `design/2026-12-01/GraphFoundation.md` (the graph every link, suggestion and recall goes through — read before anything that links) → `design/2026-11-20/MasterPlan.md` §5 (marching order) → `STRATEGY.md` (owner intent). **Open handoff:** [`HANDOFF_GraphAndMethod.md`](./HANDOFF_GraphAndMethod.md) — the graph foundation and the working method, for a Fable session (01/12). A closed one moves to `archive/` the same day.
+**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → [`PRINCIPLES.md`](./PRINCIPLES.md) (the graph, building, the feel — read before any plan) → [`METHOD.md`](./METHOD.md) (how the work is done) → [`PLAN.md`](./PLAN.md) (the order of work) → `STRATEGY.md` (owner intent). **Docs cleanup under way:** `design/2026-12-01/DocsCleanup.table.md` — the old top pages are merged into the new set, then moved to `archive/`, batch by batch on Pem's OK.
 
 | Doc | Use when | Verified |
 |-----|----------|----------|
@@ -22,7 +22,10 @@
 | [`TODO.md`](./TODO.md) | Live checklist — one line per open item: bugs to fix now / waiting on Pem / rethink leftovers / to build / to check once / parked | 2026-12-01 |
 | [`DONE.md`](./DONE.md) | Closed items, newest first (moved out of TODO) | 2026-12-01 |
 | [`design/2026-11-17/Rethink_Board.html`](./design/2026-11-17/Rethink_Board.html) | **Rethink board** — every R step by step, what waits on Pem | 2026-11-18 |
-| [`design/2026-11-21/BuildingPrinciples.md`](./design/2026-11-21/BuildingPrinciples.md) | **Building principles** — the thirteen rules, the map of homes, phone and desk; read before any plan. Surveys beside it (`Survey_*.md`: museum standards, Journal capture, legacy, contacts, links, Delacroix) | 2026-11-21 |
+| [`PRINCIPLES.md`](./PRINCIPLES.md) | **The principles** — the graph (G1–G5), building (1–14), the feel (F1–F6), where the system goes; read before any plan. Summarised in `CLAUDE.md` | 2026-12-01 |
+| [`METHOD.md`](./METHOD.md) | **The method** — where the system remembers, stamps, the routine, the tools that hold it, rules that leave `CLAUDE.md` | 2026-12-01 |
+| [`PLAN.md`](./PLAN.md) | **The plan** — firm steps to the test week, then 2027 by quarter | 2026-12-01 |
+| [`design/2026-11-21/BuildingPrinciples.md`](./design/2026-11-21/BuildingPrinciples.md) | Replaced by `PRINCIPLES.md` (01/12); kept until the docs cleanup moves it. Surveys beside it (`Survey_*.md`) stay | 2026-12-01 |
 | [`design/2026-11-20/MasterPlan.md`](./design/2026-11-20/MasterPlan.md) | **Master plan** — scenario, target structure, the marching order (§5) to the pause; brief, scope interview and system map draft beside it | 2026-11-29 (§5 steps 1–9 built and live; the browser-write debt at 24 in 3 files) |
 | [`design/2026-11-19/CatalogueGaps.notes.md`](./design/2026-11-19/CatalogueGaps.notes.md) | Catalogue gaps, steps 1–8 (MasterPlan §4) | 2026-11-19 |
 | [`design/2026-11-29/`](./design/2026-11-29/) | « c. » dates + the provenance box (design, 12 questions), flow streams (Pem's 28/11 reflection, notes, 10 questions), the double tap → the phone capture box with three forks (design + mockup; built) | 2026-11-29 |

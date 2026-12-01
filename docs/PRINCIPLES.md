@@ -1,11 +1,7 @@
-# The principles — one page (draft 1 of 4, second version, 2026-12-01)
+# The principles
 
-Status: **local draft for Pem's review — second version, after his reading of the first** (his points of 01/12 are
-folded in; §E lists what changed). Once agreed, this page replaces §1 of `BuildingPrinciples.md` and the summary in
-`CLAUDE.md`; `GraphFoundation.md` is corrected to match ([pages to correct](./Foundation_4_PagesToCorrect.draft.md)).
-Companions: [method](./Foundation_2_Method.draft.md) · [plan](./Foundation_3_Plan.draft.md).
-Read against the live database and the code on 2026-12-01, and against `STRATEGY.md`, `MasterPlan.md` (§0–§10),
-`TODO.md`, `TODO_REFUSED.md`, `VirtualMoments.md` and `FlowStreams.notes.md`.
+Status: **reference — agreed with Pem 01/12.** Changed only with Pem. Summarised one line per rule in `CLAUDE.md`.
+Companions: [method](./METHOD.md) · [plan](./PLAN.md). Read against the live database and the code on 2026-12-01.
 
 **What the system is for** (Pem, 13/11 and 01/12): keep trace of the work in all its forms; « create links between
 nodes and extract meaningful insights »; « a proper assistant to guide me, to remind me, to offer, to recall … to give
@@ -13,7 +9,7 @@ me some steps back by giving me meaning ». Meaning comes from connections, thei
 « Have we built the world we need? Not the one we can, but the one we need. »
 
 Three groups: **the graph** (what the system is), **building** (how anything is made), **the feel** (how it answers the
-hand). Numbers 1–13 keep their meaning so that code comments and old pages still point right.
+hand). Numbers 1–13 keep the meaning they had in the earlier principles page, so code comments still point right.
 
 ---
 
@@ -141,7 +137,7 @@ screen as Pem before every review.
 
 ## D. Where the system goes — the test for anything queued
 
-The kinds of things are there. What is missing is not another field. Every item in `TODO.md` and `MasterPlan.md` is
+The kinds of things are there. What is missing is not another field. Every item in `TODO.md` and `PLAN.md` is
 held against three questions, and waits if it answers none:
 
 1. **Does it connect?** — the graph (A).
@@ -154,44 +150,14 @@ held against three questions, and waits if it answers none:
 while »). Two observations of his are kept for when they are looked at again, nothing more:
 - The sidebar's sections can suggest differences that are not real: « Field » is not a kind of thing, and production
   tasks and the Pipeline are close kin (both are steps on works towards an end).
-- The sections could one day mirror the three streams — creative, business, operations (the three « halls » of
-  `MasterPlan.md` §0).
+- The sections could one day mirror the three streams — creative, business, operations (the three « halls »,
+  `STRATEGY.md`).
 
 Real teamwork — and any wider audience — stands on the audience rule of principle 9.
 
 ---
 
-## E. What changed
+## E. Already designed
 
-**Against the old pages**
-
-| Old | New |
-|---|---|
-| `BuildingPrinciples.md` §2: a link lives in `tblrelations` **or** `journal_entry_link` | one connection table (G1) |
-| Principle 13: « in that record's link table » | « in the graph »; the symbols are not shown |
-| `GraphFoundation.md`: « every record is a node (already true) » | false today; a kind at a time (plan) |
-| `GraphFoundation.md`: the PC copies the Journal's links | the database does, at once; the PC only computes guesses |
-| `GraphFoundation.md` §4: learning feeds on all signals | never a guess from a guess (G2) |
-| ✓ / ✗ | rating 0–5 (G3) |
-| Principle 9: one stream | one log, read over every home; each item has its audience |
-| Nothing on tidying | principle 14 |
-| Nothing on the feel | F1–F6 |
-| Nothing on where things live and what they cost | G5 |
-
-**Against the first version of this draft (Pem's reading, 01/12)**
-
-- G4: reading by walking, the bridge, the hub links left out.
-- G5: files live in Cloudflare's storage; what to archive first.
-- 5: scrolling is welcome — the wording misled.
-- 8: the kinds are nearly all there.
-- 9: one log, the Journal as its filtered reading, audiences, the admin's access told to the person.
-- 10: each device led by what it does best; neither locked out.
-- 11: the frontier, sources, the feel included.
-- 12: one failed line, one test.
-- 13: no symbol shown; three visible states (linked, proposed, plain); suggestions as one types, to try.
-- 14: new — a build removes what it replaces, when it is safe; the rest at the monthly tidy.
-- F1: a tap never hides or moves something else. F5 and F6: new; F6 keeps new tabs (middle button) and gestures.
-- D: new — the three questions; the tabs stay as they are, two observations kept.
-
-**Already designed, found while checking:** principle 9's « one reading over every home » is `VirtualMoments.md`
-(26/11, « Moments as a way of reading », open in TODO §3) — the principle now names what that design builds.
+Principle 9's « one reading over every home » is `VirtualMoments.md` (26/11, « Moments as a way of reading », open in
+TODO §3) — the principle names what that design builds.

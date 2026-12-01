@@ -1,3 +1,5 @@
+> **Replaced by [`docs/PRINCIPLES.md`](../../PRINCIPLES.md) (01/12).** Kept until the docs cleanup merges what is left of it and moves it to `archive/`.
+
 # PEM Hub — how anything is built (draft for Pem, 2026-11-21)
 
 Now (verified against `main` 2026-11-28): **Committed and in force** (summarised in root `CLAUDE.md` § Building principles). The status line below is the original.

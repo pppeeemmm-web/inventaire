@@ -41,21 +41,36 @@ Repo guide. Conflict → ask owner before edit. Area rules live next to their co
   5. Small slices, landed the same day; no branch drifts behind `main`.
 - Before landing or committing a feat / fix: run the `flow-reviewer` agent to tick the scope sheet against the diff (or, for a change with no sheet, on the diff + trace); fix every line it marks failed or « NOT updated », or say why not. `land.ps1` prints the diff it lands — read it.
 
-## Building principles (owner 2026-11-21) — full text `docs/design/2026-11-21/BuildingPrinciples.md`
-Read that page before any plan, brief or proposal. A proposal answers first: which kind of thing is this, which home does it live in (page §2), what changes. A new table, store, door or screen says why no existing one fits — before building.
+## Principles (owner 2026-12-01) — full text `docs/PRINCIPLES.md`
+Read that page before any plan, brief or proposal. A proposal answers first: which kind of thing is this, which home does it live in, what it adds to the graph, what changes. A new table, store, door or screen says why no existing one fits — before building.
+**The graph**
+- G1. One graph: every record is a node; every connection between two records is a row in the one connection table, written by the database the instant it is saved, whatever screen made it.
+- G2. Facts and guesses stay apart: each connection says who made it (Pem, team, PC); a guess is never computed from another guess; every answer can show its chain.
+- G3. Pem's rating is the weight: 0–5, one tap; weights multiply along a chain.
+- G4. Nothing left out, nothing thrown away, not everything computed: register everything, keep every answer, compute the best few per node; meaning is read by walking a few steps.
+- G5. The PC does the groundwork, the cloud holds the results, the screens only read — on demand, never on load or while typing.
+**Building**
 1. The database holds the rule; the screen only explains a refusal.
 2. One door per record, on the server: checks who asks, writes all or nothing. No table write from a browser file.
 3. A door tells the truth: refused or nothing changed is never « ok ».
 4. Only doors are exposed; helpers are not callable from outside.
-5. A screen asks for what it shows; lists come in pages, never whole.
+5. A screen fetches what it shows; scrolling is welcome, fetching a whole list to show its first lines is not.
 6. Reading is not saving: reads do not queue behind saves; a save returns the one thing that changed. No new `revalidatePath('/atelier')`.
 7. Counts are asked of the database, never computed from a loaded list.
-8. One home per kind of thing. Office facts answer: who × which works × when × kind × paper.
-9. One stream: the Journal is the full stream of records, pages by day; a capture lands on the day's page (no inbox); the phone writes into it, the desk reads and connects.
-10. Same doors, two designs: every function reachable on phone and desk through the same door; each face led by what the device does best.
-11. Look before building: survey what exists in the device, the field (proven standards) and the system.
-12. Scenario before build (steps Pem can check; mockup for anything visual), proof on the throwaway copy before live.
-13. One way to link: wherever text is typed, `#` links a work or an idea, `@` a person — one shared picker, a real link in that record's link table, never only text; no match → « + Personne / + Œuvre » through their doors (owner 2026-11-23).
+8. One home per kind of thing; the kinds are nearly all there — a new one needs a real case. Office facts answer: who × which works × when × kind × paper.
+9. One log: everything that happens is a moment, read over every home (never a second copy); the Journal is that log filtered for the person looking; each item has its audience.
+10. Same doors, two designs: phone and desk through the same door, each led by what the device does best; neither locked out.
+11. Look before building — at the frontier: the device, the system, the field (internet, with sources), for data, speed and feel.
+12. Scenario before build, proof on the throwaway copy before live; a failed line is fixed and its own test re-run.
+13. One way to link, everywhere: one shared picker, a real link in the graph (G1), never only text; the call symbol (`#`, `@`) is not shown once picked; linked / proposed / plain text look different; no match → « + Personne / + Œuvre » through their doors.
+14. A build removes what it replaces — when it is safe; the rest is listed for the monthly tidy; every deletion has Pem's OK.
+**The feel**
+- F1. Every tap answers; only what changed is fetched again; a tap never hides or moves something else.
+- F2. A list folds: done, discarded and reviewed things leave or collapse.
+- F3. A thing says what it is: never a title alone.
+- F4. Everything links: wherever a thing is shown, it can be linked from there.
+- F5. The data leads: what Pem came to see is the largest thing on the screen.
+- F6. Open on top, never away: previews and cards over the page first; every link a real link; gestures are shortcuts, never the only way.
 A kind is a label and a view is a read: a change of mind costs a label or a view. A request that cannot be met that way → stop, redraw the map with Pem.
 
 ## Commands

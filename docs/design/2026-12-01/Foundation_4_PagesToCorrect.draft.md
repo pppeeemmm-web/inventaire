@@ -5,8 +5,7 @@ line-by-line corrections to the old pages. Pem, 01/12: « lots of folders need t
 what we need, and what is of no use just goes. And everything gets reformulated. I don't want to see any master plan,
 other names, old names. All the old names need to be merged into the new files we're going to use from now on. »
 So the old pages are not corrected: they are **merged into a small new set, then retired**.
-Companions: [principles](./Foundation_1_Principles.draft.md) · [method](./Foundation_2_Method.draft.md) ·
-[plan](./Foundation_3_Plan.draft.md).
+Companions: [principles](../../PRINCIPLES.md) · [method](../../METHOD.md) · [plan](../../PLAN.md).
 
 ## 1. What is there today (counted 01/12)
 
