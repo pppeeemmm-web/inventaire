@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — names as links (release 3.25)
+- A name in a Journal line (a card's full name, a unique institution, « Monsieur X », the matching portrait, an idea's title) becomes a ✦ link proposed to Pem only; private cards never; « + Personne » / « + Référence » look the new card up on the web; an @word left alone asks « Choisir · Chercher » before saving (Kaizen #69 + #92, `1a8ca4c`; SQL `journal_name_links` live on Pem's « OK at landing », every function checked equal to the copy).
+
 ## 2026-12-01 — private voice notes, photos, scans (release 3.24)
 - A voice note, photo or scan locks with its private Journal line: only its author opens it (Pem included); others see « 🔒 Privé · <name> » in the Vault, an idea, a person, linked voice notes; the PC and the archive skip it; a locked recording or photo moves to a fresh address (Kaizen #43 slice 2, `ceb3bd7`; SQL `stream_private_media` + `_2` live on Pem's OKs). The Vault signs only a file whose paper the caller reads; uploads finalize only on a key issued to the caller; a delete removes only the row's own file (lead's security review).
 

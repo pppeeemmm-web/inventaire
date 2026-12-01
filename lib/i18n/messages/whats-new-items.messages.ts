@@ -13,6 +13,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.25 (2026-12-01) — names as links (#69), « + Personne » looked up and « Choisir · Chercher » (#92).
+  wn_names_as_links_t: { fr: 'Journal : les noms deviennent des liens proposés', en: 'Journal: names become proposed links' },
+  wn_names_as_links_d: {
+    fr: 'Journal : un nom écrit dans une ligne (une fiche, « Monsieur X », le portrait qui va avec, le titre d’une idée) devient un lien proposé ✦ que Pem coche ou refuse ; rien n’est relié sans lui. « + Personne » ou « + Référence » dans la liste @ crée la fiche et la fait chercher sur le web par le PC.',
+    en: 'Journal: a name written in a line (a card, « Monsieur X », the matching portrait, an idea’s title) becomes a proposed ✦ link Pem ticks or refuses; nothing is linked without him. « + Person » or « + Reference » in the @ list makes the card and has the PC look it up on the web.',
+  },
+  wn_at_word_ask_t: { fr: 'Journal : un @mot laissé seul', en: 'Journal: an @word left alone' },
+  wn_at_word_ask_d: {
+    fr: 'Journal : un @mot ni choisi ni cherché demande « Choisir · Chercher » avant d’enregistrer.',
+    en: 'Journal: an @word neither picked nor looked up asks « Choose · Search » before saving.',
+  },
   // 3.24 (2026-12-01) — private voice notes, photos and scans.
   wn_media_private_t: { fr: 'Journal : notes vocales, photos et scans privés', en: 'Journal: private voice notes, photos and scans' },
   wn_media_private_d: {
