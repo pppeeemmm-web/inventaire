@@ -5,7 +5,7 @@ roles (`ROLE.md`) **reads this file first** and **updates it before ending** (wh
 the day's decisions to `LOG.md`. Nothing here overrides `CLAUDE.md`; the rule on reaching outside (`ROLE.md`, Hard
 Rules) holds for every line below.
 
-Last updated: 2026-12-01 night (desk — releases 3.22 → 3.25 pushed: private lines / voice notes / photos / scans, names as links, Kaizen #72–#82; the Kaizen bug batch on Sonnet in its own worktree).
+Last updated: 2026-12-01 late night (desk — releases 3.26 → 3.29 pushed and deployed `0cdfbcc`: Kaizen bug batch, ideas by typing, book covers read by the PC, # without accents, Journal hide all or nothing; missing tests and the AI bench building on Sonnet).
 
 ## Where things stand
 - **Roles:** data system strategist · art business developer / agent · R&D advisor for the PEM Hub — `ROLE.md`
@@ -96,25 +96,24 @@ Last updated: 2026-12-01 night (desk — releases 3.22 → 3.25 pushed: private 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **01/12 night (releases 3.22 → 3.25; last push `4b82444`):**
-  - **Live:** #43 slice 1 + 2 (private lines, voice notes, photos, scans — `f3ce747`, `ceb3bd7`); #69 + #92 names as links (`1a8ca4c`, SQL `journal_name_links` live); #72; Kaizen batch
-    #73 #74 #75 #77 #78 #79 #80 #82 (marked done, « À vérifier »). SQL live tonight on Pem's OKs: `stream_private_media` (in
-    session local_3248c423) and `stream_private_media_2` (the lead). #43 slice 2 passed the lead's security review (B1 scan PDF
-    re-registration, B2 re-lock address, B3 the _2 SQL) after fixes.
-  - **#69 + #92 live:** the PC name pass stays OFF (`JOURNAL_NAMES`) until Pem picks the range; dry count 01/12: 81 lines,
-    4 proposals (Ian Stewart on 99; Traquandi, Salon de Montrouge and #2238 on 105) — « all » and « last 30 days + 105 » give
-    the same. Turn on = `JOURNAL_NAMES=on` in the PC worker's env, on Pem's word.
-  - **Kaizen bug batch** (session « Kaizen bugs #85–#94 (Sonnet) », worktree `kaizen-bugs-c4e702`, Pem GO; #89 = Pem: a research
-    paper sits on its reading date): #85 #86 #87 #88 #89
-    #90 #91 #93 #94 — diagnose all, fix outside the #43 / #69 files first. Still in TODO: #76, #81, #83, #84.
-  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` answered « As recommended » (cover kept in
-    `document.cover_key`); build timing open (freeze).
-  - **Invoice / docket reader:** designed (`design/2026-12-01/InvoiceReader.md`), Pem's answers in §6: micro-BNC at first,
-    payment method kept, « Créer la fiche » always, PDFs by email; build S1 with the batch « Lot de factures » before the
-    test week, not tonight.
-  - **Open for Pem:** the bag of dockets waits for S1; Evans / Gladstone wording; SIRET / URSSAF / accountant; the badge.
-  - **Cleanup left:** worktrees `glimpse-stress-tmp` (uncommitted, unneeded — Pem's OK), `gifted-jennings-d5b424` (locked),
-    `stress-live`; the folders of `stream-private-2-c6cc5e` and `kaizen-flags-ab3af5` (landed, out of git, still locked by a process).
+- **01/12 late night (releases 3.22 → 3.29; last push `0cdfbcc`, deployed, checked on live):**
+  - **Live since 3.25:** Kaizen bug batch #85–#94 (`4e3a2cc`), #91 Contact.Notes → text (SQL); phone Vault fits (`883a305`);
+    `getDocSignedUrls` removed (`3095f39`); #76 + #81 ideas by typing (`482248a`: provenance lines out of glimpses / research
+    previews, IdeaCombobox, one matcher `lib/ideas/match.ts`); `#` works ignore accents (`a8c106c`, SQL `search_work_titles`);
+    book cover reader slices 1 + 2 (`34df503`, `58e0155`, `44ae926`; SQL `ai_job_cover`, `bibliotheque_cover`; qwen2.5vl:7b;
+    an unreadable cover is not kept — Pem); « Choisir · Chercher » in Lab / idea sheets (`1e58a48`); Journal hide all or
+    nothing (`4318198`, SQL `journal_hide`, option A). Kaizen #76 #81 #84 (#84: Pem « old stuff », no change) marked done.
+  - **Name pass ON** from 1 Nov (`JOURNAL_NAMES=on`, `JOURNAL_NAMES_SINCE=2026-11-01` in the PC `.env.local`); review with Pem
+    at the test week start (10 Dec).
+  - **Building (Sonnet, uncommitted in their worktrees):** « Missing tests » (`missing-tests-ecb0d5`, tests/ only; the run of
+    all four files together failed once in `ideas-by-typing`); « AI bench » (`ai-bench-3f9640`: `npm run ai:bench`, `ai:score`;
+    samples outside the repo in `%USERPROFILE%PEM-AI-bench`; scan / card / voice need Pem's samples). Land both, then push.
+  - **Next:** the monthly model check (scheduled task, not set); Kaizen #83 (note-to-note links, Turrell / Rothko) and #95
+    (« you roughly always suggest the same works ») to triage; invoice reader S1 before the test week.
+  - **Ollama on the PC:** gemma3:4b, qwen2.5vl:7b, llama3.2:1b, nomic-embed-text, qwen3-context (hand-made, kept); four
+    unused models removed on Pem's « Go ».
+  - **Open for Pem:** Evans wording; SIRET / URSSAF / accountant; the Bureau IA badge.
+  - **Cleanup left:** the folders of `stream-private-2-c6cc5e` and `kaizen-flags-ab3af5` (landed, out of git, locked by a process).
 - **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
   file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
   guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
