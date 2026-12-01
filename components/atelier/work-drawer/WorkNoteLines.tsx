@@ -9,6 +9,7 @@
 import { useEffect, useState, type MutableRefObject } from 'react'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { addWorkNoteLine, listWorkNoteLines, type WorkNoteLine } from '@/app/atelier/fil/note-lines-actions'
+import { decideFil, recallFil } from '@/app/atelier/fil/actions'
 import { isUndatedOldNote } from '@/lib/note-line-dates'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -83,6 +84,21 @@ export function WorkNoteLines({
     setLines((prev) => [...(prev ?? []), res.line])
     return true
   }
+  /** Admin: set a line aside / put it back, through the Fil's door (Kaizen #80: Pem's own test remark had no way out —
+   *  the Fil lists other people's lines only). The line stays here, dimmed, and leaves the Journal and the Fil. */
+  async function toggleAside(l: WorkNoteLine) {
+    if (busy) return
+    setBusy(true)
+    const res = l.discarded ? await recallFil('note_line', String(l.id)) : await decideFil('note_line', String(l.id), 'discard')
+    setBusy(false)
+    if ('error' in res) {
+      toast.error(t('nl_err').replace('{e}', stringifyError(res.error)))
+      return
+    }
+    setLines((prev) => (prev ?? []).map((x) => (x.id === l.id ? { ...x, discarded: !l.discarded } : x)))
+    toast.success(t(l.discarded ? 'nl_restore_done' : 'nl_discard_done'))
+  }
+
   submitRef.current = add
   useEffect(() => () => {
     submitRef.current = null
@@ -116,6 +132,19 @@ export function WorkNoteLines({
                 </span>
                 {l.flagged && <span style={{ color: 'var(--ac)' }}>{t('nl_flagged')}</span>}
                 {l.discarded && <span style={{ fontStyle: 'italic' }}>· {t('nl_discarded')}</span>}
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    disabled={busy}
+                    title={l.discarded ? undefined : t('nl_discard_title')}
+                    data-testid={`work-note-line-aside-${l.id}`}
+                    onClick={() => void toggleAside(l)}
+                    style={{ marginLeft: 'auto', minHeight: tap, fontSize: 11, padding: '0 8px' }}
+                  >
+                    {t(l.discarded ? 'nl_restore' : 'nl_discard')}
+                  </button>
+                ) : null}
               </div>
               <div style={{ fontSize: 12, color: 'var(--tx)', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><LinkedText line text={l.body} /></div>
             </li>

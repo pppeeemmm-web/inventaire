@@ -12,6 +12,11 @@ export const noteLinesMessages = defineMessages({
   // Old work notes with no date anywhere (moved by scripts/old-notes-to-lines.mjs, lib/note-line-dates.ts).
   nl_before_may_2026: { fr: 'avant mai 2026', en: 'before May 2026' },
   nl_discarded: { fr: 'retirée du Fil', en: 'taken out of the feed' },
+  nl_discard: { fr: 'Écarter', en: 'Set aside' },
+  nl_discard_title: { fr: 'Retirer cette ligne du Journal et du Fil (Remettre la ramène)', en: 'Take this line out of the Journal and the feed (Put back brings it back)' },
+  nl_restore: { fr: 'Remettre', en: 'Put back' },
+  nl_discard_done: { fr: 'Ligne écartée', en: 'Line set aside' },
+  nl_restore_done: { fr: 'Ligne remise', en: 'Line put back' },
   nl_flag: { fr: 'Une idée pour Pem ?', en: 'An idea for Pem?' },
   nl_flag_hint: {
     fr: 'Cochez : la ligne passe en tête du Fil de Pem. Elle reste ici.',
