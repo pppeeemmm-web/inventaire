@@ -30,7 +30,7 @@ export const todayMessages = defineMessages({
   // The capture box (double tap / ?capture=1): CaptureForkBox.
   fork_box_aria: { fr: 'Capturer : note, voix ou document', en: 'Capture: note, voice or document' },
   // Document scans in the Journal stream (JournalDayScans).
-  research_label: { fr: 'Recherche · dans le Coffre', en: 'Research · in the Vault' },
+  research_label: { fr: 'Ressource du Coffre · recherche', en: 'Vault resource · research' },
   research_open_tab: { fr: 'Ouvrir dans un onglet', en: 'Open in a tab' },
   research_gone: { fr: 'Cette note n’est pas disponible.', en: 'This note is not available.' },
   research_back: { fr: '‹ Retour', en: '‹ Back' },
@@ -47,7 +47,7 @@ export const todayMessages = defineMessages({
   research_idea_chip_title: { fr: 'Ouvrir l’idée', en: 'Open the idea' },
   research_idea_err_gone: { fr: 'Ce papier n’existe plus, ou ne peut pas être changé ici.', en: 'This paper no longer exists, or cannot be changed here.' },
   research_idea_err_idea_gone: { fr: 'Cette idée n’existe plus.', en: 'This idea no longer exists.' },
-  scan_heading: { fr: 'Documents scannés · dans le Coffre', en: 'Scanned documents · in the Vault' },
+  scan_heading: { fr: 'Ressources du Coffre · documents scannés', en: 'Vault resources · scanned documents' },
   scan_untitled: { fr: 'Scan sans titre', en: 'Untitled scan' },
   scan_pages: { fr: '{n} page(s)', en: '{n} page(s)' },
   scan_state_waiting: { fr: 'texte : en attente du PC', en: 'text: waiting for the PC' },
