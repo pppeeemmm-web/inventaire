@@ -128,10 +128,9 @@ export function BookForm({
    * Nothing is saved here. Answers true when a field was filled.
    */
   async function applyCover({ key, reading, unreadable }: { key: string; reading: CoverReading; unreadable: boolean }): Promise<boolean> {
-    if (unreadable) {
-      setDraft((d) => ({ ...d, coverKey: key }))
-      return false
-    }
+    // A cover the PC could not read is not kept on the book (Pem 01/12: « No, if it's saved in the iPhone » — the photo
+    // stays on the phone; the uploaded copy is left transient in the file ledger, an orphan like a replaced one).
+    if (unreadable) return false
     const cur = draftRef.current
     const title = !cur.title.trim() ? coverTitle(reading) : ''
     const wantAuthor = !cur.author.name.trim() && cur.author.contactId == null && reading.authors.length > 0
