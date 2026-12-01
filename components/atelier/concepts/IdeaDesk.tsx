@@ -60,8 +60,10 @@ export function IdeaDesk({
   const [draft, setDraft] = useState('')
   // `#` / `@` in a moment written into the idea (principle 13): the links ride with writeInIdea.
   const picker = useLinkPicker(draft, setDraft)
-  const write = () =>
-    step(async () => {
+  const write = () => {
+    // An `@word` left neither picked nor looked up is asked « Choisir · Chercher » before the save (shared rule, Kaizen #92 b).
+    if (!picker.guardSave()) return Promise.resolve()
+    return step(async () => {
       const res = await writeInIdea(id, draft, false, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
       if (!('error' in res) && res.linkError) toast.error(linkErrorText(res.linkError, t))
       return res
@@ -70,6 +72,7 @@ export function IdeaDesk({
       setDraft('')
       picker.clear()
     })
+  }
   const [text, setText] = useState('')
   const [planting, setPlanting] = useState(false)
   const [grafting, setGrafting] = useState(false)
@@ -260,6 +263,7 @@ export function IdeaDesk({
       ) : null}
     </div>
     {picker.popover}
+    {picker.ask}
     {picker.chips}
     </>
   )

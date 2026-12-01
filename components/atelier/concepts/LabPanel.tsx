@@ -432,6 +432,8 @@ function TrialSheet({ recipeId, onClose, onDone }: { recipeId: string; onClose: 
 
   async function submit() {
     if (!body.trim()) return
+    // An `@word` left neither picked nor looked up is asked « Choisir · Chercher » before the save (shared rule, Kaizen #92 b).
+    if (!picker.guardSave()) return
     setBusy(true)
     const res = await addTrial({ recipeId, body, criterion: criterion || null, sign: criterion && sign ? sign : null, score: score ? Number(score) : null, links: picker.links.map((l) => ({ kind: l.kind, id: l.id })) })
     setBusy(false)

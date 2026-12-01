@@ -59,6 +59,8 @@ export function PlantIdeaSheet({
 
   async function go() {
     if (!title.trim() || busy) return
+    // An `@word` left neither picked nor looked up is asked « Choisir · Chercher » before the save (shared rule, Kaizen #92 b). From a moment the first-lines field is hidden and empty: nothing to ask.
+    if (!picker.guardSave()) return
     setBusy(true)
     const links = fromEntry ? [] : picker.links.map((l) => ({ kind: l.kind, id: l.id }))
     const res = await plantIdea({ title, body: fromEntry ? null : body, fromEntryId: fromEntry?.id ?? null, parentId: parent || null, links })
