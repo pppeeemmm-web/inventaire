@@ -10,7 +10,7 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "atelier:chrome:check": "node scripts/atelier-chrome-check.mjs",
     "principles:check": "node scripts/check-no-browser-writes.mjs && node scripts/check-shared-pieces.mjs",
-    "docs:routes:check": "node scripts/docs-routes-check.mjs",
+    "docs:routes:check": "node scripts/docs-routes-check.mjs && node scripts/docs-pointers-check.mjs",
     "docs:status:check": "node scripts/docs-status-check.mjs",
     "checks:live": "node scripts/checks/live-checks.mjs",
     "checks:access": "node scripts/checks/access-checks.mjs",

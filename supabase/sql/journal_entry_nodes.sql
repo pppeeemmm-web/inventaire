@@ -1,5 +1,5 @@
 -- Journal entries in the semantic index + AI link proposals (journal build step 5, owner GO 2026-11-12).
--- docs/JOURNAL_PROPOSAL.md, docs/ARCHITECTURE.md §6b/§8.
+-- docs/archive/JOURNAL_PROPOSAL.md, docs/ARCHITECTURE.md §6b/§8.
 --
 -- * Each journal entry gets a `nodes` row (node_type 'journal_entry'); the embed worker embeds its body
 --   with the same model as everything else (nomic-embed-text). Hidden or private entries have no text

@@ -1,4 +1,4 @@
--- Journal entries — build step 1 (owner GO 2026-11-12, docs/JOURNAL_PROPOSAL.md).
+-- Journal entries — build step 1 (owner GO 2026-11-12, docs/archive/JOURNAL_PROPOSAL.md).
 --
 -- The day is the unit: an entry carries its event date; the journal day page gathers entries,
 -- field changes (oeuvre_versions) and voice notes of that date. No "day" table.

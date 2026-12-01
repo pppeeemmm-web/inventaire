@@ -1,5 +1,5 @@
 -- Archive = the shelf: put away, out of circulation, reversible (Pem 2026-11-17).
--- Rules: docs/WORK_STATE_RULES.md § Archive.
+-- Rules: docs/reference/work-rules.md § Archive.
 --
 --   1. A work enters Archive (statusId 3) only once it is catalogued — partial details are fine,
 --      a ghost state is not. The database refuses; it no longer ticks « Catalogué » by itself

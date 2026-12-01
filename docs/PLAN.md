@@ -1,7 +1,7 @@
 # The plan — firm to the test week, direction for 2027
 
 Status: **reference — agreed with Pem 01/12.** Every build keeps its own GO, every SQL file its own OK in the lead's
-conversation. Companions: [principles](./PRINCIPLES.md) · [method](./METHOD.md). Serves `STRATEGY.md`. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
+conversation. Companions: [principles](./PRINCIPLES.md) · [method](./METHOD.md). Builds are named by their step number; G1–G5 always mean the graph rules of `PRINCIPLES.md`. Serves `STRATEGY.md`. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
 
 **Who builds after the test week** is left open by Pem (« we shall see in due time »); the runbook makes either answer
 work. So this plan is firm and sized to the test week, ordered by quarter after, reviewed with Pem each quarter. A dated plan twelve months out would be a promise nobody can keep.
@@ -22,10 +22,10 @@ the latest end, if each step starts when the one before ends.
 Why the cleanup is split (Pem 01/12: « we might as well start with a clean slate. But you decide »): the top pages
 come **first**, because the method tools and every scope sheet point at pages by name — building the tools and then
 renaming the pages would mean doing them twice. The dated design notes are not read at session start, so sorting them
-can run beside the builds without holding G1 back. The later dates in this table move by those sessions.
+can run beside the builds without holding step 3 back. The later dates in this table move by those sessions.
 | 1 | Restore drill | proof that the backup restores; the PC's three small files copied | 20 min with Pem + 1 session | no (a throwaway copy) | 2 Dec |
 | 2 | Method tools | stamps, `Closes:`, « now » printed at start, `By:` tally, the graph check | 2 sessions | no | 4 Dec |
-| 3 | **G1 — the Journal joins the graph** | every `#` / `@` link reaches the graph at once; the artist's card shows « Dans le Journal » under each artist named (= #83) | 5–6 sessions | yes, one file | 9 Dec |
+| 3 | **The Journal joins the graph** | every `#` / `@` link reaches the graph at once; the artist's card shows « Dans le Journal » under each artist named (= #83) | 5–6 sessions | yes, one file | 9 Dec |
 | 4 | **Rating 0–5 and the faster tap** | five dots in place of ✓ / ✗ on every proposal; the tap changes the one line, no page reload | 3–4 sessions (to confirm by its scope sheet) | yes, one file | 11 Dec |
 | 5 | Test week | mock year, stress round, runbook, PC pass on a schedule, name-pass review | one week, starting when step 4 is in | — | about 18 Dec |
 
@@ -43,8 +43,8 @@ skipped, shortened or started early because a date is near. The invoice reader S
   (today: two database round trips, then the whole page).
 - **The five dots** replace ✓ / ✗ on the phone and on the desk, same space, one tap; an old ✓ shows as rated, an old ✗
   as 0. What number an old ✓ becomes (3? 4?) is Pem's call in the scope sheet.
-- **The graph** receives the rating as the connection's weight through G1's mirror — which is why this step comes
-  after G1.
+- **The graph** receives the rating as the connection's weight through step 3's mirror — which is why this step comes
+  after step 3.
 - Not in this step: the same dots on hand-made links in the Constellation (Q1), weights multiplying along a chain
   (needs the computed layer, Q1).
 
@@ -76,11 +76,11 @@ timed, because it tells how many hours a rebuild takes.
 | Three questions at the top of a scope sheet | `scripts/scope.mjs` | a new sheet opens with them |
 | A side session needs a named model | `.claude/hooks/guard.mjs` | **to verify first** that the hook can see a session start; if not, it stays a line in the brief and the `By:` tally shows it |
 
-The graph check starts with today's debt listed (the Journal's links until G1 lands, `lab_link`, `work_source_link`,
+The graph check starts with today's debt listed (the Journal's links until step 3 lands, `lab_link`, `work_source_link`,
 `contact_tag`, `event_work`, `event_contact`, `calendar_event_link`, `moment_work`, `shipment_work`, `work_order_work`,
 `private_link_work`); the list may only shrink or carry a reason.
 
-### Step 3 — G1, the Journal joins the graph (scope, to be confirmed by its scope sheet)
+### Step 3 — the Journal joins the graph (scope, to be confirmed by its scope sheet)
 
 Read on 01/12: `journal_entry_link` and `tblrelations` are named in **124 places** (`npm run scope`). The design below
 is chosen so that almost none of them change.
@@ -99,7 +99,7 @@ owners already do (`graph_sync_*` functions). The graph gains the Journal; no Jo
 | f. The reader | the artist's card: section « Dans le Journal », read from the graph when unfolded, both directions | on demand only (G5); phone and desk (principle 10) |
 | g. The check | the Journal's link table leaves the debt list of step 2 | |
 
-**Left out of G1 on purpose, and where each one goes** (written down so that none is forgotten):
+**Left out of step 3 on purpose, and where each one goes** (written down so that none is forgotten):
 - names that sound alike in voice notes (« Rodco » → Rothko) → Q1;
 - the rating 0–5 → step 4;
 - closeness of meaning kept as connections → Q1;
@@ -151,7 +151,7 @@ What this plan adds:
 5. Meaning is kept: the PC stores each node's best few closenesses as guesses; « see again » and the ✦ proposals read
    them instead of computing on the click (G4, G5; replaces the #95 rule).
 5b. Meaning read by walking (G4): one, two, three steps from a node, owner and place links left out, bridges looked
-   for. A reading of the same table, no new store; it needs G1 and the rating first.
+   for. A reading of the same table, no new store; it needs step 3 and the rating first.
 5c. The log as one reading over every home (principle 9) — the design exists: `VirtualMoments.md`, TODO §3. Then the
    audience rule (who sees an item; the admin's access to a private item recorded and told).
 6. A survey of the state of the art for how a screen feels (principle 11), with sources. Then the six feel rules as

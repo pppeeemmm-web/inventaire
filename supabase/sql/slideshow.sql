@@ -1,4 +1,4 @@
--- Saved slideshows (TODO R5, docs/PLAN_SLIDESHOW.md, Pem 2026-11-14/15): a named, ordered list of
+-- Saved slideshows (TODO R5, docs/archive/PLAN_SLIDESHOW.md, Pem 2026-11-14/15): a named, ordered list of
 -- works + the player's settings (background, timing, transition, loop, random, caption). Shared with
 -- the whole team (Pem: "shared with the team"); no public access.
 --

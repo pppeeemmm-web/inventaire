@@ -98,9 +98,7 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
 ## Next actions (in order)
 - **01/12 — docs cleanup, lead session:** the new set is in place (`PRINCIPLES.md`, `METHOD.md`, `PLAN.md`,
   `RUNBOOK.md`, `reference/`, `legal/`); Pem said yes to batches A–E and the 25 top pages are merged or moved, old ones in
-  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Open from the table's §4, for Pem: 6 « G1 » =
-  the graph rules only?; 7 the admin Aide and the admin Audit sentence still name `WORK_RULES.md` / `BACKUP_RECOVERY.md`;
-  8 a dead-pointer check script. Next: the cleanup's second half (dated design notes, beside the builds) → restore drill
+  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Pem's answers to §4: « G1 »–« G5 » mean the graph rules only, builds go by step number (PLAN); the admin guide and Audit text renamed (`e105cdf`); a dead-pointer check (`docs:pointers:check`, inside `docs:routes:check`) built. Next: the cleanup's second half (dated design notes, beside the builds) → restore drill
   → method tools → step 3 (the Journal joins the graph) → step 4 (rating). « supabase-lecture »: Pem pasted the hook
   line (committed with the batch); his `/mcp` sign-in and a proof that the connection refuses a write are still open.
 - **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`
