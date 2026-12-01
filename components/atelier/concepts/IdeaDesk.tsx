@@ -335,7 +335,7 @@ export function IdeaDesk({
         {i.mine ? t('it_stage_yours') : i.canMoveStage ? t('it_stage_other_admin').replace('{name}', i.author ?? '—') : t('it_stage_other').replace('{name}', i.author ?? '—')}
       </div>
       {i.canMoveStage && (offer === 'pousse' || offer === 'mure') ? (
-        <button type="button" className="btn sm" disabled={busy} onClick={() => void step(() => setIdeaStage(id, offer), t('it_stage_moved').replace('{stage}', t(`ideas_maturity_${offer}` as never)))} style={{ marginTop: 8, minHeight: 44, ...MAIN_ACTION_STYLE }} data-testid="idea-offer">
+        <button type="button" className="btn sm" disabled={busy} onClick={() => void step(() => setIdeaStage(id, offer), t('it_stage_moved').replace('{stage}', t(`ideas_maturity_${offer}` as never)))} style={{ marginTop: 8, minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', ...MAIN_ACTION_STYLE }} data-testid="idea-offer">
           {t(offer === 'pousse' ? 'it_offer_pousse' : 'it_offer_mure')}
         </button>
       ) : null}
@@ -510,7 +510,7 @@ export function IdeaDesk({
           </button>
         ))}
       </div>
-      <div style={{ padding: '10px 12px', display: 'grid', gap: 12 }}>
+      <div style={{ padding: '10px 12px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         {seg === 'fil' ? (
           <>
             <div>

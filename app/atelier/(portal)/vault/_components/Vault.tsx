@@ -398,7 +398,7 @@ export function Vault({ oeuvres, tM }: Props) {
     : null
 
   return (
-    <div data-testid="atelier-vault-root" style={{ display: 'flex', height: '100%', minHeight: 0 }}>
+    <div data-testid="atelier-vault-root" style={{ display: 'flex', height: '100%', minHeight: 0, minWidth: 0, width: '100%' }}>
 
       {narrow ? (
         <VaultPhoneList
