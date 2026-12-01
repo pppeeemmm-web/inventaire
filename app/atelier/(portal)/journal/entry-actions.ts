@@ -84,6 +84,8 @@ export type JournalDayEntry = {
   labels?: Array<{ id: number; label: string }>
   /** The open « À faire » reminder on this line (⏰ chip; reminders_todo.sql), null when none. */
   reminder?: { id: number; due: string | null; forUserId: string | null; forMe: boolean; forName: string | null } | null
+  /** Its reminder is done and none is open: the card folds to one line (Kaizen #75). */
+  reminderDone?: boolean
   /** This entry is a suite of an earlier one (« suite de … »). */
   suiteOf?: { id: number; day: string; snippet: string } | null
   /** Later entries written as suites of this one, each with its own day and its own `#` / `@` chips (as a line's). */
@@ -126,6 +128,8 @@ export type JournalDayIdeaChange = {
  */
 export type JournalDayVoice = {
   id: string
+  /** The idea it is linked to through « Relier » (`concept_id`), as a chip (Kaizen #82); absent when the reader cannot read it. */
+  idea?: { id: string; title: string | null; glimpse?: string | null; cover?: string | null } | null
   subject: string | null
   created_at: string
   oeuvre_id: number | null

@@ -281,6 +281,8 @@ export function EntryCard({
   const [moveDay, setMoveDay] = useState<Dated>({ on: null, precision: null, circa: false })
   const [moveOk, setMoveOk] = useState(true)
   const [busy, setBusy] = useState(false)
+  // A line whose reminder is done folds to one line (Kaizen #75); a tap opens it again, on this screen only.
+  const [doneOpen, setDoneOpen] = useState(false)
   const errText = (code: string) =>
     code === 'not_allowed'
       ? t('js_err_not_allowed')
@@ -333,10 +335,13 @@ export function EntryCard({
           disabled={pending}
           data-testid={`js-accept-${proposal.linkId}`}
           onClick={() => run(() => decideJournalLink(proposal.linkId, true))}
+          // Kaizen #77: a work with no picture showed a black square and hover said nothing — the work's number
+          // now sits in the label and the full name on hover (the label may be cut).
+          title={t('js_link_to').replace('{title}', `${proposal.workId != null ? `#${proposal.workId} ` : ''}${proposal.title ?? t('js_link_untitled')}`)}
           style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', ...MAIN_ACTION_STYLE }}
         >
-          ✓ {proposal.workId != null || proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposal.title ?? t('js_link_untitled'))}</span>
+          ✓ {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', `${proposal.workId != null ? `#${proposal.workId} ` : ''}${proposal.title ?? t('js_link_untitled')}`)}</span>
         </button>
         <button type="button" aria-label={t('js_reject')} title={t('js_reject')} disabled={pending} data-testid={`js-reject-${proposal.linkId}`} onClick={() => run(() => decideJournalLink(proposal.linkId, false))} style={{ ...quietBtn, fontSize: 15 }}>
           ✕
@@ -399,6 +404,24 @@ export function EntryCard({
   // A voice note's entry: an admin, or its author while only their own words are on it.
   if (noteId && !e.hidden && (isAdmin || (e.mine && !e.original && !e.pcTouched && !e.engine?.startsWith('faster-whisper'))))
     menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
+
+  if (e.reminderDone && !doneOpen)
+    return (
+      <article data-testid={`js-entry-${e.id}`} data-folded="reminder-done" data-test-stamp={stamp ? '1' : undefined} data-private={isPrivate ? '1' : undefined} style={{ ...cardStyle, padding: '6px 12px', opacity: e.hidden ? 0.55 : 0.75, ...(isPrivate ? PRIVATE_CARD_STYLE : {}), ...reviewCardStyle(e.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setDoneOpen(true)}
+          data-testid={`js-done-fold-${e.id}`}
+          style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 8, minHeight: 44, border: 0, background: 'none', color: 'var(--tx2)', cursor: 'pointer', textAlign: 'left', font: 'inherit', fontSize: 14 }}
+        >
+          <span style={{ color: 'var(--tx3)', fontSize: 12 }}>{time(e.created_at)}</span>
+          <span style={{ color: 'var(--ac)' }}>{t('js_reminder_done')}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{(e.voiceLinks?.subject?.trim() || e.body).split('\n')[0]}</span>
+          <span aria-hidden="true">▸</span>
+        </button>
+      </article>
+    )
 
   return (
     <article data-testid={`js-entry-${e.id}`} data-test-stamp={stamp ? '1' : undefined} data-private={isPrivate ? '1' : undefined} style={{ ...cardStyle, opacity: e.hidden ? 0.55 : 1, ...(isPrivate ? PRIVATE_CARD_STYLE : {}), ...reviewCardStyle(e.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
@@ -615,6 +638,8 @@ function VoiceCard({ v, isAdmin, run, refresh, pending }: { v: JournalDayVoice; 
         </div>
       ) : null}
       {v.audioKey ? <p style={{ margin: '4px 0', fontSize: 13, color: 'var(--tx3)' }}>{t('js_waiting')}</p> : null}
+      {/* Kaizen #82: the idea it is linked to shows on the card, not only in « Relier ». */}
+      <ChipRow concepts={v.idea ? [v.idea] : []} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
         <MoreMenu items={menu} testId={`js-more-voice-${v.id}`} />
       </div>

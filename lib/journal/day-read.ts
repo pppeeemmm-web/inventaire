@@ -337,15 +337,20 @@ export async function readJournalDays(
   const TODO_DONE_CAP = 400
   const todoP = (async () => {
     const loose = supabase as unknown as { from: (t: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any }
-    const [openRes, doneRes] = await Promise.all([
+    const [openRes, doneRes, doneOnEntriesRes] = await Promise.all([
       entryIds.length
         ? loose.from('studio_task').select('id, due_at, for_user_id, author_id, journal_entry_id').eq('kind', 'rappel').is('completed_at', null).in('journal_entry_id', entryIds).limit(TODO_OPEN_CAP)
         : Promise.resolve({ data: [] }),
       withEntries && opts.ideas !== false
         ? loose.rpc('todo_done', { p_from: win.from, p_to: win.to, p_limit: TODO_DONE_CAP })
         : Promise.resolve({ data: { total: 0, rows: [] } }),
+      // The lines whose reminder is done (Kaizen #75: « whenever the reminder is completed … collapse in the journal »).
+      entryIds.length
+        ? loose.from('studio_task').select('journal_entry_id').eq('kind', 'rappel').not('completed_at', 'is', null).in('journal_entry_id', entryIds).limit(TODO_OPEN_CAP)
+        : Promise.resolve({ data: [] }),
     ])
-    if (openRes.error || doneRes.error) await logError('journal reminders read failed', openRes.error ?? doneRes.error, { source: 'journal.readJournalDays' })
+    if (openRes.error || doneRes.error || doneOnEntriesRes.error) await logError('journal reminders read failed', openRes.error ?? doneRes.error ?? doneOnEntriesRes.error, { source: 'journal.readJournalDays' })
+    const doneEntries = new Set<number>(((doneOnEntriesRes.error ? [] : doneOnEntriesRes.data ?? []) as Array<{ journal_entry_id: number | null }>).map((x) => Number(x.journal_entry_id)))
     const open = (openRes.error ? [] : openRes.data ?? []) as TodoOpenRow[]
     const doneBody = (doneRes.error ? {} : doneRes.data ?? {}) as { total?: number; rows?: TodoDoneRow[] }
     const done = doneBody.rows ?? []
@@ -358,7 +363,7 @@ export async function readJournalDays(
     for (const c of (forPeople ?? []) as { auth_user_id: string | null; Prénom: string | null; Nom: string | null }[]) {
       if (c.auth_user_id) forName.set(c.auth_user_id, [c.Prénom, c.Nom].filter(Boolean).join(' ').trim() || '—')
     }
-    return { open, done, forName }
+    return { open, done, forName, doneEntries }
   })()
   const [{ links: linkRows, works, people, lookups, books }, laterRes, contactsRes, audioRes, carriedRes, stepBRes, todoRes] = await Promise.all([
     linksAndWorks,
@@ -721,9 +726,14 @@ export async function readJournalDays(
       works: linkRows
         .filter((l) => l.entry_id === r.id && l.oeuvre_id != null && l.validated_at)
         .map((l) => ({ id: l.oeuvre_id as number, title: titles.get(l.oeuvre_id as number) ?? null, thumb: covers.get(l.oeuvre_id as number) ?? null })),
-      concepts: linkRows
-        .filter((l) => l.entry_id === r.id && l.concept_id != null && l.validated_at)
-        .map((l) => ideaRef(l.concept_id as string)),
+      concepts: (() => {
+        const ids = linkRows.filter((l) => l.entry_id === r.id && l.concept_id != null && l.validated_at).map((l) => l.concept_id as string)
+        // A voice note linked to an idea through « Relier » (`voice_note.concept_id`) shows it as a chip too (Kaizen
+        // #82: « no way to see that it's already linked to an idea »); only an idea the reader can read.
+        const voiceIdea = r.voice_note_id ? voiceLinks.get(r.voice_note_id)?.concept_id : null
+        if (voiceIdea && conceptTitles.has(voiceIdea) && !ids.includes(voiceIdea)) ids.push(voiceIdea)
+        return ids.map(ideaRef)
+      })(),
       people: peopleOf(r.id),
       books: booksOf(r.id),
       lookups: lookups.get(r.id) ?? [],
@@ -740,6 +750,7 @@ export async function readJournalDays(
           forName: forUser && forUser !== userId ? todoRes.forName.get(forUser) ?? null : null,
         }
       })(),
+      reminderDone: todoRes.doneEntries.has(r.id) && !todoRes.open.some((t) => Number(t.journal_entry_id) === r.id),
       suiteOf: (() => {
         const l = outgoing.find((x) => x.entry_id === r.id)
         const o = l ? others.get(Number(l.target_entry_id)) : undefined
@@ -779,6 +790,7 @@ export async function readJournalDays(
       authorId: user_id,
       mine: user_id === userId,
       hasEntry: withEntry.has(v.id),
+      idea: v.concept_id && conceptTitles.has(v.concept_id) ? ideaRef(v.concept_id) : null,
     })
   }
 

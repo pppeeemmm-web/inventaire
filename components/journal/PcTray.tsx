@@ -269,7 +269,10 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
   const [openStrip, setOpenStrip] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
   const [busy, setBusy] = useState(false)
-  if (!items.length) return null
+  // What the last « Mettre sur ce jour » did, kept on screen (Kaizen #74: a toast alone went unseen and the
+  // strip just shrank); « Voir » scrolls to the new photos on the day and flashes them.
+  const [lastPut, setLastPut] = useState<{ text: string; ids: string[] } | null>(null)
+  if (!items.length && !lastPut) return null
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
   const label = dayLabel(day)
   const toggle = (id: string) =>
@@ -290,6 +293,7 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
     let queued = 0
     const done: string[] = []
     let lastNew: string | null = null
+    const newIds: string[] = []
     for (const it of chosen) {
       try {
         const blob = await tray.readFile(it.send)
@@ -307,6 +311,7 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
         else {
           ok++
           lastNew = res.id
+          newIds.push(String(res.id))
         }
         // eslint-disable-next-line pem-i18n/no-silent-catch -- shown as a toast with the file name
       } catch (e) {
@@ -317,7 +322,10 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
     setPicked(new Set())
     setBusy(false)
     const parts = [ok ? t('jt_put_done').replace('{n}', String(ok)).replace('{day}', label) : '', already ? t('jt_put_already').replace('{n}', String(already)).replace('{day}', alreadyDay ? dayLabel(alreadyDay) : label) : '', queued ? t('jt_put_queued').replace('{n}', String(queued)) : ''].filter(Boolean)
-    if (parts.length) toast.success(parts.join(' · '))
+    if (parts.length) {
+      toast.success(parts.join(' · '))
+      setLastPut({ text: parts.join(' · '), ids: newIds })
+    }
     if (ok) onSaved(day, ok === 1 && lastNew ? lastNew : '', ok === 1)
     // A photo already in the Journal is shown on the day it is really on, not the one clicked.
     else if (alreadyDay) onSaved(alreadyDay, '', false)
@@ -330,18 +338,39 @@ export function DayTray({ tray, day, onSaved }: { tray: PcTray; day: string; onS
     toast.info(t('jt_skipped'))
   }
 
+  const showNew = () => {
+    const els = (lastPut?.ids ?? []).map((id) => document.querySelector<HTMLElement>(`[data-testid="js-photo-${id}"]`)).filter((el): el is HTMLElement => !!el)
+    els[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    for (const el of els) el.animate?.([{ boxShadow: '0 0 0 3px var(--ac)' }, { boxShadow: '0 0 0 3px var(--ac)', offset: 0.7 }, { boxShadow: '0 0 0 0 transparent' }], { duration: 2200 })
+  }
+
   return (
     <div data-testid={`jt-day-${day}`} style={{ margin: '8px 0 0' }}>
-      <button
-        type="button"
-        aria-expanded={openStrip}
-        onClick={() => setOpenStrip((v) => !v)}
-        data-testid={`jt-chip-${day}`}
-        style={{ border: '1px dashed var(--bd2)', borderRadius: 999, padding: '2px 12px', fontSize: 12, color: openStrip ? 'var(--ac)' : 'var(--tx2)', background: 'none', cursor: 'pointer', minHeight: 30 }}
-      >
-        {t('jt_day_chip').replace('{n}', String(items.length))}
-      </button>
-      {openStrip ? (
+      {lastPut ? (
+        <div data-testid={`jt-put-result-${day}`} role="status" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--tx2)', margin: '0 0 8px' }}>
+          <span>✓ {lastPut.text}</span>
+          {lastPut.ids.length ? (
+            <button type="button" className="btn ghost sm" onClick={showNew} style={{ minHeight: 32 }}>
+              {t('jt_put_see')}
+            </button>
+          ) : null}
+          <button type="button" aria-label={t('jt_close')} onClick={() => setLastPut(null)} style={{ border: 0, background: 'none', color: 'var(--tx3)', cursor: 'pointer', minHeight: 32, minWidth: 32 }}>
+            ×
+          </button>
+        </div>
+      ) : null}
+      {items.length ? (
+        <button
+          type="button"
+          aria-expanded={openStrip}
+          onClick={() => setOpenStrip((v) => !v)}
+          data-testid={`jt-chip-${day}`}
+          style={{ border: '1px dashed var(--bd2)', borderRadius: 999, padding: '2px 12px', fontSize: 12, color: openStrip ? 'var(--ac)' : 'var(--tx2)', background: 'none', cursor: 'pointer', minHeight: 30 }}
+        >
+          {t('jt_day_chip').replace('{n}', String(items.length))}
+        </button>
+      ) : null}
+      {openStrip && items.length ? (
         <div style={{ border: '1px dashed var(--bd2)', borderRadius: 10, padding: 10, marginTop: 8, background: 'var(--bg0)' }}>
           <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 8 }}>{t('jt_day_head').replace('{folder}', items[0].rel.includes('/') ? items[0].rel.split('/')[0] : 'Sync all')}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -388,6 +417,8 @@ export function TrayPane({ tray, onClose, onJump }: { tray: PcTray; onClose: () 
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   const reload = tray.reload
+  // « Écartées » starts folded (Kaizen #78: « collapse the discarded »); a tap opens it.
+  const [showDismissed, setShowDismissed] = useState(false)
   const poll = useRef<number | null>(null)
   // While the pane is open, read tray.json again every 10 s (a local file): a pass started here shows up by itself.
   useEffect(() => {
@@ -460,17 +491,28 @@ export function TrayPane({ tray, onClose, onJump }: { tray: PcTray; onClose: () 
           ) : null}
           {tray.dismissedItems.length ? (
             <>
-              <h3 style={head}>{t('jt_dismissed')}</h3>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {tray.dismissedItems.map((it) => (
-                  <span key={it.id} style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
-                    <TrayPic tray={tray} rel={it.preview} size={[72, 54]} style={{ opacity: 0.7 }} />
-                    <button type="button" className="btn ghost sm" onClick={() => void tray.restore([it.id])} style={{ minHeight: 28, fontSize: 11, padding: '0 6px' }}>
-                      {t('jt_restore')}
-                    </button>
-                  </span>
-                ))}
-              </div>
+              <button
+                type="button"
+                aria-expanded={showDismissed}
+                onClick={() => setShowDismissed((v) => !v)}
+                data-testid="jt-dismissed-toggle"
+                style={{ ...head, display: 'flex', alignItems: 'center', gap: 6, border: 0, background: 'none', padding: 0, cursor: 'pointer', minHeight: 44 }}
+              >
+                <span aria-hidden="true">{showDismissed ? '▾' : '▸'}</span>
+                {t('jt_dismissed_toggle').replace('{n}', String(tray.dismissedItems.length))}
+              </button>
+              {showDismissed ? (
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {tray.dismissedItems.map((it) => (
+                    <span key={it.id} style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
+                      <TrayPic tray={tray} rel={it.preview} size={[72, 54]} style={{ opacity: 0.7 }} />
+                      <button type="button" className="btn ghost sm" onClick={() => void tray.restore([it.id])} style={{ minHeight: 28, fontSize: 11, padding: '0 6px' }}>
+                        {t('jt_restore')}
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </>
           ) : null}
         </>
