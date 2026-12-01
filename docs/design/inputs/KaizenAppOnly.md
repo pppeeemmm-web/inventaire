@@ -103,6 +103,15 @@ A voice note is a way in, not a kind: it lands as a thought; the PC may propose 
   - #32 « Meet / Zoomo » → a call to organise a meeting: a team reminder; the shared calendars, meeting rooms and team
     tools Pem has in view for the near future.
 
+## Builds asked by Pem (01/12, night)
+
+- **An idea links to a theme** — « that's where the meat is … even brainstorming is useful ». Today no door: an idea
+  cannot point at a theme (« ἄλφα Alpha »), so Terena's brainstorm could only name it in text. Must: one door, a real
+  link in the graph (G1), from the shared picker (principle 13). « Sélections » now sits under the existing idea
+  « Testament grec — séries au lexique de Strong » (27/11); « Inputs » (10/09, Bible Hub numbering) is its neighbour.
+- **Reminders private by default** — a reminder line is private when made; Pem unlocks it to share with the team.
+- **Test**: the ideas and the reminder written tonight serve as the test set; checked in Chrome as admin, then closed.
+
 ## Next
 
 Pem's answers on the map and the proposal → the 6 Business items and the ⚑ note sorted with him → the Kaizen screen
