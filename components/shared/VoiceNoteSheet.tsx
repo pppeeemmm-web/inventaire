@@ -241,6 +241,13 @@ export function VoiceNoteSheet({
   const textPicker = useLinkPicker(details.transcript, (v) => setDetails((d) => ({ ...d, transcript: v })), { books: true })
   const pickedRef = useRef([...subjectPicker.links, ...textPicker.links])
   pickedRef.current = [...subjectPicker.links, ...textPicker.links]
+  // Kaizen #92 b: a left-over @word in the subject or the words is ASKED about before any save (both pickers ask at once).
+  const guardPickedRef = useRef((): boolean => true)
+  guardPickedRef.current = () => {
+    const a = subjectPicker.guardSave()
+    const b = textPicker.guardSave()
+    return a && b
+  }
   const clearPickedRef = useRef(() => {})
   clearPickedRef.current = () => {
     subjectPicker.clear()
@@ -796,6 +803,7 @@ export function VoiceNoteSheet({
   const saveDetails = useCallback(async (): Promise<boolean> => {
     if (!saved) return true
     if (JSON.stringify(detailsRef.current) === JSON.stringify(baseline) && !pickedRef.current.length) return true
+    if (!guardPickedRef.current()) return false
     if (dictStopRef.current) stopDictation()
     const d = detailsRef.current
     setDetailsSaving(true)
@@ -825,6 +833,7 @@ export function VoiceNoteSheet({
     if (dictStopRef.current) stopDictation()
     const d = detailsRef.current
     if (!d.subject.trim() && !d.transcript.trim()) return true
+    if (!guardPickedRef.current()) return false
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       toast.error(t('vc_text_offline'))
       return false
@@ -1497,6 +1506,7 @@ function DetailsFields({
         style={{ width: '100%', marginBottom: picker.popover || picker.chips ? 4 : 10, minHeight: 44, fontSize: 16 }}
       />
       {picker.popover}
+      {picker.ask}
       {picker.chips ? <div style={{ marginBottom: 10 }}>{picker.chips}</div> : null}
 
       <label className="t-label" style={{ display: 'block', marginBottom: 6 }} htmlFor="voice-note-transcript">{t('voice_transcript_label')}</label>

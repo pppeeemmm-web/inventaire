@@ -118,12 +118,38 @@ export async function insertPickedLinks(
     const { error } = await loose
       .from('journal_entry_link')
       .insert({ entry_id: entryId, ...target, created_by: userId, proposed_by: 'pem', validated_at: now })
-    if (error && error.code !== '23505') {
+    if (error && error.code === '23505' && !('document_id' in target)) {
+      // Already a row on this line for that target. The PC may have proposed it, or Pem refused it (journal_name_links.sql,
+      // Kaizen #69): Pem's own pick ticks it; a team member is told « déjà proposé — Pem décide ». A link already ticked
+      // answers 'nothing' — fine. Before that SQL is live (PGRST202) a duplicate is skipped, as before.
+      const rpc = supabase as unknown as { rpc: (f: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }> }
+      const { data, error: tickErr } = await rpc.rpc('journal_accept_proposed_link', { p_entry: entryId, p_contact: null, p_oeuvre: null, p_concept: null, ...prefixed(target) })
+      const refused = (data as { refused?: string } | null)?.refused
+      if (tickErr && tickErr.code !== 'PGRST202') {
+        linkError = tickErr.message
+        await logError('journal entry picked link: tick a proposal failed', tickErr, { source, metadata: { entryId } })
+      } else if (refused === 'forbidden') {
+        // Only a row the PC proposed (or Pem refused) is « déjà proposé »: a link already ticked is fine, said nothing.
+        const look = supabase as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: unknown) => { is: (c: string, v: null) => { in: (c: string, v: string[]) => PromiseLike<{ data: Array<Record<string, unknown>> | null }> } } } } }
+        const { data: open } = await look.from('journal_entry_link').select('id, contact_id, oeuvre_id, concept_id').eq('entry_id', entryId).is('validated_at', null).in('proposed_by', ['ai', 'team'])
+        const key = Object.entries(target).filter(([k]) => k === 'contact_id' || k === 'oeuvre_id' || k === 'concept_id')
+        if ((open ?? []).some((r) => key.every(([k, v]) => r[k] === v))) linkError = 'proposed'
+      }
+    } else if (error && error.code !== '23505') {
       linkError = error.message
       await logError('journal entry picked link failed', error, { source, metadata: { entryId } })
     }
   }
   return (await queueNameLookups(supabase, entryId, nameLookupsOf(links), source)) ?? linkError
+}
+
+/** A picked target as the door's arguments: `contact_id` → `p_contact`, `oeuvre_id` → `p_oeuvre`, `concept_id` → `p_concept`. */
+function prefixed(target: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  if ('contact_id' in target) out.p_contact = target.contact_id
+  if ('oeuvre_id' in target) out.p_oeuvre = target.oeuvre_id
+  if ('concept_id' in target) out.p_concept = target.concept_id
+  return out
 }
 
 /** The picker's links as sent in a FormData field (`links`, JSON); anything else is no links. */

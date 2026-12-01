@@ -18,7 +18,9 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { searchLinkTargets, type LinkTarget } from '@/app/atelier/(portal)/journal/link-targets'
+import { leftoverAtWords, lookupWord } from '@/lib/journal/at-words'
 import { saveContact } from '@/app/atelier/(portal)/contacts/save-contact'
+import { queueCardLookup, setContactSpheres } from '@/app/atelier/(portal)/contacts/people-actions'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
 import { confirmIfSimilarContact } from '@/lib/contacts/similar-contact-warning'
 import { contactListLabel } from '@/lib/contacts/contact-display'
@@ -50,10 +52,6 @@ function sameTarget(a: PickerLink, b: PickerLink): boolean {
   return a.kind === b.kind && String(a.id).toLowerCase() === String(b.id).toLowerCase()
 }
 
-/** The name in a typed `@word`: « @Thyssen, » — the comma closes the sentence, not the name. */
-function lookupWord(word: string): string {
-  return word.replace(/[.,;:!?)\]»"'’]+$/, '').trim()
-}
 
 /** The word ends at `i` (end of text, a space or a closing sign): never a lookup for « Thy » inside « @Thyssen ». */
 function wordEndsAt(value: string, i: number): boolean {
@@ -188,7 +186,9 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
     [token, value, setValue, close],
   )
 
-  async function createPerson(typed: string) {
+  /** « + Personne », or « + Référence » (an artist Pem does not know personally, Kaizen #69: the card made only when
+   *  used, sphere « Référence »). Either way the new card is then looked up by the studio PC (Kaizen #92 a). */
+  async function createPerson(typed: string, reference = false) {
     const words = typed.trim().split(/\s+/).filter(Boolean)
     if (!words.length || busy) return
     const prenom = words.length > 1 ? words[0] : null
@@ -205,6 +205,13 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
       }
       const c = res.card.contact
       choose({ kind: 'contact', id: c.ContactID, label: contactListLabel({ Prénom: c.Prénom, Nom: c.Nom, NomInstitution: c.NomInstitution }) })
+      if (reference) {
+        const sphere = await setContactSpheres(c.ContactID, ['reference'])
+        if (!('ok' in sphere) && !('unchanged' in sphere)) toast.error(t('lp_reference_failed'))
+      }
+      // The card is made; its lookup is the PC's (a refusal leaves the card as it is, said only when it is a failure).
+      const look = await queueCardLookup(c.ContactID, value)
+      if ('refused' in look && (look.refused === 'error' || look.refused === 'too_many')) toast.error(t('lp_card_lookup_failed'))
     } finally {
       setBusy(false)
     }
@@ -214,11 +221,11 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
   const typed = token?.word.trim() ?? ''
   const canCreate =
     token?.trigger === '@' && typed.length > 0 && !results.some((r) => r.label.trim().toLowerCase() === typed.toLowerCase())
-  const rowCount = results.length + (canCreate ? 1 : 0)
+  const rowCount = results.length + (canCreate ? 2 : 0)
 
   function pickRow(i: number) {
     if (i < results.length) choose(results[i])
-    else if (canCreate) void createPerson(typed)
+    else if (canCreate) void createPerson(typed, i === results.length + 1)
   }
 
   /** Returns true when the key was used by the picker (the caller then skips its own handling, e.g. Enter = send). */
@@ -249,6 +256,45 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
   }
 
   const kindLabel = (k: LinkTarget['kind']) => t(k === 'oeuvre' ? 'lp_kind_oeuvre' : k === 'concept' ? 'lp_kind_concept' : k === 'document' ? 'lp_kind_document' : 'lp_kind_contact')
+
+  // Kaizen #92 b — at save, the left-over `@words` are asked about (« choisir ou chercher »), never looked up by themselves.
+  const [asking, setAsking] = useState<string[]>([])
+  const left = leftoverAtWords(value, links)
+  const stillAsking = asking.filter((w) => left.some((x) => x.toLowerCase() === w.toLowerCase()))
+  /** Call first in the field's save: false = the save waits; the field shows `ask` under it. */
+  const guardSave = (): boolean => {
+    setAsking(left)
+    return left.length === 0
+  }
+  const chooseFor = (w: string) => {
+    const el = field.current
+    if (!el) return
+    const at = value.toLowerCase().indexOf(`@${w.toLowerCase()}`)
+    if (at < 0) return
+    const pos = at + 1 + w.length
+    el.focus({ preventScroll: true })
+    el.setSelectionRange(pos, pos)
+    detect(el)
+  }
+  const searchFor = (w: string) =>
+    setLinks((cur) => (cur.some((l) => l.kind === 'name' && l.id.toLowerCase() === w.toLowerCase()) ? cur : [...cur, { kind: 'name', id: w, label: w }]))
+  const ask: ReactNode = stillAsking.length ? (
+    <div role="group" aria-label={t('lp_left_title')} data-testid="link-picker-left" style={{ display: 'grid', gap: 6, margin: '6px 0', padding: 8, border: '1px solid var(--bd)', borderRadius: 8 }}>
+      {stillAsking.map((w) => (
+        <div key={w} data-testid={`link-picker-left-${w}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+          <span style={{ flex: '1 1 160px', minWidth: 0, fontSize: 13, overflowWrap: 'anywhere' }}>{t('lp_left_ask').replace('{name}', `@${w}`)}</span>
+          <button type="button" className="btn ghost sm" data-testid="link-picker-left-choose" onMouseDown={(e) => e.preventDefault()} onClick={() => chooseFor(w)} style={{ minHeight: 44 }}>
+            {t('lp_left_choose')}
+          </button>
+          {lookups ? (
+            <button type="button" className="btn ghost sm" data-testid="link-picker-left-search" onClick={() => searchFor(w)} style={{ minHeight: 44 }}>
+              {t('lp_left_search')}
+            </button>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  ) : null
 
   const popover: ReactNode =
     token && rowCount > 0 ? (
@@ -297,6 +343,20 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('lp_new_person').replace('{name}', typed)}</span>
           </button>
         ) : null}
+        {canCreate ? (
+          <button
+            type="button"
+            role="option"
+            aria-selected={active === results.length + 1}
+            data-testid="link-picker-new-reference"
+            disabled={busy}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pickRow(results.length + 1)}
+            style={{ ...rowStyle(active === results.length + 1), color: 'var(--ac)' }}
+          >
+            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('lp_new_reference').replace('{name}', typed)}</span>
+          </button>
+        ) : null}
       </div>
     ) : null
 
@@ -336,9 +396,12 @@ export function useLinkPicker(value: string, setValue: (v: string) => void, opts
     setLinks,
     clear: () => {
       setLinks([])
+      setAsking([])
       lastAnswer.current = null
       close()
     },
+    guardSave,
+    ask,
     popover,
     chips,
     onKeyDown,

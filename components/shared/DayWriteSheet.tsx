@@ -56,6 +56,7 @@ export function DayWriteSheet({ day, initialText = '', onClose }: { day: string;
       toast.error(t('je_err_empty'))
       return
     }
+    if (!picker.guardSave()) return
     startTransition(async () => {
       const links = picker.links.map((l) => ({ kind: l.kind, id: l.id }))
       const keepOnPhone = async () => {

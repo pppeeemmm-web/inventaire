@@ -7,6 +7,8 @@ import type { DictKey } from '@/lib/i18n/dictionary'
  * row that could not be written.
  */
 export function linkErrorText(code: string, t: (key: DictKey) => string): string {
+  // A team member's pick of a link the PC already proposed (or Pem refused): Pem decides it (Kaizen #69).
+  if (code === 'proposed') return t('lp_link_already_proposed')
   const m = /^lookup:([a-z_]+):(.*)$/.exec(code)
   if (!m) return t('lp_link_error').replace('{msg}', t('lp_link_error_row'))
   const why =

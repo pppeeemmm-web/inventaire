@@ -115,9 +115,9 @@ function Rail({ sel, onJump }: { sel: JournalSelection | null; onJump: (day: str
           <h3 style={railHead}>{t('js_rail_suggestions')}</h3>
           {sel.proposals.map((p) => (
             <div key={p.linkId} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--bd)', fontSize: 13 }}>
-              {p.workId != null || p.thumb ? <Pic file={p.thumb} size={28} /> : <span aria-hidden="true">✦</span>}
+              {p.workId != null || p.thumb ? <Pic file={p.thumb} size={28} /> : <span aria-hidden="true">{p.contactId != null ? '@' : '✦'}</span>}
               <span style={{ minWidth: 0, display: 'grid', gap: 2 }}>
-                <span>{p.title ?? '—'}</span>
+                <span data-testid={`js-rail-suggestion-${p.linkId}`}>{p.title ?? '—'}</span>
                 {p.workId == null ? <IdeaGlimpseLine glimpse={p.glimpse} testId={`js-rail-glimpse-${p.linkId}`} /> : null}
               </span>
             </div>
@@ -154,6 +154,7 @@ function Composer({ today, onAdded, test, setTest }: { today: string; onAdded: (
   const send = async () => {
     const body = text.trim()
     if (!body || busy) return
+    if (!picker.guardSave()) return
     setBusy(true)
     const res = await createJournalEntry({ day: today, kind: 'note', body, links: picker.links, test })
     setBusy(false)
@@ -193,6 +194,7 @@ function Composer({ today, onAdded, test, setTest }: { today: string; onAdded: (
       </button>
       </div>
       {picker.popover}
+      {picker.ask}
       {picker.chips}
     </div>
   )

@@ -515,6 +515,17 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
               <div style={{ flex: 1, minWidth: 0 }}>
                 <WorkPreviewChip id={p.workId} href={workHref(p.workId)} title={p.title ?? null} image={p.thumb ?? null} sub="✦" style={{ fontSize: 14 }} />
               </div>
+            ) : p.contactId != null ? (
+              // A person the PC found by name (Kaizen #69): their card.
+              <Link
+                href={`/atelier/contacts?contact=${p.contactId}`}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, flex: 1, minWidth: 0, color: 'var(--tx)', textDecoration: 'none' }}
+              >
+                <span style={{ fontSize: 14, lineHeight: 1.3, minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <span style={{ color: 'var(--tx3)' }}>✦ @</span>
+                  {p.title || t('wr_untitled')}
+                </span>
+              </Link>
             ) : (
               <Link
                 href={p.conceptId ? `/atelier/concepts?concept=${p.conceptId}` : '/atelier/concepts'}

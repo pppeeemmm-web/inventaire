@@ -38,6 +38,7 @@ export function InspirationText({
 
   function save() {
     if (draft == null) return
+    if (!picker.guardSave()) return
     startTransition(async () => {
       const res = await setInspirationCaption(id, draft, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
       if ('error' in res) {

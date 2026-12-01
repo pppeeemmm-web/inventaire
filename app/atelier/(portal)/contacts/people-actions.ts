@@ -5,6 +5,7 @@
 // Team only; RLS stays the backstop. The new functions / tables are not in the generated types yet: loose casts.
 
 import { createClient } from '@/lib/supabase/server'
+import { logError } from '@/lib/error-reporter/server'
 import { contactPersonProseName } from '@/lib/contacts/contact-display'
 
 export type Sphere = { key: string; fr: string; en: string }
@@ -287,4 +288,25 @@ export async function readContactIdsWithSphere(key: string): Promise<{ ok: true;
   const { data, error } = await q
   if (error) return { error: error.message }
   return { ok: true, ids: ((data ?? []) as { contact_id: number }[]).map((r) => r.contact_id) }
+}
+
+
+/**
+ * « + Personne » / « + Référence » in the `@` picker (Kaizen #92 a, Pem « Both a and b », 2026-12-01): the NEW card is
+ * looked up by the studio PC — a `web` job in mode `card` (door `queue_card_lookup`, supabase/sql/journal_name_links.sql).
+ * Its result is offered on Bureau IA as « Ouvrir et vérifier » on that card. The truth: { ok, already } | { refused }
+ * ('has_site': the site re-read covers it; 'not_live': the SQL is not live yet — the card is made all the same).
+ */
+export async function queueCardLookup(contactId: number, context: string | null): Promise<{ ok: true; already: boolean } | { refused: string }> {
+  if (!validId(contactId)) return { refused: 'bad_field' }
+  const supabase = await teamClient()
+  if (!supabase) return { refused: 'forbidden' }
+  const { data, error } = await loose(supabase).rpc('queue_card_lookup', { p_contact: contactId, p_context: (context ?? '').slice(0, 300) })
+  if (error) {
+    if ((error as { code?: string }).code === 'PGRST202') return { refused: 'not_live' }
+    await logError('contacts: queue_card_lookup failed', error, { source: 'contacts.queueCardLookup', metadata: { contactId } })
+    return { refused: 'error' }
+  }
+  const r = (data ?? {}) as { ok?: boolean; already?: boolean; refused?: string }
+  return r.ok ? { ok: true, already: !!r.already } : { refused: String(r.refused ?? 'unknown') }
 }

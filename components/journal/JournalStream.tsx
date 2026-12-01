@@ -84,6 +84,12 @@ function thumbOf(file: string | null): string | null {
 }
 
 /** A work's small square picture (or a blank square when it has none). */
+/** A ✦ suggestion's label: a work with its number, a person with « @ » (found by name, Kaizen #69), an idea by its title. */
+function proposalLabel(p: JournalDayEntry['proposals'][number], untitled: string): string {
+  const title = p.title ?? untitled
+  return p.workId != null ? `#${p.workId} ${title}` : p.contactId != null ? `@${title}` : title
+}
+
 function Thumb({ file, size = 22, round = false }: { file: string | null; size?: number; round?: boolean }) {
   const src = thumbOf(file)
   const style: CSSProperties = { width: size, height: size, borderRadius: round ? '50%' : 4, flex: 'none', objectFit: 'cover', background: 'var(--bg3)', display: 'inline-block' }
@@ -376,11 +382,11 @@ export function EntryCard({
           onClick={() => run(() => decideJournalLink(proposal.linkId, true))}
           // Kaizen #77: a work with no picture showed a black square and hover said nothing — the work's number
           // now sits in the label and the full name on hover (the label may be cut).
-          title={t('js_link_to').replace('{title}', `${proposal.workId != null ? `#${proposal.workId} ` : ''}${proposal.title ?? t('js_link_untitled')}`)}
+          title={t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}
           style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', ...MAIN_ACTION_STYLE }}
         >
           ✓ {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', `${proposal.workId != null ? `#${proposal.workId} ` : ''}${proposal.title ?? t('js_link_untitled')}`)}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}</span>
         </button>
         <button type="button" aria-label={t('js_reject')} title={t('js_reject')} disabled={pending} data-testid={`js-reject-${proposal.linkId}`} onClick={() => run(() => decideJournalLink(proposal.linkId, false))} style={{ ...quietBtn, fontSize: 15 }}>
           ✕
@@ -525,7 +531,7 @@ export function EntryCard({
               className="btn sm"
               disabled={busy || !suiteText.trim()}
               onClick={() =>
-                void step(async () => {
+                suitePicker.guardSave() && void step(async () => {
                   const res = await addJournalSuite(e.id, suiteText, today, suitePicker.links.map((l) => ({ kind: l.kind, id: l.id })))
                   if (!('error' in res) && res.linkError) toast.error(linkErrorText(res.linkError, t))
                   return res

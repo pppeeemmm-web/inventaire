@@ -294,7 +294,14 @@ export async function readJournalDays(
       ]),
     ]
     // People named with `@` (journal_step_b2.sql): their list name; a contact the reader cannot see is left out.
-    const personIds = [...new Set(links.filter((l) => l.contact_id != null && l.validated_at).map((l) => Number(l.contact_id)))]
+    // + for Pem, the people the PC proposes by name (journal_name_links.sql, Kaizen #69): their ✦ pill needs the name.
+    const personIds = [
+      ...new Set(
+        links
+          .filter((l) => l.contact_id != null && (l.validated_at || (isAdmin && l.proposed_by === 'ai' && !l.rejected_at)))
+          .map((l) => Number(l.contact_id)),
+      ),
+    ]
     const lookupsRead = readLookups(entryIds)
     const [worksRes, peopleRes, lookupsRes] = await Promise.all([
       workIds.length ? supabase.from('Oeuvres').select('*').in('OeuvreID', workIds) : Promise.resolve({ data: [] }),
@@ -766,13 +773,27 @@ export async function readJournalDays(
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
         .map((o) => ({ ...o, ...(suiteChips.get(o.id) ?? {}) })),
       // The PC's suggestions (✦). A team member's suggested links (team_inputs.sql) are decided in « À décider ».
-      proposals: linkRows
-        .filter((l) => l.entry_id === r.id && l.proposed_by === 'ai' && !l.validated_at && !l.rejected_at)
+      // The PC's suggestions (✦) go to Pem only (Kaizen #69, Pem 2026-12-01: the team cannot decide them): a work, an idea,
+      // or a person it found by name. A book proposal is a follow-up (no screen draws one yet).
+      proposals: !isAdmin
+        ? []
+        : linkRows
+        .filter(
+          (l) =>
+            l.entry_id === r.id && l.proposed_by === 'ai' && !l.validated_at && !l.rejected_at &&
+            (l.oeuvre_id != null || l.concept_id != null || (l.contact_id != null && people.has(Number(l.contact_id)))),
+        )
         .map((l) => ({
           linkId: l.id,
           workId: l.oeuvre_id,
           conceptId: l.concept_id,
-          title: l.oeuvre_id != null ? titles.get(l.oeuvre_id) ?? null : conceptTitles.get(l.concept_id as string) ?? null,
+          contactId: l.contact_id != null ? Number(l.contact_id) : null,
+          title:
+            l.oeuvre_id != null
+              ? titles.get(l.oeuvre_id) ?? null
+              : l.contact_id != null
+                ? people.get(Number(l.contact_id)) ?? null
+                : conceptTitles.get(l.concept_id as string) ?? null,
           // A work: its cover. An idea: its work's cover and its glimpse, so a guess can be judged without opening it (#68).
           thumb: l.oeuvre_id != null ? covers.get(l.oeuvre_id) ?? null : l.concept_id ? ideaRef(l.concept_id).cover : null,
           glimpse: l.oeuvre_id == null && l.concept_id ? ideaRef(l.concept_id).glimpse : null,

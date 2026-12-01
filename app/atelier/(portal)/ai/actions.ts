@@ -277,11 +277,14 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
   const names: NameReview[] = []
   const siteRows: Array<{ id: number; contactId: number; web: WebResult; doneAt: string | null; why: CardReview['why'] }> = []
   for (const j of read.data ?? []) {
-    const pl = (j.payload ?? {}) as { mode?: unknown; name?: unknown; context?: unknown; why?: unknown }
+    const pl = (j.payload ?? {}) as { mode?: unknown; name?: unknown; context?: unknown; why?: unknown; contact_id?: unknown }
     const web = webResultOf(j.result)
-    if (pl.mode === 'site') {
-      if (j.status === 'done' && web?.contact && Number(j.target_id) > 0) siteRows.push({ id: j.id, contactId: Number(j.target_id), web, doneAt: j.done_at, why: pl.why === 'follow-up' ? 'follow-up' : pl.why === 'first' ? 'first' : pl.why === 'yearly' ? 'yearly' : 'asked' })
-      else names.push({ jobId: j.id, entryId: null, name: `#${j.target_id}`, context: null, failed: j.status === 'failed', error: j.error, web, doneAt: j.done_at, site: true })
+    // A site re-read, or a NEW card's name searched (« + Personne », Kaizen #92 a: mode 'card', the card in the payload):
+    // both are « Ouvrir et vérifier » on that card.
+    if (pl.mode === 'site' || pl.mode === 'card') {
+      const cid = pl.mode === 'card' ? Number(pl.contact_id) : Number(j.target_id)
+      if (j.status === 'done' && web?.contact && cid > 0) siteRows.push({ id: j.id, contactId: cid, web, doneAt: j.done_at, why: pl.mode === 'card' ? 'asked' : pl.why === 'follow-up' ? 'follow-up' : pl.why === 'first' ? 'first' : pl.why === 'yearly' ? 'yearly' : 'asked' })
+      else names.push({ jobId: j.id, entryId: null, name: pl.mode === 'card' && typeof pl.name === 'string' ? pl.name : `#${cid}`, context: null, failed: j.status === 'failed', error: j.error, web, doneAt: j.done_at, site: true })
       continue
     }
     if (typeof pl.name !== 'string') continue
@@ -514,6 +517,11 @@ export async function getCardSuggestion(
     if (!web?.contact) return { error: 'gone' }
     // The one-line description (French or English, web.mjs) goes into the card's empty Notes (Kaizen #56c).
     if (web.mode === 'site') return Number(data.target_id) > 0 ? { ok: true, contactId: Number(data.target_id), contact: web.contact, from: 'web', summary: web.summary } : { error: 'gone' }
+    // A new card's name searched (Kaizen #92 a): the card is in the payload.
+    if (web.mode === 'card') {
+      const cid = Number((data.payload as { contact_id?: unknown } | null)?.contact_id)
+      return cid > 0 ? { ok: true, contactId: cid, contact: web.contact, from: 'web', summary: web.summary } : { error: 'gone' }
+    }
     // Its record deleted since: no new card (its link would be refused, the card left behind).
     const entryId = Number((data.payload as { entry_id?: unknown } | null)?.entry_id)
     const { data: entry } = await supabase.from('journal_entry').select('id').eq('id', entryId).maybeSingle()

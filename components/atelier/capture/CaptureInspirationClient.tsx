@@ -72,6 +72,7 @@ export function CaptureInspirationClient() {
 
   function save() {
     if (!file) return
+    if (!picker.guardSave()) return
     if (!INSPIRATION_SQL_LIVE) {
       toast.error(t('insp_waiting'))
       return

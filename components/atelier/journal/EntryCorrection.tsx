@@ -122,7 +122,7 @@ export function EntryCorrectAction({
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         {/* One main action, filled; the others quiet (ghost). */}
         {changed ? (
-          <button type="button" className="btn sm" disabled={pending} onClick={() => run(async () => {
+          <button type="button" className="btn sm" disabled={pending} onClick={() => picker.guardSave() && run(async () => {
               const res = await correctJournalEntry(entry.id, text, picker.links.map((l) => ({ kind: l.kind, id: l.id })))
               // Taking (or rewriting) the PC's proposal settles it: it is not offered again.
               if (!('error' in res) && entry.pcProposal) await setJournalEntryVerified(entry.pcProposal.id, true)

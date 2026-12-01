@@ -75,6 +75,7 @@ export function LinkedTextField(props: FieldProps) {
       {field}
       {after}
       {lists ? picker.popover : null}
+      {lists ? picker.ask : null}
       {lists ? picker.chips : null}
     </>
   )

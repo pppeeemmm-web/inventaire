@@ -10,6 +10,10 @@ import {
   JOURNAL_LINK_K,
   JOURNAL_LINK_MARGIN,
   JOURNAL_LINK_MIN,
+  JOURNAL_NAMES_ALSO,
+  JOURNAL_NAMES_LIMIT,
+  JOURNAL_NAMES_ON,
+  JOURNAL_NAMES_SINCE,
   MAX_EMBEDDING_ATTEMPTS,
   STUCK_EMBEDDING_MINUTES,
 } from './config.mjs'
@@ -167,7 +171,27 @@ async function proposeJournalLinks(supabase) {
   if (data) console.log(`[embed-worker] journal link proposals: ${data} entries looked at`)
 }
 
+/**
+ * Names in Journal lines → proposed links (journal_name_links.sql, Kaizen #69). Needs no Ollama, so it runs first in
+ * the pass; off until JOURNAL_NAMES=on (config.mjs). A failure is logged and the pass goes on.
+ */
+async function proposeNameLinks(supabase) {
+  if (!JOURNAL_NAMES_ON) return
+  const { data, error } = await supabase.rpc('journal_propose_name_links', {
+    p_limit: JOURNAL_NAMES_LIMIT,
+    p_dry: false,
+    p_since: JOURNAL_NAMES_SINCE,
+    p_also: JOURNAL_NAMES_ALSO,
+  })
+  if (error) {
+    console.error('[embed-worker] journal name proposals:', error.message)
+    return
+  }
+  if (data?.lines) console.log(`[embed-worker] journal name proposals: ${data.lines} lines read, ${data.proposed} proposed`)
+}
+
 async function runPass(supabase) {
+  await proposeNameLinks(supabase)
   await resetStuckEmbedding(supabase)
 
   const queries = await drainPendingQueries(supabase)
@@ -218,6 +242,8 @@ async function runReembedAll(supabase) {
 }
 
 async function main() {
+  // The name pass needs no Ollama: it runs first, so a model that will not start never blocks it (Kaizen #69).
+  if (JOURNAL_NAMES_ON && !audit && !reembedAll) await proposeNameLinks(supabaseAdmin())
   await ensureOllamaRunning()
   const supabase = supabaseAdmin()
 

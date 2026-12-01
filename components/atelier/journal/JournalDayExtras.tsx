@@ -145,6 +145,7 @@ export function JournalDayExtras({
       toast.error(t('je_err_empty'))
       return
     }
+    if (!picker.guardSave()) return
     startTransition(async () => {
       stopDictation()
       const res = await createJournalEntry({ day, kind, body, dictated, conceptIds: conceptId ? [conceptId] : [], links: picker.links.map((l) => ({ kind: l.kind, id: l.id })) })
@@ -644,6 +645,11 @@ export function JournalDayExtras({
                           // A work: the shared #id preview + loupe, like the confirmed links above (TODO B12, Pem 2026-11-16).
                           // R4: thumbnail + title, hold / hover = the picture with its caption.
                           <WorkChip id={p.workId} href={workHref(p.workId)} title={p.title} sub={t('je_ai_proposals')} style={{ flex: '1 1 160px' }} />
+                        ) : p.contactId != null ? (
+                          // A person the PC found by name (Kaizen #69): their card.
+                          <a href={`/atelier/contacts?contact=${p.contactId}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, flex: '1 1 160px', color: 'var(--tx)' }}>
+                            @{p.title ?? '—'}
+                          </a>
                         ) : (
                           // A concept: unfold its text here (Pem 2026-11-18: « preview rather than leave the journal »).
                           <ConceptPreviewToggle conceptId={p.conceptId} title={p.title} />
@@ -750,6 +756,7 @@ export function JournalDayExtras({
             />
           </label>
           {picker.popover}
+          {picker.ask}
           {picker.chips}
           {listening ? (
             <p className="t-mono-sm" data-testid="journal-dictation-live" style={{ margin: 0, fontSize: 12, color: 'var(--ac)', overflowWrap: 'anywhere' }}>

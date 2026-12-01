@@ -925,6 +925,17 @@ export async function runWebJob(sb, job, log) {
       if (!fresh) return { code: 0, out: `nothing new on the site — closed by the PC (${r.sources.length} page(s))`, result: { ...r, verdict: 'nothing', contact: null }, decision: 'rejected' }
       return { code: 0, out: `${fresh} new value(s) (${r.sources.length} page(s))`, result: r }
     }
+    if (p.mode === 'card') {
+      // « + Personne » / « + Référence » (Kaizen #92 a, queue_card_lookup): the NEW card's name searched like an @name;
+      // its result never makes a card — what the card lacks is offered on THIS card, as a site re-read is.
+      const id = Number(p.contact_id)
+      const name = str(p.name, 80)
+      if (!Number.isInteger(id) || id <= 0 || !name) return { code: 1, out: 'refused: no contact or no name' }
+      const r = await lookUpName(name, str(p.context, 300), log)
+      const fresh = r.contact ? await newForContact(sb, id, r.contact) : 0
+      if (!fresh) return { code: 0, out: `nothing found for the card — closed by the PC (${r.sources.length} source(s))`, result: { ...r, mode: 'card', verdict: 'nothing', contact: null }, decision: 'rejected' }
+      return { code: 0, out: `${fresh} value(s) for the card (${r.sources.length} source(s))`, result: { ...r, mode: 'card' } }
+    }
     return { code: 1, out: `refused: unknown mode ${String(p.mode)}` }
   // eslint-disable-next-line pem-i18n/no-silent-catch -- the job is marked failed with this message (Bureau IA shows it)
   } catch (e) {

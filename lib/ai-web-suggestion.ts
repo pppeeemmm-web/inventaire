@@ -32,7 +32,8 @@ export type WebContact = Omit<CardSuggestion, 'emails' | 'phones' | 'addresses' 
   people: WebPerson[]
 }
 export type WebResult = {
-  mode: 'name' | 'site'
+  /** 'card': a NEW card's name searched (« + Personne », Kaizen #92 a) — read like 'site', on that card. */
+  mode: 'name' | 'site' | 'card'
   verdict: WebVerdict
   /** person / institution / gallery / museum / other, as the model judged it. */
   kind: string | null
@@ -139,7 +140,7 @@ export function splitOwnSocials(socials: WebSocial[], who: { names: Array<string
 /** The agent's `result`, re-checked; null when it is not a web reading (a failed job keeps only its log). */
 export function webResultOf(result: unknown): WebResult | null {
   const r = result as Record<string, unknown> | null
-  if (!r || (r.mode !== 'name' && r.mode !== 'site')) return null
+  if (!r || (r.mode !== 'name' && r.mode !== 'site' && r.mode !== 'card')) return null
   const verdict: WebVerdict = r.verdict === 'contact' || r.verdict === 'historical' ? r.verdict : 'nothing'
   const contact = verdict === 'contact' ? contactOf(r.contact) : null
   const sources = (Array.isArray(r.sources) ? r.sources : [])
