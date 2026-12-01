@@ -65,17 +65,20 @@ async function readTeam(supabase: Awaited<ReturnType<typeof createClient>>): Pro
 
 /** « + Rappel » on the card: the door writes a new Journal line with this text (all or nothing); then, like any typed
  *  line (`createJournalEntry`), its `#12` work mentions and the `#` / `@` picks become links of that line (principle 13). */
-export async function addReminder(input: { text: string; due?: string | null; forContactId?: number | null; links?: PickedLink[] }): Promise<TodoWrite & { linkError?: string }>
-/** « ⏰ → Rappel » on an existing line: nothing is typed — no text, no links (the line keeps its own). */
+export async function addReminder(input: { text: string; due?: string | null; forContactId?: number | null; links?: PickedLink[]; private?: boolean }): Promise<TodoWrite & { linkError?: string }>
+/** « ⏰ → Rappel » on an existing line: nothing is typed — no text, no links (the line keeps its own); the reminder
+ *  follows the line's lock (private_reminders.sql R2). */
 export async function addReminder(input: { entryId: number; due?: string | null; forContactId?: number | null }): Promise<TodoWrite>
 export async function addReminder(input: {
-  text?: string; due?: string | null; forContactId?: number | null; entryId?: number; links?: PickedLink[]
+  text?: string; due?: string | null; forContactId?: number | null; entryId?: number; links?: PickedLink[]; private?: boolean
 }): Promise<TodoWrite & { linkError?: string }> {
   // One door per shape: links never ride with an existing line (they would be silently dropped — principle 3).
   if (input.entryId != null && (input.text || input.links?.length)) return { ok: false, error: 'failed' }
   const supabase = await createClient()
   const { data, error } = await rpc(supabase)('reminder_add', {
     p_text: input.text ?? null, p_due: input.due || null, p_for_contact: input.forContactId ?? null, p_entry: input.entryId ?? null,
+    // A typed reminder is private unless « Équipe » is chosen (Pem 01/12); ignored on an existing line.
+    p_private: input.private ?? true,
   })
   if (error) return { ok: false, error: todoErrorOf(error.message) }
   if (input.entryId != null) return { ok: true, changed: true }

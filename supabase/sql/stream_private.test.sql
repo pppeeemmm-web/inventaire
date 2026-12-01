@@ -80,7 +80,8 @@ begin
   r := public.set_journal_visibility(current_setting('t.t4')::bigint, true);
   assert r->>'refused' = 'reminder_for_other', 'Pem''s own reminder on T''s line: shared: ' || r;
   r := public.set_journal_visibility(current_setting('t.t6')::bigint, true);
-  assert r->>'refused' = 'reminder_for_other', 'T''s own done reminder carries the words: shared: ' || r;
+  -- private_reminders.sql (01/12): one's own reminder (by me, for me) locks with its line — was « refused ».
+  assert r->>'ok' = 'true', 'T''s own done reminder locks with its line: ' || r::text;
   r := public.set_journal_visibility(current_setting('t.t5')::bigint, true);
   assert r->>'ok' = 'true', 'a voice line locks with its own voice note (slice 2, stream_private_media.sql): ' || r;
   r := public.set_journal_visibility(t1, true);

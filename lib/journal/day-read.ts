@@ -757,6 +757,7 @@ export async function readJournalDays(
           due: x.due_at ? calendarDayInParisFromIso(x.due_at) : null,
           forUserId: forUser,
           forMe: forUser === userId,
+          byMe: x.author_id === userId,
           forName: forUser && forUser !== userId ? todoRes.forName.get(forUser) ?? null : null,
         }
       })(),

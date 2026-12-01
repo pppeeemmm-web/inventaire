@@ -417,17 +417,19 @@ export function EntryCard({
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   const isPrivate = e.visibility === 'private'
   // Kaizen #43: its author locks or unlocks a line — and the voice note or scan it carries (slice 2) — not one Pem has
-  // decided on, not one with a reminder someone else reads. The door says the same in words (someone else's recording
-  // or scan, a certificate, a moment's paper).
-  const lockable = e.mine && !e.hidden && (isPrivate || (!e.decided && !e.reminder))
+  // decided on, not one with a reminder someone else writes or reads (its own reminder, mine and for me, locks with it:
+  // private_reminders.sql). The door says the same in words (someone else's recording or scan, a certificate, a
+  // moment's paper, an older reminder by or for someone else).
+  const ownReminder = !e.reminder || (e.reminder.byMe === true && e.reminder.forMe)
+  const lockable = e.mine && !e.hidden && (isPrivate || (!e.decided && ownReminder))
   if (lockable) menu.push(lockItem(e.id, isPrivate, t as (k: string) => string, setBusy, refresh, errText))
   // An idea or a book is read by the team: not from a private line (ideas get their own lock in slice 3).
   if (!e.hidden && !nothing && !waiting && !isPrivate) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
   // Bibliothèque (Pem 2026-11-30): the line becomes a book, or is linked to one; the line's author or Pem.
   if (!e.hidden && !nothing && !waiting && !isPrivate && (e.mine || isAdmin)) menu.push({ key: 'book', label: t('bk_menu_book'), on: () => setPanel('book') })
   // « À faire » (2026-11-30): the line gets a date and a person; it stays on its day.
-  // A reminder is read by the team: never on a private line (the door refuses it too, reminders_todo_v2.sql).
-  if (!e.hidden && !nothing && !waiting && e.visibility === 'team') menu.push({ key: 'rappel', label: t(e.reminder ? 'todo_sheet_title' : 'todo_to_reminder'), on: () => setPanel('rappel') })
+  // A reminder follows its line (private_reminders.sql): on my own private line it is private too.
+  if (!e.hidden && !nothing && !waiting && (!isPrivate || e.mine)) menu.push({ key: 'rappel', label: t(e.reminder ? 'todo_sheet_title' : 'todo_to_reminder'), on: () => setPanel('rappel') })
   if (correctable && !nothing && !waiting && !(unchecked && main)) menu.push({ key: 'fix', label: t('js_menu_fix'), on: () => setFixOpen(true) })
   if (noteId && links) menu.push({ key: 'link', label: t('js_menu_link'), on: () => setLinkOpen(true) })
   if (isAdmin) menu.push({ key: 'hide', label: t(e.hidden ? 'js_menu_unhide' : 'js_menu_hide'), on: () => run(() => setJournalEntryHidden(e.id, !e.hidden)) })
@@ -600,7 +602,8 @@ export function EntryCard({
       ) : null}
       {panel === 'rappel' ? (
         <div style={{ marginTop: 8 }}>
-          <ReminderPanel entryId={e.id} reminder={e.reminder ?? null} today={today} onClose={() => setPanel(null)} onSaved={async () => { setPanel(null); await refresh() }} />
+          <ReminderPanel entryId={e.id} reminder={e.reminder ?? null} today={today} onClose={() => setPanel(null)} onSaved={async () => { setPanel(null); await refresh() }}
+            isPrivate={isPrivate} canLock={lockable} />
         </div>
       ) : null}
       {fixOpen && correctable ? (

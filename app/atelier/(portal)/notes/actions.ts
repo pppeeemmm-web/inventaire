@@ -220,7 +220,7 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
     if (linkErr) await logError('voice note idea link failed', linkErr, { source: 'notes.createVoiceNote', metadata: { noteId: id, conceptId } })
   }
 
-  const followUpOk = await insertFollowUp(supabase, formData, subjectRaw)
+  const followUpOk = await insertFollowUp(supabase, formData, subjectRaw, id)
 
   // A typed note (no audio) with `#` / `@` picked in its subject: real links of its Journal entry (principle 13).
   const picked = parsePickedLinks(formData.get('links'))
@@ -320,18 +320,19 @@ async function addVoiceNoteEntry(
 }
 
 /**
- * A follow-up is a reminder, not a studio-floor issue: it goes to `suivi_reminder`
- * (no pipeline process), which the Hub inbox and Pipeline's reminders panel list and dismiss.
- * `studio_task kind='field'` is for material issue reports and feeds Production's triage panel.
- * Returns `undefined` when the form asks for no follow-up.
+ * A voice note's date is a Rappel on its Journal line (Pem 01/12: « Ajouter le rappel » makes a reminder; the Pipeline's
+ * « suivi » is its own thing). One door, `reminder_add` (private_reminders.sql): it follows the line's lock (R2). A line
+ * that already has an open reminder gets the new date through `reminder_set`. Was a `suivi_reminder` row with no project
+ * (2026-11-01, before « À faire » existed). Returns `undefined` when the form asks for no date.
  */
 async function insertFollowUp(
   supabase: Awaited<ReturnType<typeof createClient>>,
   formData: FormData,
   subject: string | null,
+  noteId: string,
 ): Promise<boolean | undefined> {
-  // `suivi_reminder.remind_at` is a DATE: prefer the client's local calendar day
-  // (`follow_up_date`), since slicing the UTC instant can land on the wrong day near midnight.
+  // A DATE: prefer the client's local calendar day (`follow_up_date`), since slicing the UTC instant can land on the
+  // wrong day near midnight.
   const followUpDueRaw = (formData.get('follow_up_due') as string | null)?.trim() || null
   const followUpDateRaw = (formData.get('follow_up_date') as string | null)?.trim() || null
   const followUpLabelRaw = (formData.get('follow_up_label') as string | null)?.trim() || null
@@ -343,18 +344,42 @@ async function insertFollowUp(
     if (Number.isFinite(d.getTime())) followUpDate = d.toISOString().slice(0, 10)
   }
   if (!followUpDate) return undefined
-  const message = (followUpLabelRaw || subject || 'Voice note follow-up').slice(0, MAX_FOLLOW_UP_LABEL)
-  const { error: followUpError } = await supabase.from('suivi_reminder').insert({
-    process_id: null,
-    message,
-    remind_at: followUpDate,
-  })
-  if (followUpError) {
-    console.error('[voice note follow-up]', followUpError.message)
+  const label = (followUpLabelRaw || subject || '').slice(0, MAX_FOLLOW_UP_LABEL) || null
+  const res = await voiceNoteReminder(supabase, noteId, followUpDate, label)
+  if ('error' in res) {
+    await logError('voice note reminder failed', new Error(res.error), { source: 'notes.insertFollowUp', metadata: { noteId } })
     return false
   }
-  revalidateTag('reminders')
   return true
+}
+
+/** The Rappel of a voice note: on its Journal line, through the reminder doors (new, or a new date on the open one). */
+async function voiceNoteReminder(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  noteId: string,
+  date: string,
+  label: string | null,
+): Promise<{ ok: true } | { error: string }> {
+  const rpc = supabase.rpc as unknown as (fn: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>
+  const { data: line } = await supabase.from('journal_entry').select('id').eq('voice_note_id', noteId).is('corrects_id', null)
+    .order('id', { ascending: true }).limit(1).maybeSingle()
+  if (!line) return { error: 'no_entry' }
+  const { data: open } = await (supabase as unknown as { from: (t: string) => any }).from('studio_task').select('id, for_user_id')
+    .eq('kind', 'rappel').eq('journal_entry_id', line.id).is('completed_at', null).maybeSingle()
+  if (!open) {
+    const { error } = await rpc.call(supabase, 'reminder_add', { p_text: label, p_due: date, p_entry: line.id })
+    return error ? { error: error.message } : { ok: true }
+  }
+  // An open reminder: only its date changes. Its person is named again (null would mean « back to its author »,
+  // reminder_set) and its words stay (review 02/12).
+  let forContact: number | null = null
+  if (open.for_user_id) {
+    const { data: c } = await supabase.from('Contact').select('ContactID').eq('auth_user_id', open.for_user_id).limit(1).maybeSingle()
+    if (!c) return { error: 'not_team' }
+    forContact = c.ContactID
+  }
+  const { error } = await rpc.call(supabase, 'reminder_set', { p_id: open.id, p_due: date, p_for_contact: forContact })
+  return error ? { error: error.message } : { ok: true }
 }
 
 /**
@@ -405,7 +430,7 @@ export async function updateVoiceNoteDetails(
   }
 
   const subject = typeof patch.subject === 'string' ? patch.subject : null
-  const followUpOk = await insertFollowUp(supabase, formData, subject)
+  const followUpOk = await insertFollowUp(supabase, formData, subject, id)
 
   // Works / ideas / people picked with `#` / `@` in the subject: real links of the note's Journal entry (principle 13).
   const linkError = await linkVoiceNoteEntry(supabase, id, user.id, formData)
@@ -541,7 +566,7 @@ export type VoiceNoteRoutePatch = {
   new_concept_title?: string
   oeuvre_id?: number | null
   process_id?: string | null
-  /** Opt-in dated reminder (`suivi_reminder`), never set by default. */
+  /** Opt-in dated reminder: a Rappel on the note's Journal line (`reminder_add`), never set by default. */
   reminder?: { date: string; label: string }
   /** Creates a constat on the note's work (transcript as its notes) and links the note to it. */
   new_condition_report?: boolean
@@ -631,14 +656,9 @@ export async function routeVoiceNote(
 
   if (patch.reminder) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(patch.reminder.date)) return { error: 'bad_date' }
-    const message = (patch.reminder.label.trim() || r.subject?.trim() || 'Note').slice(0, MAX_FOLLOW_UP_LABEL)
-    const { error: remErr } = await supabase.from('suivi_reminder').insert({
-      process_id: (update.process_id as string | null | undefined) ?? null,
-      message,
-      remind_at: patch.reminder.date,
-    })
-    if (remErr) return { error: remErr.message }
-    revalidateTag('reminders')
+    // Pem 01/12: « Ajouter le rappel » on a voice note is a Rappel on the note's Journal line, never a Pipeline « suivi ».
+    const rem = await voiceNoteReminder(supabase, r.id, patch.reminder.date, patch.reminder.label.trim().slice(0, MAX_FOLLOW_UP_LABEL) || null)
+    if ('error' in rem) return { error: rem.error }
   }
 
   const linked = Object.values(update).some((v) => v != null) || !!patch.reminder

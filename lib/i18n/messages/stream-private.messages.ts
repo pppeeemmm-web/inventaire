@@ -8,7 +8,7 @@ export const streamPrivateMessages = defineMessages({
   sp_made_private: { fr: 'Ligne privée : vous seul la voyez.', en: 'Private line: only you see it.' },
   sp_made_shared: { fr: 'Ligne visible par l’équipe.', en: 'Line shown to the team.' },
   sp_refused_decided: { fr: 'Pem a déjà vu cette ligne : elle reste partagée.', en: 'Pem has already seen this line: it stays shared.' },
-  sp_refused_reminder: { fr: 'Un rappel a été posé sur cette ligne (l’équipe en lit le texte) : elle reste partagée.', en: 'A reminder was set on this line (the team reads its text): it stays shared.' },
+  sp_refused_reminder: { fr: 'Un rappel de quelqu’un d’autre, ou pour quelqu’un d’autre, est sur cette ligne : elle reste partagée.', en: 'A reminder by or for someone else is on this line: it stays shared.' },
   sp_refused_media_shared: { fr: 'Ce document est partagé ailleurs (certificat, moment, autre ligne) : il reste visible.', en: 'This paper is shared elsewhere (certificate, moment, another line): it stays visible.' },
   sp_refused_media_not_yours: { fr: 'Cette note vocale, photo ou ce scan n’est pas le vôtre : il reste partagé.', en: 'This voice note, photo or scan is not yours: it stays shared.' },
   sp_file_kept: { fr: 'Privé, mais le fichier n’a pas pu changer de nom : réessayez « Rendre privé ».', en: 'Private, but the file could not be renamed: try « Make private » again.' },

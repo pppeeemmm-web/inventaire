@@ -19,6 +19,8 @@ export type TodoRow = {
   entry_day: string | null
   process_id: string | null
   process_name: string | null
+  /** Its Journal line is locked (only its author reads it) — private_reminders.sql. */
+  private?: boolean
 }
 
 /** Per group, plus (v3) the caller's own late / today reminders and those given to them — asked of the database. */
@@ -40,7 +42,7 @@ export type TodoList = {
 export const EMPTY_TODO_COUNTS: TodoCounts = { open: 0, late: 0, today: 0, tomorrow: 0, week: 0, later: 0, none: 0 }
 
 /** Door refusals, as the database names them (each has copy `todo_err_<code>`). */
-export type TodoError = 'not_allowed' | 'private' | 'held' | 'closed' | 'not_team' | 'empty' | 'exists' | 'not_found' | 'failed'
+export type TodoError = 'not_allowed' | 'private_for_other' | 'private' | 'held' | 'closed' | 'not_team' | 'empty' | 'exists' | 'not_found' | 'failed'
 
 export type TodoWrite = { ok: true; changed: boolean } | { ok: false; error: TodoError }
 
@@ -48,7 +50,7 @@ export function todoErrorOf(message: string | undefined): TodoError {
   const m = message ?? ''
   // A unique-index refusal (one open reminder per line, v3) reads as « exists ».
   if (m.includes('studio_task_rappel_one_open_uq')) return 'exists'
-  for (const code of ['not_allowed', 'private', 'held', 'closed', 'not_team', 'empty', 'exists', 'not_found'] as const) if (m.includes(code)) return code
+  for (const code of ['not_allowed', 'private_for_other', 'private', 'held', 'closed', 'not_team', 'empty', 'exists', 'not_found'] as const) if (m.includes(code)) return code
   return 'failed'
 }
 

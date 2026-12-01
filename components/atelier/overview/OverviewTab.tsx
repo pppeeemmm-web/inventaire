@@ -251,7 +251,8 @@ export function OverviewTab({
         || (todoFilter === 'given' && r.source === 'rappel' && r.author_id === todo.me && r.for_user_id !== todo.me))
       .map((r) => ({
         r, days: r.due ? daysUntil(r.due) : null,
-        label: r.text + (r.source === 'pipeline' && r.process_name ? ` ↗ ${r.process_name}` : '')
+        // 🔒: its Journal line is locked, only its author reads it (private_reminders.sql).
+        label: (r.private ? '🔒 ' : '') + r.text + (r.source === 'pipeline' && r.process_name ? ` ↗ ${r.process_name}` : '')
           + (r.source === 'rappel' && r.for_user_id && r.for_user_id !== todo.me ? ` → ${personName(r.for_user_id) ?? '…'}` : ''),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps

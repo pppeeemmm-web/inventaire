@@ -6,12 +6,14 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { addReminder, doneReminder, setReminder, todoTeam } from '@/app/atelier/reminders-actions'
+import { setJournalVisibility } from '@/app/atelier/(portal)/journal/entry-actions'
 import { useI18n } from '@/lib/i18n/context'
 import { interpolateMessage } from '@/lib/i18n/message-core'
 import { toast } from '@/lib/ui/toast'
 import type { TodoError, TodoPerson } from '@/lib/todo'
 
-export type EntryReminder = { id: number; due: string | null; forUserId: string | null; forMe: boolean; forName: string | null }
+/** `byMe`: I wrote it (the lock is offered on a line whose reminder is mine, for me — private_reminders.sql). */
+export type EntryReminder = { id: number; due: string | null; forUserId: string | null; forMe: boolean; byMe?: boolean; forName: string | null }
 
 const addDays = (day: string, n: number) => {
   const d = new Date(`${day}T12:00:00Z`)
@@ -35,8 +37,12 @@ export function ReminderChip({ r, onOpen }: { r: EntryReminder; onOpen: () => vo
   )
 }
 
-export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
+export function ReminderPanel({ entryId, reminder, today, onClose, onSaved, isPrivate = false, canLock = false }: {
   entryId: number
+  /** Its line is locked (only its author reads line and reminder — private_reminders.sql). */
+  isPrivate?: boolean
+  /** The lock is mine to turn: my line, and no reminder by or for someone else (the door says the same in words). */
+  canLock?: boolean
   reminder: EntryReminder | null
   /** YYYY-MM-DD (Paris). */
   today: string
@@ -64,6 +70,18 @@ export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
     [t('todo_no_date'), null], [t('todo_today'), today], [t('todo_tomorrow'), addDays(today, 1)], [t('todo_next_week'), addDays(today, 7)],
   ]
   const fail = (code: TodoError) => toast.error(t(`todo_err_${code}`))
+  // Lock / unlock: the line's own door (Kaizen #43); the reminder follows its line.
+  const turnLock = async () => {
+    setBusy(true)
+    const res = await setJournalVisibility(entryId, !isPrivate)
+    setBusy(false)
+    if ('refused' in res) return toast.error(t(res.refused === 'reminder_for_other' ? 'sp_refused_reminder' : 'todo_err_failed'))
+    if ('error' in res) return toast.error(t('todo_err_failed'))
+    // A locked recording or photo whose file could not get a new name: said, as the stream's lock item does.
+    if (res.fileKept) toast.error(t('sp_file_kept'))
+    else toast.success(t(res.visibility === 'private' ? 'todo_private_note' : 'todo_shared_note'))
+    await onSaved()
+  }
 
   const save = async () => {
     if (!who) return
@@ -91,6 +109,14 @@ export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
         <b style={{ fontSize: 15 }}>{t('todo_sheet_title')}</b>
         <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('todo_sheet_note')}</span>
       </div>
+      <div data-testid={`js-reminder-lock-${entryId}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 13, color: 'var(--tx2)' }}>{t(isPrivate ? 'todo_private_note' : 'todo_shared_note')}</span>
+        {canLock ? (
+          <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void turnLock()} style={{ minHeight: 44 }}>
+            {t(isPrivate ? 'todo_share' : 'todo_make_private')}
+          </button>
+        ) : null}
+      </div>
       <span style={{ fontSize: 11, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('todo_when')}</span>
       <div role="group" aria-label={t('todo_when')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {choices.map(([label, v]) => (
@@ -102,7 +128,9 @@ export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
           <button type="button" onClick={() => setPicking(true)} style={pill(false)}>{t('todo_pick_date')}</button>
         )}
       </div>
-      {others.length ? (
+      {others.length && isPrivate ? (
+        <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('todo_private_people')}</span>
+      ) : others.length ? (
         <>
           <span style={{ fontSize: 11, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('todo_for')}</span>
           <div role="group" aria-label={t('todo_for')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -129,7 +157,7 @@ export function ReminderPanel({ entryId, reminder, today, onClose, onSaved }: {
 /** The Journal day pages that are not the stream (phone `/hub?day=`, desk `?seance=`): the same chip, button and panel
  *  as a stream card (principle 10), next to a line's other tools. */
 export function EntryReminderTools({ entry, onSaved, style, chip = false, initialOpen = false }: {
-  entry: { id: number; hidden?: boolean; visibility: string; reminder?: EntryReminder | null }
+  entry: { id: number; hidden?: boolean; visibility: string; mine?: boolean; reminder?: EntryReminder | null }
   onSaved: () => Promise<void> | void
   style?: CSSProperties
   /** Show the ⏰ chip here too (the old day page draws no chip on the line itself). */
@@ -139,7 +167,8 @@ export function EntryReminderTools({ entry, onSaved, style, chip = false, initia
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(initialOpen)
-  if (entry.hidden || entry.visibility !== 'team') return null
+  // A private line is only ever read by its author: its reminder follows it (private_reminders.sql, R2).
+  if (entry.hidden) return null
   // Today, Paris (YYYY-MM-DD).
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })
   return (
@@ -150,7 +179,9 @@ export function EntryReminderTools({ entry, onSaved, style, chip = false, initia
       </button>
       {open ? (
         <div style={{ flexBasis: '100%', width: '100%' }}>
-          <ReminderPanel entryId={entry.id} reminder={entry.reminder ?? null} today={today} onClose={() => setOpen(false)} onSaved={async () => { setOpen(false); await onSaved() }} />
+          <ReminderPanel entryId={entry.id} reminder={entry.reminder ?? null} today={today} onClose={() => setOpen(false)} onSaved={async () => { setOpen(false); await onSaved() }}
+            isPrivate={entry.visibility === 'private'}
+            canLock={entry.visibility === 'private' || (!!entry.mine && (!entry.reminder || (entry.reminder.byMe === true && entry.reminder.forMe)))} />
         </div>
       ) : null}
     </>

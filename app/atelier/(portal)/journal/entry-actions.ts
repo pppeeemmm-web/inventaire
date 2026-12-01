@@ -85,7 +85,7 @@ export type JournalDayEntry = {
   /** Labels beside the entry (journal_step_b.sql); empty until that SQL is live. */
   labels?: Array<{ id: number; label: string }>
   /** The open « À faire » reminder on this line (⏰ chip; reminders_todo.sql), null when none. */
-  reminder?: { id: number; due: string | null; forUserId: string | null; forMe: boolean; forName: string | null } | null
+  reminder?: { id: number; due: string | null; forUserId: string | null; forMe: boolean; byMe?: boolean; forName: string | null } | null
   /** Its reminder is done and none is open: the card folds to one line (Kaizen #75). */
   reminderDone?: boolean
   /** This entry is a suite of an earlier one (« suite de … »). */
