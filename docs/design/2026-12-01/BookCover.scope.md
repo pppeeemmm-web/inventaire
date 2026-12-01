@@ -43,6 +43,8 @@ like `card`, `scan`, `equipment`. No new table, no new screen.
 3. **ISBN** is read only when printed on the photo (back cover barcode digits) and written into Notes. No online lookup —
    that would reach outside (CLAUDE.md); say if you ever want it.
 
+**Pem's answers (2026-12-01, « As recommended »):** 1 = A, the cover kept on the book in its own column `document.cover_key` (slice 2, same day as slice 1); 2 = both models tried on three real covers, the better one kept; 3 = ISBN only when printed, no online lookup.
+
 ## 3. SQL — `supabase/sql/ai_job_cover.sql` (new; throwaway copy first, then Pem's OK in the lead's conversation)
 
 - [ ] live constraint `ai_job_kind_ck` — today: embed, voice, describe, card, web, equipment, scan, stream → must: + `cover` (drop / re-add, same list + cover) → test: copy `.test.sql`: insert kind 'cover' passes, kind 'xyz' refused.
