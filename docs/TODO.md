@@ -64,7 +64,6 @@ Checks
 - [ ] [T-048] `document` rules (`stream_private_media.sql`, live 01/12, replaced `document_team_all`): any team member can still change any column of any shared paper from the browser, past the doors (« → Idée » is admin-only at the door, not at the table) — column grants or doors only; SQL, Pem's call.
 - [ ] [T-049] `supabase/sql/journal_test_stamp.test.sql` fails on a clean copy (`lab_fact.subject_id` not null). Scratch-only `.test.sql` files that stub `auth.uid()` or drop tables (`ai_job_web*.test.sql`, `moment_work_added.test.sql`) wiped the shared copy on 30/11: they get a header « empty scratch DB only », or a guard that refuses `supabase_db_stress`.
 - [ ] [T-050] Opening the Vault writes: `Vault.tsx` runs `reconcileVaultFolders()` on every mount — it creates the routed folders and moves routed papers (certificates, invoices, order / gift / consignment / loan files, « bordereau » notes) back to their folder, even one filed elsewhere by hand (principle 6) → an explicit admin action or a one-time job; today it moves nothing on live.
-- [ ] [T-051] Idea glimpse (#68, live): the phone hub's idea suggestion shows the cover but no glimpse (principle 10).
 
 ## 2. Waiting on you, Pem
 

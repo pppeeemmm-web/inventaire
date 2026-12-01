@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — closed by commits
+- [T-051] Idea glimpse (#68, live): the phone hub's idea suggestion shows the cover but no glimpse (principle 10). — closed by `ad62760`
+
 ## 2026-12-01 — restore drill (PLAN step 1)
 - Restore drill (O4) run once with Pem: the 30/11 dump restored on the throwaway copy in 3 s, counts matched live (every difference explained by changes after the dump), the app ran on it at the commit of the dump's day; three gaps found and written in [`RUNBOOK.md`](./RUNBOOK.md) « Recovery — full restore » (no grants in the dump, `auth` owner, code newer than data). The hand-made model's base identified as `qwen3:14b`, recipe in the repo (`612e8ce`). Commit: see git log « restore drill ».
 
