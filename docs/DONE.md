@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-01 — Kaizen batch #73–#82 (release 3.23)
+- « Écarter » / « Remettre » on each line of a work's notes, for an admin, through the Fil's doors (Kaizen #80, `3e1ac30`).
 - A Journal line whose reminder is done folds to « ✓ Rappel fait · first line ▸ », a tap opens it (Kaizen #75); a voice note linked to an idea shows the idea on its card and its line (#82); research notes and scans are « Ressources du Coffre » (#73 / #79, `b4fa921`); a suggested work gives « #1234 » and its full name on hover, no empty square (#77); « Mettre sur ce jour » leaves a result line with « Voir dans le jour » (#74); « Écartées » starts folded (#78) (`973cc18`).
 
 ## 2026-12-01 — private lines, colours at a tap (release 3.22)

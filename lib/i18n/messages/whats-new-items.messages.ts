@@ -13,7 +13,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
-  // 3.23 (2026-12-01) — Kaizen batch (#73 #74 #75 #77 #78 #82).
+  // 3.23 (2026-12-01) — Kaizen batch (#73 #74 #75 #77 #78 #79 #80 #82).
+  wn_note_line_aside_t: { fr: 'Fiche d’une œuvre : écarter une ligne de notes', en: 'Work card: set a note line aside' },
+  wn_note_line_aside_d: {
+    fr: 'Fiche d’une œuvre : « Écarter » sur une ligne de notes la retire du Journal et du Fil ; « Remettre » la ramène.',
+    en: 'Work card: « Set aside » on a note line takes it out of the Journal and the feed; « Put back » brings it back.',
+  },
   wn_reminder_done_fold_t: { fr: 'Journal : rappel fait, ligne repliée', en: 'Journal: reminder done, line folded' },
   wn_reminder_done_fold_d: {
     fr: 'Journal : une ligne dont le rappel est fait se replie en une ligne « ✓ Rappel fait » ; un toucher la rouvre.',

@@ -148,6 +148,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'note_line_aside', day: '2026-12-01', spot: 'inventory', admin: true },
   { id: 'reminder_done_fold', day: '2026-12-01', spot: 'journal' },
   { id: 'voice_idea_chip', day: '2026-12-01', spot: 'journal' },
   { id: 'suggest_work_number', day: '2026-12-01', spot: 'journal' },
