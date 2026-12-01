@@ -151,6 +151,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'phone_vault_fits', day: '2026-12-01', spot: 'vault' },
   { id: 'tray_select_all', day: '2026-12-01', spot: 'journal', admin: true },
   { id: 'research_reading_day', day: '2026-12-01', spot: 'journal' },
   { id: 'library_sheet_beside', day: '2026-12-01', spot: 'library' },

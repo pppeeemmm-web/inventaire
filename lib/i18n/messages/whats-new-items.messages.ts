@@ -14,6 +14,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
   // 3.26 (2026-12-01) — Kaizen bug batch #85–#94.
+  wn_phone_vault_fits_t: { fr: 'Téléphone : le Coffre et les idées tiennent dans l’écran', en: 'Phone: the Vault and ideas fit the screen' },
+  wn_phone_vault_fits_d: {
+    fr: 'Sur le téléphone, le Coffre ne déborde plus (recherche et boutons visibles) et la page d’une idée tient sur un petit écran.',
+    en: 'On the phone, the Vault no longer runs past the screen (search and buttons visible) and an idea’s page fits a small screen.',
+  },
   wn_tray_select_all_t: { fr: 'Sur ce PC : tout cocher, Maj+clic', en: 'On this PC: tick all, Shift+click' },
   wn_tray_select_all_d: {
     fr: 'Sur ce PC : tout cocher, Maj+clic pour une série ; les photos déjà dans le Journal ne sont plus proposées ; un jour sans rien dedans accepte maintenant des photos.',
