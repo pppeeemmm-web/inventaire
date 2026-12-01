@@ -30,6 +30,7 @@ import { provenanceTimestamp, provenanceUserId } from '@/lib/oeuvre-provenance'
 import { allocateOeuvreId, creationOrigin, insertOeuvreRow } from '@/lib/work-create-core'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { changedVersionFields } from '@/lib/oeuvre-version-fields'
+import { isLocalStressCopy } from '@/lib/stress-copy'
 
 /** Until `work_session` is in generated Supabase types (run `supabase gen types` after migration). */
 function workSessionTable(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -51,7 +52,7 @@ function expiresAtIso(): string {
 function isDevAutoProfileEmail(userEmail: string | null | undefined): boolean {
   const devEmail = process.env.DEV_AUTO_LOGIN_EMAIL?.trim().toLowerCase() ?? ''
   return (
-    process.env.NODE_ENV === 'development'
+    (process.env.NODE_ENV === 'development' || isLocalStressCopy())
     && Boolean(devEmail)
     && userEmail?.toLowerCase() === devEmail
   )

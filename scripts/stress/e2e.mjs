@@ -25,7 +25,10 @@ const wtDump = path.join(wt, 'scripts', 'stress', 'dump');
 const PORT = Number(process.env.STRESS_PORT) || 3077;
 const BASE = `http://127.0.0.1:${PORT}`;
 const outFile = process.env.E2E_RESULT_FILE || path.join(here, 'dump', 'e2e-result.md');
-const specArgs = process.argv.slice(2);
+// The app runs as a finished build by default (next build once, then next start: every page ready, no compile on first
+// visit — Pem 02/12). The build is reused while the copy's code is unchanged. `--dev` = the old way (next dev).
+const devMode = process.argv.includes('--dev');
+const specArgs = process.argv.slice(2).filter((a) => a !== '--dev');
 const t0 = Date.now();
 const log = (m) => console.log(`[e2e-stress +${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
 
@@ -116,7 +119,28 @@ try {
   } else log(`copy data fresh (${works} works) — no reseed`);
 
   if (await portOpen(PORT)) { log(`app already on :${PORT} — reused (must carry x-stress-copy, checked next)`); notes.push(`app server on :${PORT} was already running — reused, not stopped; it signs in as the team account only if started by this command (else the specs meet /login)`); }
-  else started.app = startBg('app', ['scripts/stress/run-stress-dev.mjs']);
+  else if (devMode) started.app = startBg('app', ['scripts/stress/run-stress-dev.mjs']);
+  else {
+    // The copy's code = its commit + the uncommitted changes up.ps1 laid over it (tracked and new files).
+    const g = (args) => spawnSync('git', args, { cwd: wt, encoding: 'buffer', maxBuffer: 1 << 30 }).stdout ?? Buffer.alloc(0);
+    const untracked = g(['ls-files', '--others', '--exclude-standard', '-z']).toString('utf8').split(String.fromCharCode(0)).filter(Boolean).sort();
+    const stamp = sha256(Buffer.concat([g(['rev-parse', 'HEAD']), g(['diff', 'HEAD', '--binary']),
+      ...untracked.map((f) => { try { return Buffer.concat([Buffer.from(f), fs.readFileSync(path.join(wt, f))]); } catch { return Buffer.from(f); } })]));
+    const buildMark = path.join(wtDump, 'build.mark');
+    const built = fs.existsSync(path.join(wt, '.next', 'BUILD_ID')) && fs.existsSync(buildMark) && fs.readFileSync(buildMark, 'utf8').trim() === stamp;
+    if (built) log('finished build of this code already there — reused');
+    else {
+      log('building the app once (next build, a few minutes; reused next time while the code is unchanged)');
+      fs.rmSync(buildMark, { force: true });
+      const b = spawnSync(process.execPath, ['scripts/stress/run-stress-dev.mjs', '--prod', '--build-only'], {
+        cwd: wt, stdio: 'inherit', env: { ...process.env, STRESS_PORT: String(PORT), STRESS_E2E_LOGIN: '1' },
+      });
+      if (b.status !== 0) throw new Error('next build failed on the copy (see above)');
+      fs.writeFileSync(buildMark, `${stamp}\n`);
+      log('build done');
+    }
+    started.app = startBg('app', ['scripts/stress/run-stress-dev.mjs', '--prod', '--no-build']);
+  }
 
   // wait for the app, then open the pages the specs use once (dev compiles each page on first visit)
   const deadline = Date.now() + 240_000;
@@ -126,10 +150,12 @@ try {
     await new Promise((r) => setTimeout(r, 2000));
   }
   if (!ok) throw new Error(`app did not answer on ${BASE} within 4 minutes`);
-  log('app answers — warming /hub and /atelier');
-  for (const p of ['/hub', '/atelier']) {
-    try { await (await fetch(BASE + p, { headers: { Accept: 'text/html' }, signal: AbortSignal.timeout(180_000) })).text(); } catch { /* the spec will say */ }
-  }
+  if (devMode) {
+    log('app answers — warming /hub and /atelier');
+    for (const p of ['/hub', '/atelier']) {
+      try { await (await fetch(BASE + p, { headers: { Accept: 'text/html' }, signal: AbortSignal.timeout(180_000) })).text(); } catch { /* the spec will say */ }
+    }
+  } else log('app answers (finished build: no warm-up needed)');
 
   // 5. the specs
   const jsonOut = path.join(wtDump, 'e2e-report.json');
@@ -183,7 +209,7 @@ const totals = [...perFile.values()].reduce((a, e) => ({ p: a.p + e.passed, f: a
 const md = `# e2e on the throwaway copy — ${new Date().toISOString().replace('T', ' ').slice(0, 19)} UTC
 
 - Code: ${headSha.slice(0, 7)} + uncommitted diff ${patch.length ? `sha256 ${sha256(patch).slice(0, 12)} (${patch.length} bytes)` : 'none'}
-- Server: ${BASE} (next dev, copy marker checked), login = fake team account; reseeded: ${seeded}
+- Server: ${BASE} (${devMode ? 'next dev' : 'finished build'}, copy marker checked), login = fake team account; reseeded: ${seeded}
 - Result: **${exitCode === 0 ? 'PASS' : 'FAIL'}** (exit ${exitCode}) — ${totals.p} passed, ${totals.f} failed, ${totals.s} skipped, ${((Date.now() - t0) / 60000).toFixed(1)} min
 - Live (read only): before ${liveLine(before)} · after ${liveLine(after)} → **${sameLive ? 'unchanged' : before.error || after.error ? 'NOT PROVEN' : 'CHANGED'}**
 ${notes.map((n) => `- ${n}`).join('\n')}

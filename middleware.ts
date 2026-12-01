@@ -5,6 +5,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { requestPublicOrigin } from '@/lib/request-public-origin'
+import { isLocalStressCopy } from '@/lib/stress-copy'
 
 /** Same-origin path only (blocks open redirects). */
 function safeRelativeNext(raw: string | null): string | null {
@@ -94,9 +95,11 @@ export async function middleware(request: NextRequest) {
     // Dev-only auto-login: env creds sign you in without OAuth.
     // - Protected URLs: session then continues to the page.
     // - /login: was never "protected", so previews/bookmarks hit the gate; redirect to ?next= or /hub.
-    // NEVER triggers in production (env vars must be absent there).
+    // NEVER triggers in production (env vars must be absent there). The one exception is the throwaway copy's finished
+    // build (scripts/stress, `--prod`: Pem 02/12, tests in seconds instead of minutes): STRESS_COPY=1 AND a database on
+    // this machine — the live site's database is never local, so this cannot fire there.
     const devAutoLoginReady =
-      process.env.NODE_ENV === 'development' &&
+      (process.env.NODE_ENV === 'development' || isLocalStressCopy()) &&
       Boolean(process.env.DEV_AUTO_LOGIN_EMAIL) &&
       Boolean(process.env.DEV_AUTO_LOGIN_PASSWORD)
 

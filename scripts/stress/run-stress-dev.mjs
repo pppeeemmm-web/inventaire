@@ -48,11 +48,13 @@ fs.writeFileSync(path.join(here, 'dump', 'stress.env'), Object.entries(env).map(
 
 // --prod: next build (stress env baked into NEXT_PUBLIC_*), then next start (--build-only / --no-build split the two) — stable memory, real timings.
 const PROD = process.argv.includes('--prod');
+// next dev rewrites .next: the finished build e2e.mjs reuses is no longer there.
+if (!PROD) fs.rmSync(path.join(here, 'dump', 'build.mark'), { force: true });
 const nextBin = path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
 const childEnv = { ...process.env, ...env, PORT: String(PORT), NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import ${pathToFileURL(path.join(here, 'net-guard.mjs')).href}`.trim() };
 if (PROD && !process.argv.includes('--no-build')) {
   const { spawnSync } = await import('node:child_process');
-  const b = spawnSync(process.execPath, [nextBin, 'build'], { cwd: root, stdio: 'inherit', env: { ...childEnv, NODE_ENV: 'production' } });
+  const b = spawnSync(process.execPath, [nextBin, 'build', '--no-lint'], { cwd: root, stdio: 'inherit', env: { ...childEnv, NODE_ENV: 'production' } });
   if (b.status !== 0 || process.argv.includes('--build-only')) process.exit(b.status ?? 1);
 }
 const child = spawn(process.execPath, [nextBin, PROD ? 'start' : 'dev', '-p', String(PORT), '-H', '127.0.0.1'], {
