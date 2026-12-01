@@ -2,13 +2,13 @@
 
 Status: **design + mockup (`TechniqueBook.mockup.html`), answers in §7 (29/11); nothing built in the app; build step 1 (SQL) written and proven on a throwaway copy, then **applied on live 29/11** on Pem's « Apply lab network » (`supabase/sql/laboratoire_network.sql`); no screen uses it yet. Build step 2 (versions) written and proven on a throwaway copy 29/11 — then **applied on live 29/11** on Pem's « Apply lab versions » (`supabase/sql/laboratoire_versions.sql`).** Redrawn 2026-11-29 after three rounds
 of questions with Pem (§2). Read: `Laboratoire.md`, `LabPanel.tsx`, `LabBook.tsx`, `readLabBook` (`lib/ideas/read.ts`),
-`supabase/sql/laboratoire.sql`, the two research files, `BuildingPrinciples.md`, `ARCHITECTURE.md` (Idées, Journal
+`supabase/sql/laboratoire.sql`, the two research files, `PRINCIPLES.md`, `ARCHITECTURE.md` (Idées, Journal
 links). Not read: the live rows of the Laboratoire tree (STATE says two conjectures).
 
 Pem, 2026-11-28: « mainly I am writing a book on technique » · « just patches » · then, after three rounds:
 « **the whole book wouldn't be a written book. It would be a node system.** »
 
-This is the case `BuildingPrinciples.md` §2 names (a request that does not fit a label or a view → redraw the map).
+This is the case `PRINCIPLES.md` §2 names (a request that does not fit a label or a view → redraw the map).
 The redraw keeps every built piece and changes how they hold together: **a tree becomes a network.**
 
 ---

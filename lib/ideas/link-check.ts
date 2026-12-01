@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 
 /**
  * True when the moment is linked to the idea (validated, or a team member's suggestion waiting for Pem). `createJournalEntry` writes the entry first and only logs a
- * failed link, so a door that promises « written into the idea » checks it (BuildingPrinciples 3: never « ok » when
+ * failed link, so a door that promises « written into the idea » checks it (PRINCIPLES 3: never « ok » when
  * the link is missing).
  */
 export async function momentLinkedToIdea(entryId: number, conceptId: string): Promise<boolean> {

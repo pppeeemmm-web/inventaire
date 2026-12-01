@@ -1,6 +1,6 @@
 # PEM Hub — master plan (design, 2026-11-20)
 
-> **Amended 2026-11-21** after the architecture review: how anything is built → [`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md) (twelve commandments, the map of homes); six surveys beside it. Changed here: §2.1 (inputs), §3.1 (no inbox), §5 (marching order), §8.3, §12.3 / §14.3 (replaced by §15.2). The museum standards confirm the Moment shape of §1.1; a move and a valuation are events of the same family, and the timeline is a view on the existing graph layer (`nodes`, `tblrelations`, `edge_fact`).
+> **Amended 2026-11-21** after the architecture review: how anything is built → [`PRINCIPLES.md`](../../PRINCIPLES.md) (twelve commandments, the map of homes); six surveys beside it. Changed here: §2.1 (inputs), §3.1 (no inbox), §5 (marching order), §8.3, §12.3 / §14.3 (replaced by §15.2). The museum standards confirm the Moment shape of §1.1; a move and a valuation are events of the same family, and the timeline is a view on the existing graph layer (`nodes`, `tblrelations`, `edge_fact`).
 
 Design only: no code, no SQL, no commit. Written from a full read of `STRATEGY.md` (with the new « Intentions » / « What I don't want »), `ScopeInterview.notes.md`, `SystemMap.draft.md`, `TODO.md`, the design notes listed in the brief (CatalogueGaps, ContactsReview, Collector_ShareKit, Products_Engine, Supplies_Orders, AiDesk, R6, R7, R8), `WORK_CUSTODY_MODEL`, `CONSTELLATION`, `COMMERCIAL_GUIDELINES`, `ARCHITECTURE`, `WHERE_WE_STOPPED`, the speed measurements of 2026-11-18, and the live database (read only, 2026-11-20). Questions for Pem are in the chat, numbered.
 
@@ -126,7 +126,7 @@ Admin (Pem) · team · nobody else. « Agents » (Pem 2026-11-20) = the stakehol
 
 **Pem 2026-11-21: no separate inbox.** The Journal is the full stream of records; a capture is home the moment it is taken — a moment on that day's page. The `inbox_item` table of the earlier wording is dropped. Sorting later means adding a label (idea, process, materials…) or a link (a work, an idea, a person), never moving the item. A bug report about the app goes to Kaizen.
 
-- **Today the inputs are split by medium** into four stores (`journal_entry`, `voice_note`, `inspiration_photo`, `note_line`), each linked its own way; a day is assembled from about eight reads. Target: one item per input, labels and links beside it, one ordered feed ([`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md) §2, §2b).
+- **Today the inputs are split by medium** into four stores (`journal_entry`, `voice_note`, `inspiration_photo`, `note_line`), each linked its own way; a day is assembled from about eight reads. Target: one item per input, labels and links beside it, one ordered feed ([`PRINCIPLES.md`](../../PRINCIPLES.md) §2, §2b).
 - **Open design point:** a journal entry's `kind` cannot change once written, and its links reach only a work or an idea — « sort later » needs labels beside the entry or a changeable kind (SQL, own OK).
 - **Desk — AutoHotkey (Pem's choice), unchanged in intent:** one hotkey over any application grabs the selected text, the window title, the browser address and a screenshot, and opens a small capture page kept on top (a few words, a voice-note button; Enter sends). The page never loads the Atelier shell or the catalogue. It writes onto today's page.
 - **Phone:** a second icon « right now » (recorder, camera or a line, already on today's page); on the iPhone SE, Back Tap → a Shortcut; the share sheet through a Shortcut. The share path built on the web « share target » does not exist on iOS and goes nowhere on Pem's phone: it is rebuilt here and the old `share_inbox` code retired then ([`Survey_JournalCapture.md`](../2026-11-21/Survey_JournalCapture.md)).
@@ -177,7 +177,7 @@ Today 2026-11-20 → freeze 2026-12-10 → wind-down 2026-12-17. Three weeks of 
 
 ### Marching order (revised 2026-11-21 — replaces the two « before 2026-12-10 » lists)
 
-Set after the architecture review of 2026-11-21 ([`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md)). The dates give the spirit — everything built is thought through so it works; they do not shrink a build. Sizes come from reading the code of each build, not from the calendar.
+Set after the architecture review of 2026-11-21 ([`PRINCIPLES.md`](../../PRINCIPLES.md)). The dates give the spirit — everything built is thought through so it works; they do not shrink a build. Sizes come from reading the code of each build, not from the calendar.
 
 **Progress (verified against live code 2026-11-29, the lead, before the freeze — pushed to origin/main `fe9bb63`):**
 1 — the stale save landed 2026-11-22; the five data-safety items live 2026-11-29 · 2–3 — the Journal design written

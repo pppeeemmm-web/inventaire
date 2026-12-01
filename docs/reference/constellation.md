@@ -51,7 +51,7 @@ Cloud payload schema is versioned by `CONSTELLATION_MAP_VERSION` and represented
 
 ### Write side-effects
 
-- Edge edits mutate relationship records **via server actions** `insertConstellationRelation` and `deleteConstellationRelation` in [`app/atelier/(portal)/constellation/actions.ts`](../app/atelier/(portal)/constellation/actions.ts) (team-gated; no browser `createClient()` on `tblrelations`).
+- Edge edits mutate relationship records **via server actions** `insertConstellationRelation` and `deleteConstellationRelation` in [`app/atelier/(portal)/constellation/actions.ts`](../../app/atelier/(portal)/constellation/actions.ts) (team-gated; no browser `createClient()` on `tblrelations`).
 - Optional membership edits can remove works from theme/group via server actions.
 - Saving cloud maps writes only map state, not domain metadata.
 
@@ -107,4 +107,4 @@ Still in the canvas orchestrator (~1.5k LOC): pointer/wheel/drag handlers, cloud
 
 ## Repository copy
 
-Maintain this document only at **`docs/CONSTELLATION.md`** in the app repository root. Nested git worktrees should link here instead of keeping a second file.
+Maintain this document only at **`docs/reference/constellation.md`** in the app repository. Edges between works are one kind of connection of the graph: [`graph.md`](./graph.md). Nested git worktrees should link here instead of keeping a second file.

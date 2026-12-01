@@ -1,4 +1,4 @@
--- Work rule checks — docs/WORK_RULES.md §2, one query per rule (2–10, 12–14, 17). READ ONLY: every statement is a
+-- Work rule checks — docs/reference/work-rules.md §2, one query per rule (2–10, 12–14, 17). READ ONLY: every statement is a
 -- SELECT; nothing here writes, creates or grants. Each query returns the works that break its rule
 -- (columns: rule, oeuvre_id, titre, detail) and must come back EMPTY.
 --
@@ -14,7 +14,7 @@
 --   15 deleting a sold / given work is admin only — a guard on the act (oeuvre_soft_delete_gate).
 --   16 « in production » means one thing — one function in the code (lib/production-scope.ts).
 --
--- Known and accepted (not breaks, the day is unknown — WORK_RULES §2):
+-- Known and accepted (not breaks, the day is unknown — reference/work-rules §2):
 --   7  95 tasks ticked before 2026-11-17 keep no date: only tasks created since are checked.
 --   8  1 076 Prêt works with no end date: only an end date on a work NOT Prêt is a break.
 --   8  a found work (production_origin 'found') keeps its known year as its end whatever its stage
@@ -98,7 +98,7 @@ select '8' as rule, o."OeuvreID", o."Titre",
    and coalesce(o.production_origin, '') <> 'found'
  order by 2;
 
--- ── Rule 9: owner / custodian / address follow the stage (WORK_CUSTODY_MODEL.md, 13 = Pem) ──
+-- ── Rule 9: owner / custodian / address follow the stage (reference/custody.md, 13 = Pem) ──
 select '9' as rule, o."OeuvreID", o."Titre", d.detail
   from public."Oeuvres" o
   cross join lateral (

@@ -1,6 +1,6 @@
 # Exhibitions → « Expositions & événements » (R6): design brief, 2026-11-17 (v2)
 
-Design only, nothing built, no SQL run (reads only). Inputs: TODO R6 (Pem 2026-11-15), [RETHINK](../../RETHINK_2026-11-14.md) (« What makes an event »), [WORK_CUSTODY_MODEL](../../WORK_CUSTODY_MODEL.md), [STRATEGY](../../STRATEGY.md), and **R7 orders** — [`R7_Orders.notes.md`](./R7_Orders.notes.md) **v2** (Pem's answers; the v2 file is in the R7 worktree until the lead lands it). Mockup next to this file: [R6_Events.mockup.html](./R6_Events.mockup.html) (desktop + two 375 px phones).
+Design only, nothing built, no SQL run (reads only). Inputs: TODO R6 (Pem 2026-11-15), [RETHINK](../../RETHINK_2026-11-14.md) (« What makes an event »), [custody](../../reference/custody.md), [STRATEGY](../../STRATEGY.md), and **R7 orders** — [`R7_Orders.notes.md`](./R7_Orders.notes.md) **v2** (Pem's answers; the v2 file is in the R7 worktree until the lead lands it). Mockup next to this file: [R6_Events.mockup.html](./R6_Events.mockup.html) (desktop + two 375 px phones).
 
 ## v2 — Pem's answers (2026-11-17). Where they differ from v1 below, this section wins.
 

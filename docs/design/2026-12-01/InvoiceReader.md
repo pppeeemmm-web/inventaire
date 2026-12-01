@@ -4,9 +4,9 @@ Pem, 30/11: « if I feed an invoice and the supplier is not known, … extract t
 details, create a contact card, submit it to me, link up wherever the expense needs to show up, and even connect it to the
 supplies that have been bought ». 01/12: « Docket / invoice reader: design it now » → « Designer. »
 Status: **design only.** Pem 01/12: build **before the 10–17 Dec test week, but not tonight**, with a **batch** way in (« I have a full bag of them »). TODO §3 « Invoice reader »;
-§5 11e (docket scan). Older notes: `TODO_NOTES.md#docket-scan` (the Google Drive path, dropped 30/11).
+§5 11e (docket scan). Older notes: `archive/TODO_NOTES.md#docket-scan` (the Google Drive path, dropped 30/11).
 
-## 1. What kind of thing, which home (BuildingPrinciples §2, 8)
+## 1. What kind of thing, which home (PRINCIPLES §2, 8)
 
 No new table, no new screen kind. Every piece already has its home:
 

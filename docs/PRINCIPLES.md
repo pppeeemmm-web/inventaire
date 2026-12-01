@@ -97,8 +97,42 @@ space ever tightens, the old versions of works are the first thing to archive as
     pages. What is safe goes in the same build; the rest is listed and goes at the monthly tidy. Every deletion has
     Pem's OK. Nothing old is left to resurface.
 
-**The map of homes, one line corrected:** « A link between two things » lives in **the graph's connection table**,
-whoever made it. The Journal keeps its screen and its door; what it saves reaches the graph at once.
+### The map of homes (principle 8)
+
+When Pem asks for something, the answer starts with « this is that kind, it lives there, here is what changes ». If it
+cannot, it says why a new home is needed — before building. A kind is a label and a view is a read: a change of mind
+costs a label or a view, not a table.
+
+| Kind of thing | Home | Notes |
+|---|---|---|
+| A moment of the day: a line, a voice note and its transcript, a photo, a scan | The day's page of the Journal (`journal_entry`, `voice_note`, `inspiration_photo`) | Home the moment it is taken; sorting later = adding a link or a kind, never moving it. No separate inbox. |
+| An idea, a conjecture | Idées (`concept`) | A moment can become an idea; the idea keeps the link to its moment. |
+| A thought on the creative process itself | The day's page, kind « process », with its own view | Pem 21/11: « not an idea like the others ». |
+| A remark on a work | The work's notes (`note_line`) | Also shows on the day's page it was written. |
+| How a work was made (materials a restorer must know) | A remark on the work, kind « materials / making », said by voice at the easel | |
+| A change to a work | The work (`Oeuvres`, `tblImage`) through `saveWork` | The day's page shows it from the version history. |
+| A condition or restoration point | `condition_report` | |
+| **A link between two things** | **The graph's connection table (`tblrelations`), whoever made it (G1)** | The Journal keeps its screen and its door (`journal_entry_link`); what it saves reaches the graph at once (plan, step 3). Facts and guesses told apart (G2). |
+| Studio work to do on a work | `work_action` | |
+| Any other task | `studio_task` | |
+| An improvement to the app, a bug | Kaizen (`kaizen_item`) | Upkeep, never on the creative side. |
+| A person, an organisation | `Contact` through `saveContact` | |
+| A dated fact about a person with no life of its own (call, visit, mail, thanks) | `moment` | |
+| A sale, loan, deposit, gift | `work_order` (+ lines, `payments`, `shipment`) | Keeps its guards. |
+| An event, a call for entries | `suivi_process` (+ `event_work`, `event_contact`) | |
+| A paper | The Vault (`document`) | Every paper points to its record. |
+| A place — an address, a room, a rack, a box | `place` (a tree; people through `contact_place`) | |
+| A design reference (site, exhibition look) | its own place, never mixed with ideas (Pem) | |
+
+### Phone and desk (principle 10)
+
+- **The phone is a full terminal, not a trimmed version**; it is led by what a thing in the hand does best: taking in —
+  picture, voice, writing, remark. **The desk** is led by room, a mouse, search: reading, seeing at a glance,
+  connecting, reviewing.
+- **Pem's iPhone SE 2020:** no Action Button; Back Tap can run a Shortcut that opens the capture page; a second
+  home-screen icon may keep its own sign-in, so it is a Shortcut into the one installed app; no web « share target » —
+  the share sheet reaches the hub through a Shortcut; recording runs only while the page is in front; a note taken
+  with no signal needs a queue on the phone.
 
 ---
 

@@ -29,7 +29,7 @@ function AuditSubtabs({ view, setView }: { view: AuditView; setView: (v: AuditVi
     { id: 'ledger', label: t('audit_view_ledger') },
     { id: 'pending', label: t('audit_view_pending') },
     { id: 'fil', label: t('fil_log_title') },
-    // Work rule checks (WORK_RULES batch 2), read only, admin only (the action refuses others).
+    // Work rule checks (reference/work-rules batch 2), read only, admin only (the action refuses others).
     { id: 'rules', label: t('wr_tab') },
     // The works bin (Oeuvres.deleted_at): restore or delete permanently, admin only (the action refuses others).
     { id: 'bin', label: t('bin_tab') },

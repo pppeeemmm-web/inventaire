@@ -1,5 +1,5 @@
 /**
- * Historique write-back without losing lines (docs/WORK_RULES.md rule 14, batch 2).
+ * Historique write-back without losing lines (docs/reference/work-rules.md rule 14, batch 2).
  *
  * The database appends a line to `Oeuvres.Historique` on every change of status, owner or
  * custodian (`oeuvre_history`). A screen that loaded the text, let someone edit it, and wrote the

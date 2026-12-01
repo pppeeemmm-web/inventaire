@@ -19,8 +19,8 @@ Commercial tools (sales, logistics, fiscal, stock) hold almost no data: nothing 
 
 ## Intentions (Pem, scope interview 2026-11-20)
 
-- **Ready to go, then wind down.** « I want to wind down my subscription for the Claude one because it's very expensive and I need everything to be ready to go and tested. » Wind-down date: 2026-12-17; feature freeze around 2026-12-10, then only tests, fixes and a runbook so the app runs without Claude. The build phase has an end: finish and test before adding.
-- **Quick fire.** Ideas, photos, voice notes, tasks and links recorded fast, from the desk and the phone, into one inbox sorted later: « I don't take time to select the type. »
+- **Ready to go, then wind down.** « I want to wind down my subscription for the Claude one because it's very expensive and I need everything to be ready to go and tested. » The build phase has an end: finish and test before adding. *(01/12: the 17 Dec wind-down and the 10 Dec freeze were dates; « the order holds, the dates give way » — the test week starts when the plan's steps 0–4 are in, and who builds after it is left open, `PLAN.md`.)*
+- **Quick fire.** Ideas, photos, voice notes, tasks and links recorded fast, from the desk and the phone, into one inbox sorted later: « I don't take time to select the type. » *(21/11: that « inbox » is the day's page of the Journal — a capture lands there, no separate inbox; `PRINCIPLES.md` 9.)*
 - **Straightforward and fast.** « I find loading times are a waste of time and I want functions to be straightforward. » No going back and forth between tabs that reload the catalogue.
 - **Journal as a sketchbook.** One window that flows; pills as criteria.
 - **Links take shape.** Constellation is the map: « the links will appear and the map will take shape ». It grows into the overview of all ideas: a map, and a click opens a digest written by a local AI. A 3D version has always been the idea.
@@ -39,6 +39,30 @@ Commercial tools (sales, logistics, fiscal, stock) hold almost no data: nothing 
 - Design references (website, exhibitions) mixed with creative ideas: « two separate places, never mixed ».
 - Private tasks shown as a wallpaper: « too risky », dropped.
 - Building first and redesigning from scratch after (« built, then redesigned from scratch » is the pattern to stop).
+
+## The three halls (Pem and the lead, 20/11)
+
+The system is three halls, not five pillars:
+
+| Hall | What it holds | Who lives there | Speed it needs |
+|---|---|---|---|
+| **The studio** (Works) | every work, its pictures, its state, where it is | Pem + team, every day | instant |
+| **The notebook** (Ideas) | journal, concepts, themes, links between works — the map | Pem, alone mostly | flowing, no friction |
+| **The office** (People and their moments) | who, which works, when, what paper | the team, for Pem | correct, rarely fast |
+
+Gates bring things in (phone, desk, calendar, mail, payments); papers and pages take things out (site, kits, PDFs,
+receipts book). The two creative halls never mix with the office: themes ≠ groups, ideas ≠ design references. The same
+three are the three streams — creative, business, operations.
+
+## A year without Claude — the « 95 % » line (Pem 20/11)
+
+Pem: be ready to switch off for a while « with a product that works at 95 % »; « if I had everything cut off next year,
+would I need something else? » **95 % means:** every screen Pem uses every week works and is tested; whatever does not
+work is hidden; nothing half-built is visible. It does not mean every design in TODO is built. What a year alone needs:
+quick capture and the Journal, the catalogue, linking by hand in the Constellation, the site as it is, a post recorded
+by hand, the readable archive, a sale / loan / gift with its papers proven on the copy, the receipts book, and backups
+with a runbook (`RUNBOOK.md`). Not needed for a year: contact timelines and care rules, mail / calendar gates, editions
+leftovers, reverse pricing beyond its first slice, matching, digests, 3D, kit switches, catalogue steps 2–8, products.
 
 ## Standing decisions
 

@@ -1,7 +1,7 @@
 import 'server-only'
 
 // Bibliothèque — the reads (docs/design/2026-11-30/ReadingList.md). Served by GET /api/library: a route and not a
-// Server Action because reads must not queue behind saves (BuildingPrinciples 6), as /api/ideas. Counts are asked of the
+// Server Action because reads must not queue behind saves (PRINCIPLES 6), as /api/ideas. Counts are asked of the
 // database (7); lists come in pages (5). A book = a `document` with `reading_status` (never a new table).
 
 import type { SupabaseClient } from '@supabase/supabase-js'

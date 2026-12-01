@@ -1,6 +1,6 @@
 # PEM Hub — TODO
 
-_Open work only, one line each, read top to bottom: finish → wait for Pem → design → later → parked. Details → [`TODO_NOTES.md`](./TODO_NOTES.md). Closed → [`DONE.md`](./DONE.md). Dropped → [`TODO_REFUSED.md`](./TODO_REFUSED.md). Aims → [`STRATEGY.md`](./STRATEGY.md). Board → [`Rethink_Board.html`](./design/2026-11-17/Rethink_Board.html)._
+_Open work only, one line each, read top to bottom: finish → wait for Pem → design → later → parked. Closed → [`DONE.md`](./DONE.md). Dropped → [`TODO_REFUSED.md`](./TODO_REFUSED.md). Aims → [`STRATEGY.md`](./STRATEGY.md). Board → [`Rethink_Board.html`](./design/2026-11-17/Rethink_Board.html)._
 
 Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other docs point to them. A closed item moves to [DONE](./DONE.md) the same day; push state lives in git, never here (`git log origin/main..`; `npm run docs:status:check` refuses it).
 
@@ -8,13 +8,12 @@ Item numbers (1, 1c, 11e, 12–15, 17–19) stay fixed: code comments and other 
 
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
-- **Freeze (MasterPlan §5):** steps 1–9 are built and live. No new feature until the 10 → 17 Dec test week is done → [FreezeSteps](./design/2026-11-29/FreezeSteps.md). Exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
+- **The order of work** → [PLAN](./PLAN.md): docs cleanup (A–E) → restore drill → method tools → step 3 the Journal joins the graph (#83) → step 4 rating 0–5 and the faster tap → the test week, which starts when those are in. No other new feature before the test week; exceptions on Pem's word: the inputs review → [InputsChecklist](./design/2026-11-29/InputsChecklist.md).
 - Private items on the stream (Kaizen #43): slices 1 and 2 live (`f3ce747`, `ceb3bd7`: lines, voice notes, photos, scans); slice 3 (ideas need an author) → [StreamPrivate](./design/2026-11-30/StreamPrivate.md). Open: a `@writes` spec on the copy for lock + file move; `recipe_trial` / `lab_*`, `_concept_shown`, old node embeddings (named in slice 1); an old public address may still answer from caches for a while after a lock.
 - Bibliothèque (`34bdc81`): first records on Pem's word (Stewart *Infinity*, Yourcenar *Mishima*, Philosophie Magazine, *Le Grand Livre des Pierres*, *Spirituelles Odyssées* — card 965 bought at card 35, 38 €, March / April 2026, receipt to scan later).
 - Contact notes (Kaizen #56c follow-up): an accepted description is added under notes that already have text; Notes easier to see on the card.
-- **Graph foundation** → [GraphFoundation](./design/2026-12-01/GraphFoundation.md): the Journal, ideas and people join the graph (G1, with the artist names and sound-alike keys = #83), meaning kept as weighted connections (G2, replaces the #95 patch), learning from Pem's ✓ / ✗ (G3), the map (G4, after the test week); waits for Pem's three answers in §10.
+- **The graph** → [PRINCIPLES](./PRINCIPLES.md) G1–G5, [how it works](./reference/graph.md): step 3 (the Journal's links reach the graph, private links hidden, « Autres noms », « Dans le Journal » on an artist's card = #83) and step 4 (rating) are sized in [PLAN](./PLAN.md); meaning kept, sound-alike names, learning and the map in Q1–Q3.
 - Kaizen open: #83 (note-to-note links — Pem's case: a line that makes him think of his notes on James Turrell and Rothko, and of voice notes, with no way to link them); #95 (« you roughly always suggest the same works »: the ✦ work guess has hubs — 69 proposals over 38 works, #1821 ×7, #2359 ×6, #2348 ×4, 47 refused; all 1 181 works are indexed — fix to measure first on those 69: lower a work's score by how near it is to everything, rest a work Pem refused often).
-- Invoice / docket reader → [InvoiceReader](./design/2026-12-01/InvoiceReader.md): S1 (read and enter, with the batch « Lot de factures », payment method kept) before the test week, not tonight (Pem 01/12).
 - Book cover reader (`34df503`, SQL live) leftovers → [BookCover](./design/2026-12-01/BookCover.scope.md): a failed reading that is not « trop tard » says « Le PC n'a pas répondu »; a cover key moved to the bin can be re-attached by a hand-made request; orphan covers stay `transient` (photo replaced before saving, book removed by the Journal purge or a merge); a team member can queue a reading of another person's cover if they know its uuid; `ARCHITECTURE.md` names `ai_job_team_web_select`, which live does not have; `bibliotheque.test.sql` fails on a copy with no private card (`bib.private_contact` not null-safe); the sheet's line 112 is cut off.
 - Team inputs: the Fil's other items (team remarks on works, ⚑) stay « accepted unless removed » — a remark adds to a work, a colour re-files it (Pem 30/11 leans « different »; reopen on his word) → [TeamInputs](./design/2026-11-29/TeamInputs.md).
 - Journal stream (the only Journal screen; the `?stream=0` switch retired 30/11, `691b85b`; a day's work session opens by `?seance=`) — open pieces: the desk hotkey → [JournalDesign](./design/2026-11-22/JournalDesign.md).
@@ -72,14 +71,14 @@ Checks
 - [ ] **iCloud + Lightroom cloud:** tidy them once your downloads are proven complete (counts, originals, two copies), then lower the plans — a reminder is set for 01/12 morning; nothing is deleted for you.
 - [ ] **Onglets — 30 jours:** its first 11 opens are test opens from localhost, counted before the dev skip: delete them, or keep them.
 - [ ] **A second Instagram post of the same work:** a work holds one post per platform (live key work × platform, Make's three routes rely on it); allowing more means dropping that key and changing Make's routes — SQL, your own OK.
-- [ ] **Lawyer / accountant:** [`LEGAL_POLICY.md`](./LEGAL_POLICY.md), [`WEBSITE_LEGAL_PAGES.md`](./WEBSITE_LEGAL_PAGES.md), [`POLICY_NOTES.md`](./POLICY_NOTES.md), the order papers ([`R7_Papers_Wording.md`](./design/2026-11-17/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
+- [ ] **Lawyer / accountant:** [`legal-policy.md`](./legal/legal-policy.md), [`website-pages.md`](./legal/website-pages.md), [`policy-notes.md`](./legal/policy-notes.md), the order papers ([`R7_Papers_Wording.md`](./design/2026-11-17/R7_Papers_Wording.md)); the VAT rate for the order form; micro-BNC / VAT thresholds on money received vs definitive (Revenus & Dépenses). The site has no legal pages yet.
 - [ ] **Your look (desk):** R4 (Chronologie — the name stays —, map « Création », thumbnails), R6 (Studio → Expositions: enter one past show).
 - [ ] **Site module:** fill email, phone and Instagram.
-- [ ] **Restore drill (O4):** run it once ([`BACKUP_RECOVERY.md`](./BACKUP_RECOVERY.md)) — 20 minutes together.
+- [ ] **Restore drill (O4):** run it once ([`RUNBOOK.md`](./RUNBOOK.md)) — 20 minutes together.
 - [ ] **A note's thread, a link to a day, a person's first trace:** look at the mockup, answer its five questions, say when to build (freeze) → [ThreadsDaysFirstTrace](./design/2026-11-30/ThreadsDaysFirstTrace.md).
 - [ ] **« c. » dates:** the « à préciser » list hides from the team the papers (Vault documents) of private people (Pem « I leave it to you » → hide; needs SQL); a certificate after a « c. » date is firmed up (nothing built; « c. » stays « c. » until then).
 - [ ] **Handwriting test:** the folder of ~10 notebook pages.
-- [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`AI_ENGINES.md`](./AI_ENGINES.md)); nothing permanent, no guessing of year or dimensions.
+- [ ] **API credits — one-off use before they lapse (your GO, named per use):** a Claude vision pass on the ~10 handwriting pages; business-card photos read by Claude vs `gemma3:4b` as a benchmark; a strongest-model review of the freeze SQL (`tab_use`, `record_post`) and the test-week results; stronger image descriptions or theme proposals on a small sample first. Photos and works leave the PC, so each use is a stated exception to « local only » ([`ai-engines.md`](./reference/ai-engines.md)); nothing permanent, no guessing of year or dimensions.
 - [ ] **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.
 - [ ] **Aide wording:** read chapter 1 « Le projet et son périmètre » (`lib/aide/team.fr.ts`) — the French of your quote is a translation.
 - [ ] **Desk check (at the desk):** a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
@@ -107,12 +106,14 @@ Checks
 - [ ] **Offline ramp-up for the hub** — its own design.
 - [ ] **Reverse pricing** (parked by Pem: gallerists' practice and feedback first; avoid raising prices too fast — they cannot come down without looking dated): from the net wanted after discount, commission, taxes and costs back to the list price per channel; the wholesale price falls out of it (needs your inputs, §2) → [notes J](./design/2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6)
 - [ ] **Phone outbox, what is left (Pem's call):** business cards and scans in the outbox (design first); a typed note inside the voice sheet with no network; work text saves ignoring the switch.
-- [ ] **R8 public site:** look decisions A big painting vs true-scale wall, B a work's page, C landing, D one name → [`R8_SiteAssessment.notes.md`](./design/2026-11-17/R8_SiteAssessment.notes.md); then one page per work (`/works/[id]-[slug]`), landing, one name, real FR / EN, About / Practice content, daily feed (`/journal` + RSS → weekly letter + Instagram) → [SITE_REVIEW](./SITE_REVIEW_2026-11-16.md) Moving images Pem made for it (30/11): four GIFs in `Desktop\Sync once for claude` (IMG_0230 and IMG_0269, each 1–6 MB) — on the site as short muted looping videos (MP4 / WebM, a fraction of the GIF's weight) with a still poster.
+- [ ] **R8 public site:** look decisions A big painting vs true-scale wall, B a work's page, C landing, D one name → [`R8_SiteAssessment.notes.md`](./design/2026-11-17/R8_SiteAssessment.notes.md); then one page per work (`/works/[id]-[slug]`), landing, one name, real FR / EN, About / Practice content, daily feed (`/journal` + RSS → weekly letter + Instagram) → [SITE_REVIEW](./archive/SITE_REVIEW_2026-11-16.md) Moving images Pem made for it (30/11): four GIFs in `Desktop\Sync once for claude` (IMG_0230 and IMG_0269, each 1–6 MB) — on the site as short muted looping videos (MP4 / WebM, a fraction of the GIF's weight) with a still poster.
 - [ ] **Portfolio on the phone (with R8):** the collection slot picker locks the page (no scroll in the body) and reordering uses desk drag, which iOS does not support — only ↑↓ work.
 - [ ] **Accounts fit for an artist-author** (Pem 30/11: « the framework details change », « it needs to be taken into account », « that needs to be done as well »), one design, accountant's rules first: (1) the Fiscal screen's regime and figures (social rate, micro-BNC limit, VAT exemption 50 000 / 55 000 €, 5.5 %) come from one place per status and year instead of constants in `Fiscal.tsx`; (2) money that is not a sale — prizes, grants, residency fees, image rights, workshops, teaching — gets its home (payer, date, kind, the Pipeline application it came from, its papers) and reaches the Livre des recettes; (3) a year-end page prints the figures the yearly return asks for, with the accountant checking which boxes.
 - [ ] Bank statement import, after the accounts above (Pem: « one step beyond, linked up later »): a bank CSV matched against payments and expenses, nothing written without Pem's tick.
 
 ## 4. Later — once §1 is clear, each its own GO
+
+- [ ] Invoice / docket reader S1 (read and enter, with the batch « Lot de factures », payment method kept) → [InvoiceReader](./design/2026-12-01/InvoiceReader.md): January, opens Q1 of the [PLAN](./PLAN.md) (Pem 01/12).
 
 Catalogue gaps, in build order ([draft with Pem's answers](./design/2026-11-19/CatalogueGaps.notes.md); each touches data: Flow trace + GO)
 - [ ] Step 1: condition at a glance + « En transit / Accrochée » chips — read only, no SQL.
@@ -130,15 +131,15 @@ Flow streams (Pem 2026-11-29: « later », the idea is not clear yet — rethink
 Public site
 - [ ] Website legal pages, A.2 part 2 ([`LegalPages_A2.notes.md`](./design/2026-11-18/LegalPages_A2.notes.md)): the four pages + footer, needs the C.1 facts (§2). `ANALYTICS_EXCLUDE_VISITOR_IDS` lists browser IDs that all renew on 2027-06-14 — the team should use « Ne pas être compté·e » instead. `CRON_SECRET` must be set on Vercel for the monthly retention cron.
 - [ ] Phones: show the closing text (« outro ») of a works sequence on `/works` — own last slide, or below?
-- [ ] Status chips in English (translate the DB labels) → [notes](./TODO_NOTES.md#status-labels)
-- [ ] 12. Circadian sky leftovers → [notes](./TODO_NOTES.md#circadian)
+- [ ] Status chips in English (translate the DB labels) → [notes](./archive/TODO_NOTES.md#status-labels)
+- [ ] 12. Circadian sky leftovers → [notes](./archive/TODO_NOTES.md#circadian)
 - [ ] 13. Upload the panorama + video for the map / motion layouts (`site/forest-panorama.avif`, `site/interior-loop.webm`)
 - [ ] 14. `/works` gallery: cm-scaled wall scroll (on hold)
-- [ ] 15. S6 leftovers → [notes](./TODO_NOTES.md#s6)
+- [ ] 15. S6 leftovers → [notes](./archive/TODO_NOTES.md#s6)
 
 Trace
-- [ ] 1. Handwriting batch (after the test) → [notes](./TODO_NOTES.md#journal-phase-2)
-- [ ] 1c. Voice notes over one upload (~4 MB) or recorded offline — only if you hit it twice → [notes](./TODO_NOTES.md#voice-limits)
+- [ ] 1. Handwriting batch (after the test) → [notes](./archive/TODO_NOTES.md#journal-phase-2)
+- [ ] 1c. Voice notes over one upload (~4 MB) or recorded offline — only if you hit it twice → [notes](./archive/TODO_NOTES.md#voice-limits)
 - [ ] R1: store the ✦ match score (SQL) — only if the ✦ suggestions feel noisy.
 
 Storage and Vault
@@ -146,7 +147,7 @@ Storage and Vault
 - [ ] Vault: a naming policy for every non-picture file.
 
 Speed and code health
-- [ ] 17. Session flow: a « photo 3 of 12 » counter while applying session photos → [measurements, 17–19](./TODO_NOTES.md#speed)
+- [ ] 17. Session flow: a « photo 3 of 12 » counter while applying session photos → [measurements, 17–19](./archive/TODO_NOTES.md#speed)
 - [ ] 18. Reports on keyset totals · one status-label layer · the voice-note sheet's work picker lists only the loaded works.
 - [ ] Table writes from a browser file, what is left (`principles:check`: 24 in 3 files): `SystemTab` 4, `PipelineProcessModal` 8, `Themes` 12 — one file per batch, a server door each, a `@writes` spec on the copy; then the 69 whole-Atelier refreshes, starting with the screens Pem finds slow.
 - [ ] `saveContact`: the server writers still outside the door — team access, signature → [People.md §3](./design/2026-11-22/People.md).
@@ -156,6 +157,8 @@ Speed and code health
 ## 5. Parked — no GO
 
 
+- A list for the insurer: the policy as a Vault paper, a value per work (price or last order line), one saved report « Liste pour l'assureur » per place (value, photo, last condition, total). To ask the insurer first: are works at the studio covered, at what value, what list they want.
+- Materials for conservation by voice: a voice note on a work tagged « Matériaux », its transcript in a « Matériaux » block on the work card; later the local AI proposes a short list (support, preparation, paints, medium, varnish).
 - [ ] Accounts a contact's site only cites (Bureau IA « Comptes cités sur ces pages, pas à cette fiche », e.g. Therapeia's 8 resident artists) as potential leads: one tap makes a lead card (who, the site it came from), Pem decides each — kept apart from the contact they were found on.
 - [ ] A contact's own new account found by a site re-read never reaches the card: `cardChanges` (lib/ai-card-suggestion.ts) leaves socials out, so Bureau IA shows « Rien de nouveau » and no « Ouvrir et vérifier » for it.
 - [ ] A card that mixes a person and an institution (Astrid / Therapeia) splits into two cards joined by the existing Relations link: one tap from the card, Pem picks which fields go where.
@@ -168,10 +171,10 @@ Speed and code health
 - [ ] Working together (Trello, Teams, Zoom, kanban as the anchor): the survey is written — Pem answers its four questions, then pick what to design → [Survey_Collaboration](./design/2026-11-30/Survey_Collaboration.md).
 - [ ] Voice memos as batch instructions for the AI advisors (cloud or local): a memo marked « Instruction » is queued for them → design first (which advisors, what they may do alone, what waits for Pem's OK) → [RecorderPause](./design/2026-11-27/RecorderPause.md).
 Separate systems (another time, maybe another tool)
-- Budgets, forecasts, accountancy — VAT per sale from the transaction → [notes](./TODO_NOTES.md#vat)
-- Photothèque (~4 000 photos): a library → [notes](./TODO_NOTES.md#phototheque)
+- Budgets, forecasts, accountancy — VAT per sale from the transaction → [notes](./archive/TODO_NOTES.md#vat)
+- Photothèque (~4 000 photos): a library → [notes](./archive/TODO_NOTES.md#phototheque)
 - The system as a product for other artists.
-- 11e. Docket scan by OCR (iPhone scans → PC batch proposes each expense / supply purchase, scan in Vault « Factures ») → [notes](./TODO_NOTES.md#docket-scan)
+- 11e. Docket scan by OCR (iPhone scans → PC batch proposes each expense / supply purchase, scan in Vault « Factures ») → [notes](./archive/TODO_NOTES.md#docket-scan)
 
 Ideas
 - Progress dashboard: aims → done / open / estimate / target (the « where we stopped » note is its first version).
@@ -179,7 +182,7 @@ Ideas
 - Carrier tracking updates pushed by API.
 - Mailing / newsletter from the app (a deferred feature: needs a GO).
 - Writings as an output.
-- Journal entries as Constellation nodes — big → [notes](./TODO_NOTES.md#journal-phase-2)
+- Journal entries as Constellation nodes — big → [notes](./archive/TODO_NOTES.md#journal-phase-2)
 - A « no year » filter in Inventory to date works in batch (641 works have no year) — only if wanted.
 - AI reading of inspiration pictures (style, technique, guessed author kept apart from the typed one) through a closed word list and a format check before anything is saved — waits on the local AI working reliably.
 - Palette likeness: works ordered by closeness to one picked colour, and works whose whole palette resembles a given work's (reads `tblImage.palette`, no new data).
@@ -192,6 +195,7 @@ On hold
 
 ## 6. To check once, when it happens (no build)
 
+- [ ] The archived TODO notes (`archive/TODO_NOTES.md`) with no line of their own here — security (switch the content policy from report-only), semantic search (`QDRANT_*` still on Vercel), custody follow-ups, money pipeline, production span, staged session photos, session write paths, supplies, inputs, previews: each checked against the code once, then a line here or a line in DONE.
 - [ ] Kaizen #41 on your iPhone: paste or drop a screenshot into an idea's « Écrire dans cette idée » — it should land on today's page, linked to the idea (built and checked by reading the code only: a real paste would have saved a real photo).
 
 - [ ] Search after the old « Commentaires » field: run `npm run embed:worker` on the PC once (search now reads note lines).

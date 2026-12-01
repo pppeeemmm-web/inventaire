@@ -2,7 +2,7 @@
 
 **Status: first draft, 2026-11-18 (Pem: « go »). Nothing published.** Every `[[…]]` is a fact or a choice only Pem can give — the draft does not guess what the studio already does. Before any sentence of this goes on the website: only claims the studio can show (EU rules on environmental claims are strict about vague « green » wording — [R], *lawyer*).
 
-**Why** ([`STRATEGY.md`](./STRATEGY.md)): the practice is about wonder at the world; the studio tries to take as little from it as it can while making, keeping and sending the works. The policy is short and measurable on purpose: a few habits, a yearly look at the numbers, honest wording.
+**Why** ([`STRATEGY.md`](../STRATEGY.md)): the practice is about wonder at the world; the studio tries to take as little from it as it can while making, keeping and sending the works. The policy is short and measurable on purpose: a few habits, a yearly look at the numbers, honest wording.
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## 3. Sending
 
-1. **Pick-up offered** on every sale (POLICY_NOTES D2): no transport at all.
+1. **Pick-up offered** on every sale (legal/policy-notes D2): no transport at all.
 2. **Grouped shipments:** works going to the same address travel together (R7b « several orders in one shipment »); a gallery deposit is sent in one crate rather than piece by piece.
 3. **Road and sea before air** when the date allows; air only on request [[or when the buyer pays the difference]].
 4. **Carriers:** [[preference for art shippers / carriers with consolidated routes]] — choice recorded on the shipment (R7b), so the yearly count shows it.

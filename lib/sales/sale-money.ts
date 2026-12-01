@@ -1,4 +1,4 @@
-// House rule (Pem 2026-11-17, docs/LEGAL_POLICY.md decision 6): every sale has a 14-day return
+// House rule (Pem 2026-11-17, docs/legal/legal-policy.md decision 6): every sale has a 14-day return
 // period starting at delivery / hand-over, and the money received stays « en attente » until it is
 // over. One rule, read by the order screen, Revenus & dépenses and the work card banner.
 // Pure (client + server).

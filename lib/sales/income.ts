@@ -4,7 +4,7 @@ import { definitiveDay, parisToday, saleMoneyState, type SaleMoneyState } from '
 /**
  * Sales income — the sale orders (`work_order`, R7) are the source of truth (not `Oeuvres`).
  *
- * House rule (Pem 2026-11-17, docs/LEGAL_POLICY.md decision 6): money received on a sale stays
+ * House rule (Pem 2026-11-17, docs/legal/legal-policy.md decision 6): money received on a sale stays
  * « en attente » until the sale is delivered and its 14-day return period is over
  * (`lib/sales/sale-money.ts`). Only **definitive** money counts in the year totals, in the year it
  * **becomes definitive** (Pem 2026-11-18 — not the payment year): the day after the last return day

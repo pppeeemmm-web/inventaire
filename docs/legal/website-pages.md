@@ -1,6 +1,6 @@
 # Pages légales du site / Website legal pages — drafts
 
-**Status: drafts, 2026-11-17. Documents only — no code, no SQL, nothing published.** Four texts the public site (www.thepemworkshop.com) needs, plus the facts they rest on and what the site must change to match them. Companion to [`LEGAL_POLICY.md`](LEGAL_POLICY.md) (same tags, same decisions).
+**Status: drafts, 2026-11-17. Documents only — no code, no SQL, nothing published.** Four texts the public site (www.thepemworkshop.com) needs, plus the facts they rest on and what the site must change to match them. Companion to [`legal-policy.md`](legal-policy.md) (same tags, same decisions).
 
 > **Ce n'est pas un avis juridique. / This is not legal advice.** Drafts to brief a lawyer. The **French text is the one to publish** (the English is a reading version, also publishable with « the French text prevails »). Nothing goes online before the lawyer has read it and Pem has filled the `[[…]]` fields.
 
@@ -10,7 +10,7 @@
 1. **Mentions légales / Legal notice** — who runs the site and who hosts it. Required on every professional site [S: [service-public F37351](https://entreprendre.service-public.gouv.fr/vosdroits/F37351), verified 13 Oct 2026; LCEN loi n° 2004-575, art. 1-1 as amended by loi SREN 2024 / art. 6 — numbering to confirm].
 2. **Confidentialité / Privacy notice** — what personal data the studio keeps, why, how long, with whom, and people's rights (GDPR art. 13–14 [R]).
 3. **Cookies et mesure d'audience / Cookies and audience measurement** — what the site stores on a visitor's device (ePrivacy rule, loi Informatique et Libertés art. 82 [R]; CNIL guidelines).
-4. **Conditions générales de vente / General terms of sale** — the studio's sale rules in one public text, referred to by every bon de commande (C. conso. L221-5, L111-1 for consumers [R]; LEGAL_POLICY §1–2.5).
+4. **Conditions générales de vente / General terms of sale** — the studio's sale rules in one public text, referred to by every bon de commande (C. conso. L221-5, L111-1 for consumers [R]; legal/legal-policy §1–2.5).
 
 Proposed place on the site: a small footer line on every public page — « Mentions légales · Confidentialité · Cookies · CGV » — and a privacy line under the enquiry form. **Building these pages is code: its own GO.**
 
@@ -34,7 +34,7 @@ The privacy and cookie pages must describe the real site. Read in the live code 
 | QR image on `/card` | `api.qrserver.com` | — | third party | QR code | **removed 2026-11-18**: drawn on the server (`qrcode`) |
 | Sign-in (team, collectors' portals) | Supabase Auth cookies | browser + Supabase | Supabase, Stockholm | log in | session — strictly necessary |
 
-**Behind the login (team only), for the record of processing:** contacts and collectors (CRM); **business-card reading and contact enrichment sent to OpenAI** (`lib/contact-card-vision.ts`, `lib/contact-url-enrich.ts` — USA); address lookup by OpenStreetMap Nominatim and `api-adresse.data.gouv.fr`; weather by Open-Meteo (a place, no person); calendar sync with Google / Microsoft; **voice notes use the browser's own speech recognition** (`lib/voice/web-speech.ts` — in Chrome the audio is processed by Google, in Safari by Apple [R]); order papers and signed copies in R2 (EU); daily database backup to R2 (EU, `docs/BACKUP_RECOVERY.md`). No email is sent by the app.
+**Behind the login (team only), for the record of processing:** contacts and collectors (CRM); **business-card reading and contact enrichment sent to OpenAI** (`lib/contact-card-vision.ts`, `lib/contact-url-enrich.ts` — USA); address lookup by OpenStreetMap Nominatim and `api-adresse.data.gouv.fr`; weather by Open-Meteo (a place, no person); calendar sync with Google / Microsoft; **voice notes use the browser's own speech recognition** (`lib/voice/web-speech.ts` — in Chrome the audio is processed by Google, in Safari by Apple [R]); order papers and signed copies in R2 (EU); daily database backup to R2 (EU, `docs/RUNBOOK.md`). No email is sent by the app.
 
 ### A.2 Gaps to close before the pages can be true
 
@@ -139,7 +139,7 @@ Until gaps 3–5 are closed, the honest options are: **(a)** publish the cookie 
 
 ### B.4 Conditions générales de vente / General terms of sale
 
-Built from the house rules in `LEGAL_POLICY.md` (decisions 5–7, §1–2.5). **Accountant first** for article 4 (VAT) and article 10 (invoice); **lawyer** for the whole. Commissioned works follow their own contract (LEGAL_POLICY §6, template 6).
+Built from the house rules in `legal/legal-policy.md` (decisions 5–7, §1–2.5). **Accountant first** for article 4 (VAT) and article 10 (invoice); **lawyer** for the whole. Commissioned works follow their own contract (legal/legal-policy §6, template 6).
 
 **FR (à publier)**
 
@@ -193,7 +193,7 @@ Built from the house rules in `LEGAL_POLICY.md` (decisions 5–7, §1–2.5). **
 **EN (reading version)** — *General terms of sale.* 1. Scope: sales of original works by [[name]], EI, artist-author, « The Pem Workshop », to any buyer; the signed purchase order prevails; commissions have their own contract. 2. Works: originals described on the purchase order, with a certificate of authenticity verifiable online. 3. Order: concluded when both sign the purchase order (handwritten or electronic signature, digital copy accepted); the work is then reserved. 4. Prices in euros [[VAT mention — accountant]]; packing, transport, transit insurance and import duties outside the EU at the buyer's cost unless agreed. 5. Payment by bank transfer; a [[30]] % deposit may be asked; balance before handover unless agreed in writing; cash limited by law; late-payment penalties and the €40 recovery fee for business buyers. 6. Title stays with the artist until full payment. 7. Handover at the studio or delivery to the agreed address; condition noted; for a consumer, risk passes on physical possession. 8. **14-day return from handover:** for distance / off-premises consumer sales this is the statutory withdrawal right (refund within 14 days, may wait for the work or proof of dispatch); for every other sale the artist grants it **as a contractual undertaking**, work returned as handed over, in its original packing, [[return costs]]; money held, not definitive, until the period ends; made-to-order works excluded. 9. Hidden-defect guarantee and, for consumers, legal conformity guarantee [R]; marks of the making are part of the work. 10. Invoice [[timing — accountant]], always for business buyers, on request for others. 11. No reproduction right passes with the work; moral right inalienable; later professional resales trigger the resale right. 12. Personal data: privacy page. 13. Consumer mediator: [[name]]. 14. French law, CISG excluded, Marseille courts, subject to consumers' mandatory protections; French text prevails. Model withdrawal form attached.
 
 *Notes for the lawyer / accountant:*
-- **Mediator (art. 13):** a professional selling to consumers must offer a consumer mediator and name it (C. conso. L612-1, L616-1 [R]); Pem has to **join one** (a paid membership) — only if Pem counts as a « professionnel » (LEGAL_POLICY §1.2; decision 5 says treat sales as professional by default).
+- **Mediator (art. 13):** a professional selling to consumers must offer a consumer mediator and name it (C. conso. L612-1, L616-1 [R]); Pem has to **join one** (a paid membership) — only if Pem counts as a « professionnel » (legal/legal-policy §1.2; decision 5 says treat sales as professional by default).
 - **Conformity guarantee for an original artwork** (art. 9): whether and how L217-3 s. applies to a unique work is a point to settle; the wording « marks of the making are not defects » needs the lawyer.
 - **Cash** (art. 5): the French cap on cash paid to a professional (C. monét. fin. L112-6, D112-3 [R]) — confirm the amount and whether it reaches Pem.
 - **Late-payment terms** (art. 5): mandatory between professionals (C. com. L441-10 [R]); rate to fix.
@@ -234,7 +234,7 @@ Built from the house rules in `LEGAL_POLICY.md` (decisions 5–7, §1–2.5). **
 
 ### C.3 Retention periods proposed (to confirm)
 
-Enquiries and contacts without a sale: **3 years** after the last exchange (CNIL's usual period for prospects [R]). Page views: **25 months**. Visitor ID: **13 months**. Contracts and invoices: **10 years**. Ownership history of a work: **life of the work**, names and dates only (LEGAL_POLICY §5.2).
+Enquiries and contacts without a sale: **3 years** after the last exchange (CNIL's usual period for prospects [R]). Page views: **25 months**. Visitor ID: **13 months**. Contracts and invoices: **10 years**. Ownership history of a work: **life of the work**, names and dates only (legal/legal-policy §5.2).
 
 ---
 
@@ -242,7 +242,7 @@ Enquiries and contacts without a sale: **3 years** after the last exchange (CNIL
 
 - **[S]** service-public, *Mentions obligatoires sur le site internet d'une entreprise*, [F37351](https://entreprendre.service-public.gouv.fr/vosdroits/F37351) (verified 13 Oct 2026, seen in search).
 - **[S]** CNIL, cookies FAQ and audience-measurement guidance: [cnil.fr — FAQ cookies](https://cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/FAQ); conditions (13 / 25 months, own-use, anonymous, no transfer, objection) as summarised by [donneespersonnelles.fr](https://donneespersonnelles.fr/matomo-rgpd) and CNIL configuration guides (e.g. [Eulerian guide, cnil.fr](https://www.cnil.fr/sites/cnil/files/atoms/files/eulerian_-_guide_de_parametrage.pdf)); end of the public list of exempt tools on 1 Jan 2026 — one secondary source, **to confirm**.
-- **[V]** via LEGAL_POLICY: service-public F10485 (withdrawal), F31808 (invoice mentions), F32113 (artist-author VAT).
+- **[V]** via legal/legal-policy: service-public F10485 (withdrawal), F31808 (invoice mentions), F32113 (artist-author VAT).
 - **[R]** to confirm on Légifrance / EUR-Lex: loi n° 2004-575 (LCEN) art. 1-1 / 6 as amended by loi n° 2024-449 (SREN); loi n° 78-17 art. 82; GDPR (Reg. (EU) 2016/679) art. 6, 13, 15–21, 28, 30, 44–46, 77; Code de la consommation L111-1, L216-4, L217-3 s., L221-5, L221-18 s., L221-28, L612-1, L616-1, R221-1 and annex (model withdrawal form); Code civil 1641 s.; Code de commerce L441-10; Code monétaire et financier L112-6, D112-3; CPI L111-3, L121-1, L122-4, L122-8.
 
 *Rien de ce qui précède ne remplace un·e avocat·e. / None of this replaces a lawyer.*

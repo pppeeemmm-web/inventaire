@@ -1,6 +1,6 @@
 'use server'
 
-// Production board writes (docs/WORK_RULES.md, build batch 1, Pem 2026-11-17). The board used to
+// Production board writes (docs/reference/work-rules.md, build batch 1, Pem 2026-11-17). The board used to
 // write from the browser and ignored a refused work update (the task looked done, the work was not).
 // Now every move goes through here, as the signed-in user (RLS applies), and a refusal comes back.
 // The board only sets the stage; the database does the rest (supabase/sql/work_state_rules.sql):

@@ -1,6 +1,6 @@
 'use server'
 
-// Audit « Règles » (WORK_RULES batch 2): runs the work rule checks, read only, admin only.
+// Audit « Règles » (reference/work-rules batch 2): runs the work rule checks, read only, admin only.
 // Same checks as supabase/sql/work_rules_checks.sql, evaluated in lib/work-rules-checks.ts.
 
 import { createClient } from '@/lib/supabase/server'

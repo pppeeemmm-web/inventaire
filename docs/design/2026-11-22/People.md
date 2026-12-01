@@ -1,7 +1,7 @@
 # People on one page — design (2026-11-22)
 
 Status: **Built 2026-11-23** (commits 26f48d3, 75699a5, 414ea8c, dece9b1, 4f8b360, fbd1e95, 81e526b, four-tab editor cdda771). Not built: birthday reminders and the two care rules, journal entries naming the person in the timeline, « feu » on papers for a deceased person, phones as E.164.
-Read for this page: root `CLAUDE.md`; [`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md); [`MasterPlan.md`](../2026-11-20/MasterPlan.md) §1.1, §2, §5; [`Survey_ContactsCare.md`](../2026-11-21/Survey_ContactsCare.md), [`Survey_LinksDigests.md`](../2026-11-21/Survey_LinksDigests.md); [`CatalogueGaps.notes.md`](../2026-11-19/CatalogueGaps.notes.md) E and I; [`ContactsReview.notes.md`](../2026-11-18/ContactsReview.notes.md); `docs/TODO.md` §3. The Journal design of today (main checkout, `JournalDesign.md`) for its `@person` links.
+Read for this page: root `CLAUDE.md`; [`PRINCIPLES.md`](../../PRINCIPLES.md); [`MasterPlan.md`](../../archive/design/2026-11-20/MasterPlan.md) §1.1, §2, §5; [`Survey_ContactsCare.md`](../2026-11-21/Survey_ContactsCare.md), [`Survey_LinksDigests.md`](../2026-11-21/Survey_LinksDigests.md); [`CatalogueGaps.notes.md`](../2026-11-19/CatalogueGaps.notes.md) E and I; [`ContactsReview.notes.md`](../2026-11-18/ContactsReview.notes.md); `docs/TODO.md` §3. The Journal design of today (main checkout, `JournalDesign.md`) for its `@person` links.
 Code read: `app/atelier/(portal)/contacts/actions.ts`, `components/atelier/ContactEditorPanel.tsx` (save path), a scout list of every writer and reader (§7). Live database read only, 2026-11-22: foreign keys, triggers, RLS policies and counts — no names or other personal data copied here.
 Mockup: [`People_Mockup.html`](./People_Mockup.html) — desk and phone side by side, clickable, invented people.
 
@@ -212,7 +212,7 @@ Triggers on the path (live): `ensure_admin_flags_protected`, graph node register
 
 ## 8. One link grammar for the whole app (Pem 2026-11-22: « a general rule for the whole project »)
 
-Added to `BuildingPrinciples.md` as commandment 13 (Pem 2026-11-23: « yes »):
+Added to `PRINCIPLES.md` as commandment 13 (Pem 2026-11-23: « yes »):
 
 > **Wherever text is typed, `#` links a work or an idea, `@` links a person.** Typing `#` or `@` opens the same picker everywhere (picture for a work, role for a person, alphabetical within each group); picking writes a **real link** in that record's link table, never only text. The text keeps the name as typed; renaming the work or person later does not break the link. A name that matches nothing offers « + Personne » / « + Œuvre » through their doors — never a silent new record. One picker component, one parsing rule, used by: Journal entries, touches, work notes, idea notes, Kaizen items, order and event notes.
 
@@ -261,7 +261,7 @@ Where the link is stored stays per home (Journal → `journal_entry_link`; touch
 | 8 | Person ↔ person kinds | Yes — and a value map « who's who » | §4c |
 | 9 | Delete | Archive, recall later; deaths recorded | §3 |
 | 10 | Phone: record or read first | Dropped (both are on the page; no choice needed) | — |
-| 11 | `#` / `@` commandment | Yes | `BuildingPrinciples.md` commandment 13 |
+| 11 | `#` / `@` commandment | Yes | `PRINCIPLES.md` commandment 13 |
 | 12 | Enquiries | Linked automatically on email | §5 |
 
 | 13 | Archived name in old records | « une personne archivée » for the team, the name for Pem | §3 |

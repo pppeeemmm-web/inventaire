@@ -1,13 +1,63 @@
-# Building the outside chain — **Make.com only** (Make → Buffer → Slack)
+# Broadcast — in-repo contract
 
-This doc is the **Make.com** build guide for middleware and Slack. Your app’s HTTP contract is in [BROADCAST.md](./BROADCAST.md); handlers under `app/api/inventory/broadcast/`. (Other tools: same HTTP calls; this file does not walk them.)
+_Re-checked against live code + DB 2026-11-18 (tables, columns, routes, tabs)._
 
+Inventory → social middleware: Atelier UI + Bearer JSON API. Orchestration (AI, Buffer, Slack) lives in Make — its build guide is the second part of this page.
 
-_Re-checked 2026-11-18: app side (routes, fields) matches; the Make / Buffer / Slack side lives outside the repo and is not checked._
+**Implementations:** `app/api/inventory/broadcast/*`, [`Broadcast.tsx`](../../app/atelier/(portal)/broadcast/_components/Broadcast.tsx), [`actions.ts`](../../app/atelier/(portal)/broadcast/actions.ts).
 
 ---
 
-## 0 — Prerequisites (gather in Make)
+## DB
+
+| Object | Role |
+|--------|------|
+| `Oeuvres.broadcast_ready` | Gates inclusion in `/feed` |
+| `Oeuvres.broadcast_caption_seed` | Operator note → AI caption input |
+| `oeuvre_broadcasts` | `status`, `queued_at`, `attempt_count`, `external_url`, `caption_final` |
+| `broadcast_events` | VIP/standard activity log (admin RLS) |
+
+Migrations: [`supabase/sql/oeuvre_broadcasts.sql`](../../supabase/sql/oeuvre_broadcasts.sql), [`supabase/sql/broadcast_phase2.sql`](../../supabase/sql/broadcast_phase2.sql).
+
+---
+
+## HTTP API
+
+Bearer `INVENTORY_BROADCAST_SECRET` (or `x-inventory-broadcast-secret` — see [`lib/inventory-broadcast-secret.ts`](../../lib/inventory-broadcast-secret.ts)).
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/api/inventory/broadcast/feed?platform=<slug>` | Eligible works + `captionSeed` |
+| POST | `/api/inventory/broadcast/queue` | Mark queued (drops from feed) |
+| POST | `/api/inventory/broadcast/confirm` | Posted: `externalUrl`, `captionFinal` |
+| POST | `/api/inventory/broadcast/event` | Log VIP/standard event |
+
+---
+
+## Atelier UI
+
+**Tab:** `/atelier/broadcast` (admin). Subtabs: Queue, Publiés, Activité.
+
+**Inventory:** [`Inventory.tsx`](../../app/atelier/(portal)/inventory/_components/Inventory.tsx) — the « Diffusion » column checkbox toggles `broadcast_ready` (through `batchEdit`).
+
+**Work drawer:** `broadcast_ready` + `broadcast_caption_seed` persist via `performSave` (deps must include `broadcastCaptionSeed`).
+
+---
+
+## Optional product follow-ups
+
+- Platform filter in Broadcast tab
+- True VIP “unread” cursor (today: count in fetched window only)
+
+See also [`PROJECT_SYNTHESIS.md`](../archive/PROJECT_SYNTHESIS.md) § assessment / outside-repo scope.
+
+---
+
+# Part 2 — the outside chain, Make.com only (Make → Buffer → Slack)
+
+_From the Make build guide, re-checked 2026-11-18: app side (routes, fields) matches; the Make / Buffer / Slack side lives outside the repo and is not checked._
+
+### 0 — Prerequisites (gather in Make)
 
 | Item | Where |
 |------|--------|
@@ -23,18 +73,18 @@ Store `BASE_URL` and `SECRET` as **Make** [Tools → variables](https://www.make
 
 ---
 
-## 1 — HTTP in Make (all calls to your app)
+### 1 — HTTP in Make (all calls to your app)
 
 Module: **HTTP → Make a request**.
 
 - **Headers:** `Authorization: Bearer <SECRET>` and `Content-Type: application/json` on POSTs.  
-  If a run shows **401** while the secret is correct, try **`x-inventory-broadcast-secret: <SECRET>`** instead (some stacks strip `Authorization`; your app accepts both — see [lib/inventory-broadcast-secret.ts](../lib/inventory-broadcast-secret.ts)).
+  If a run shows **401** while the secret is correct, try **`x-inventory-broadcast-secret: <SECRET>`** instead (some stacks strip `Authorization`; your app accepts both — see [lib/inventory-broadcast-secret.ts](../../lib/inventory-broadcast-secret.ts)).
 
 **Tip:** Save one **HTTP** submodule as a blueprint: same headers, only URL/method/body change — duplicate per route.
 
 ---
 
-## 2 — Make tips (before you wire modules)
+### 2 — Make tips (before you wire modules)
 
 - **Two scenarios** — Easier to maintain than one mega-scenario: **(A)** pull → queue → AI → Buffer; **(B)** confirm (webhook or schedule). Turn **scheduling off** on B while testing.
 - **Error handlers** — Right-click route → add **error handler** path → Slack ping without leaking the secret.
@@ -43,7 +93,7 @@ Module: **HTTP → Make a request**.
 
 ---
 
-## 3 — Scenario A — “Pull, lock, draft” (main loop)
+### 3 — Scenario A — “Pull, lock, draft” (main loop)
 
 **Goal:** For each eligible work: lock in DB → generate caption → **Buffer → Create a status update** as **draft / queue**, not live publish.
 
@@ -67,7 +117,7 @@ Module: **HTTP → Make a request**.
 
 ---
 
-## 4 — Scenario B — “Confirm posted” (close the loop)
+### 4 — Scenario B — “Confirm posted” (close the loop)
 
 Atelier **Publiés** only updates after **`POST …/confirm`** with `externalUrl` (+ `captionFinal` recommended). Buffer does not call your app by itself.
 
@@ -95,7 +145,7 @@ Body:
 
 ---
 
-## 5 — Slack (still inside Make)
+### 5 — Slack (still inside Make)
 
 Module: **HTTP → Make a request** → `POST` your Slack **Incoming Webhook** URL.
 
@@ -109,11 +159,11 @@ Useful hooks:
 - After successful **confirm** (§4).
 - **Error handler** on any **HTTP** to your app: include status code + `oeuvreId` if mapped — **never** the secret.
 
-**Atelier Activité mirror:** same place, add **HTTP POST** `{BASE_URL}/api/inventory/broadcast/event` (`eventType`, `priority`, `summary`, …) — fields read by [`event/route.ts`](../app/api/inventory/broadcast/event/route.ts) (`oeuvreId`, `platform`, `eventType`, `priority` `vip` / `normal`, `summary`).
+**Atelier Activité mirror:** same place, add **HTTP POST** `{BASE_URL}/api/inventory/broadcast/event` (`eventType`, `priority`, `summary`, …) — fields read by [`event/route.ts`](../../app/api/inventory/broadcast/event/route.ts) (`oeuvreId`, `platform`, `eventType`, `priority` `vip` / `normal`, `summary`).
 
 ---
 
-## 6 — Resilience checklist (Make)
+### 6 — Resilience checklist (Make)
 
 - [ ] **401** on feed → Make variable vs Vercel `INVENTORY_BROADCAST_SECRET`.
 - [ ] **503** → secret missing on Vercel deployment.
@@ -123,12 +173,12 @@ Useful hooks:
 
 ---
 
-## 7 — Build order (Make)
+### 7 — Build order (Make)
 
-1. **curl** feed + queue + confirm on prod (paths and bodies in [BROADCAST.md](./BROADCAST.md) « HTTP API »).  
+1. **curl** feed + queue + confirm on prod (paths and bodies in [broadcast.md](./broadcast.md) « HTTP API »).  
 2. **Scenario A** through Buffer draft only (Schedule off or long interval first).  
 3. **Slack** webhook on API errors + optional “queued” ping.  
 4. **Scenario B** — B1 webhook → `confirm`.  
 5. Optional **HTTP** `event` for VIP-style lines in Atelier.
 
-When stable, note it in [PROJECT_SYNTHESIS.md](./archive/PROJECT_SYNTHESIS.md).
+When stable, note it in [PROJECT_SYNTHESIS.md](../archive/PROJECT_SYNTHESIS.md).

@@ -1,7 +1,7 @@
 'use server'
 
 // The Production board's columns (`work_action_type`) — the door for « add a column » / « delete a column »
-// (BuildingPrinciples 2). The board used to write the table from the browser. Runs as the signed-in team
+// (PRINCIPLES 2). The board used to write the table from the browser. Runs as the signed-in team
 // member (RLS applies). A column that still holds tasks is refused here (with its count) and by the database
 // (`work_action.action_type_id` ON DELETE RESTRICT, supabase/sql/work_action_type_restrict.sql).
 // The readers refresh themselves: the board calls its own reload, the browser cache is cleared by the caller.

@@ -1,5 +1,5 @@
 /**
- * Building principles 2 and 6 (docs/design/2026-11-21/BuildingPrinciples.md), push-blocking.
+ * Building principles 2 and 6 (docs/PRINCIPLES.md), push-blocking.
  *
  * Rule A (principle 2): no table write from a browser file. In every file that starts with 'use client'
  *   under app/, components/, hooks/, lib/, flag  .from('x').insert|update|upsert|delete(  and  .rpc('fn')

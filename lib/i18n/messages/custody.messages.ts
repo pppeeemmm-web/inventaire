@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Owner / custodian / address — docs/WORK_CUSTODY_MODEL.md (owner 2026-11-03). */
+/** Owner / custodian / address — docs/reference/custody.md (owner 2026-11-03). */
 export const custodyMessages = defineMessages({
   custody_owner: { fr: 'Propriétaire', en: 'Owner' },
   custody_custodian: { fr: 'Dépositaire', en: 'Custodian' },

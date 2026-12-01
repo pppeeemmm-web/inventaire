@@ -69,7 +69,7 @@ Same rule as the AI desk: **suggest, never overwrite** a field the user typed.
 - **Name / institution**: split « Marie Dupont » → first / family; « DUPONT, Marie » handled; a duplicate warning while typing (the conflict logic exists: `contacts/actions.ts:512-571`, `fetchContactConflicts`).
 - **Web address**: today only in the create flow; add the same button in the editor for an existing contact (fills only empty fields, shows « before → suggested »).
 - **Card**: unchanged here; AI part stays in AiDesk phase 3.
-- Every online lookup is a CSP entry (`next.config.ts:54`) and sends text to a third party: the address search sends what the user types — mention in the privacy notice ([`WEBSITE_LEGAL_PAGES.md`](../../WEBSITE_LEGAL_PAGES.md)).
+- Every online lookup is a CSP entry (`next.config.ts:54`) and sends text to a third party: the address search sends what the user types — mention in the privacy notice ([`website-pages.md`](../../legal/website-pages.md)).
 
 ### 6. Atelier address list refresh (small, no SQL)
 `ContactsTab` already reports contacts up. Add `onAddressesChange(contactId, rows)` (edit / create), and on merge `{ fromId → intoId }`, on delete `ids`. `TeamPortalClient` owns `curationAddresses` and applies: replace rows of that contact; re-point `contact_id` on merge; drop on delete. Same pattern as `remapWorkContacts`. Longer term: lift `addresses` out of `ContactsTab` into the shell so there is one copy (phase 3).

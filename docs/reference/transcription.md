@@ -1,6 +1,6 @@
 # Transcription batches — owner instructions
 
-Journal build step 4 ([`JOURNAL_PROPOSAL.md`](./archive/JOURNAL_PROPOSAL.md)). Written 2026-11-12; scripts added 2026-11-13 (owner GO "write the scripts").
+Journal build step 4 ([`JOURNAL_PROPOSAL.md`](../archive/JOURNAL_PROPOSAL.md)). Written 2026-11-12; scripts added 2026-11-13 (owner GO "write the scripts").
 
 ## Scripts (written 2026-11-13, `scripts/transcribe/`)
 
@@ -8,7 +8,7 @@ Run from the repo folder with the venv's Python: `C:\Users\pppee\.venvs\transcri
 
 | Script | Does | Writes |
 |---|---|---|
-| `voice_batch.py` | Lists voice notes that have audio. `--run` transcribes them (faster-whisper, GPU). `--run --write` adds each transcript as a journal entry (kind voice, unverified, engine named). | Without `--write`: local JSON only, in `C:\Users\pppee\.venvs\transcribe-out\voice`. `--write` is refused until [`journal_entry_source.sql`](../supabase/sql/journal_entry_source.sql) is applied. |
+| `voice_batch.py` | Lists voice notes that have audio. `--run` transcribes them (faster-whisper, GPU). `--run --write` adds each transcript as a journal entry (kind voice, unverified, engine named). | Without `--write`: local JSON only, in `C:\Users\pppee\.venvs\transcribe-out\voice`. `--write` is refused until [`journal_entry_source.sql`](../../supabase/sql/journal_entry_source.sql) is applied. |
 | `fetch_whisper_model.py large-v3` | Downloads the transcription model once (~3.1 GB, curl, resumes). | `C:\Users\pppee\.venvs\models\` |
 | `handwriting_test.py "<folder>"` | Runs `qwen2.5vl:7b` on up to 10 page photos; makes `report.html` (photo · transcript). | Local files only — never the database. |
 
@@ -26,7 +26,7 @@ Not built: the handwriting full batch (C) is not written — it depends on the t
 
 ## What is already in place
 
-- On this PC (RTX 4070 laptop): Python 3.12, FFmpeg, the `transcribe` venv with faster-whisper, and `qwen2.5vl:7b` in Ollama. A GPU test passed on 2026-11-12 ([`AUDIT_2026-11.md`](./archive/AUDIT_2026-11.md)).
+- On this PC (RTX 4070 laptop): Python 3.12, FFmpeg, the `transcribe` venv with faster-whisper, and `qwen2.5vl:7b` in Ollama. A GPU test passed on 2026-11-12 ([`AUDIT_2026-11.md`](../archive/AUDIT_2026-11.md)).
 - The database accepts journal entries of kind `voice` and `handwriting`, with provenance `voice` / `photo` and verification "unverified".
 - The rules, unchanged: the audio or the photo stays the reference; a transcript is **added** text marked AI and unverified; it never overwrites anything; nothing is deleted.
 

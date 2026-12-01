@@ -4,7 +4,7 @@ Status: **SQL live 2026-11-30** (`reminders_todo.sql` + `reminders_todo_v2.sql`,
 
 ## 1. Which kind of thing, which home, what changes
 
-- **Kind:** « any other task » (BuildingPrinciples §2): not studio work on a piece (`work_action`), not an idea (`concept`), not a process step (`suivi_reminder`).
+- **Kind:** « any other task » (PRINCIPLES §2): not studio work on a piece (`work_action`), not an idea (`concept`), not a process step (`suivi_reminder`).
 - **Home:** `studio_task`, kind `rappel`. **No new table.** It already has the text (`action`), `due_at`, `status`, `completed_at`, `author_id`, `oeuvre_id`. Today it holds 8 field reports and nothing else.
 - **Why not `suivi_reminder`:** it belongs to a process. A reminder with no process is read today as « a future idea » (Idées → « Rappels sans projet »), so a to-do there would land in the wrong place. The 7 process reminders stay where they are; folding them into `studio_task` is a later step.
 - **What changes:** two columns on `studio_task`, three doors, five readers (§4).

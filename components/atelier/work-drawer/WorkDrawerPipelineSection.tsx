@@ -136,7 +136,7 @@ export function WorkDrawerPipelineSection({
     [t],
   )
 
-  // docs/WORK_CUSTODY_MODEL.md: a work leaves Pem only through an order (consignment, loan,
+  // docs/reference/custody.md: a work leaves Pem only through an order (consignment, loan,
   // sale), so those stages are never picked here; a gift is the owner's call (« Don… »), and
   // once given the recipient and the custodian stay editable.
   const BY_ORDER: OwnStageId[] = ['consigned', 'loan', 'sold']

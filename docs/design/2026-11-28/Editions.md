@@ -109,7 +109,7 @@ Signed → nothing moves on the work (no « Réservé »); the card shows « 7/3
 | Public site | `app/works/page.tsx` :244 | « Édition de 30 + 5 EA »; « Épuisée » when studio = 0 (server reads `edition_stock`, service role) |
 | Share kit | `app/c/[token]/kit-data.ts` :67–102 | availability of an edition = studio > 0 |
 | Constellation | `tblrelations derived_from` | none (exists) |
-| Docs | `ARCHITECTURE.md` §3 / §4, `WORK_RULES.md` | rows for the three new triggers and the two replaced ones |
+| Docs | `ARCHITECTURE.md` §3 / §4, `reference/work-rules.md` | rows for the three new triggers and the two replaced ones |
 
 Not built (said, not silent): copy numbers per run (a number is unique across the edition: run 2 of an open edition continues at 51); a damaged / lost single copy (correct the run's count with a note); stock-take of edition copies by place.
 

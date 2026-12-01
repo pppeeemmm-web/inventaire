@@ -1,6 +1,6 @@
 # Website legal pages — the A.2 batch, prepared (draft, 2026-11-18)
 
-Pem: « prepare the legal pages for the website, the A.2 batch ». Source: [`WEBSITE_LEGAL_PAGES.md`](../../WEBSITE_LEGAL_PAGES.md) §A.2 (the 8 gaps), §B (the four texts), §C.1 (facts only Pem has), §C.2 (code changes). **Nothing built.** This note turns C.2 into a batch that can run on a GO, says what it is waiting on, and traces the data.
+Pem: « prepare the legal pages for the website, the A.2 batch ». Source: [`website-pages.md`](../../legal/website-pages.md) §A.2 (the 8 gaps), §B (the four texts), §C.1 (facts only Pem has), §C.2 (code changes). **Nothing built.** This note turns C.2 into a batch that can run on a GO, says what it is waiting on, and traces the data.
 
 ## Order
 
@@ -16,7 +16,7 @@ The batch splits in two. **Part 1 needs no legal facts** and closes the gaps tha
 | 4 | Two audience counters | Remove Vercel Analytics (the own counter keeps the data in the EU) | `app/layout.tsx` (`<Analytics />`), `package.json`, CSP `va.vercel-scripts.com` / `vitals.vercel-insights.com` | S |
 | 5 | No opt-out | « Ne pas être compté·e » switch (on the cookie page; until it exists, a footer link): sets a flag, `lib/track.ts` skips | `lib/track.ts`, `lib/public-visitor-id.ts` | S |
 | 6 | Google Fonts on portals and `/card` | Serve Sofia Sans + Instrument Serif from the site — the TTFs are already in the repo (`lib/aide/pdf/fonts/`, OFL) → `next/font/local`; replace `api.qrserver.com` on `/card` with the `qrcode` package (already a dependency); then drop those hosts from the CSP | `app/card/page.tsx`, `components/portals/PortalLayout.tsx`, `app/atelier/selection/actions.ts` (export HTML), `next.config.ts` | M |
-| 8 | OpenAI receives card images | Not code: check whether an `OPENAI_API_KEY` is set on Vercel at all ([`AI_ENGINES.md`](../../AI_ENGINES.md)); if it is, the OpenAI account's DPA; name it in the privacy notice. If not set, the gap is moot | — | Pem |
+| 8 | OpenAI receives card images | Not code: check whether an `OPENAI_API_KEY` is set on Vercel at all ([`ai-engines.md`](../../reference/ai-engines.md)); if it is, the OpenAI account's DPA; name it in the privacy notice. If not set, the gap is moot | — | Pem |
 
 **Flow trace, part 1.**
 - Visitor ID: written by `lib/public-visitor-id.ts` (browser localStorage) → read by `lib/track.ts` → `page_view.visitor_id` → readers: Analytiques (`app/atelier/(portal)/analytics/actions.ts`, unique visitors), `lib/analytics-net.ts`. A new ID after 13 months counts one returning visitor as new, once a year — say so in the Analytiques footnote.

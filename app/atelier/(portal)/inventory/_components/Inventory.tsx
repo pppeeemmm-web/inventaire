@@ -264,7 +264,7 @@ function matchesCriterion(o: Oeuvre, c: Criterion, allFields: FieldDef[]): boole
 }
 
 /**
- * "Custodian · address" — who holds the work and where (docs/WORK_CUSTODY_MODEL.md), e.g.
+ * "Custodian · address" — who holds the work and where (docs/reference/custody.md), e.g.
  * "Pem · Atelier", "Galerie X · Paris". No address → the custodian's city.
  */
 function custodyLabel(

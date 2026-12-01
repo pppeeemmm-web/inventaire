@@ -340,7 +340,7 @@ export async function createSupplierInline(input: { name: string; email: string 
   if (!name) return { error: 'so_err_supplier' }
   const email = input.email?.trim() || null
   const phone = input.phone?.trim() || null
-  // Through the one contact door (BuildingPrinciples 2, ContactDoor.md step 1): the card and its email / phone as list
+  // Through the one contact door (PRINCIPLES 2, ContactDoor.md step 1): the card and its email / phone as list
   // rows in one transaction, so search, duplicate warnings and the person page see them like any other contact.
   const res = await saveContact({
     id: null,

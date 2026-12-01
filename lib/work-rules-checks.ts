@@ -1,5 +1,5 @@
 /**
- * Work rule checks (docs/WORK_RULES.md §2) — the same checks as supabase/sql/work_rules_checks.sql,
+ * Work rule checks (docs/reference/work-rules.md §2) — the same checks as supabase/sql/work_rules_checks.sql,
  * evaluated on rows read through the API so the Audit « Règles » panel can run them without new SQL.
  * Keep the two in step: a rule changed there is changed here in the same commit.
  * Pure: the caller reads the rows (app/atelier/(portal)/audit/rules-actions.ts).

@@ -2,7 +2,7 @@
 -- sequence go »). Applied on live 2026-11-27 on Pem's « apply the found line », after the throwaway test
 -- (found_work_history_line.test.sql).
 --
--- 1. oeuvre_history (Historique lines are written by the database, WORK_RULES rule 14) gains one branch: when a work's
+-- 1. oeuvre_history (Historique lines are written by the database, reference/work-rules rule 14) gains one branch: when a work's
 --    production_origin changes to 'found', « [date] Retrouvée — œuvre oubliée, jamais cataloguée (année) ».
 --    The rest of the function is the live body, unchanged (read from live 2026-11-27 late, md5 be6f7eb2… — it
 --    includes the « Volée » / stolen branch added after work_state_rules.sql).

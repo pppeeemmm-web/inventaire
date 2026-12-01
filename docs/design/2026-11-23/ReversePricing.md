@@ -1,6 +1,6 @@
 # Reverse pricing — design draft (2026-11-23)
 
-Status: **local draft**, design only, no code, no SQL. Asked by Pem 2026-11-23 (« Ok for the draft on the reverse pricing »); build is after the pause (17 Dec 2026). Mockup: [`ReversePricing_Mockup.html`](./ReversePricing_Mockup.html) (invented numbers only). Source of the need: [`CatalogueGaps.notes.md` §J](../2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6), [`MasterPlan.md` §3](../2026-11-20/MasterPlan.md) (row « Reverse pricing » + « Micro-BNC charges »).
+Status: **local draft**, design only, no code, no SQL. Asked by Pem 2026-11-23 (« Ok for the draft on the reverse pricing »); build is after the pause (17 Dec 2026). Mockup: [`ReversePricing_Mockup.html`](./ReversePricing_Mockup.html) (invented numbers only). Source of the need: [`CatalogueGaps.notes.md` §J](../2026-11-19/CatalogueGaps.notes.md#j-reverse-pricing-new-from-question-6), [`MasterPlan.md` §3](../../archive/design/2026-11-20/MasterPlan.md) (row « Reverse pricing » + « Micro-BNC charges »).
 
 Read in code by the `scout` (2026-11-23, not the live DB): file:line given below. Not read: the full `saveWork` write path, `FiscalByYear` internals, the live schema.
 

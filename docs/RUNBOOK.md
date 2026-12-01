@@ -1,19 +1,53 @@
-# Backup & Recovery Playbook (Phase E)
+# The runbook — running PEM Hub without Claude
 
-Daily off-site backup of the Supabase Postgres database.
+Status: **being written** — the outline (from the master plan of 20/11) and the backup chapter (from the backup page,
+13/11) are in; the test week writes the rest (`PLAN.md` step 5). For whoever takes charge: Pem, a helper, or a later
+Claude session.
 
-## Schedule
+## Outline
+
+1. **What runs where, and what it costs per month:** Vercel (site + app), Supabase (database, sign-in), Cloudflare R2
+   (images, Vault, backups), the domain, Google sign-in (calendar), Make / Buffer (Instagram drafts — optional; posting
+   by hand works without them), the PC (Ollama, Whisper, the embed worker, the AI agent). Each with its account owner
+   and renewal date — no passwords here; the rest is in Pem's private papers.
+2. **Daily / weekly / monthly:** backups ran, the PC agent's « Dernier passage », the retention cron, the database size
+   against the 500 MB free limit, newer versions of the models in use, stamps older than 30 days (`METHOD.md` §7).
+3. **When something breaks:** symptom → first check → who to call. « Copier pour Claude » is the hand-off format for any
+   helper, human or AI.
+4. **Deploy and roll back:** a push to `main` deploys; roll back on Vercel by promoting the previous deployment (no git
+   needed).
+5. **Backups and restore:** below; the drill's real steps and times are added when it is run.
+6. **People:** add / remove a team member; the leaver checklist.
+7. **What not to touch:** the triggers on works, the order guards, the read rules — one line each saying why.
+8. **The PC:** restart its jobs after a Windows update; rebuild its vectors (`embed:worker --reembed-all`), with the time
+   it takes; what stops if it dies (search indexing, transcription, descriptions, card reading — nothing else).
+
+## Known risks (20/11, still true unless marked)
+
+- **Maintenance after building stops:** many writers of `Oeuvres` and a large surface; an upgrade or an expired key
+  can break a screen with nobody to read the code → pin versions, no dependency upgrades without a reason, the
+  Vercel rollback above.
+- **The PC is a single point** for indexing, transcription, descriptions and card reading → chapter 8.
+- **Original image files exist in one copy only** — a risk Pem accepted (20/11). When wanted: three copies, two kinds of
+  storage, one away from the studio (an external drive weekly; a private R2 bucket off-site).
+- **Accounts and succession:** without access the archive is locked → chapter 1 lists every account and its owner.
+- **The archive must outlive the app:** `npm run archive` (below), the introduction package for whoever takes charge.
+
+## Backups — daily off-site copy of the database
+
+
+### Schedule
 - GitHub Actions workflow `.github/workflows/backup.yml`
 - Cron: `17 3 * * *` (03:17 UTC daily)
 - Also triggerable manually from the Actions tab (`workflow_dispatch`)
 
-## What gets backed up
+### What gets backed up
 - Full `pg_dump` of the Supabase project — schema + data, all tables.
 - Excludes `pg_*` and `information_schema` (system noise).
 - Gzipped, named `art-db-<ISO-timestamp>.sql.gz`, uploaded to
   `s3://${R2_BACKUP_BUCKET}/daily/`.
 
-## One-time setup
+### One-time setup
 
 ### 1. Create the backup R2 bucket
 Cloudflare dashboard → R2 → **Create bucket** named e.g. `art-db-backups`.
@@ -57,7 +91,7 @@ GitHub → repo → **Settings → Secrets and variables → Actions → New rep
 Actions tab → **Daily Supabase backup** → **Run workflow** → check it completes green.
 Open R2 → `art-db-backups/daily/` → confirm the `.sql.gz` is there and the size looks reasonable.
 
-## Images and the readable archive (2026-11-13)
+### Images and the readable archive (2026-11-13)
 
 The daily job above covers the **database only**. Images and documents live in R2 and had no second copy.
 
@@ -71,7 +105,7 @@ It only reads. Prices, notes and contacts are inside: keep the folder private. T
 
 Weekly, automatic: `pwsh scripts/register-archive-task.ps1` (once; Windows scheduled task, Sunday 10:00, log in `%USERPROFILE%\PEM-Archive-last-run.log`; `-Out`, `-Day`, `-At`, `-Unregister`). A copy on a second disk or with a trusted person is still a manual step.
 
-## Graph CSV exports (Slice 7 Phase 2)
+### Graph CSV exports (Slice 7 Phase 2)
 
 **Workflow:** `.github/workflows/graph-csv-backup.yml`  
 **Script:** `scripts/backup-graph-csv.sh`  
@@ -86,7 +120,7 @@ Uses the **same** `SUPABASE_DB_URL` and `R2_BACKUP_*` secrets as the daily dump.
 
 **Recovery use:** open in Excel / LibreOffice / Google Sheets for catalogue relationships when Postgres or the app is unavailable. Not a substitute for `pg_dump` — no row-level restore, no images.
 
-## Recovery — full restore
+### Recovery — full restore
 
 When you need to restore (test or real incident):
 
@@ -103,7 +137,7 @@ When you need to restore (test or real incident):
    ```
 6. Image files are NOT in this backup — they live in R2 `paintings`/`vault` buckets and are protected by the Phase D `recycle/` soft-delete pattern.
 
-## Recovery — single row / table
+### Recovery — single row / table
 
 Faster than a full restore for a one-off "I just deleted the wrong row":
 
@@ -114,7 +148,7 @@ Faster than a full restore for a one-off "I just deleted the wrong row":
    ```
 3. Load into a scratch DB, query for the row, then re-INSERT into prod.
 
-## Recovery drill schedule
+### Recovery drill schedule
 Once per quarter, do steps 1–5 of "full restore" into a throwaway project to confirm the dumps are actually readable. A backup you never test is wishful thinking, not a backup.
 
 **Archive reminder (2026-11-13):** each `npm run archive` run inserts a `system_log` row (`event_type = 'ARCHIVE_RUN'`); Overview → Local jobs shows the age of the last copy and turns red after 14 days.

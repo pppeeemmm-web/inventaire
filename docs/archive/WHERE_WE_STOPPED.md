@@ -1,6 +1,6 @@
 # Where we stopped — before the pause
 
-_The progress dashboard (TODO §5 idea), second version. Rewritten 2026-11-29 from [`TODO.md`](./TODO.md), [`agent/STATE.md`](./agent/STATE.md), [`MasterPlan.md`](./design/2026-11-20/MasterPlan.md) §5 and `scripts/principles-debt.json`; to reread when work starts again after 17 Dec 2026. Live code and `TODO.md` win over this page. The last version of this page is rewritten at the end of the test week (17 Dec) with its results._
+_The progress dashboard (TODO §5 idea), second version. Rewritten 2026-11-29 from [`TODO.md`](./TODO.md), [`agent/STATE.md`](./agent/STATE.md), [`MasterPlan.md`](./archive/design/2026-11-20/MasterPlan.md) §5 and `scripts/principles-debt.json`; to reread when work starts again after 17 Dec 2026. Live code and `TODO.md` win over this page. The last version of this page is rewritten at the end of the test week (17 Dec) with its results._
 
 ## The calendar
 

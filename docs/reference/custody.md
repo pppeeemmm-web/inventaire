@@ -38,10 +38,10 @@ Pem = Contact 13. Pem's addresses: **Atelier** and **Principal** (same street, 6
 
 ## Where it is enforced
 
-- DB trigger `oeuvre_holder_check` ([`work_custody_model.sql`](../supabase/sql/work_custody_model.sql)): the table above, per status.
+- DB trigger `oeuvre_holder_check` ([`work_custody_model.sql`](../../supabase/sql/work_custody_model.sql)): the table above, per status.
 - DB trigger `oeuvre_location_by_stage` (same file): the address rules. Runs only when the work row is saved.
-- DB trigger `trg_contact_place_link_single` on `contact_place` ([`places_phase_b_switch.sql`](../supabase/sql/places_phase_b_switch.sql), replaces `trg_contact_address_link_single` of 2026-11-12): same single-place rule from the link side — when a contact is left with one address, its works without an address get it (Pem excluded). Backfill linked #302, #2124, #2162, #2339, #2341 (Kaizen "linkage broken").
-- Orders: [`orders-actions.ts`](../app/atelier/(portal)/sales/orders-actions.ts) (`createWorkOrder`, `advanceWorkOrder`: each step moves the works and writes their history); exhibitions send through it ([`exhibitions/actions.ts`](../app/atelier/(portal)/exhibitions/actions.ts)). The former `sales/actions.ts`, `consignments/actions.ts` and `gift-actions.ts` are gone (R7, 2026-11-17).
+- DB trigger `trg_contact_place_link_single` on `contact_place` ([`places_phase_b_switch.sql`](../../supabase/sql/places_phase_b_switch.sql), replaces `trg_contact_address_link_single` of 2026-11-12): same single-place rule from the link side — when a contact is left with one address, its works without an address get it (Pem excluded). Backfill linked #302, #2124, #2162, #2339, #2341 (Kaizen "linkage broken").
+- Orders: [`orders-actions.ts`](../../app/atelier/(portal)/sales/orders-actions.ts) (`createWorkOrder`, `advanceWorkOrder`: each step moves the works and writes their history); exhibitions send through it ([`exhibitions/actions.ts`](../../app/atelier/(portal)/exhibitions/actions.ts)). The former `sales/actions.ts`, `consignments/actions.ts` and `gift-actions.ts` are gone (R7, 2026-11-17).
 
 ## Mismatches found 2026-11-03 (live code + DB) and their fix
 

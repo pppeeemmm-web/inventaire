@@ -1,7 +1,7 @@
 import 'server-only'
 
 // Idées — the reads (design docs/design/2026-11-23/IdeasDesign.md). Served by GET /api/ideas (reads must not
-// queue behind saves, BuildingPrinciples 6). The list comes from the database function `idea_list` (counts asked
+// queue behind saves, PRINCIPLES 6). The list comes from the database function `idea_list` (counts asked
 // of the database, commandment 7); one idea's desk reads its moments through the Journal's own day read, so a
 // moment shows exactly as on its day (corrections, labels, suites, works).
 

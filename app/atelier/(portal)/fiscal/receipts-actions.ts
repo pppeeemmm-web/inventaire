@@ -3,7 +3,7 @@
 // Livre des recettes (FreezeSteps.md step 8) — read only. One server read per page: the year's payments
 // (paid in the year, or refunded in the year) → their order (ref, payer) → the order's works.
 // The month / year totals are summed here over every line of the year, never from the page the screen
-// holds (BuildingPrinciples 7; no SQL in this step, so no database aggregate).
+// holds (PRINCIPLES 7; no SQL in this step, so no database aggregate).
 
 import { createClient } from '@/lib/supabase/server'
 import { inChunks } from '@/lib/supabase/in-chunks'

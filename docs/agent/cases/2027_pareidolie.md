@@ -25,7 +25,7 @@ Sources: Paréidolie 2025 call (contemporaneitesdelart.fr), Marseille tourism (1
 
 ## Budget skeleton (to fill when a gallery says yes)
 Framing / mounting · photography · transport Marseille (local) · insurance (values from the catalogue) · printing ·
-the gallery's commission and costs split (see `docs/COMMERCIAL_GUIDELINES.md`) · days spent in Marseille.
+the gallery's commission and costs split (see `docs/legal/commercial.md`) · days spent in Marseille.
 
 ## Pipeline (entered 27/11 with Pem's OK)
 « Paréidolie 2027 — galerie » (shortlist + drawings 20 Dec · approaches 15 Jan, each send on Pem's written OK · gallery deposit c. 26 Feb; reminder 15 Dec). One entry per gallery once Pem approves the shortlist.

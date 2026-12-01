@@ -39,7 +39,7 @@ export const SHIP_DONE: readonly ShipmentStatus[] = ['delivered', 'cancelled']
 export const SHIPPED_KINDS = ['sale', 'consignment', 'loan', 'gift', 'entrusted'] as const
 
 /**
- * The VAT mention printed on invoices — the accountant's wording (LEGAL_POLICY §4, question 2).
+ * The VAT mention printed on invoices — the accountant's wording (legal/legal-policy §4, question 2).
  * Null until it is given: the invoice then prints « Mention TVA : à définir avec le comptable ».
  */
 export const INVOICE_VAT_MENTION: string | null = null

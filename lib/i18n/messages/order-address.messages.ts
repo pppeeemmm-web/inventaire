@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** The custodian's address on an order (TODO 9, docs/WORK_CUSTODY_MODEL.md). */
+/** The custodian's address on an order (TODO 9, docs/reference/custody.md). */
 export const orderAddressMessages = defineMessages({
   ord_addr_line: { fr: 'Adresse : {label}', en: 'Address: {label}' },
   ord_addr_pick: { fr: 'Choisir l’adresse…', en: 'Pick the address…' },

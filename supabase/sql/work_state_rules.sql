@@ -1,4 +1,4 @@
--- Work state rules, build batch 1 (Pem's GO 2026-11-17, SQL included). Rules: docs/WORK_RULES.md.
+-- Work state rules, build batch 1 (Pem's GO 2026-11-17, SQL included). Rules: docs/reference/work-rules.md.
 --
 --   Rule 5   In the studio (status 1 / 2, no fate) the status follows the stage:
 --            Prêt (catalogued + photo validated) = Disponible, otherwise En production.

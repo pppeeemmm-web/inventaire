@@ -64,7 +64,7 @@ Read from it:
 ## The Historique field (Pem's thought)
 `Oeuvres.Historique` is the work's story **written as text by the database** (`trg_zz_oeuvre_history`, ARCHITECTURE
 §3 row 10: status lines « Vendu à X », « Réservé — X », destroyed / lost / found, custodian lines; rule 14 of
-WORK_RULES). It is the same idea — everything important, written automatically — but stored as a copy, per work, in
+reference/work-rules). It is the same idea — everything important, written automatically — but stored as a copy, per work, in
 words. The view is the read across all homes.
 - They do not compete: Historique stays the readable narrative (and `restoreOeuvreVersion` carries it). The view gives
   the dates and links Historique's text cannot (open the paper, the order, the voice note).

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readJournalScale, readJournalStreamDay, readJournalStreamPage, readWorkMentions, type JournalGrain } from '@/lib/journal/stream'
 
 // The Journal stream's next pages, as the list is scrolled (design 2026-11-22, Step A). A route and not
-// a Server Action because reads must not queue behind saves (BuildingPrinciples commandment 6).
+// a Server Action because reads must not queue behind saves (PRINCIPLES commandment 6).
 // GET ?before=YYYY-MM-DD&days=5 → a page of days with their cards.
 // GET ?grain=day|month|year&before=…&limit=… → the « Mois » / « Années » lines (counts only).
 // GET ?work=<id> → that work and every day that mentions it (the desk rail).

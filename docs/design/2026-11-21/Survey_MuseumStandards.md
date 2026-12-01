@@ -1,8 +1,8 @@
 # Survey 1 — the hub against the museum standards (draft, 2026-11-21)
 
-Status: **local draft**. First survey of `BuildingPrinciples.md` §4. Question: the proven systems for recording works of art — what do they ask, what does the hub already do, what is missing, what is not worth copying.
+Status: **local draft**. First survey of `PRINCIPLES.md` §4. Question: the proven systems for recording works of art — what do they ask, what does the hub already do, what is missing, what is not worth copying.
 
-How it was made: three web searches (sources at the end) plus general knowledge of the standards, set against the hub's schema (`lib/types/supabase.generated.ts`), `ARCHITECTURE.md` and the first page of `WORK_CUSTODY_MODEL.md`. **Limits:** the standards' own texts were not read in full; the list of Spectrum's twelve non-primary procedures is from general knowledge (the nine primary ones are confirmed by the search); `CatalogueGaps.notes.md` (which may already plan some of the missing fields) was not read; the live database was not queried.
+How it was made: three web searches (sources at the end) plus general knowledge of the standards, set against the hub's schema (`lib/types/supabase.generated.ts`), `ARCHITECTURE.md` and the first page of `reference/custody.md`. **Limits:** the standards' own texts were not read in full; the list of Spectrum's twelve non-primary procedures is from general knowledge (the nine primary ones are confirmed by the search); `CatalogueGaps.notes.md` (which may already plan some of the missing fields) was not read; the live database was not queried.
 
 ## 1. The three references, in one line each
 

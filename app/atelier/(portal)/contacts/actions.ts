@@ -77,7 +77,7 @@ export async function importGoogleContacts(contacts: ImportedContact[]): Promise
 
     const primaryPhone = c.phones[0] ?? null
 
-    // One door, one transaction (BuildingPrinciples 2): the card, its emails, phones, websites and addresses (places,
+    // One door, one transaction (PRINCIPLES 2): the card, its emails, phones, websites and addresses (places,
     // through save_contact_places) are written together or not at all.
     const res = await saveContact({
       id: null,
@@ -447,7 +447,7 @@ export async function saveContactWithConflictCheck(
     }
   }
 
-  // 3. Create the card through the one door (BuildingPrinciples 2): the Contact row, its primary email / phone and
+  // 3. Create the card through the one door (PRINCIPLES 2): the Contact row, its primary email / phone and
   // the address (a place linked to the card, through save_contact_places) in one transaction — all or nothing.
   const res = await saveContact({
     id: null,

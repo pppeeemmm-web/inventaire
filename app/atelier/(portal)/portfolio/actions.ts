@@ -267,7 +267,7 @@ export async function setWorkPublic(oeuvreId: number): Promise<{ ok: true } | { 
     const sb = createServiceClient()
     // Only a work still in the studio can become "Disponible" (owner 2026-11-03): a sold, given,
     // consigned, archived, destroyed or lost work keeps its status. The database keeps it En production until
-    // it is catalogued with its photo validated (rule 5, docs/WORK_RULES.md, `oeuvre_status_follows_stage`):
+    // it is catalogued with its photo validated (rule 5, docs/reference/work-rules.md, `oeuvre_status_follows_stage`):
     // checked first, so a refusal writes nothing (not even the stamp below) and an already public work is left alone.
     const { data: cur, error: readErr } = await sb.from('Oeuvres')
       .select('*') // the typed select parser rejects the accented `Catalogué` column name

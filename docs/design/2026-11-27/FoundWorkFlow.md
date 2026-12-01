@@ -25,7 +25,7 @@ ask if finished or not, to queue in the right place ».
 5. « Oui » on a work with no photo: it stays « En production » and the card says « Ajoutez une photo pour la
    cataloguer » (rule 2: Catalogué needs a photo).
 
-## The rules it follows (WORK_RULES)
+## The rules it follows (reference/work-rules)
 - Rule 2 (Catalogué needs a photo) — checked by the door, as on the card and the board.
 - Rules 5, 6 (status and tasks follow the stage) — the database already does it; nothing new.
 - Rule 8 (finished = the day it becomes Prêt): a found work's end is its year when known (`precision` year), as Pem

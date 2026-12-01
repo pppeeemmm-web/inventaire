@@ -2,7 +2,7 @@
 
 Verified against live code 2026-11-17 (worktree at `4db1bb8` = production `X-Build-Sha`). Assessment only: no code, SQL or content changed.
 
-Sources: [`SITE_REVIEW_2026-11-16.md`](../../SITE_REVIEW_2026-11-16.md) (the 10 items + feed), live site read-only (`curl` headers / HTML, built-in browser at 1440 px and 375 px), and the code below. Admin screens read from code, not signed in.
+Sources: [`archive/SITE_REVIEW_2026-11-16.md`](../../archive/SITE_REVIEW_2026-11-16.md) (the 10 items + feed), live site read-only (`curl` headers / HTML, built-in browser at 1440 px and 375 px), and the code below. Admin screens read from code, not signed in.
 
 ## What the module is
 

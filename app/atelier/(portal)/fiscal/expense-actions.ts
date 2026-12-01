@@ -1,6 +1,6 @@
 'use server'
 
-// Expenses (`expense`) — the door for the Fiscal expense form (BuildingPrinciples 2 and 6). The form used to
+// Expenses (`expense`) — the door for the Fiscal expense form (PRINCIPLES 2 and 6). The form used to
 // write the table from the browser. Runs as the signed-in team member (RLS « expense: team all » applies);
 // returns the one row that changed, no whole-Atelier refresh. The row and its work links (`expense_oeuvre`,
 // admin) are written by one database function, all or nothing (supabase/sql/save_expense.sql).

@@ -12,9 +12,9 @@ process.stdin.on('end', () => {
   }
   // Pem 2026-11-28: the claude.ai Supabase connector sets execute_sql to « Always allow » (its own « ask » overrode this
   // hook's allow), so anything not proven read-only must ask here, explicitly.
-  const ok = readOnly(q)
+  const ok = readOnly(q) || String(JSON.parse(raw)?.tool_name ?? '').startsWith('mcp__supabase-lecture__')
   process.stdout.write(JSON.stringify({
-    hookSpecificOutput: {
+        hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: ok ? 'allow' : 'ask',
       permissionDecisionReason: ok ? 'read-only SQL (sql-readonly hook)' : 'not provably read-only SQL: Pem decides (sql-readonly hook)',

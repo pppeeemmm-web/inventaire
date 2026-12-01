@@ -169,7 +169,7 @@ export function Fiscal({ oeuvres, contacts = [], statusLabelMap = {}, cM = {}, t
 
   // Recettes: money received this year — sale orders + payments are the truth, not Oeuvres status.
   const [recettes, setRecettes] = useState(0)
-  // House rule (LEGAL_POLICY decision 6): only definitive money counts; the rest is shown apart.
+  // House rule (legal/legal-policy decision 6): only definitive money counts; the rest is shown apart.
   const [moneyApart, setMoneyApart] = useState({ held: 0, toRefund: 0 })
   useEffect(() => {
     let cancelled = false

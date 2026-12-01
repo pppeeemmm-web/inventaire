@@ -2,9 +2,9 @@
 
 _Re-checked against live code 2026-11-18._
 
-**Where it is now:** `/atelier/system` redirects to Kaizen → Opérations & Stratégie → **Système** (`/atelier/kaizen-ops?view=website`, since 2026-11-02). Its « Regenerate Studio Bible » tool was removed with the Aide (batch 6, 2026-11-18), so nothing of `SystemTab` shows there now. App / site entries are written as Kaizen items (`kaizen_item`), not here. The full ledger screen below (form + list on `system_log`) is still in [`SystemTab.tsx`](../components/atelier/SystemTab.tsx) but no menu or URL reaches it — kept as its contract until it is removed or brought back.
+**Where it is now:** `/atelier/system` redirects to Kaizen → Opérations & Stratégie → **Système** (`/atelier/kaizen-ops?view=website`, since 2026-11-02). Its « Regenerate Studio Bible » tool was removed with the Aide (batch 6, 2026-11-18), so nothing of `SystemTab` shows there now. App / site entries are written as Kaizen items (`kaizen_item`), not here. The full ledger screen below (form + list on `system_log`) is still in [`SystemTab.tsx`](../../components/atelier/SystemTab.tsx) but no menu or URL reaches it — kept as its contract until it is removed or brought back.
 
-**`system_log` itself is live:** written by the app (`lib/utils/logging.ts` `logSystemEvent`, status events from the `trg_oeuvre_status_event` trigger, `lib/error-reporter/server.ts`) and by the service client (`/api/system/log-error`, cron); read by Audit. Access (2026-11-18, [`system_log_team_only.sql`](../supabase/sql/system_log_team_only.sql)): read and insert = team only; update / delete = admin only. Manual rows have `event_type` null; audit prune never deletes them ([`audit_log_ttl.sql`](../supabase/sql/audit_log_ttl.sql)).
+**`system_log` itself is live:** written by the app (`lib/utils/logging.ts` `logSystemEvent`, status events from the `trg_oeuvre_status_event` trigger, `lib/error-reporter/server.ts`) and by the service client (`/api/system/log-error`, cron); read by Audit. Access (2026-11-18, [`system_log_team_only.sql`](../../supabase/sql/system_log_team_only.sql)): read and insert = team only; update / delete = admin only. Manual rows have `event_type` null; audit prune never deletes them ([`audit_log_ttl.sql`](../../supabase/sql/audit_log_ttl.sql)).
 
 ---
 
@@ -75,12 +75,12 @@ Submitted rows insert into `system_log` with: `action`, `details`, `type`, `stat
 
 | Task | When | Command / doc |
 |------|------|----------------|
-| **O1 GRANT audit** | Before **2026-10-30** (Supabase existing-project deadline) | `pwsh scripts/run-grant-audit.ps1` → [`supabase/sql/grant_audit_queries.sql`](../supabase/sql/grant_audit_queries.sql) |
+| **O1 GRANT audit** | Before **2026-10-30** (Supabase existing-project deadline) | `pwsh scripts/run-grant-audit.ps1` → [`supabase/sql/grant_audit_queries.sql`](../../supabase/sql/grant_audit_queries.sql) |
 | **O2 R2 key rotation** | When rotating Cloudflare R2 access key | See runbook below |
 | **O3 Broadcast secret rotation** | When rotating `INVENTORY_BROADCAST_SECRET` | See runbook below |
 | **R2 lifecycle** | One-time Cloudflare console | Bucket `paintings`: prefix **`recycle/`** delete after **90d**; **`ledger/`** after **30d** (see § Attachments above) |
-| **Graph CSV backup** | Weekly (Sun 04:30 UTC) + manual | [`graph-csv-backup.yml`](../.github/workflows/graph-csv-backup.yml); verify: `pwsh scripts/verify-graph-csv-backup.ps1` |
-| **Embed backfill** | Desktop ongoing | `npm run embed:worker -- --watch` (Ollama → `nodes.embedding` pgvector), or Overview **Local jobs → Run on this PC** (transcription first, then indexing) (`pem-embed:` protocol → `--drain`, setup in [`scripts/embed-worker/README.md`](../scripts/embed-worker/README.md)) — see [`docs/archive/GRAPHIFY_NOTES.md`](./archive/GRAPHIFY_NOTES.md) |
+| **Graph CSV backup** | Weekly (Sun 04:30 UTC) + manual | [`graph-csv-backup.yml`](../../.github/workflows/graph-csv-backup.yml); verify: `pwsh scripts/verify-graph-csv-backup.ps1` |
+| **Embed backfill** | Desktop ongoing | `npm run embed:worker -- --watch` (Ollama → `nodes.embedding` pgvector), or Overview **Local jobs → Run on this PC** (transcription first, then indexing) (`pem-embed:` protocol → `--drain`, setup in [`scripts/embed-worker/README.md`](../../scripts/embed-worker/README.md)) — see [`docs/archive/GRAPHIFY_NOTES.md`](../archive/GRAPHIFY_NOTES.md) |
 | **gen:types** | After each `public` table migration | `npm run gen:types` (requires `SUPABASE_ACCESS_TOKEN` in `.env.local`) |
 
 ---
@@ -104,7 +104,7 @@ R2 credentials are in `.env.local` (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) 
 
 ### O3 — Broadcast Bearer token rotation runbook
 
-`INVENTORY_BROADCAST_SECRET` is the shared secret that authenticates the inventory broadcast HTTP chain (`/api/inventory/broadcast/*`). It is accepted as `Authorization: Bearer <secret>` or `x-inventory-broadcast-secret: <secret>` header (see [`lib/inventory-broadcast-secret.ts`](../lib/inventory-broadcast-secret.ts)).
+`INVENTORY_BROADCAST_SECRET` is the shared secret that authenticates the inventory broadcast HTTP chain (`/api/inventory/broadcast/*`). It is accepted as `Authorization: Bearer <secret>` or `x-inventory-broadcast-secret: <secret>` header (see [`lib/inventory-broadcast-secret.ts`](../../lib/inventory-broadcast-secret.ts)).
 
 **Steps:**
 1. Generate a new secret: `openssl rand -base64 40` (or any cryptographically random 32+ byte string).
@@ -124,4 +124,4 @@ R2 credentials are in `.env.local` (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) 
 |------|------|
 | UI | `components/atelier/SystemTab.tsx` |
 | Ledger screenshot upload | `app/atelier/(portal)/system/ledger-attachment-actions.ts` |
-| Copy (strings) | Legacy `lib/i18n/dictionary/` (`system_*`, `system_task_type_*`); new Atelier copy → `defineMessages` per [`archive/HANDOFF_SLICE4.md`](./archive/HANDOFF_SLICE4.md) |
+| Copy (strings) | Legacy `lib/i18n/dictionary/` (`system_*`, `system_task_type_*`); new Atelier copy → `defineMessages` per [`archive/HANDOFF_SLICE4.md`](../archive/HANDOFF_SLICE4.md) |

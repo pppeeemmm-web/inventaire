@@ -202,7 +202,7 @@ export function Production({ oeuvres, tM, statusLabelMap, onOpen }: Props) {
   }
 
   async function markDone(oeuvreId: number, actionTypeId: number) {
-    // Photo validated on a studio work → Disponible + public (WORK_RULES §5, decided 2026-11-17): ask first.
+    // Photo validated on a studio work → Disponible + public (reference/work-rules §5, decided 2026-11-17): ask first.
     const w = oeuvresById.get(oeuvreId)
     if (actionTypeId === 6 && (w?.statusId === 1 || w?.statusId === 2) && w?.Catalogué) {
       const ok = await confirmStep({

@@ -20,7 +20,7 @@ import sharp from 'sharp'
  *     light blue from navy inside "blue".
  *
  *  Main colours, not area (Pem 2026-11-15, #2233 « black, grey, white and red »; TODO B9 #6,
- *  docs/TODO_NOTES.md « palette-main-colours »):
+ *  docs/archive/TODO_NOTES.md « palette-main-colours »):
  *  6. White is judged against the picture: on a dark ground, chalk at L 65–80 is white, not
  *     light grey (neutral L ≥ max(65, median L + 30), and always above 82).
  *  7. In a near-neutral picture (≥ 90 % neutral pixels) a hue stands out at a lower chroma

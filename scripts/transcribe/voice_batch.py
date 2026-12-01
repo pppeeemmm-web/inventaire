@@ -4,7 +4,7 @@
   python scripts\\transcribe\\voice_batch.py --run           transcribe to local JSON files (no database write)
   python scripts\\transcribe\\voice_batch.py --run --write   also add each transcript as a journal entry
 
-Rules (docs/TRANSCRIPTION_BATCHES.md): the audio stays the reference; a transcript is ADDED as a
+Rules (docs/reference/transcription.md): the audio stays the reference; a transcript is ADDED as a
 journal entry (kind voice, provenance voice, unverified, engine named); the dictation text on the
 note is never touched; a note already transcribed by the same engine is skipped.
 An empty result (short clip: the voice filter cut everything) is retried once without the filter. Still

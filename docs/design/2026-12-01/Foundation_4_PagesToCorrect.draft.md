@@ -1,6 +1,6 @@
 # The docs cleanup — one set of pages, the old ones merged and retired (draft 4 of 4, second version, 2026-12-01)
 
-Status: **local draft for Pem's review — nothing moved, merged or deleted yet.** Second version: the first one listed
+Status: **the cleanup's working plan. First half (the top pages) done 01/12 — see `DocsCleanup.table.md`; second half (the dated design notes, §3) not started.** Second version: the first one listed
 line-by-line corrections to the old pages. Pem, 01/12: « lots of folders need to be retired. We need to use from now on
 what we need, and what is of no use just goes. And everything gets reformulated. I don't want to see any master plan,
 other names, old names. All the old names need to be merged into the new files we're going to use from now on. »
@@ -26,7 +26,7 @@ simply be renamed: its pointers move with it, by script, in the same change.
 | `docs/TODO.md` → `DONE.md` / `TODO_REFUSED.md` | work, stamped | `TODO_NOTES.md` (each note goes to its line or its design page) |
 | `docs/ARCHITECTURE.md` | the map of the code, stamped | — |
 | `docs/reference/<subject>.md` | how one part of the system works, one page per subject | `WORK_RULES`, `WORK_CUSTODY_MODEL`, `CONSTELLATION`, `SYSTEM_LEDGER`, `AI_ENGINES`, `BROADCAST`, `BROADCAST_OUTSIDE_CHAIN`, `DESIGN_DRAWER`, `TRANSCRIPTION_BATCHES` |
-| `docs/RUNBOOK.md` | running the system without Claude | `BACKUP_RECOVERY.md`, the master plan's runbook outline (§6) |
+| `docs/RUNBOOK.md` | running the system without Claude | `RUNBOOK.md`, the master plan's runbook outline (§6) |
 | `docs/legal/` | policies and legal pages | `LEGAL_POLICY`, `POLICY_NOTES`, `WEBSITE_LEGAL_PAGES`, `ENVIRONMENTAL_POLICY`, `COMMERCIAL_GUIDELINES` |
 | `docs/design/<subject>/` | **open** designs only, named by subject, not by day | the 173 dated notes, sorted (§3) |
 | `docs/agent/` | the business side: roles, cases, deadlines, decisions (`LOG.md`), `STATE.md` shortened | unchanged in shape |
@@ -88,5 +88,5 @@ most of it scout and Sonnet work.
 - A theme's vector is built from its name only.
 - A tap on ✓ / ✗ reloads the whole Journal page; 193 saves in the app reload a page.
 - Any team member can change or delete any connection straight from the table (principle 2).
-- `BACKUP_RECOVERY.md` asks for a restore drill each quarter; TODO §2 still lists the first one as to do.
+- `RUNBOOK.md` asks for a restore drill each quarter; TODO §2 still lists the first one as to do.
 - TODO « Now » and §5 say the invoice reader S1 is « before the test week »: now January (Pem 01/12).

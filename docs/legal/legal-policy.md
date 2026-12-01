@@ -1,6 +1,6 @@
 # Politique juridique de l'atelier / Studio legal policy
 
-**Status: policy draft, 2026-11-17. Documents only — no code, no SQL, nothing sent.** It sets the rules the studio's papers follow (which law, which court, how a paper is signed and kept, gifts, what stays open for the accountant) and lists the contract templates the studio needs. It builds on [`design/2026-11-17/R7_Papers_Wording.md`](design/2026-11-17/R7_Papers_Wording.md) (what the four papers print today, clause by clause) and [`design/2026-11-17/R7_Open_Decisions.md`](design/2026-11-17/R7_Open_Decisions.md) (Pem's answers).
+**Status: policy draft, 2026-11-17. Documents only — no code, no SQL, nothing sent.** It sets the rules the studio's papers follow (which law, which court, how a paper is signed and kept, gifts, what stays open for the accountant) and lists the contract templates the studio needs. It builds on [`design/2026-11-17/R7_Papers_Wording.md`](../design/2026-11-17/R7_Papers_Wording.md) (what the four papers print today, clause by clause) and [`design/2026-11-17/R7_Open_Decisions.md`](../design/2026-11-17/R7_Open_Decisions.md) (Pem's answers).
 
 > **Ce n'est pas un avis juridique ni fiscal. / This is not legal or tax advice.** It is a reading of public texts by someone who is not a lawyer or an accountant, so that Pem can brief one. Every rule below is a *proposal* until a lawyer (law, contracts) or the accountant (VAT, invoices, tax) confirms it. Nothing here should be printed on a paper sent to a third party before that read.
 
@@ -43,7 +43,7 @@
 
 ### 1.1 The default clause / La clause par défaut
 
-Every paper the studio makes ends with one governing-law line. Proposed wording (for the lawyer to polish; **not in code today** — [`lib/orders/order-paper.ts`](../lib/orders/order-paper.ts) prints no law or court line, see R7 wording §6.7):
+Every paper the studio makes ends with one governing-law line. Proposed wording (for the lawyer to polish; **not in code today** — [`lib/orders/order-paper.ts`](../../lib/orders/order-paper.ts) prints no law or court line, see R7 wording §6.7):
 
 > **FR** — Le présent contrat est soumis au droit français, à l'exclusion de la Convention des Nations unies sur les contrats de vente internationale de marchandises (Vienne, 11 avril 1980). Tout différend relève des juridictions compétentes de Marseille, sous réserve des règles impératives protégeant le consommateur. La version française fait foi.
 >
@@ -275,7 +275,7 @@ Nothing here is decided. The papers print **no VAT mention** today and the « in
 | Don | `Commandes/Dons` | `commandes/dons/` | `<REF>_acte-de-don.pdf` | `…_signe.<ext>` |
 | Confié (decided, **not in code** in this read) | `Commandes/Confiés` (planned, R7_Open_Decisions Q3) | to define | `<REF>_bon-de-confiage.pdf` (proposed) | `…_signe.<ext>` |
 
-Sources: `VAULT_ORDER_FOLDERS` and `ORDER_KEY_PREFIX` in [`lib/vault/folder-routing.ts`](../lib/vault/folder-routing.ts); `PAPER_SLUG` in [`lib/orders/order-paper.ts`](../lib/orders/order-paper.ts); naming policy comment in `app/atelier/(portal)/sales/orders-actions.ts` (« `<REF>_<paper>.pdf`, signed copy `<REF>_<paper>_signe.<ext>` »). `<REF>` = `V-`, `D-`, `P-`, `G-` (+ `C-` planned) + year + number.
+Sources: `VAULT_ORDER_FOLDERS` and `ORDER_KEY_PREFIX` in [`lib/vault/folder-routing.ts`](../../lib/vault/folder-routing.ts); `PAPER_SLUG` in [`lib/orders/order-paper.ts`](../../lib/orders/order-paper.ts); naming policy comment in `app/atelier/(portal)/sales/orders-actions.ts` (« `<REF>_<paper>.pdf`, signed copy `<REF>_<paper>_signe.<ext>` »). `<REF>` = `V-`, `D-`, `P-`, `G-` (+ `C-` planned) + year + number.
 
 **Proposal (no code, own GO):** the contracts that are not orders (commission, licence, photographer, exhibition, edition — §6) get a `Contrats/<type>` folder each, named `<YYYY-MM-DD>_<party>_<type>.pdf` and `…_signe.<ext>`, and are linked to the works they concern. Also keep the **proof pack** of §2.4 next to the signed copy.
 
@@ -296,7 +296,7 @@ A short privacy line on the papers (who keeps the data, why, how to ask) is a la
 
 ## 6. Modèles de contrats / Template list
 
-Status as read on 2026-11-17: four papers exist in [`lib/orders/order-paper.ts`](../lib/orders/order-paper.ts) (`PaperKind` = sale, consignment, loan, gift). Everything else is **to write**, and every text — existing or new — needs a lawyer's read before it is sent.
+Status as read on 2026-11-17: four papers exist in [`lib/orders/order-paper.ts`](../../lib/orders/order-paper.ts) (`PaperKind` = sale, consignment, loan, gift). Everything else is **to write**, and every text — existing or new — needs a lawyer's read before it is sent.
 
 | # | Template (FR / EN) | Status | Main clauses | What the lawyer must check |
 |---|---|---|---|---|

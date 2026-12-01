@@ -3,7 +3,7 @@
 
 -- Single custodian address → works (owner 2026-11-12, Kaizen "linkage broken").
 --
--- Rule (docs/WORK_CUSTODY_MODEL.md): a custodian with one address gives the work that
+-- Rule (docs/reference/custody.md): a custodian with one address gives the work that
 -- address automatically. `oeuvre_location_by_stage` applies it only when the WORK row is
 -- saved, so a work whose holder already had (or later got) a single address kept
 -- `localisation_address_id` null until someone re-saved it — Overview then said

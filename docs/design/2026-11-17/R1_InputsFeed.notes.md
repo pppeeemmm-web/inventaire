@@ -1,6 +1,6 @@
 # Inputs → one feed (R1): design brief, 2026-11-17 (v1)
 
-Design only, nothing built. Comes from a brainstorm with Pem on 2026-11-17 (this session). Inputs: TODO R1, [RETHINK](../../RETHINK_2026-11-14.md) (« How Pem works: inputs → outputs »), [TODO_NOTES#inputs](../../TODO_NOTES.md#inputs), [STRATEGY](../../STRATEGY.md) aims 1 (Trace) and 2 (Links). Sister design: phone « Aujourd'hui » (R2), [PhoneToday.notes.md](./PhoneToday.notes.md). A visual mockup was shown in the session (three phones: Journal, Idées, Kaizen); it predates the last refinements below and was not saved as a file.
+Design only, nothing built. Comes from a brainstorm with Pem on 2026-11-17 (this session). Inputs: TODO R1, [RETHINK](../../RETHINK_2026-11-14.md) (« How Pem works: inputs → outputs »), [archive/TODO_NOTES#inputs](../../archive/TODO_NOTES.md#inputs), [STRATEGY](../../STRATEGY.md) aims 1 (Trace) and 2 (Links). Sister design: phone « Aujourd'hui » (R2), [PhoneToday.notes.md](./PhoneToday.notes.md). A visual mockup was shown in the session (three phones: Journal, Idées, Kaizen); it predates the last refinements below and was not saved as a file.
 
 ## The problem, in Pem's words
 

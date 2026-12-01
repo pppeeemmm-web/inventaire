@@ -1,6 +1,6 @@
 # Docs cleanup — the sorting table for the top pages (lead, 2026-12-01)
 
-Status: **for Pem's OK, batch by batch. Nothing merged or moved yet.** Working plan: the docs cleanup page of 01/12
+Status: **done for the top pages — Pem said yes to batches A–E (01/12); questions 6–8 of §4 still open.** Old names in this table are the pages as they were; each now lives where its row says. Working plan: the docs cleanup page of 01/12
 (`Foundation_4_PagesToCorrect.draft.md`, beside this file). Made by reading each page, not from its name; the pointer
 counts come from a scout's inventory (Haiku, read only) the same day.
 
@@ -29,24 +29,24 @@ unchanged but its status line) · **archive** (built, replaced or history) · **
 
 | Page | Lines | Fate | Note | Pointers |
 |---|---|---|---|---|
-| `WORK_RULES.md` | 88 | → `reference/work-rules.md` | still true (enforced by the database, `work_rules_checks.sql`) | 18 code, 5 docs |
-| `WORK_CUSTODY_MODEL.md` | 75 | → `reference/custody.md` | owner-approved, kept current 30/11 | 17 code, 11 docs |
-| `CONSTELLATION.md` | 110 | → `reference/constellation.md` | its « Data model » says edges are work ↔ work in `tblrelations`: true today, add one line pointing to `reference/graph.md` | 0 code, 5 docs |
-| `SYSTEM_LEDGER.md` | 127 | → `reference/system-log.md`, shortened | the screen is gone; what is true is `system_log` (who writes, who reads). The ledger form, template and « operations runbooks » sections → archive; the runbook part checked against `RUNBOOK.md` first | 0 code, 1 doc |
-| `AI_ENGINES.md` | 48 | → `reference/ai-engines.md` | true 30/11 | 1 code, 7 docs |
-| `BROADCAST.md` + `BROADCAST_OUTSIDE_CHAIN.md` | 52 + 134 | → one `reference/broadcast.md` | the app contract first, the Make guide as its second half | 0 code, 3 + 4 docs |
-| `TRANSCRIPTION_BATCHES.md` | 69 | → `reference/transcription.md` | its first line points to an archived proposal; reword | 1 code (`voice_batch.py`), 3 docs |
-| `BACKUP_RECOVERY.md` | 120 | merge → `RUNBOOK.md` (new) | becomes the runbook's backup chapter; with the master plan's outline (batch A) it opens `RUNBOOK.md`. The restore drill (plan step 1) then writes its steps there | 3 code (two are the admin Aide text, `lib/aide/admin.*.ts:529` — see §4), 6 docs |
+| `reference/work-rules.md` | 88 | → `reference/work-rules.md` | still true (enforced by the database, `work_rules_checks.sql`) | 18 code, 5 docs |
+| `reference/custody.md` | 75 | → `reference/custody.md` | owner-approved, kept current 30/11 | 17 code, 11 docs |
+| `reference/constellation.md` | 110 | → `reference/constellation.md` | its « Data model » says edges are work ↔ work in `tblrelations`: true today, add one line pointing to `reference/graph.md` | 0 code, 5 docs |
+| `reference/system-log.md` | 127 | → `reference/system-log.md`, shortened | the screen is gone; what is true is `system_log` (who writes, who reads). The ledger form, template and « operations runbooks » sections → archive; the runbook part checked against `RUNBOOK.md` first | 0 code, 1 doc |
+| `reference/ai-engines.md` | 48 | → `reference/ai-engines.md` | true 30/11 | 1 code, 7 docs |
+| `reference/broadcast.md` + `reference/broadcast.md` | 52 + 134 | → one `reference/broadcast.md` | the app contract first, the Make guide as its second half | 0 code, 3 + 4 docs |
+| `reference/transcription.md` | 69 | → `reference/transcription.md` | its first line points to an archived proposal; reword | 1 code (`voice_batch.py`), 3 docs |
+| `RUNBOOK.md` | 120 | merge → `RUNBOOK.md` (new) | becomes the runbook's backup chapter; with the master plan's outline (batch A) it opens `RUNBOOK.md`. The restore drill (plan step 1) then writes its steps there | 3 code (two are the admin Aide text, `lib/aide/admin.*.ts:529` — see §4), 6 docs |
 
 ### Batch C — legal (Sonnet: plain moves, no rewording)
 
 | Page | Lines | Fate | Pointers |
 |---|---|---|---|
-| `LEGAL_POLICY.md` | 370 | → `legal/legal-policy.md` | 3 code, 11 docs |
-| `WEBSITE_LEGAL_PAGES.md` | 248 | → `legal/website-pages.md` | 1 code, 6 docs |
-| `POLICY_NOTES.md` | 51 | → `legal/policy-notes.md` | 0 code, 6 docs |
-| `ENVIRONMENTAL_POLICY.md` | 66 | → `legal/environmental.md` | 0 code, 2 docs |
-| `COMMERCIAL_GUIDELINES.md` | 78 | → `legal/commercial.md` | 0 code, 5 docs |
+| `legal/legal-policy.md` | 370 | → `legal/legal-policy.md` | 3 code, 11 docs |
+| `legal/website-pages.md` | 248 | → `legal/website-pages.md` | 1 code, 6 docs |
+| `legal/policy-notes.md` | 51 | → `legal/policy-notes.md` | 0 code, 6 docs |
+| `legal/environmental.md` | 66 | → `legal/environmental.md` | 0 code, 2 docs |
+| `legal/commercial.md` | 78 | → `legal/commercial.md` | 0 code, 5 docs |
 
 ### Batch D — built or history (Sonnet: move to archive + pointers)
 
@@ -122,3 +122,20 @@ Each batch is one local commit; nothing is pushed without your word.
    change in the app, admin only, no What's new. OK?
 8. A small check that fails when a page name in code or docs leads nowhere (draft 4 §4.6) is a new script, outside
    today's GO: build it with batch A, or later?
+
+## 5. How it went (01/12)
+
+- **A:** the map of homes and the phone facts into `PRINCIPLES.md`; the input stores into `ARCHITECTURE.md`; the kinds of
+  connection, sound-alike names and sources into `reference/graph.md`; the halls and the « 95 % » line into
+  `STRATEGY.md` (its calendar line marked as moved); the test week into `PLAN.md` step 5; the runbook outline and known
+  risks open `RUNBOOK.md`; TODO « Now » rewritten (order of work, the graph), the invoice reader moved to §4, two open
+  master-plan items (the insurer's list, materials by voice) added to §5.
+- **B, C, D:** moved as the table says; the Make guide merged into `reference/broadcast.md` part 2.
+- **E, changed on the way:** the notes are dated details (« text as it was on 13/11 »), so they were not copied into
+  live TODO lines; `TODO_NOTES.md` is archived with its anchors working, and one TODO line (§6) lists the notes with no
+  line of their own, to check once each.
+- **Kept as history on purpose:** code comments that cite « MasterPlan §5 item 7 » or « FreezeSteps step 8 » about
+  built features; `DONE.md` and `agent/LOG.md` keep their words (links fixed). The four archived pages had a few
+  pointer lines rewritten by the move tool; harmless, kept.
+- **Not changed, waiting for Pem (§4 questions 6–8):** « G1 » naming in `PLAN.md`; the admin Aide text and one admin
+  Audit sentence that name the old pages; the dead-pointer check script.

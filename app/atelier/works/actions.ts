@@ -135,7 +135,7 @@ async function applyJunctionDiff(
 }
 
 // Cataloguer / Photographier tasks follow the stage in the database (work_state_rules.sql,
-// docs/WORK_RULES.md rules 6–7): no screen syncs them any more.
+// docs/reference/work-rules.md rules 6–7): no screen syncs them any more.
 
 /** `saved`: the row as stored after the DB triggers ran — lets the list patch one row, no reload. */
 /** `unchanged`: a card save with nothing left to write (no row touched). `kept`: card fields (form keys) changed
@@ -667,7 +667,7 @@ export async function saveWork(formData: FormData): Promise<SaveResult> {
     const sid = current?.fate ? current.statusId : statusId
 
     // User-edited text. The status / owner / custodian lines are written by the database on the
-    // same update (oeuvre_history, docs/WORK_RULES.md rule 14), so no screen can forget them.
+    // same update (oeuvre_history, docs/reference/work-rules.md rule 14), so no screen can forget them.
     // The card sends the text it loaded (`historique_base`): a line the database added after the
     // card opened is kept, and an untouched Historique is not written at all (batch 2).
     const historiqueBase = formData.has('historique_base')

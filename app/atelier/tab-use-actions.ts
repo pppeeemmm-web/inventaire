@@ -1,6 +1,6 @@
 'use server'
 
-// Usage count per tab (MasterPlan §5 item 7, docs/design/2026-11-29/FreezeSteps.md step 7). One door in the
+// Usage count per tab (MasterPlan §5 item 7, docs/archive/design/2026-11-29/FreezeSteps.md step 7). One door in the
 // database (`bump_tab_use`, supabase/sql/tab_use.sql) writes; the admin reads 30 days on the Overview.
 // Counted: the Atelier shell tabs (desk + phone) and the phone /hub (as « journal »); other screens are not.
 

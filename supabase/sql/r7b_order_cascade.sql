@@ -138,7 +138,7 @@ create table if not exists public.invoice (
   currency            text not null default 'EUR',
   lines               jsonb not null default '[]'::jsonb,    -- frozen copy: works, demands, shipping
   total               numeric not null,
-  vat_mention         text,                                  -- the accountant's wording (LEGAL_POLICY §4)
+  vat_mention         text,                                  -- the accountant's wording (legal/legal-policy §4)
   paper_path          text,
   notes               text,
   constraint invoice_credit_note_ck check ((kind = 'credit_note') = (credits_invoice_id is not null)),

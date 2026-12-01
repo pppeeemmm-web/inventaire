@@ -2,8 +2,8 @@
 
 **For:** a fresh session on Fable, asked by Pem for « the overview possibilities ». **From:** the lead / architect
 session of 2026-12-01 (releases 3.22 → 3.29). **Verified against live code and the live database 2026-12-01.**
-**Read first:** root `CLAUDE.md` (auto-loaded), then this page, then [`design/2026-12-01/GraphFoundation.md`](./design/2026-12-01/GraphFoundation.md),
-[`design/2026-11-21/BuildingPrinciples.md`](./design/2026-11-21/BuildingPrinciples.md), `agent/STATE.md`, `agent/LOG.md`
+**Read first:** root `CLAUDE.md` (auto-loaded), then this page, then [`reference/graph.md`](./reference/graph.md),
+[`PRINCIPLES.md`](./PRINCIPLES.md), `agent/STATE.md`, `agent/LOG.md`
 (top section, 01/12), `TODO.md`. Nothing here authorises anything by itself: GO, SQL and push still come from Pem in your
 conversation (CLAUDE.md).
 
@@ -66,7 +66,7 @@ what they miss, and bring Pem **one coherent plan** (foundation + method) he can
 - The lead first told Pem « there is no table of connections » — **wrong**; corrected the same hour. Say so if asked.
 
 ### 2.3 The proposal already written (check it, do not take it as settled)
-[`GraphFoundation.md`](./design/2026-12-01/GraphFoundation.md) (`90459b0`): one graph, many signals, computed on the PC in
+[`graph.md`](./reference/graph.md) (`90459b0`): one graph, many signals, computed on the PC in
 batches, stored as numbers, read by the screens only on demand; connection kinds by trust (typed › names › sound-alike ›
 themes › meaning › Pem's decisions override); weights 0–1 with source and model; read both ways; local learning
 (decisions move weights → a small local model → graph positions / map later); phonetic keys (Beider-Morse; French
@@ -128,7 +128,7 @@ G1–G3 before 10 Dec, G4 after; and the points below the lead did not settle:
 ### 3.3 The proposal (not built — check it, improve it)
 **The pyramid — every place the system remembers, one kind of thing each, nothing anywhere else:**
 1. Intent — `STRATEGY.md`, `agent/ROLE.md`
-2. Foundations — `BuildingPrinciples.md`, `GraphFoundation.md`
+2. Foundations — `PRINCIPLES.md`, `graph.md`
 3. Rules — `CLAUDE.md` + the folder `CLAUDE.md` files
 4. Map of the code — `ARCHITECTURE.md`, `SITE_MAP.md`
 5. Now — `agent/STATE.md` (short: in flight + next; points to stamps, copies nothing)
@@ -164,7 +164,7 @@ Proposed home: one page `agent/METHOD.md` at the top of the read order. Pem's re
 - `origin/main` = **`0cdfbcc`** (release 3.29), deployed and checked on live.
 - **Committed locally, not pushed** (push only on Pem's word):
   `2776077` STATE refresh · `209e762` #95 triage · `06dcd99` AI bench (`npm run ai:bench`, `ai:score`) · `cebd7c9` docs ·
-  `d966271` missing tests (18 / 18 on the copy) · `5a9fc2c` LOG · **`b68a9f8` #95 rule C** · `90459b0` GraphFoundation ·
+  `d966271` missing tests (18 / 18 on the copy) · `5a9fc2c` LOG · **`b68a9f8` #95 rule C** · `90459b0` reference/graph.md ·
   plus this handoff's commit.
 - **#95 rule C is LIVE** (Pem « you can apply the SQL », 01/12): `journal_link_hubs.sql` applied by the lead; checked after: one 7-argument `journal_propose_links`, SECURITY DEFINER, execute service_role only, md5 `11c274eb…`; types regenerated. The PC worker (main checkout, `b68a9f8`) sends the matching arguments, so ✦ suggestions resume at its next pass. Kaizen #95 stays open until `b68a9f8` is pushed (flags are marked with the deployed sha). G2 later replaces this rule.
 - No side session running; every landed worktree removed (01/12). Left: two locked folders out of git,

@@ -2,7 +2,7 @@
 
 Status: **phase A and phase B live** (phase B e45f620, 2026-11-23; see DONE). Pem answered every question 2026-11-23 (four rounds, §12).
 Brief: master plan §1.1 b (one place store) + §15.2 (where a work is — the storage map), held to People §4d (addresses are shared places).
-Read for this page: root `CLAUDE.md`; [`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md); [`MasterPlan.md`](../2026-11-20/MasterPlan.md) §1.1 b, §14.2, §15.2; `docs/design/2026-11-22/People.md` §0, §3, §4d, §7 (worktree `scope-interview-d46685`, not landed yet).
+Read for this page: root `CLAUDE.md`; [`PRINCIPLES.md`](../../PRINCIPLES.md); [`MasterPlan.md`](../../archive/design/2026-11-20/MasterPlan.md) §1.1 b, §14.2, §15.2; `docs/design/2026-11-22/People.md` §0, §3, §4d, §7 (worktree `scope-interview-d46685`, not landed yet).
 Live database read only, 2026-11-23: columns, foreign keys, triggers, functions, RLS, counts — **no names, streets or other personal data copied here.** Code read: the files named in §10.
 Mockup: [`Places_Mockup.html`](./Places_Mockup.html) — desk and phone (375 px) side by side, clickable, invented places and works.
 

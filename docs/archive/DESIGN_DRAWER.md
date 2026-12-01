@@ -1,6 +1,6 @@
 # Design — the work drawer (TODO R3)
 
-Pem 2026-11-14: "so much information that needs to be visually organized … a quicker glance at everything, in a more organized way. That's going to be a big one." Part of the [rethink](./archive/RETHINK_2026-11-14.md). **Design only — nothing built. Step 1 = this inventory + a grouping (answered by Pem 2026-11-15, end of this doc); step 2 = whole-screen mockups (desktop + phone); then build.** Measured on the live catalogue 2026-11-15 (1 182 works), read from live code 2026-11-15 (`components/atelier/work-drawer/DrawerContent.tsx` and its sections).
+Pem 2026-11-14: "so much information that needs to be visually organized … a quicker glance at everything, in a more organized way. That's going to be a big one." Part of the [rethink](./RETHINK_2026-11-14.md). **Design only — nothing built. Step 1 = this inventory + a grouping (answered by Pem 2026-11-15, end of this doc); step 2 = whole-screen mockups (desktop + phone); then build.** Measured on the live catalogue 2026-11-15 (1 182 works), read from live code 2026-11-15 (`components/atelier/work-drawer/DrawerContent.tsx` and its sections).
 
 ## What the drawer shows today, top to bottom (desktop, « Tous les champs » on the phone)
 
@@ -160,7 +160,7 @@ Facts checked the same night are marked *(checked)*.
 - Comments: fine.
 - **« Version history » → rename « Data history »** (« version » suggests a reworked work — TODO 6).
 
-### Quick fixes this review found (bugs, not design) — all done 2026-11-16 → [DONE](./DONE.md) « Parallel batch 1 »
+### Quick fixes this review found (bugs, not design) — all done 2026-11-16 → [DONE](../DONE.md) « Parallel batch 1 »
 1. Drawer status line says « En production » for a catalogued work waiting for its photo (status 1) — use the Inventory's wording.
 2. QR link falls back to the page's address on dev — fall back to the public address.
 3. Inventory: Year « in progress » overflows; Broadcast column title and « embedding waiting » cut.

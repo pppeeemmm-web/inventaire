@@ -1,9 +1,7 @@
 # The plan — firm to the test week, direction for 2027
 
 Status: **reference — agreed with Pem 01/12.** Every build keeps its own GO, every SQL file its own OK in the lead's
-conversation. Companions: [principles](./PRINCIPLES.md) · [method](./METHOD.md). Serves `STRATEGY.md`. The test week's
-full content (mock year, stress round, runbook outline) is merged here from the old master plan in the docs cleanup
-(step 0b); until then that page still holds it. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
+conversation. Companions: [principles](./PRINCIPLES.md) · [method](./METHOD.md). Serves `STRATEGY.md`. Sizes below come from the code and the live database read on 01/12; where a size is a guess it says so.
 
 **Who builds after the test week** is left open by Pem (« we shall see in due time »); the runbook makes either answer
 work. So this plan is firm and sized to the test week, ordered by quarter after, reviewed with Pem each quarter. A dated plan twelve months out would be a promise nobody can keep.
@@ -52,7 +50,7 @@ skipped, shortened or started early because a date is near. The invoice reader S
 
 ### Step 1 — restore drill (scope)
 
-From `BACKUP_RECOVERY.md` (« Recovery — full restore »), never into the live project:
+From `RUNBOOK.md` (« Recovery — full restore »), never into the live project:
 1. Download the latest daily dump from the backup bucket (Pem, his Cloudflare login).
 2. Restore it into the local throwaway Postgres (Docker, already used for tests).
 3. Count rows against live: works, contacts, journal entries, nodes, connections, versions. Open the app on the copy
@@ -114,7 +112,20 @@ private note's links; then Pem's OK; then live with the md5 guard on every funct
 **Why 5–6 sessions and not « 1–2 days »:** one SQL file with a trigger on a table that has four guards already, a read
 rule that must be right, a backfill, one new screen section on two devices, and its proof with three accounts.
 
-### Step 5 — the test week, what this plan adds
+### Step 5 — the test week
+
+- **Full-scale test on the Docker copy, one mock year:** every order kind end to end (sale with deposit, deposit → sale
+  by a gallery, loan out / back, gift, return within 14 days, refund), a kit, papers, payments → Revenus & dépenses →
+  the receipts book export checked line by line against the copy's payments, contact merge, the stress round
+  (`scripts/stress/README.md`). Failures listed, fixed or hidden.
+- **Restore drill** (step 1, if not done) and **R2 key rotation** — the runbook is worth little without them.
+- **The runbook « without Claude »** (`RUNBOOK.md`), written to the end.
+- **Subtraction list:** tabs and buttons to hide, from the usage count (« Onglets — 30 jours ») and Pem's « infuriates
+  me » list.
+- **API credits, one-off uses, Pem's GO per use:** the handwriting pages read by Claude vision; business cards, Claude
+  vision against the local model; a strongest-model review of the freeze SQL.
+
+What this plan adds:
 
 - The PC agent on a schedule while the PC is on (a Windows task, Pem's OK), and a warning when « Dernier passage » is
   older than three days.

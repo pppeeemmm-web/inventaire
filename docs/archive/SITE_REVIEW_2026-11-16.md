@@ -1,6 +1,6 @@
 # Public site review — 2026-11-16
 
-Scope: https://www.thepemworkshop.com as a visitor (`/`, `/works`, zoom view, `/about`, `/practice`, `/enquiry`) at 1440 px and 375 px, plus `curl` timings and page metadata. Atelier ignored. No code changed. Filter used: [`STRATEGY.md`](./STRATEGY.md) aim 3, Transmission.
+Scope: https://www.thepemworkshop.com as a visitor (`/`, `/works`, zoom view, `/about`, `/practice`, `/enquiry`) at 1440 px and 375 px, plus `curl` timings and page metadata. Atelier ignored. No code changed. Filter used: [`STRATEGY.md`](../STRATEGY.md) aim 3, Transmission.
 
 ## What works today
 

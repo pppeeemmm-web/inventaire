@@ -94,7 +94,7 @@ const CONDITIONS: Record<PaperKind, string> = {
   sale:
     "La propriété des œuvres listées passe à l'acheteur au paiement complet du prix ; jusque-là elles restent la propriété de l'artiste. " +
     "La garde passe à l'acheteur à la livraison ou à la remise en main propre. " +
-    // Delivery-damage rule (Pem 2026-11-18: « yes »); draft for the lawyer, LEGAL_POLICY « Policy notes ».
+    // Delivery-damage rule (Pem 2026-11-18: « yes »); draft for the lawyer, legal/legal-policy « Policy notes ».
     "L'état de chaque œuvre est photographié avant l'emballage. À la livraison, l'acheteur vérifie l'emballage et les œuvres ; " +
     "tout dommage est noté sur le bon du transporteur et signalé à l'artiste par écrit, avec photos, dans les 48 heures qui suivent la livraison.",
   consignment:
@@ -115,7 +115,7 @@ const CONDITIONS: Record<PaperKind, string> = {
     "L'artisan en assure la garde et l'assurance, à la valeur indiquée, jusqu'à leur retour à l'atelier.",
 }
 
-// Plain draft for the lawyer (LEGAL_POLICY decision 6: a house rule for every sale, whether or not
+// Plain draft for the lawyer (legal/legal-policy decision 6: a house rule for every sale, whether or not
 // the law requires it for that sale).
 const RETURN_RIGHT_FR = (d: number) =>
   `Pour toute vente, l'acheteur peut rendre les œuvres, sans avoir à se justifier, dans les ${d} jours qui suivent leur livraison ou leur remise en main propre. ` +
@@ -252,7 +252,7 @@ export async function buildOrderPaper(p: PaperInput): Promise<Buffer> {
     doc.y += 10
     label('CONDITIONS')
     doc.fontSize(9).fillColor(ink).text(CONDITIONS[p.kind], L, doc.y + 4, { width: W, align: 'justify' })
-    // Buyer information (house rule, LEGAL_POLICY decision 6): a 14-day return on every sale.
+    // Buyer information (house rule, legal/legal-policy decision 6): a 14-day return on every sale.
     if (p.kind === 'sale' && p.returnWindowDays) {
       ensure(120)
       doc.y += 10

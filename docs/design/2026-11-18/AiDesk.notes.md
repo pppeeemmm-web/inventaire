@@ -4,7 +4,7 @@ Pem, 2026-11-18: « I tried to improve [a business card] with the AI, and my pho
 
 ## What exists today
 
-The AI that matters runs on **Pem's PC**, through batch scripts started by hand or by Windows tasks ([`AI_ENGINES.md`](../../AI_ENGINES.md)):
+The AI that matters runs on **Pem's PC**, through batch scripts started by hand or by Windows tasks ([`ai-engines.md`](../../reference/ai-engines.md)):
 
 | Job | Engine (on the PC) | How it runs today | Backlog visible? |
 |---|---|---|---|

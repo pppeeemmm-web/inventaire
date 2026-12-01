@@ -1,6 +1,6 @@
 import { defineMessages } from '../message-core'
 
-/** Audit « Règles » — work rule checks (docs/WORK_RULES.md §2, batch 2). */
+/** Audit « Règles » — work rule checks (docs/reference/work-rules.md §2, batch 2). */
 export const workRulesMessages = defineMessages({
   wr_tab: { fr: 'Règles', en: 'Rules' },
   wr_intro: {

@@ -1,5 +1,5 @@
 /**
- * One definition of « in production » (docs/WORK_RULES.md rule 16, Pem 2026-11-17). Read from the
+ * One definition of « in production » (docs/reference/work-rules.md rule 16, Pem 2026-11-17). Read from the
  * status id, never from its label (labels load after the first paint). Used by the Production board,
  * its report and the work-session picker. Display chips (`statusOf`) and the address rule
  * (`oeuvre_stage_key`, database) describe other things and keep their own logic.

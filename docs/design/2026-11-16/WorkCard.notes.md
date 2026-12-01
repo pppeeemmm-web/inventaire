@@ -1,6 +1,6 @@
 # Work card (R3) — mockup notes, 2026-11-16 (v2)
 
-Design only, nothing built. Mockups: [WorkCard.desktop.html](./WorkCard.desktop.html) (overlay 820 px expanded; Inventory side panel 470 px, collapsed + an almost-empty archive work) and [WorkCard.phone.html](./WorkCard.phone.html) (375 px: recording drawer — « Nouvelle œuvre » and « Reprise » —, inventory top block, Création open while editing). Structure = Pem's answers in [DESIGN_DRAWER](../../DESIGN_DRAWER.md) (2026-11-15). v2 = Pem's annotations + answers, same day; v3 = Pem's second answers (end of file). Field inventory read from live code 2026-11-16 (`components/atelier/work-drawer/DrawerContent.tsx` render order 1262–1498, footer 1515–1640, save payload 840–870).
+Design only, nothing built. Mockups: [WorkCard.desktop.html](./WorkCard.desktop.html) (overlay 820 px expanded; Inventory side panel 470 px, collapsed + an almost-empty archive work) and [WorkCard.phone.html](./WorkCard.phone.html) (375 px: recording drawer — « Nouvelle œuvre » and « Reprise » —, inventory top block, Création open while editing). Structure = Pem's answers in [DESIGN_DRAWER](../../archive/DESIGN_DRAWER.md) (2026-11-15). v2 = Pem's annotations + answers, same day; v3 = Pem's second answers (end of file). Field inventory read from live code 2026-11-16 (`components/atelier/work-drawer/DrawerContent.tsx` render order 1262–1498, footer 1515–1640, save payload 840–870).
 
 ## Rules shown
 
@@ -127,6 +127,6 @@ Ticking « Cataloguer » sets `Catalogué` + `NeedsPhotograph` (status stays 1) 
 
 ## For the main session
 
-- `docs/TODO.md` item **6** (« Rework on the same work = a « Reprise » line … ») — Pem 2026-11-16: remove; it is now part of R3 (recording drawer « Reprise d'une œuvre » mode). `TODO_NOTES.md#work-or-version` stays as the reference.
+- `docs/TODO.md` item **6** (« Rework on the same work = a « Reprise » line … ») — Pem 2026-11-16: remove; it is now part of R3 (recording drawer « Reprise d'une œuvre » mode). `archive/TODO_NOTES.md#work-or-version` stays as the reference.
 
 **Approved by Pem 2026-11-16 — « good to go ».** Nothing open on R3; next step is the build.

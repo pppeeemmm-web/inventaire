@@ -314,7 +314,7 @@ const PENDING_LINKED_KEY_GROUPS: readonly (readonly string[])[] = [
   ['annee', 'annee_precision', 'annee_circa'],
   /** Stage: status and the pipeline flags that follow it. */
   ['status_id', 'catalogued', 'needs_photograph', 'exposable'],
-  /** Custody (docs/WORK_CUSTODY_MODEL.md): owner, custodian, address, buyer — set by the stage. */
+  /** Custody (docs/reference/custody.md): owner, custodian, address, buyer — set by the stage. */
   ['contact_id', 'localisation_id', 'place_id', 'acheteur_id', 'status_id'],
 ]
 

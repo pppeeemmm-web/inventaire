@@ -83,7 +83,7 @@ export interface WorkOrderView {
   paper_path: string | null
   /** The Pipeline process or exhibition the order came from. */
   process_id: string | null
-  /** Sale: the 14-day return period (house rule, LEGAL_POLICY decision 6), from delivery. */
+  /** Sale: the 14-day return period (house rule, legal/legal-policy decision 6), from delivery. */
   return_window_days: number
   return_window_starts_at: string | null
   return_window_skipped: boolean
@@ -204,7 +204,7 @@ async function refundedByOrder(supabase: Awaited<ReturnType<typeof createClient>
 }
 
 // ── Writes (R7 slice 2) ─────────────────────────────────────────────────────────────────────
-// Every step follows docs/WORK_CUSTODY_MODEL.md: the order step is written first (the DB custody
+// Every step follows docs/reference/custody.md: the order step is written first (the DB custody
 // check `oeuvre_holder_check` looks for it), then the works move and get a history line.
 // If the works refuse to move, the order goes back to the step it was on.
 
@@ -547,7 +547,7 @@ export async function updateOrderLineValue(orderId: string, oeuvreId: number, ra
 }
 
 /**
- * The custodian's address on an order (TODO 9, docs/WORK_CUSTODY_MODEL.md). Orders made from an
+ * The custodian's address on an order (TODO 9, docs/reference/custody.md). Orders made from an
  * exhibition or the phone sale carry no address when the party has several; this sets it while the
  * order runs. Works already held by the party with no address get it too (address only — status,
  * owner and custodian are left as they are). A draft's paper is made again with it.
@@ -625,7 +625,7 @@ type OrderRow = {
 
 /**
  * Move the works of an order. Their history lines (« Réservé — X », « Vendu à X », custodian…) and
- * status events are written by the database on this update (oeuvre_history, docs/WORK_RULES.md rule 14).
+ * status events are written by the database on this update (oeuvre_history, docs/reference/work-rules.md rule 14).
  */
 /** The unique works among these ids: an edition's row never moves with its copies (editions.sql). */
 async function uniqueWorkIds(supabase: Supa, ids: number[]): Promise<number[]> {
@@ -1082,7 +1082,7 @@ async function reopenDepositsForReturn(supabase: Supa, saleId: string, ids: numb
   }
 }
 
-// ── Return within the 14-day period (house rule, LEGAL_POLICY decision 6) ─────────────────────
+// ── Return within the 14-day period (house rule, legal/legal-policy decision 6) ─────────────────────
 // « Retour » on a paid sale (before delivery) or a delivered one still inside its period: the sale
 // is cancelled (returned_at stamped, so it reads « Retournée »), the works go back to Pem
 // (« Disponible », owner and holder Pem, history lines) and what was paid shows « à rembourser ».

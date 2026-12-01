@@ -666,7 +666,7 @@ export function Orders({ openWork, contacts }: Props) {
               )}
             </div>
             {o.kind === 'sale' && (o.paid_total > 0 || ['paid', 'delivered'].includes(o.status)) && (() => {
-              // House rule (LEGAL_POLICY decision 6): held until delivered + 14 days without return.
+              // House rule (legal/legal-policy decision 6): held until delivered + 14 days without return.
               const state = saleMoneyState(o)
               const last = returnLastDay(o)
               const text = state === 'refund'

@@ -1,6 +1,6 @@
 'use client'
 
-// Audit « Règles » (WORK_RULES batch 2): runs the rule checks on demand, read only, admin only.
+// Audit « Règles » (reference/work-rules batch 2): runs the rule checks on demand, read only, admin only.
 // One block per rule, collapsed when it holds; breaks listed as WorkChips (thumbnail + title).
 
 import { useState, useTransition } from 'react'

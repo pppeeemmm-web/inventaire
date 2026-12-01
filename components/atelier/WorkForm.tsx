@@ -188,7 +188,7 @@ export function WorkForm({
 
   // ── Production state (derived from booleans) ──────────────────────
   const [prodStage,  setProdStage]  = useState<ProdStageId>(() => prodStageFromOeuvre(oeuvre))
-  // The stage is held once (docs/WORK_RULES.md, #2381): « photo to take » IS the Catalogué step.
+  // The stage is held once (docs/reference/work-rules.md, #2381): « photo to take » IS the Catalogué step.
   const needsPhoto = prodStage === 'catalogued'
 
   // ── Ownership / flow state ────────────────────────────────────────
@@ -520,7 +520,7 @@ export function WorkForm({
       fd.set('historique_base', (oeuvre as { Historique: string }).Historique)
     }
     // A new work starts at Pem: Pem owns and holds it; for Reserved the picked contact is the
-    // buyer (docs/WORK_CUSTODY_MODEL.md). Consignment / loan / sale / gift come later, by order.
+    // buyer (docs/reference/custody.md). Consignment / loan / sale / gift come later, by order.
     const pemId = pemContact ? String(pemContact.ContactID) : String(PEM_CONTACT_ID)
     fd.set('contact_id', pemId)
     fd.set('localisation_id', pemId)
@@ -730,7 +730,7 @@ export function WorkForm({
     setLeftDrawer(false)
   }
 
-  // Validating the photo of a studio work makes it Disponible and public (WORK_RULES §5, decided
+  // Validating the photo of a studio work makes it Disponible and public (reference/work-rules §5, decided
   // 2026-11-17): ask first, unless the work is already Disponible.
   async function askPhotoGo(next: ProdStageId): Promise<boolean> {
     const loadedReady = oeuvre ? prodStageFromOeuvre(oeuvre) === 'available' : false

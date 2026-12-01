@@ -13,7 +13,7 @@ import { resolveLlmMode, resolveOllamaClientUrl } from '@/lib/contact-url-enrich
 import { cardChanges, type CardBefore, type CardChange, type CardSuggestion } from '@/lib/ai-card-suggestion'
 import { webResultOf, type WebContact, type WebPerson, type WebResult, type WebSocial, type WebSource } from '@/lib/ai-web-suggestion'
 
-/** The models the PC's jobs use (AI_ENGINES.md). */
+/** The models the PC's jobs use (reference/ai-engines.md). */
 const OLLAMA_MODELS = ['nomic-embed-text', 'llama3.2:1b', 'gemma3:4b'] as const
 /** Must match scripts/transcribe/describe_batch.py (engine = `ollama ${MODEL}`, PROMPT_NAME). */
 const DESCRIBE_ENGINE = 'ollama gemma3:4b'

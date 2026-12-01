@@ -3,7 +3,7 @@ import { readBookDesk, readLibraryCounts, readLibraryPage } from '@/lib/library/
 import { isReadingKind, isReadingStatus } from '@/lib/library/books'
 
 // Bibliothèque reads (docs/design/2026-11-30/ReadingList.md). A route and not a Server Action because reads must not
-// queue behind saves (BuildingPrinciples commandment 6) — same reason as /api/ideas.
+// queue behind saves (PRINCIPLES commandment 6) — same reason as /api/ideas.
 // GET ?id=<uuid> → one book's page (book, moments, idea, works, same author).
 // GET ?counts=1&q=&kind= → counts per status (asked of the database).
 // GET ?status=a_lire&q=&kind=&offset=n → one column, one page of 30.

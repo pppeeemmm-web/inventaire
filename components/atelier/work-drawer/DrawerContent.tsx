@@ -214,11 +214,11 @@ export function DrawerContent({
   const [profondeur,  setProfondeur]  = useState(String(o.Profondeur ?? ''))
   const [presentationId, setPresentationId] = useState(String((o as { PresentationID?: number }).PresentationID ?? ''))
   const [prodStage, setProdStage] = useState<ProdStageId>(() => prodStageFromOeuvre(o))
-  // The stage is held once (docs/WORK_RULES.md, #2381): « photo to take » IS the Catalogué step,
+  // The stage is held once (docs/reference/work-rules.md, #2381): « photo to take » IS the Catalogué step,
   // never a second switch that can disagree with it.
   const needsPhoto = prodStage === 'catalogued'
   const [ownStage, setOwnStage] = useState<OwnStageId>(() => ownStageFromStatusId(o.statusId))
-  // Custody model (docs/WORK_CUSTODY_MODEL.md): contactId = custodian (LocalisationID),
+  // Custody model (docs/reference/custody.md): contactId = custodian (LocalisationID),
   // ownerId = owner (ContactID), buyerId = buyer (AcheteurID).
   const [contactId, setContactId] = useState(String(o.LocalisationID ?? ''))
   const [ownerId, setOwnerId] = useState(String(o.ContactID ?? ''))
@@ -268,7 +268,7 @@ export function DrawerContent({
   }, [o.OeuvreID, o.statusId])
   const [noteBaseline, setNoteBaseline] = useState({ h: '' })
   /** False after a session draft is restored: its Historique was edited from an older text, so the
-   *  server must keep every stored line (no base sent → union). docs/WORK_RULES.md rule 14. */
+   *  server must keep every stored line (no base sent → union). docs/reference/work-rules.md rule 14. */
   const historiqueBaseKnownRef = useRef(true)
   /** The work as this card has it (opened, then after each own save) — sent with every save (`__base_json`): a team
    *  member's proposal base, and for an admin the field-by-field check (a field changed elsewhere since is kept, not
@@ -839,7 +839,7 @@ export function DrawerContent({
   }, [o.OeuvreID, savedPlaceId])
 
   // Pem's address by stage (Atelier / Principal) is set by DB trigger oeuvre_location_by_stage on
-  // save; the drawer shows it and lets you pick (docs/WORK_CUSTODY_MODEL.md).
+  // save; the drawer shows it and lets you pick (docs/reference/custody.md).
 
   const pemContact = useMemo(
     () => localContacts.find((c: DrawerContactRow) => c.ContactID === PEM_CONTACT_ID),
@@ -870,7 +870,7 @@ export function DrawerContent({
   // effect versions replayed programmatic writes (row sync, restores, other
   // effects) as if the user had clicked, mutating prodStage with zero input —
   // the source of the recurring false "Unsaved changes" dialog.
-  // Validating the photo of a studio work makes it Disponible and public (WORK_RULES §5, decided
+  // Validating the photo of a studio work makes it Disponible and public (reference/work-rules §5, decided
   // 2026-11-17): ask first, unless the work is already Disponible.
   const loadedReady = prodStageFromOeuvre(o) === 'available'
   const askPhotoGo = useCallback(
@@ -1090,7 +1090,7 @@ export function DrawerContent({
     fd.append('profondeur', profondeur)
     fd.append('presentation_id', presentationId)
     fd.append('status_id', String(sid))
-    // Owner / custodian / buyer kept apart (docs/WORK_CUSTODY_MODEL.md; DB trigger
+    // Owner / custodian / buyer kept apart (docs/reference/custody.md; DB trigger
     // oeuvre_holder_check enforces the table).
     fd.append('contact_id', ownerId)
     fd.append('localisation_id', contactId)
@@ -2062,7 +2062,7 @@ export function DrawerContent({
             <Chip
               narrow={narrow}
               tone="ok"
-              // Destroyed / lost: never « Exposable » (fate_not_showable.sql, WORK_RULES rule 17).
+              // Destroyed / lost: never « Exposable » (fate_not_showable.sql, reference/work-rules rule 17).
               active={exposable && !o.fate}
               disabled={ownStage === 'artist_archive' || !!o.fate}
               onClick={() => { if (ownStage !== 'artist_archive' && !o.fate) setExposable(!exposable) }}

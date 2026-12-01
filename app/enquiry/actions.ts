@@ -1,6 +1,6 @@
 'use server'
 
-// The public enquiry form's door (BuildingPrinciples 2): the only writer of a public `inquiry` row.
+// The public enquiry form's door (PRINCIPLES 2): the only writer of a public `inquiry` row.
 // Checks what the browser could skip — lengths, email shape, a known category, ids of the right form — then writes
 // with the service role: the browser roles hold no INSERT on `inquiry` (supabase/sql/inquiry_door_only.sql).
 // The kit token stays empty here (kit enquiries go through app/c/[token]/actions.ts).

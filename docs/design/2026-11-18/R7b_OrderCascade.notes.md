@@ -2,7 +2,7 @@
 
 Design only. No code, no SQL applied. Pem's replies of 2026-11-18 on the order review: preparation (mounting, framing) « could [be in the order] if the order stipulates such demands … and be part of the chain »; shipping « should be connected and be part of the chain »; picking / packing / label / tracking « should come in now »; COA issued automatically with the transaction when authenticity is guaranteed; the invoice « to be developed now »; several orders in one shipment or on one invoice « we need to cater for that »; the cascade sketch: « excellent ».
 
-Builds on [`R7_Orders.notes.md`](../2026-11-17/R7_Orders.notes.md) (orders, refs, papers), [`R6_Events.notes.md`](../2026-11-17/R6_Events.notes.md) (editions, Confié), [`LEGAL_POLICY.md`](../../LEGAL_POLICY.md) §4 (invoice = the accountant's call), [`POLICY_NOTES.md`](../../POLICY_NOTES.md) (the policy points this raises).
+Builds on [`R7_Orders.notes.md`](../2026-11-17/R7_Orders.notes.md) (orders, refs, papers), [`R6_Events.notes.md`](../2026-11-17/R6_Events.notes.md) (editions, Confié), [`legal-policy.md`](../../legal/legal-policy.md) §4 (invoice = the accountant's call), [`policy-notes.md`](../../legal/policy-notes.md) (the policy points this raises).
 
 ## What is true today (read in code and live DB, 2026-11-18)
 
@@ -53,7 +53,7 @@ The shipment cannot pass « Packed » while a demand is open. The cost of a dema
 
 ## Invoice (« Facture »)
 
-To build now, with the accountant's answers (LEGAL_POLICY §4, questions 1–3, 13) filled in as settings, not code:
+To build now, with the accountant's answers (legal/legal-policy §4, questions 1–3, 13) filled in as settings, not code:
 - **Number series** with no gap: `F-2026-0001`, counted per year, given at issue, never re-used; a cancellation is a **credit note** (`AV-2026-0001`) pointing to it.
 - **Content:** studio identity (name, SIRET, address), buyer, date, lines (works with title / year / technique / size, demands, shipping + insurance if charged), totals, the **VAT mention** chosen by the accountant (e.g. « TVA non applicable, art. 293 B du CGI » under the franchise — to confirm), payment received (from `payments`), order refs.
 - **Issued at** the step the accountant names; until the answer, « at payment » with a setting to change.
@@ -61,14 +61,14 @@ To build now, with the accountant's answers (LEGAL_POLICY §4, questions 1–3, 
 
 ## Digital files and NFT (Pem: « what about them now? Check also numeric files for sale »)
 
-- **Digital files for sale** (a high-resolution image of a painting, a print file): this is the sale of a **licence** (right of reproduction for a stated use), not of the work. It needs its own product (file, licence text, use, term, territory, price) and its own paper (licence contract — LEGAL_POLICY §6, template to write). VAT on digital services to EU consumers is a separate regime (accountant question 5 / 9). Fits the « products » engine (editions, books, files), not the unique-work order.
+- **Digital files for sale** (a high-resolution image of a painting, a print file): this is the sale of a **licence** (right of reproduction for a stated use), not of the work. It needs its own product (file, licence text, use, term, territory, price) and its own paper (licence contract — legal/legal-policy §6, template to write). VAT on digital services to EU consumers is a separate regime (accountant question 5 / 9). Fits the « products » engine (editions, books, files), not the unique-work order.
 - **NFT:** not proposed now. What collectors use an NFT for — a verifiable record of authenticity and provenance — the app already gives through the COA's public check (`lib/coa-verify.ts`). If a buyer asks for one: a token pointing to the COA id, made by hand, recorded in the order notes. Revisit if a real request comes ≥ 2× (house rule).
 
 ## Insurance and claims (Pem's « ? »)
 
 - A **claim** is the file opened with the insurer or the carrier when a work is damaged, lost or stolen in transit or in someone's custody: who (insurer / carrier), claim number, date filed, amount claimed, amount paid, outcome, linked to the constat (photos) and to the shipment or order. Today nothing records it.
 - Proposal: a small `insurance_claim` table hanging off the constat (`condition_report`) and optionally a shipment / order. Built with the shipment, own SQL OK.
-- Who pays the transit insurance: see [`POLICY_NOTES.md`](../../POLICY_NOTES.md) — on a sale it can be a line paid by the buyer (« Expédition et assurance »), shown before the order is signed.
+- Who pays the transit insurance: see [`policy-notes.md`](../../legal/policy-notes.md) — on a sale it can be a line paid by the buyer (« Expédition et assurance »), shown before the order is signed.
 
 ## Data (sketch — superseded by the applied SQL, see « Built » below)
 

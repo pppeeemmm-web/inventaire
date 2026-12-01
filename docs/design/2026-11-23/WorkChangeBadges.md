@@ -3,7 +3,7 @@
 Status: **built and live** 2026-11-23 (`df9da99`, migration `oeuvre_version_author`). TODO « Now » item 2.
 Mockup: [`WorkChangeBadges_Mockup.html`](./WorkChangeBadges_Mockup.html). SQL draft: [`supabase/sql/oeuvre_version_author.sql`](../../../supabase/sql/oeuvre_version_author.sql) (NOT applied).
 
-## 0. Which kind of thing, which home, what changes (BuildingPrinciples §2)
+## 0. Which kind of thing, which home, what changes (PRINCIPLES §2)
 
 - Kind: a **fact about a change** (who × which work × when). Not a new record.
 - Home: the existing `oeuvre_versions` row — one row per UPDATE of a work, written by the trigger. No new table, no new door: the author is learned in the one place every write passes through (principle 1).

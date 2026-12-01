@@ -1,6 +1,6 @@
 # Catalogue gaps — what Artwork Archive has that the catalogue lacks (design draft, 2026-11-19)
 
-Draft only. No code, no SQL. Pem 2026-11-19: « draft "catalogue gaps" in todo ». The 16 lines of TODO §3 « Catalogue gaps »; field lists in [`TODO_NOTES.md#artwork-archive-gaps`](../../TODO_NOTES.md#artwork-archive-gaps). Each touches data → each needs its Flow trace re-done at build time and Pem's GO.
+Draft only. No code, no SQL. Pem 2026-11-19: « draft "catalogue gaps" in todo ». The 16 lines of TODO §3 « Catalogue gaps »; field lists in [`archive/TODO_NOTES.md#artwork-archive-gaps`](../../archive/TODO_NOTES.md#artwork-archive-gaps). Each touches data → each needs its Flow trace re-done at build time and Pem's GO.
 
 **Read on 2026-11-19:** live DB (Supabase, read only: columns of `Oeuvres`, `Contact`, `suivi_process`, `work_order(_work)`, `condition_report`, `document`, `private_link(_work)`, `voice_note`, `event_*`; counts) and live code (grep). Works: 1 175 not deleted.
 
@@ -127,7 +127,7 @@ Groups (items that share data are drafted together):
 
 **Proposal:** no new statuses. Add **Stolen** as a third fate kind and two **derived chips** (En transit, Accrochée) shown beside the status, never stored.
 
-**Flow:** fate `stolen`: writer condition reports (admin) → `condition_report_fate_sync`, `oeuvre_fate_guard`, `trg_sync_is_public`, `trg_zz_oeuvre_history` (« Volée ») → readers: every status chip (card, inventory, `/hub`, public never), insurance claims, `WORK_RULES.md`. Derived chips: readers only (card head, inventory, `/hub`, map « Œuvres »).
+**Flow:** fate `stolen`: writer condition reports (admin) → `condition_report_fate_sync`, `oeuvre_fate_guard`, `trg_sync_is_public`, `trg_zz_oeuvre_history` (« Volée ») → readers: every status chip (card, inventory, `/hub`, public never), insurance claims, `reference/work-rules.md`. Derived chips: readers only (card head, inventory, `/hub`, map « Œuvres »).
 
 **SQL:** yes for Stolen (fate check values, history wording, maybe `OeuvreStatus` stays 10). No for the chips. **Decide:** Stolen = Lost with a « volé » label (status 10), or its own status 12? Deaccessioned: bin is enough?
 
@@ -248,7 +248,7 @@ Groups (items that share data are drafted together):
 Pem: the current storage is under the roof of an old building — big temperature swings, damp, never out of risk of a leak. Something should record risks for a place and for works, especially when works move. Parked as an idea. Pieces that exist: `place` / contact addresses (where works are), condition reports + `condition_issue` (damage), shipments (moves), insurance claims. Missing: a risk note per storage place (temperature, damp, leak — maybe readings), a reminder to check works stored there, and a warning when a work is moved into a risky place. Design later, its own draft.
 
 ### H3. Why only 16 items
-These 16 come from the comparison list written on 2026-11-19 (`TODO_NOTES.md#artwork-archive-gaps`), itself made from the 39 captures by a code grep. This draft did **not** reopen the captures one by one. A full pass (each capture → each field → « have / missing / not wanted ») may find more; offered as the next step.
+These 16 come from the comparison list written on 2026-11-19 (`archive/TODO_NOTES.md#artwork-archive-gaps`), itself made from the 39 captures by a code grep. This draft did **not** reopen the captures one by one. A full pass (each capture → each field → « have / missing / not wanted ») may find more; offered as the next step.
 
 ---
 

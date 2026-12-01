@@ -138,7 +138,7 @@ Verdicts: **keep** (fits as designed) · **reshape** (re-read as a Moment kind o
 ### Money, against the map (read in code and notes, 2026-11-20)
 
 - **Exists:** `payments`, `invoice` + `invoice_order`, `expense` + `expense_oeuvre`, supplies orders, Fiscal (recettes by payment date, BNC), Income & Expenses screen.
-- **Not fed:** 2 expenses, 0 real sale order with payment end to end (TODO_NOTES « money pipeline »). The tools exist; nothing has been tested with a real year.
+- **Not fed:** 2 expenses, 0 real sale order with payment end to end (archive/TODO_NOTES « money pipeline »). The tools exist; nothing has been tested with a real year.
 - **Open decisions already noted:** gross vs net for BNC on consignment sales; `is_paid` still hand-editable instead of derived from payments; supplier invoice → stock not linked.
 - **In the map:** a payment and an expense are Moments (who, which works, when, amount, paper). The yearly tax paperwork is then a view: receipts and expenses for the year, per category, with each paper attached → an export for the accountant (or for Pem's own declaration). The app prepares the figures; it does not file, and the accountant confirms the rules.
 - **Before the freeze:** one end-to-end test on the Docker copy (sale → payment → Fiscal → export) so the money path is proven, not assumed.
@@ -183,7 +183,7 @@ Verdicts: **keep** (fits as designed) · **reshape** (re-read as a Moment kind o
 - **After the wind-down:** « I need to set hard deadlines. I don't know what next year will be like. » → the freeze date and the runbook are the hard deadline.
 - **Legacy:** a plan exists and is **private — ask Pem**; not written in the repo. Wanted: an **introduction package, FR + EN**, on how to handle the archive and the works.
 - **Rights:** « We need to track this as well, as much as we can. » Membership of ADAGP (rights society) to check. « Anything I receive is an income … unless it's exempted. » → resale royalties and reproduction fees are payment Moments.
-- **GDPR:** « very similar to the website policy that's in the vault » → reuse the site's policy (`LEGAL_POLICY.md`, `WEBSITE_LEGAL_PAGES.md`) for contacts and read-in mail.
+- **GDPR:** « very similar to the website policy that's in the vault » → reuse the site's policy (`legal/legal-policy.md`, `legal/website-pages.md`) for contacts and read-in mail.
 - **Status / thresholds:** the authorities set thresholds high enough to give room, then « come back to you and settle a custom approach ». → track receipts against the micro-BNC and VAT thresholds; no more for now.
 - **Security:** « not national security information … » → basic hygiene (two-step sign-in, revoke a leaver), no more.
 - **Usage count:** « If you want. » → low-cost, read monthly.

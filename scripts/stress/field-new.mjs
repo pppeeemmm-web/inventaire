@@ -1,4 +1,4 @@
-// Field capture of a NEW work: technique / support written to Oeuvres on commit (TODO_NOTES session-write-paths a). LOCAL copy only.
+// Field capture of a NEW work: technique / support written to Oeuvres on commit (archive/TODO_NOTES session-write-paths a). LOCAL copy only.
 import sharp from 'sharp';
 import { call } from './actions.mjs';
 import { psql } from './seed.mjs';

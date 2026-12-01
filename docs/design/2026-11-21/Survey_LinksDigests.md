@@ -1,6 +1,6 @@
 # Survey 5 — the map of links and the digests (draft, 2026-11-21)
 
-Status: **local draft**. Run early at Pem's request; to be re-read when the map has enough links to design on. Question: how are links suggested and accepted, and how are digests of a map written, in proven systems. Made from two web searches (sources at the end — research papers and patents; **nothing found on note-taking tools specifically**) plus general knowledge, set against the hub's schema and `ARCHITECTURE.md` §8. Not read: `CONSTELLATION.md`, the Constellation screen.
+Status: **local draft**. Run early at Pem's request; to be re-read when the map has enough links to design on. Question: how are links suggested and accepted, and how are digests of a map written, in proven systems. Made from two web searches (sources at the end — research papers and patents; **nothing found on note-taking tools specifically**) plus general knowledge, set against the hub's schema and `ARCHITECTURE.md` §8. Not read: `reference/constellation.md`, the Constellation screen.
 
 ## 1. Suggesting links
 

@@ -5,7 +5,7 @@
 // Runs in ship.ps1 on every commit (also with -NoChecks: docs-only commits are where this slips in) and in CI.
 import { readFileSync } from 'node:fs'
 
-const FILES = ['docs/TODO.md', 'docs/agent/STATE.md', 'docs/design/2026-11-20/MasterPlan.md', 'docs/README.md']
+const FILES = ['docs/TODO.md', 'docs/agent/STATE.md', 'docs/PLAN.md', 'docs/README.md']
 const WORDS = /\b(not (yet )?pushed|nothing (is )?pushed|unpushed|committed locally|local draft|push on pem's word)\b/i
 
 const hits = []

@@ -1,6 +1,6 @@
 'use client'
 
-// House rule (Pem 2026-11-17, docs/LEGAL_POLICY.md decision 6): sale money stays « en attente »
+// House rule (Pem 2026-11-17, docs/legal/legal-policy.md decision 6): sale money stays « en attente »
 // until the sale is delivered and its 14-day return period is over; the year totals count only
 // definitive money. This line says so and shows what is apart (lib/sales/sale-money.ts).
 

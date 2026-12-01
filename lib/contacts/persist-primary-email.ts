@@ -4,7 +4,7 @@ import { normalizeEmail } from './primary-contact-email'
 
 /**
  * The email chosen for studio access becomes the card's primary email — through the one contact door (ContactDoor.md
- * step 3, BuildingPrinciples 2): `saveContact` writes Contact.Email and the email list (the chosen one primary, the
+ * step 3, PRINCIPLES 2): `saveContact` writes Contact.Email and the email list (the chosen one primary, the
  * others kept, ids kept) in one transaction, with the same checks as the contact editor. Caller: admin team access.
  */
 export async function persistPrimaryEmail(

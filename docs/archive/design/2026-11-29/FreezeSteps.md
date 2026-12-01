@@ -4,7 +4,7 @@ Status: **plan, nothing built** (Pem « Yes, plan first », 2026-11-29). Freeze 
 Read against live code and the live database on 2026-11-29. Each step is small; together about one batch.
 SQL OKs are asked once, up front (list at the end); each file proved on a throwaway Postgres first.
 
-## Step 4 — the checks that hold the principles (MasterPlan §5.4, BuildingPrinciples 2 and 6)
+## Step 4 — the checks that hold the principles (MasterPlan §5.4, PRINCIPLES 2 and 6)
 
 **Kind:** a check, not a screen. **Home:** `eslint-rules/` (beside `no-hardcoded-jsx-text`, `no-silent-catch`) and
 `ship.ps1` / CI (the five checks become six). **No SQL.**

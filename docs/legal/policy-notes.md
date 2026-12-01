@@ -1,6 +1,6 @@
 # Policy notes — the small points to settle (running list)
 
-Pem 2026-11-18: « keep track of all the tid bits for policies ». One line per point, added as they come up; each one says what is proposed, where it would be written, and who confirms. When a point is decided it moves into its policy ([`LEGAL_POLICY.md`](./LEGAL_POLICY.md), [`COMMERCIAL_GUIDELINES.md`](./COMMERCIAL_GUIDELINES.md), [`ENVIRONMENTAL_POLICY.md`](./ENVIRONMENTAL_POLICY.md)) and its line here is struck through with the date.
+Pem 2026-11-18: « keep track of all the tid bits for policies ». One line per point, added as they come up; each one says what is proposed, where it would be written, and who confirms. When a point is decided it moves into its policy ([`legal-policy.md`](./legal-policy.md), [`legal/commercial.md`](./commercial.md), [`legal/environmental.md`](./environmental.md)) and its line here is struck through with the date.
 
 **Not legal, tax or insurance advice** — proposals to brief the lawyer, the accountant and an insurance broker.
 
@@ -46,6 +46,6 @@ Pem 2026-11-18: « keep track of all the tid bits for policies ». One line per 
 | # | Point | Proposal | Written in | Confirm |
 |---|---|---|---|---|
 | C1 | COA with every sale | Issued automatically at « Paid » for Pem's own works; one per edition copy; re-issue = new id, old one marked replaced (R7b). | COA policy | Pem |
-| C2 | Digital files for sale | Sold as a **licence** (use, term, territory), never as the work; its own contract template. | LEGAL_POLICY §6 (template to add) | lawyer + accountant (VAT on digital services) |
+| C2 | Digital files for sale | Sold as a **licence** (use, term, territory), never as the work; its own contract template. | legal/legal-policy §6 (template to add) | lawyer + accountant (VAT on digital services) |
 | C3 | NFT | Not offered now; the COA's public check gives the provenance record. Revisit on a real request. | — | Pem |
 | C4 | Editions | « 30 + 5 EA », copy number on the order line, one COA per copy (R6). | Commercial guidelines | Pem |

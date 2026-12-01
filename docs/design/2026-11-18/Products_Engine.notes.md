@@ -1,6 +1,6 @@
 # Products engine — prints, books, other products, digital files (design, 2026-11-18)
 
-Pem's GO (2026-11-18, « go » on « Multiple products engine »). **Design only — no code, no SQL.** Builds on [R6_Events.notes.md](../2026-11-17/R6_Events.notes.md) (editions decided: one catalogue entry per edition, « 30 + 5 EA », copy numbers on order lines, « Confié » to the printer), [R7b_OrderCascade.notes.md](./R7b_OrderCascade.notes.md) (orders → shipment → COA → invoice), [COMMERCIAL_GUIDELINES.md](../../COMMERCIAL_GUIDELINES.md) §5, [POLICY_NOTES.md](../../POLICY_NOTES.md) C2–C4.
+Pem's GO (2026-11-18, « go » on « Multiple products engine »). **Design only — no code, no SQL.** Builds on [R6_Events.notes.md](../2026-11-17/R6_Events.notes.md) (editions decided: one catalogue entry per edition, « 30 + 5 EA », copy numbers on order lines, « Confié » to the printer), [R7b_OrderCascade.notes.md](./R7b_OrderCascade.notes.md) (orders → shipment → COA → invoice), [commercial.md](../../legal/commercial.md) §5, [policy-notes.md](../../legal/policy-notes.md) C2–C4.
 
 ## What is true today (live, 2026-11-18)
 
@@ -38,7 +38,7 @@ Why copies get rows: a numbered copy has a buyer, a COA, a provenance, can be le
 ## Licence (digital files)
 
 - `licence` on an order line: the work or image, the use (book cover, editorial, print-on-demand, advertising), term, territory, exclusivity, print run limit, credit line, price.
-- Paper: the **licence contract** (LEGAL_POLICY §6, template to write) instead of a bon de commande; delivery = a time-limited download link to the file in the Vault; no shipment, no COA.
+- Paper: the **licence contract** (legal/legal-policy §6, template to write) instead of a bon de commande; delivery = a time-limited download link to the file in the Vault; no shipment, no COA.
 - Money: copyright income may be a different tax regime and VAT rate from a sale of a work (accountant questions 5, 9) — the invoice line says « licence ».
 
 ## What stays the same
@@ -65,4 +65,4 @@ Orders (one list, five kinds), papers, payments, shipment checklist, invoice, 14
 2. **Editions:** « don't know yet — basic modern setup for small scale ». Default when built: a fixed run set at printing + artist's proofs (EA, about 10 % of the run); no HC / BAT unless asked; the run can be printed in batches but its size never grows.
 3. **Products on deposit (bookshops, museum shops):** « probably » → stock by place + the deposit order (as for a gallery) stay in the design.
 4. **Licences:** « no and yes » — no request so far; the « yes » (price grid or case by case) to confirm with Pem when the first request comes.
-5. **Selling editions / products online:** « yes, but discretion and elegance are paramount ». Rules for the shop when built (with the R8 look decisions): no cart icon or badge in the site header; on an edition or product page, one quiet « Acquérir » line (price, copies left, delivery); a short checkout on the site's own look (card payment by a provider, no account to create); no promotions, countdowns or « only n left » banners; paintings stay « enquire ». Payment provider and online-sale terms (cooling-off for distance sales, delivery) → lawyer + accountant, as in POLICY_NOTES.
+5. **Selling editions / products online:** « yes, but discretion and elegance are paramount ». Rules for the shop when built (with the R8 look decisions): no cart icon or badge in the site header; on an edition or product page, one quiet « Acquérir » line (price, copies left, delivery); a short checkout on the site's own look (card payment by a provider, no account to create); no promotions, countdowns or « only n left » banners; paintings stay « enquire ». Payment provider and online-sale terms (cooling-off for distance sales, delivery) → lawyer + accountant, as in legal/policy-notes.

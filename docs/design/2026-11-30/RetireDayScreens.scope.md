@@ -40,7 +40,7 @@ The stream shows a session's works (read only, `lib/journal/stream.ts`) but offe
 - [ ] `tests/hub-field-launcher.spec.ts` (22–23) — today: `OLD_DAY = '/hub?stream=0'` → must: `/hub?day=<today>` → test: the spec.
 
 **Docs (the lead's)**
-- [ ] `docs/ARCHITECTURE.md`, `docs/design/2026-11-22/JournalDesign.md`, `docs/design/2026-11-29/PhoneOutbox.md`, `docs/design/2026-11-29/FreezeSteps.md`, `docs/design/2026-11-30/Reminders.md` — today: name the switch → must: one line each, « the switch was retired » → test: `docs:routes:check`. SITE_MAP has no `stream=0` entry.
+- [ ] `docs/ARCHITECTURE.md`, `docs/design/2026-11-22/JournalDesign.md`, `docs/design/2026-11-29/PhoneOutbox.md`, `docs/archive/design/2026-11-29/FreezeSteps.md`, `docs/design/2026-11-30/Reminders.md` — today: name the switch → must: one line each, « the switch was retired » → test: `docs:routes:check`. SITE_MAP has no `stream=0` entry.
 - [ ] `docs/TODO.md`, `docs/DONE.md` — the lead.
 
 **Readers that stay as they are (checked)**

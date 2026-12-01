@@ -1,6 +1,6 @@
 # TODO — notes
 
-_Details of the open items in [`TODO.md`](./TODO.md), text as it was on 2026-11-13 (sections added 2026-11-15 say so). A reference, not a list: the list and the order are in `TODO.md`. When an item closes, move its note to [`DONE.md`](./DONE.md)._
+_Details of the open items in [`TODO.md`](../TODO.md), text as it was on 2026-11-13 (sections added 2026-11-15 say so). A reference, not a list: the list and the order are in `TODO.md`. When an item closes, move its note to [`DONE.md`](../DONE.md)._
 
 ## security
 
@@ -12,7 +12,7 @@ _Details of the open items in [`TODO.md`](./TODO.md), text as it was on 2026-11-
 
 ## journal-phase-2
 
-**Journal phase 2.** Journal phase 2 — proposal [`JOURNAL_PROPOSAL.md`](./archive/JOURNAL_PROPOSAL.md); each build step needs a GO. Steps 1–3 and 5 built 2026-11-12 (What's new up to 3.0.9: entries, day page = main field tab, capture inside the day, ✦ suggestions with the stricter rule, entries in ⌘K search and in the Constellation work panel). Empty "Day opened" sessions of 11 + 12 Nov deleted (owner GO); capture opened and closed with nothing added now discards its own empty session. Phone review 2026-11-12 done: drawer themes compact + ⋯ bar, inventory "Filtres & vues" + grid default. Kaizen #34 (bounce work → contact) built 2026-11-12: ↗ in the drawer's Ownership fields → `/atelier/contacts?contact=&from_work=` → "← back to work". Field UX batch ([`HANDOFF_2026-11-12_FIELD_UX.md`](./archive/HANDOFF_2026-11-12_FIELD_UX.md)) built 2026-11-13: Production drag-back, ✦ bar, contact pop-up over the drawer, `#1234` hover/hold preview, Système tools cleanup. Open: step 4 transcription batches (instructions [`TRANSCRIPTION_BATCHES.md`](./TRANSCRIPTION_BATCHES.md); handwriting test reminder 2026-11-13); journal entries as Constellation canvas nodes (canvas is keyed by work id — needs a redesign, no GO).
+**Journal phase 2.** Journal phase 2 — proposal [`JOURNAL_PROPOSAL.md`](./JOURNAL_PROPOSAL.md); each build step needs a GO. Steps 1–3 and 5 built 2026-11-12 (What's new up to 3.0.9: entries, day page = main field tab, capture inside the day, ✦ suggestions with the stricter rule, entries in ⌘K search and in the Constellation work panel). Empty "Day opened" sessions of 11 + 12 Nov deleted (owner GO); capture opened and closed with nothing added now discards its own empty session. Phone review 2026-11-12 done: drawer themes compact + ⋯ bar, inventory "Filtres & vues" + grid default. Kaizen #34 (bounce work → contact) built 2026-11-12: ↗ in the drawer's Ownership fields → `/atelier/contacts?contact=&from_work=` → "← back to work". Field UX batch ([`HANDOFF_2026-11-12_FIELD_UX.md`](./HANDOFF_2026-11-12_FIELD_UX.md)) built 2026-11-13: Production drag-back, ✦ bar, contact pop-up over the drawer, `#1234` hover/hold preview, Système tools cleanup. Open: step 4 transcription batches (instructions [`transcription.md`](../reference/transcription.md); handwriting test reminder 2026-11-13); journal entries as Constellation canvas nodes (canvas is keyed by work id — needs a redesign, no GO).
 
 ## work-or-version
 
@@ -64,7 +64,7 @@ Links (`painted_on`, `derived_from`, `lib/work-links.ts`) only join two differen
 
 ## circadian
 
-**Circadian sky leftovers** (2026-10-31, after the landing sky shipped). Three known gaps, none blocking: (a) `applyCircadianToKnobs` still ignores `circ.auto` and `circ.manual_minute`, so the KnobsPanel Auto toggle and manual-time slider do nothing — there is no in-app way to preview another hour; (b) `circadianShadowGeometry` ([`lib/landing-text-shadow.ts`](../lib/landing-text-shadow.ts)) still uses the synthetic 06:00-21:00 arc for shadow *direction* while colour and light now come from real solar elevation — the real azimuth is already computed in [`lib/solar-position.ts`](../lib/solar-position.ts) and just needs wiring; (c) the `atm` knob family (`sky_top` / `sky_bottom` / `tint_opacity`) is inert on landing now that the veil is gone — either repoint it at the sky keyframes or drop it from `KnobsPanel` for the landing scope.
+**Circadian sky leftovers** (2026-10-31, after the landing sky shipped). Three known gaps, none blocking: (a) `applyCircadianToKnobs` still ignores `circ.auto` and `circ.manual_minute`, so the KnobsPanel Auto toggle and manual-time slider do nothing — there is no in-app way to preview another hour; (b) `circadianShadowGeometry` ([`lib/landing-text-shadow.ts`](../../lib/landing-text-shadow.ts)) still uses the synthetic 06:00-21:00 arc for shadow *direction* while colour and light now come from real solar elevation — the real azimuth is already computed in [`lib/solar-position.ts`](../../lib/solar-position.ts) and just needs wiring; (c) the `atm` knob family (`sky_top` / `sky_bottom` / `tint_opacity`) is inert on landing now that the veil is gone — either repoint it at the sky keyframes or drop it from `KnobsPanel` for the landing scope.
 
 ## production-span
 
@@ -78,7 +78,7 @@ Links (`painted_on`, `derived_from`, `lib/work-links.ts`) only join two differen
 
 ## semantic-search
 
-**Semantic search on pgvector — follow-ups** (2026-11-01, after `semantic_search_pgvector.sql` applied). Qdrant Cloud retired (free cluster deleted for inactivity): vectors live in `nodes.embedding` (vector 768, HNSW cosine), searched via `match_nodes()` (service-role only) from `app/atelier/search/actions.ts`; worker writes the vector with the `ok` status. (a) ~~Qdrant leftovers~~ done 2026-11-02 (owner OK): [`drop_qdrant_leftovers.sql`](../supabase/sql/drop_qdrant_leftovers.sql) applied (table + column dropped, `graph_mark_nodes_pending` no longer writes the column), `qdrant-client.mjs` deleted, `QDRANT_*` removed from `.env.local` — **still to remove from Vercel env** (owner, in the Vercel dashboard). Open: (b) Vercel still has no Ollama — a new phrase queues in `pending_query_embeddings` until the desktop worker runs; (c) ~~widen search text~~ done 2026-11-13 (`oeuvre_search_text_wider.sql`); was: 919 of 1177 works are untitled, so their search text is often just the technique (`node_search_text` = title + comments + technique) — widen it (themes, support, year, location) for useful matches; hits for untitled works show `#OeuvreID`.
+**Semantic search on pgvector — follow-ups** (2026-11-01, after `semantic_search_pgvector.sql` applied). Qdrant Cloud retired (free cluster deleted for inactivity): vectors live in `nodes.embedding` (vector 768, HNSW cosine), searched via `match_nodes()` (service-role only) from `app/atelier/search/actions.ts`; worker writes the vector with the `ok` status. (a) ~~Qdrant leftovers~~ done 2026-11-02 (owner OK): [`drop_qdrant_leftovers.sql`](../../supabase/sql/drop_qdrant_leftovers.sql) applied (table + column dropped, `graph_mark_nodes_pending` no longer writes the column), `qdrant-client.mjs` deleted, `QDRANT_*` removed from `.env.local` — **still to remove from Vercel env** (owner, in the Vercel dashboard). Open: (b) Vercel still has no Ollama — a new phrase queues in `pending_query_embeddings` until the desktop worker runs; (c) ~~widen search text~~ done 2026-11-13 (`oeuvre_search_text_wider.sql`); was: 919 of 1177 works are untitled, so their search text is often just the technique (`node_search_text` = title + comments + technique) — widen it (themes, support, year, location) for useful matches; hits for untitled works show `#OeuvreID`.
 
 ## supplies
 
@@ -88,7 +88,7 @@ Links (`painted_on`, `derived_from`, `lib/work-links.ts`) only join two differen
 
 ## s6
 
-**S6 leftovers** (2026-11-01 block moved to [`DONE.md`](./DONE.md)): photo background / frame counts as a colour; storage cost as a per-day rate; re-check the iOS share-sheet → PWA path (iPhone share menu may not list PWAs); audit `/atelier/site` controls before changes.
+**S6 leftovers** (2026-11-01 block moved to [`DONE.md`](../DONE.md)): photo background / frame counts as a colour; storage cost as a per-day rate; re-check the iOS share-sheet → PWA path (iPhone share menu may not list PWAs); audit `/atelier/site` controls before changes.
 
 ## vat
 
@@ -104,7 +104,7 @@ Links (`painted_on`, `derived_from`, `lib/work-links.ts`) only join two differen
 
 ## previews
 
-**`#1234` previews everywhere (R4) — from the closed handoff NEXT §5 ([archive](./archive/HANDOFF_2026-11-14_NEXT.md)).** The hover / hold card exists (`components/atelier/WorkRef.tsx`). Plain `#id` links without it (2026-11-14): AI suggestion rows, Kaizen works row and changes list in `JournalDayExtras.tsx`; `NoteTriagePanel.tsx` (`#{note.oeuvre_id}`, Pem screenshot 2026-11-15 « #2357 · Les mortes marguerites »), `Notes.tsx` labels, `Production.tsx`, `Sales.tsx`, `DrawerWorkSessionsSection.tsx`. Sweep: grep `#{` and `#${` in `.tsx`, keep work ids only. Then thumbnail + loupe like Inventory (`WorkThumb` 40 px in `ImageLoupe`), AI suggestion rows first; those queries likely lack the cover file and the title.
+**`#1234` previews everywhere (R4) — from the closed handoff NEXT §5 ([archive](./HANDOFF_2026-11-14_NEXT.md)).** The hover / hold card exists (`components/atelier/WorkRef.tsx`). Plain `#id` links without it (2026-11-14): AI suggestion rows, Kaizen works row and changes list in `JournalDayExtras.tsx`; `NoteTriagePanel.tsx` (`#{note.oeuvre_id}`, Pem screenshot 2026-11-15 « #2357 · Les mortes marguerites »), `Notes.tsx` labels, `Production.tsx`, `Sales.tsx`, `DrawerWorkSessionsSection.tsx`. Sweep: grep `#{` and `#${` in `.tsx`, keep work ids only. Then thumbnail + loupe like Inventory (`WorkThumb` 40 px in `ImageLoupe`), AI suggestion rows first; those queries likely lack the cover file and the title.
 
 ## voice-limits
 
@@ -132,7 +132,7 @@ Fix ideas (to agree, then re-run the palette backfill `scripts/backfill-image-pa
 
 ## speed
 
-TODO §3 items 17–19. Measurements: [archive/SPEED_MEASURE_17-19_2026-11-18.md](./archive/SPEED_MEASURE_17-19_2026-11-18.md).
+TODO §3 items 17–19. Measurements: [archive/SPEED_MEASURE_17-19_2026-11-18.md](./SPEED_MEASURE_17-19_2026-11-18.md).
 
 ## artwork-archive-gaps
 

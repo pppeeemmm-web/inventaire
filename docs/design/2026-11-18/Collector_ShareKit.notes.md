@@ -1,7 +1,7 @@
 # Collector share kit — a private link for one collector (design draft, 2026-11-18)
 
 Draft only. No code, no SQL. Pem 2026-11-18: « draft ». TODO 11b, F5 in [`archive/STATUS.md`](../../archive/STATUS.md) (« one-click `/c/<token>` + printable PDF + enquiry CTA »).
-Mockup: [`Collector_ShareKit.mockup.html`](./Collector_ShareKit.mockup.html). Builds on [`R7_Orders.notes.md`](../2026-11-17/R7_Orders.notes.md) (orders), [`LEGAL_POLICY.md`](../../LEGAL_POLICY.md) §5 (keeping data).
+Mockup: [`Collector_ShareKit.mockup.html`](./Collector_ShareKit.mockup.html). Builds on [`R7_Orders.notes.md`](../2026-11-17/R7_Orders.notes.md) (orders), [`legal-policy.md`](../../legal/legal-policy.md) §5 (keeping data).
 
 ## What is true today (read in code and live DB, 2026-11-18)
 
@@ -96,7 +96,7 @@ Shown on the kit row (contact card and the kit list): « Ouvert 3 fois · dernie
 - `inquiry` + `private_link_token` (FK, nullable).
 - RLS: team all on both; anon nothing (the page and the PDF route use service role after the token check). New table: revoke the default TRUNCATE etc. from authenticated, then explicit GRANT.
 
-## 7. Privacy and legal points for `LEGAL_POLICY.md`
+## 7. Privacy and legal points for `legal/legal-policy.md`
 
 To add as a short §, with `[R]` = to confirm with the lawyer.
 

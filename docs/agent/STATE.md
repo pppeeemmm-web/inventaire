@@ -87,21 +87,22 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
   care, links and digests, Delacroix's Journal.
 - **What Pem needs:** inputs interview [`InputsInterview.md`](../design/2026-11-29/InputsInterview.md) · flow streams
   [`FlowStreams.notes.md`](../design/2026-11-29/FlowStreams.notes.md) · strategy [`STRATEGY.md`](../STRATEGY.md).
-- **Rules:** [`CLAUDE.md`](../../CLAUDE.md) · [`BuildingPrinciples.md`](../design/2026-11-21/BuildingPrinciples.md) ·
+- **Rules:** [`CLAUDE.md`](../../CLAUDE.md) · [`PRINCIPLES.md`](../PRINCIPLES.md) ·
   [`ROLE.md`](./ROLE.md).
 - **System:** [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`SITE_MAP.md`](../../SITE_MAP.md) ·
-  [`MasterPlan.md`](../design/2026-11-20/MasterPlan.md) · [`WHERE_WE_STOPPED.md`](../WHERE_WE_STOPPED.md).
+  [`PLAN.md`](../PLAN.md) · [`METHOD.md`](../METHOD.md) · [`RUNBOOK.md`](../RUNBOOK.md) · how parts work [`reference/`](../reference/).
 - **Business:** cases [`cases/`](./cases/) · leads [`leads/`](./leads/) · deadlines [`CALENDAR.md`](./CALENDAR.md) ·
   series [`SERIES.md`](./SERIES.md).
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **01/12 — docs cleanup, lead session:** `docs/PRINCIPLES.md`, `METHOD.md`, `PLAN.md` are in place (from the four
-  drafts, history kept); `CLAUDE.md` principles = G1–G5, 1–14, F1–F6; README read order on the new names (commit
-  `5e52896`). Next: Pem's yes per batch on [`design/2026-12-01/DocsCleanup.table.md`](../design/2026-12-01/DocsCleanup.table.md)
-  (A foundation pages, B reference, C legal, D history, E TODO notes; 8 questions in its §4) → the moves, about 2½
-  sessions → restore drill → method tools → step 3 (the Journal joins the graph) → step 4 (rating). Nothing moved yet.
-  Still waiting on Pem: « supabase-lecture » sign-in (`/mcp`), then his one line in `sql-readonly.mjs`.
+- **01/12 — docs cleanup, lead session:** the new set is in place (`PRINCIPLES.md`, `METHOD.md`, `PLAN.md`,
+  `RUNBOOK.md`, `reference/`, `legal/`); Pem said yes to batches A–E and the 25 top pages are merged or moved, old ones in
+  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Open from the table's §4, for Pem: 6 « G1 » =
+  the graph rules only?; 7 the admin Aide and the admin Audit sentence still name `WORK_RULES.md` / `BACKUP_RECOVERY.md`;
+  8 a dead-pointer check script. Next: the cleanup's second half (dated design notes, beside the builds) → restore drill
+  → method tools → step 3 (the Journal joins the graph) → step 4 (rating). « supabase-lecture »: Pem pasted the hook
+  line (committed with the batch); his `/mcp` sign-in and a proof that the connection refuses a write are still open.
 - **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`
   (`Foundation_1_Principles`, `_2_Method`, `_3_Plan`, `_4_PagesToCorrect`, all `.draft.md`). They replace the open handoff
   once Pem agrees. Order agreed with Pem: his review + one round of corrections + the old pages corrected (list in

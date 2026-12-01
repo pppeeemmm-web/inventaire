@@ -1,8 +1,8 @@
 # Lignes commerciales de l'atelier / Studio commercial guidelines
 
-**Status: first draft, 2026-11-18 (Pem: « go »). Nothing decided, nothing printed, nothing in the app changed.** Every `[[…]]` is a choice only Pem makes; lines tagged *lawyer* / *accountant* wait for them ([`LEGAL_POLICY.md`](./LEGAL_POLICY.md) §7). The small open points live in [`POLICY_NOTES.md`](./POLICY_NOTES.md).
+**Status: first draft, 2026-11-18 (Pem: « go »). Nothing decided, nothing printed, nothing in the app changed.** Every `[[…]]` is a choice only Pem makes; lines tagged *lawyer* / *accountant* wait for them ([`legal-policy.md`](./legal-policy.md) §7). The small open points live in [`policy-notes.md`](./policy-notes.md).
 
-**What these guidelines are for** ([`STRATEGY.md`](./STRATEGY.md), aim 4 « Value »): one way of selling that is fair to every buyer, protects the value of the work over time, and keeps galleries' trust. The rules are few on purpose — Pem stays free per case, but a departure is a decision written on the order, not a habit.
+**What these guidelines are for** ([`STRATEGY.md`](../STRATEGY.md), aim 4 « Value »): one way of selling that is fair to every buyer, protects the value of the work over time, and keeps galleries' trust. The rules are few on purpose — Pem stays free per case, but a departure is a decision written on the order, not a habit.
 
 ---
 
@@ -13,7 +13,7 @@
 3. **Prices go up, never down.** Reviewed once a year in [[month]]; a typical step is [[5–10 %]] when works sell. A work's price is never lowered in public; a work that does not sell can leave the public list (Archive artiste) rather than be marked down.
 4. **Shown or « on request »:** [[prices shown on the website / on request only / shown for editions only]].
 5. **Currency:** euro. A foreign buyer pays in euro; conversion costs are theirs.
-6. **The price on the paper** is the work alone; framing, shipping and insurance are separate lines, shown before signature ([`POLICY_NOTES`](./POLICY_NOTES.md) D5, I3).
+6. **The price on the paper** is the work alone; framing, shipping and insurance are separate lines, shown before signature ([`policy-notes`](./policy-notes.md) D5, I3).
 
 ## 2. Discounts
 
@@ -34,8 +34,8 @@ The aim is a relationship, not a points scheme.
    - **priority on editions** (§5) and on commissions (§4);
    - a yearly letter / news of the works they own (exhibited, published, lent).
 2. **Loyalty discount:** from the [[second]] work, [[5 %]]; never stacked with another discount beyond the §2 ceiling.
-3. **Payment in instalments** for a collector: up to [[3 / 6 / 10]] monthly payments, no interest; ownership passes at the last payment (house rule, LEGAL_POLICY decision 6), the work leaves the studio [[at the first / last payment]].
-4. **Provenance care:** each buyer receives the COA and the work's history; the studio keeps the record for the life of the work (LEGAL_POLICY §5).
+3. **Payment in instalments** for a collector: up to [[3 / 6 / 10]] monthly payments, no interest; ownership passes at the last payment (house rule, legal/legal-policy decision 6), the work leaves the studio [[at the first / last payment]].
+4. **Provenance care:** each buyer receives the COA and the work's history; the studio keeps the record for the life of the work (legal/legal-policy §5).
 5. **Resale:** a collector who wants to sell is asked to offer the work to the studio first ([[right of first refusal — wording for the lawyer]]). The artist's resale right (*droit de suite*) applies to professional resales above a threshold [R: €750 in France — *lawyer*].
 6. **Lending back:** a collector may be asked to lend a work for an exhibition (loan « reçu », R7 « Works coming back in », parked).
 
@@ -53,18 +53,18 @@ The aim is a relationship, not a points scheme.
 2. **Price steps:** the price rises as the edition sells ([[e.g. +10 % after a third, +20 % after two thirds]]) — the first buyers are rewarded.
 3. An edition is never re-printed under the same number; a new size or paper is a new edition.
 4. Books and other products (not unique, sold by quantity): their own price list; discounts §2 do not apply [[or apply?]].
-5. Digital files are sold as a **licence**, never as the work ([`POLICY_NOTES`](./POLICY_NOTES.md) C2).
+5. Digital files are sold as a **licence**, never as the work ([`policy-notes`](./policy-notes.md) C2).
 
 ## 6. Galleries and partners
 
 1. **Deposit (dépôt-vente):** commission [[40–50 %]] of the public price; price parity (§1.1); payment to the studio within [[30]] days of the buyer's payment; a sales report [[monthly / per sale]]; insurance on the gallery (« clou à clou »).
 2. **Exclusivity:** [[none / by city / by country]], for [[a year]], written on the deposit paper.
 3. **Reproduction rights** for the gallery's promotion of the works it holds: free, credit « © Pem … » [[wording]], no other use.
-4. **Institutions:** loans on their own convention when they have one (LEGAL_POLICY §6), insurance and transport on them.
+4. **Institutions:** loans on their own convention when they have one (legal/legal-policy §6), insurance and transport on them.
 
 ## 7. Gifts and support
 
-1. Gifts of works ([[n]] a year at most): to people and causes Pem chooses; the paper never shows a price (LEGAL_POLICY §3).
+1. Gifts of works ([[n]] a year at most): to people and causes Pem chooses; the paper never shows a price (legal/legal-policy §3).
 2. **Charity auctions:** [[yes / no]]; if yes, a reserve price at [[x %]] of the public price, so the market price is not undercut.
 
 ## 8. In the app — today and to build

@@ -24,7 +24,7 @@ export type WorkFormDraftPayload = {
   contactId: string
   /** Which of the custodian's addresses holds the work ('' = unspecified). */
   placeId: string
-  /** Owner (`ContactID`) and buyer (`AcheteurID`) — docs/WORK_CUSTODY_MODEL.md. Optional in old drafts. */
+  /** Owner (`ContactID`) and buyer (`AcheteurID`) — docs/reference/custody.md. Optional in old drafts. */
   ownerId?: string
   buyerId?: string
   anonymityLevel: number

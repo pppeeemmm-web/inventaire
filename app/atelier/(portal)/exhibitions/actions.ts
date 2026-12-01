@@ -354,7 +354,7 @@ export async function updateExhibitionProcess(payload: {
 
 /**
  * Send works to the exhibition venue. Owner 2026-11-03: a work leaves Pem only through an order,
- * and a venue is a custodian, never the owner (docs/WORK_CUSTODY_MODEL.md). R7 step 2: this makes
+ * and a venue is a custodian, never the owner (docs/reference/custody.md). R7 step 2: this makes
  * a draft loan (or consignment) order to the venue for the exhibition dates, linked to the
  * exhibition; the works move when it is signed and marked « out » in Commandes.
  */

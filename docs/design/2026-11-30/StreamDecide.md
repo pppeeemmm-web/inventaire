@@ -4,7 +4,7 @@ Status: **local draft**, design only. No code, no SQL written or run. Pem asked 
 to decide which is which »; **his answers of 30/11 are folded in** (given in the lead's chat, relayed). Step 1 is live
 (colours by kind, three switches): [`StreamColours.md`](../2026-11-29/StreamColours.md). The places the build touches:
 [`StreamColours2.scope.md`](./StreamColours2.scope.md). Read before: principles 1, 2, 8, 9, 13
-([`BuildingPrinciples.md`](../2026-11-21/BuildingPrinciples.md)); the interview ([`InputsInterview.md`](../2026-11-29/InputsInterview.md)) §3, §6, §7.
+([`PRINCIPLES.md`](../../PRINCIPLES.md)); the interview ([`InputsInterview.md`](../2026-11-29/InputsInterview.md)) §3, §6, §7.
 
 **The change Pem made (30/11): the PC's guess is the colour.** « I'll trust your guesses, but I will be able to change
 them. » No « à confirmer » step, no confirm count: the PC writes the colour itself, marked « guessed »; it shows like

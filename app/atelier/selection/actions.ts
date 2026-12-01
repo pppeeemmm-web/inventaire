@@ -167,7 +167,7 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
   if (changes.NeedsPhotograph   !== undefined) update.NeedsPhotograph   = changes.NeedsPhotograph
   if (changes.broadcast_ready   !== undefined) update.broadcast_ready   = changes.broadcast_ready
 
-  // Owner 2026-11-03 (docs/WORK_CUSTODY_MODEL.md): in bulk only the studio stages; sales,
+  // Owner 2026-11-03 (docs/reference/custody.md): in bulk only the studio stages; sales,
   // consignments, loans and gifts move a work through their order / dialog.
   if (changes.statusId !== undefined && ![1, 2, 3].includes(changes.statusId ?? -1)) {
     return { error: 'custody_order_required' }
@@ -190,7 +190,7 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
     }
   }
 
-  // Catalogué needs at least one photo (docs/WORK_RULES.md rule 2 — same gate as the work card and
+  // Catalogué needs at least one photo (docs/reference/work-rules.md rule 2 — same gate as the work card and
   // the Production board). Check the works not yet catalogued; nothing changes if one has none.
   if (update['Catalogué'] === true) {
     const { data: toCatalogue, error: tcErr } = await supabase
@@ -237,7 +237,7 @@ export async function batchEdit(ids: number[], changes: BatchChanges): Promise<B
   let count = ids.length
 
   // Status / owner / custodian history lines are written by the database (oeuvre_history,
-  // docs/WORK_RULES.md rule 14).
+  // docs/reference/work-rules.md rule 14).
 
   // Pem's place goes only on the works Pem holds, after the other fields (a status change may move them first).
   const placeChange = update.place_id

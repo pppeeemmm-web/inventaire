@@ -1,7 +1,7 @@
 // Livre des recettes (micro-BNC) — FreezeSteps.md step 8. One line per payment received, on its payment
 // day (cash basis: what was cashed, when); a refunded payment adds a negative line on its refund day.
 // Not the Fiscal dashboard's rule: the dashboard counts sale money in the year it becomes definitive
-// (lib/sales/income.ts, LEGAL_POLICY decision 6); this book records the cash as it came in and went out.
+// (lib/sales/income.ts, legal/legal-policy decision 6); this book records the cash as it came in and went out.
 // Pure: the server read (app/atelier/(portal)/fiscal/receipts-actions.ts) feeds it the rows.
 
 export type ReceiptPaymentRow = {
