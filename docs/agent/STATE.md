@@ -96,6 +96,12 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
+- **01/12 — docs cleanup, lead session:** `docs/PRINCIPLES.md`, `METHOD.md`, `PLAN.md` are in place (from the four
+  drafts, history kept); `CLAUDE.md` principles = G1–G5, 1–14, F1–F6; README read order on the new names (commit
+  `5e52896`). Next: Pem's yes per batch on [`design/2026-12-01/DocsCleanup.table.md`](../design/2026-12-01/DocsCleanup.table.md)
+  (A foundation pages, B reference, C legal, D history, E TODO notes; 8 questions in its §4) → the moves, about 2½
+  sessions → restore drill → method tools → step 3 (the Journal joins the graph) → step 4 (rating). Nothing moved yet.
+  Still waiting on Pem: « supabase-lecture » sign-in (`/mcp`), then his one line in `sql-readonly.mjs`.
 - **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`
   (`Foundation_1_Principles`, `_2_Method`, `_3_Plan`, `_4_PagesToCorrect`, all `.draft.md`). They replace the open handoff
   once Pem agrees. Order agreed with Pem: his review + one round of corrections + the old pages corrected (list in
