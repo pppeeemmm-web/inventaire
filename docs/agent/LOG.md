@@ -6,6 +6,13 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- Pem « Okay » to removing the unchecked signing action → `getDocSignedUrls` removed (`3095f39`); `loadCvText` kept (private, config-chosen paper only).
+- Name pass (#69): Pem « 30 days, and then we'll re-examine » → `JOURNAL_NAMES=on`, `JOURNAL_NAMES_SINCE=2026-11-01` in the PC's `.env.local`; re-examine at the test week start (10 Dec), lead's proposal.
+- Book cover reader: Pem « maybe now, yeah » → built now as a freeze exception, slices 1 + 2, Sonnet side session; its SQL still asks Pem's own OK.
+- Invoice reader S1: Pem « Correct » — before the test week, not now.
+- #76 + #81: Pem « go with appropriate model » → one Sonnet side session; the lead accepted its sheet's five decisions with two amendments.
+- #87: Pem — the tray offers a photo until it is put in the stream and marked not for the stream; a quirk, no fix.
+- Card 963 Gladstone: its line already reads « Galerie fondée et dirigée par Sebastian Gladstone »; the « waits for wording » TODO note dropped.
 - « Push it » ×2: 3.22 (#43 slice 1, #72) and 3.23 (Kaizen batch #73 #74 #75 #77 #78 #82).
 - Book cover reader: Pem « I'm sure one of the LLMs can », « GO, scope it », then « As recommended » (cover kept on the book in its own column, both models tried, ISBN only when printed, no online lookup). Build timing open (freeze).
 - #69: Pem « go » to the sheet's four §3 proposals (in the Kaizen session). #92: « Both a and b »; (b) = ask on save (« As recommended », lead's conversation).
