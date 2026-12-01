@@ -9,7 +9,9 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - Built (lead + Sonnet): `scripts/todo-stamp.mjs` (stamps, `Closes:`), `ship.ps1` / `land.ps1` (`Closes:`, `By:`, tally, graph check), `scripts/checks/graph-links.mjs` + `.json`, « now » in the session-start hook, four questions in `scope.mjs`, the session guard. Scope sheet `design/2026-12-01/MethodTools.scope.md`.
 - STATE « Next actions » moved here (section below); CLAUDE.md rules of METHOD §6 replaced in the same change, except the delegation line: the session guard is not proven (hooks load at session start).
 - The graph check's first run found 44 tables linking records outside the graph: PLAN's 11 + 8 more link tables + 25 records with link columns — all listed, the 33 extra ones « waits for Pem's look ».
-- TODO stamping not run on the real file: the restore drill session still held TODO; one command for the lead at landing.
+- TODO stamped T-001…T-159 (`277cddf`) once the drill session freed the file.
+- Proof of `Closes:` on a real line (lead asked, Pem chose « 2 »): T-051 (phone ✦ idea suggestion shows the glimpse) fixed in `ad62760` with `Closes: T-051`; `todo-stamp.mjs --close` moved the line to DONE (`32c9972`, « closed by `ad62760` »); an unknown stamp (`T-9999`) is refused (exit 1); a second close changes nothing. Done by hand in the worktree because `ship.ps1` only runs on `main` — its code path was read and parse-checked, not run. Typecheck, lint, i18n:check, principles:check pass; the phone row was not looked at in a browser.
+- Session guard: still unproven. Hooks load when a session starts and a hook on `start_session` can only be tried by a session opened after the setting exists; auto mode refused the test session this one tried to open. Procedure for the first fresh session on this branch: call `start_session` (own_initiative, a brief with no model) — it must be refused with « Session guard: … ». Until then the CLAUDE.md delegation line stays and the `By:` tally at push is the visible check.
 
 ## 2026-12-01 — moved from STATE « Next actions »
 
