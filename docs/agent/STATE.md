@@ -96,6 +96,26 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
+- **01/12 night (releases 3.22 → 3.23, last push `ba9a70d`, deployed; supersedes the #43 / #72 / #69 / Kaizen lines below):**
+  #43 slice 1 and #72 live; Kaizen batch #73 #74 #75 #77 #78 #82 live (`973cc18`); #72 #73 #74 #75 #77 #78 #82 marked
+  done (« À vérifier », Pem confirms). Docs-only commits after the push: `33b5cf4`, `58280dc`, `5f0866d` (BookCover
+  sheet) + this STATE / LOG.
+  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` reviewed (blocker found: robot `KINDS`) and
+    answered by Pem « As recommended » (cover kept in `document.cover_key`, both models tried, ISBN only when printed).
+    **Open: build now as a freeze exception, or after the test week** — asked, no answer yet.
+  - **#69 names as links + #92:** slice 1 SQL draft (`journal_name_links.sql` + test) uncommitted in
+    `app-worktrees/kaizen-flags-ab3af5` with the sheet `docs/design/2026-11-30/NamesAsLinks.scope.md` (Pem's §3 answers
+    in §2b); its SQL review was still running at session end (session `kaizen` not archived for that). Slice 2 takes the
+    picker / day read and #92: (a) « + Personne » from @ queues a name lookup for the new card (SQL); (b) an @word left
+    neither picked nor looked up is ASKED « choisir ou chercher » on save (Pem « As recommended »). (c) the bare cards
+    983, 985, 986, 990, 995: not picked.
+  - **#43 slice 2:** sheet + SQL drafts uncommitted in `app-worktrees/stream-private-2-c6cc5e`; its session still had live work.
+  - **« Kaizen waiting »** (cwd = the main checkout) was still running at session end; it opened `app-worktrees/kaizen-79`
+    (one copy change) although #79 waits for Pem to show where « Ressource » appears — check before landing anything.
+  - **Open for Pem:** #79 (where « Ressource »), #80 (test remark: hide / test mark / delete), docket / invoice reader
+    design timing, plus the older list below.
+  - **Cleanup left:** `glimpse-stress-tmp` (uncommitted, unneeded — remove only on Pem's OK), `gifted-jennings-d5b424`
+    (locked), `stress-live`.
 - **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
   file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
   guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
