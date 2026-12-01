@@ -22,6 +22,20 @@ function clean(q: string): string {
   return q.replace(/[%_,()\\*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
 }
 
+type WorkHit = { OeuvreID: number; Titre: string | null; txtImageNameLink: string | null }
+
+/**
+ * Works by typed words, accents and case off (same rule as `lib/ideas/match.ts`): the `search_work_titles` door
+ * (supabase/sql/search_work_titles.sql, security invoker: the reader's own Oeuvres rules). Until that SQL is live the
+ * door errors and the old accent-sensitive substring read answers, so the picker never breaks.
+ */
+async function searchWorkTitles(supabase: Awaited<ReturnType<typeof createClient>>, term: string): Promise<WorkHit[]> {
+  const { data, error } = await supabase.rpc('search_work_titles' as never, { p_q: term, p_limit: 5 } as never)
+  if (!error) return (data ?? []) as unknown as WorkHit[]
+  const { data: old } = await supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').ilike('Titre', `%${term}%`).is('deleted_at', null).limit(5)
+  return [...(old ?? [])].sort((a, b) => (a.Titre ?? '').localeCompare(b.Titre ?? '', 'fr', { sensitivity: 'base' }))
+}
+
 /** `ideas: false`: works only (the person page asks for works alone: no idea titles read). `books`: a third `#` group « Livres » (title or author) — only where the field saves a Journal link (useLinkPicker `books`). */
 export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { books?: boolean; ideas?: boolean } = {}): Promise<LinkTarget[]> {
   const term = clean(String(q ?? ''))
@@ -64,15 +78,15 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { 
   }
   if (!digits) {
     const [works, titles] = await Promise.all([
-      supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').ilike('Titre', `%${term}%`).is('deleted_at', null).limit(5),
+      searchWorkTitles(supabase, term),
       // Ideas are matched by `lib/ideas/match.ts` (accents and case off, every word anywhere in the title: Kaizen #81) on
       // their titles only; the ≤ 500 bound is the one `listNoteRouteTargets` already uses.
       opts.ideas === false ? Promise.resolve({ data: [] as Array<{ id: string; titre: string | null }> }) : supabase.from('concept').select('id, titre').order('updated_at', { ascending: false }).limit(IDEA_SCAN_MAX),
     ])
-    for (const w of works.data ?? []) {
+    // The rows come ranked (titles starting with the first word first, then A → Z); the fallback sorts itself.
+    for (const w of works) {
       out.push({ kind: 'oeuvre', id: w.OeuvreID, label: w.Titre?.trim() || `#${w.OeuvreID}`, thumb: w.txtImageNameLink ?? null })
     }
-    out.sort(byLabel)
     const top = rankIdeas((titles.data ?? []).filter((c) => (c.titre ?? '').trim()), term).slice(0, 5)
     // An idea row says what the idea is about (Kaizen #68): its glimpse, as `sub` — read for those five only.
     const texts = top.length

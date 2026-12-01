@@ -135,7 +135,6 @@ export const journalEntryMessages = defineMessages({
   insp_caption: { fr: 'Légende (facultatif)', en: 'Caption (optional)' },
   insp_work: { fr: 'N° d’œuvre (facultatif)', en: 'Work no. (optional)' },
   insp_idea: { fr: 'Idée (facultatif)', en: 'Idea (optional)' },
-  insp_idea_none: { fr: 'Aucune', en: 'None' },
   insp_save: { fr: 'Ajouter au Journal', en: 'Add to the Journal' },
   insp_sending: { fr: 'Envoi…', en: 'Sending…' },
   insp_saved: { fr: 'Photo ajoutée au Journal', en: 'Photo added to the Journal' },

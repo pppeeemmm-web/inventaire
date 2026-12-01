@@ -8,12 +8,13 @@
 
 import Link from 'next/link'
 import { linkErrorText } from '@/lib/journal/link-error-text'
-import { useEffect, useMemo, useState, useTransition, type CSSProperties } from 'react'
+import { useEffect, useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { toast } from '@/lib/ui/toast'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
+import { IdeaCombobox, type IdeaOption } from '@/components/journal/IdeaCombobox'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { INSPIRATION_MAX_EDGE, INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { addInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
@@ -42,12 +43,13 @@ export function CaptureInspirationClient() {
   const [test, setTest] = useState(() => takeTestStamp())
   const [workNo, setWorkNo] = useState('')
   const [conceptId, setConceptId] = useState('')
-  const [concepts, setConcepts] = useState<Array<{ id: string; titre: string }>>([])
+  // Found by typing (IdeaCombobox: accents and case off, every word anywhere in the title); each row says what the idea is about.
+  const [concepts, setConcepts] = useState<IdeaOption[]>([])
 
   useEffect(() => {
     let live = true
     void listNoteRouteTargets().then((r) => {
-      if (live && !('error' in r)) setConcepts(r.concepts)
+      if (live && !('error' in r)) setConcepts(r.concepts.map((c) => ({ id: c.id, title: c.titre, glimpse: c.glimpse })))
     })
     return () => {
       live = false
@@ -57,8 +59,6 @@ export function CaptureInspirationClient() {
     if (preview) URL.revokeObjectURL(preview)
   }, [preview])
 
-  const loc = lang === 'fr' ? 'fr-FR' : 'en-GB'
-  const sortedConcepts = useMemo(() => [...concepts].sort((a, b) => a.titre.localeCompare(b.titre, loc)), [concepts, loc])
   const workId = /^\d{1,6}$/.test(workNo.trim().replace(/^#/, '')) ? Number(workNo.trim().replace(/^#/, '')) : null
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -211,15 +211,21 @@ export function CaptureInspirationClient() {
         <div style={{ marginBottom: 12 }} />
       )}
 
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, marginBottom: 16 }}>
+      {/* A div, not a label: the list's rows are buttons, and a label would forward a tap on a row to the first control. */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, marginBottom: 16 }}>
         <span>{t('insp_idea')}</span>
-        <select value={conceptId} onChange={(e) => setConceptId(e.target.value)} style={field}>
-          <option value="">{t('insp_idea_none')}</option>
-          {sortedConcepts.map((c) => (
-            <option key={c.id} value={c.id}>{c.titre}</option>
-          ))}
-        </select>
-      </label>
+        <div style={{ display: 'flex' }}>
+          <IdeaCombobox
+            ideas={concepts}
+            value={conceptId}
+            onChange={setConceptId}
+            placeholder={t('je_idea_search_ph')}
+            ariaLabel={t('insp_idea')}
+            testId="capture-inspiration-idea"
+            disabled={!!done}
+          />
+        </div>
+      </div>
 
       <button
         type="button"
