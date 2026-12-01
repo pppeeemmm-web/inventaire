@@ -44,7 +44,6 @@ export const todayMessages = defineMessages({
   research_idea_detach: { fr: 'Détacher de l’idée', en: 'Detach from the idea' },
   research_idea_done: { fr: 'Reliée à « {title} ».', en: 'Linked to « {title} ».' },
   research_idea_detached: { fr: 'Détachée de son idée.', en: 'Detached from its idea.' },
-  research_idea_chip_title: { fr: 'Ouvrir l’idée', en: 'Open the idea' },
   research_idea_err_gone: { fr: 'Ce papier n’existe plus, ou ne peut pas être changé ici.', en: 'This paper no longer exists, or cannot be changed here.' },
   research_idea_err_idea_gone: { fr: 'Cette idée n’existe plus.', en: 'This idea no longer exists.' },
   scan_heading: { fr: 'Ressources du Coffre · documents scannés', en: 'Vault resources · scanned documents' },

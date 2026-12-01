@@ -5,6 +5,7 @@
 import type { createClient } from '@/lib/supabase/server'
 import type { StreamMarks } from '@/lib/journal/streams'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
+import { cleanExcerpt, ideaGlimpse } from '@/lib/ideas/glimpse'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -22,10 +23,10 @@ export type JournalDayResearch = {
   day: string
   /** `document.doc_date` — when the paper was published; shown on the card, never used to place it. */
   published: { date: string; precision: string | null; circa: boolean } | null
-  /** Its first lines, for the line's preview (kept in `document.notes` by the filing script). */
+  /** Its first lines, for the line's preview (kept in `document.notes` by the filing script), import notes left out; '' = no preview. */
   excerpt: string
-  /** The idea it hangs from (`document.concept_id`, « → Idée », Pem 30/11), with its title; null when none. */
-  idea: { id: string; title: string } | null
+  /** The idea it hangs from (`document.concept_id`, « → Idée », Pem 30/11), with its title and what it is about (its glimpse, #76); null when none. */
+  idea: { id: string; title: string; glimpse?: string | null } | null
 }
 
 /** The columns `researchDay` reads. */
@@ -65,9 +66,14 @@ export async function readResearchByDay(supabase: Supabase, fromDay: string, toD
   // The ideas' titles, with the reader's own rights (an idea the reader cannot read shows no chip).
   const ideaIds = [...new Set(data.map((d) => d.concept_id).filter((x): x is string => !!x))]
   const titles = new Map<string, string>()
+  const glimpses = new Map<string, string | null>()
   if (ideaIds.length) {
-    const { data: ideas } = await supabase.from('concept').select('id, titre').in('id', ideaIds)
-    for (const c of ideas ?? []) if ((c.titre ?? '').trim()) titles.set(String(c.id), String(c.titre).trim())
+    const { data: ideas } = await supabase.from('concept').select('id, titre, description, notes').in('id', ideaIds)
+    for (const c of ideas ?? []) {
+      if (!(c.titre ?? '').trim()) continue
+      titles.set(String(c.id), String(c.titre).trim())
+      glimpses.set(String(c.id), ideaGlimpse(c.description, c.notes))
+    }
   }
   for (const d of data) {
     const list = out.get(d.day) ?? []
@@ -77,8 +83,9 @@ export async function readResearchByDay(supabase: Supabase, fromDay: string, toD
       name: String(d.name ?? ''),
       day: d.day,
       published: d.doc_date ? { date: String(d.doc_date), precision: d.doc_date_precision ?? null, circa: !!d.doc_date_circa } : null,
-      excerpt: String(d.notes ?? ''),
-      idea: d.concept_id && ideaTitle ? { id: String(d.concept_id), title: ideaTitle } : null,
+      // An import note (« Copy of … imported … ») is not what the paper says: it never shows as the preview (Kaizen #76).
+      excerpt: cleanExcerpt(String(d.notes ?? '')),
+      idea: d.concept_id && ideaTitle ? { id: String(d.concept_id), title: ideaTitle, glimpse: glimpses.get(String(d.concept_id)) ?? null } : null,
     })
     out.set(d.day, list)
   }

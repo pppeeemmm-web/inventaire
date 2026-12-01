@@ -276,7 +276,7 @@ function AddForm({
     }
     let live = true
     const timer = setTimeout(() => {
-      void searchLinkTargets(isWork ? 'hash' : 'at', term).then((res) => {
+      void searchLinkTargets(isWork ? 'hash' : 'at', term, { ideas: false }).then((res) => {
         if (!live) return
         const want = isWork ? 'oeuvre' : 'contact'
         setResults(res.filter((r) => r.kind === want && !(want === 'contact' && r.id === contactId)))

@@ -11,6 +11,7 @@ import { insertPickedLinks, parsePickedLinks } from '@/lib/journal/picked-links'
 import { r2PutObject } from '@/lib/r2-s3-object'
 import type { VoiceNoteRow } from '@/lib/types/database'
 import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
+import { ideaGlimpse } from '@/lib/ideas/glimpse'
 
 // Voice notes are Journal entries (R1 step 7): nobody picks a kind / project any more. New notes get the
 // old defaults; stored values on older notes are kept, never rewritten.
@@ -501,7 +502,8 @@ export async function deleteVoiceNote(id: string): Promise<{ ok: true } | NotesA
 // Journal entry. `routed_at` is still set on any link (no list reads it since Notes moved).
 
 export type NoteRouteTargets = {
-  concepts: { id: string; titre: string; statut: string }[]
+  /** `glimpse`: what the idea is about (lib/ideas/glimpse.ts), for the row's sub-line; the text itself is not sent. */
+  concepts: { id: string; titre: string; statut: string; glimpse?: string | null }[]
   processes: { id: string; nom: string; type: string | null; statut: string | null }[]
 }
 
@@ -513,7 +515,7 @@ export async function listNoteRouteTargets(): Promise<NoteRouteTargets | NotesAc
   if (!user) return { error: 'auth' }
 
   const [c, p] = await Promise.all([
-    supabase.from('concept').select('id, titre, statut').order('updated_at', { ascending: false }).limit(500),
+    supabase.from('concept').select('id, titre, statut, description, notes').order('updated_at', { ascending: false }).limit(500),
     supabase
       .from('suivi_process')
       .select('id, nom, type, statut')
@@ -526,7 +528,9 @@ export async function listNoteRouteTargets(): Promise<NoteRouteTargets | NotesAc
   const az = (a: string | null | undefined, b: string | null | undefined) =>
     (a ?? '').localeCompare(b ?? '', 'fr', { sensitivity: 'base', numeric: true })
   return {
-    concepts: ((c.data ?? []) as NoteRouteTargets['concepts']).sort((x, y) => az(x.titre, y.titre)),
+    concepts: ((c.data ?? []) as Array<{ id: string; titre: string; statut: string; description: string | null; notes: string | null }>)
+      .map((x) => ({ id: x.id, titre: x.titre, statut: x.statut, glimpse: ideaGlimpse(x.description, x.notes) }))
+      .sort((x, y) => az(x.titre, y.titre)),
     processes: ((p.data ?? []) as NoteRouteTargets['processes']).sort((x, y) => az(x.nom, y.nom)),
   }
 }

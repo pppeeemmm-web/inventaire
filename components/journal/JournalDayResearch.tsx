@@ -13,6 +13,7 @@ import { surfaceError } from '@/lib/error-reporter/client'
 import type { JournalDayResearch as Research } from '@/lib/journal/research'
 import { readResearchNote } from '@/app/atelier/(portal)/journal/research-actions'
 import { AttachToIdea, type AttachedIdea } from '@/components/journal/AttachToIdea'
+import { IdeaRef } from '@/components/atelier/IdeaRef'
 
 const MarkdownDoc = dynamic(() => import('@/components/shared/MarkdownDoc').then((m) => m.MarkdownDoc), { ssr: false })
 
@@ -24,7 +25,8 @@ function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: b
   // The day read again (a save elsewhere, a return to the page): the card follows what the database says.
   const readIdea = note.idea?.id ?? null
   const readTitle = note.idea?.title ?? null
-  useEffect(() => setIdea(readIdea && readTitle ? { id: readIdea, title: readTitle } : null), [readIdea, readTitle])
+  const readGlimpse = note.idea?.glimpse ?? null
+  useEffect(() => setIdea(readIdea && readTitle ? { id: readIdea, title: readTitle, glimpse: readGlimpse } : null), [readIdea, readTitle, readGlimpse])
   const [open, setOpen] = useState(false)
   const [peek, setPeek] = useState(false)
   // The paper's own date (the card sits on its reading day, Kaizen #89): shown, never used to place it.
@@ -64,11 +66,12 @@ function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: b
     <article
       data-testid="journal-research"
       style={{ position: 'relative', border: '1px solid var(--bd)', borderRadius: 10, background: 'var(--bg1)' }}
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !open) setPeek(true) }}
-      onPointerLeave={() => setPeek(false)}
     >
       <button
         type="button"
+        // The preview comes from the title row only: the idea chip below has its own card (Kaizen #76).
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !open) setPeek(true) }}
+        onPointerLeave={() => setPeek(false)}
         onClick={() => void toggle()}
         aria-expanded={open}
         data-testid="journal-research-toggle"
@@ -86,14 +89,12 @@ function ResearchLine({ note, isAdmin, onChanged }: { note: Research; isAdmin: b
       {idea || isAdmin ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8, padding: '0 12px 8px' }}>
           {idea ? (
-            <a
-              href={`/atelier/concepts?concept=${idea.id}`}
-              title={t('research_idea_chip_title')}
-              data-testid="journal-research-idea"
+            // The idea's own card on hover / hold: what it is about, not the paper's import note (Kaizen #76).
+            <IdeaRef
+              idea={idea}
+              testId="journal-research-idea"
               style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 12px', border: '1px dashed var(--bd)', borderRadius: 22, color: 'var(--tx)', fontSize: 13, textDecoration: 'none', overflowWrap: 'anywhere' }}
-            >
-              ✦ {idea.title}
-            </a>
+            />
           ) : null}
           {isAdmin ? (
             <div style={{ flex: '1 1 160px', minWidth: 0 }}>

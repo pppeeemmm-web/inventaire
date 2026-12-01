@@ -48,7 +48,10 @@ test.describe('Journal voice notes (R1 step 7)', () => {
     inspirations: [],
   }
   const TARGETS = {
-    concepts: [{ id: '00000000-0000-4000-8000-000000000001', titre: 'E2E idea', statut: 'idee' }],
+    concepts: [
+      { id: '00000000-0000-4000-8000-000000000003', titre: 'Chaïm Soutine et l\x27oblique', statut: 'idee', glimpse: 'Une lumière rasante' },
+      { id: '00000000-0000-4000-8000-000000000001', titre: 'E2E idea', statut: 'idee' },
+    ],
     processes: [{ id: '00000000-0000-4000-8000-000000000002', nom: 'E2E project', type: null, statut: null }],
   }
 
@@ -101,11 +104,32 @@ test.describe('Journal voice notes (R1 step 7)', () => {
     await page.getByTestId('voice-link-toggle-e2e-v2').click()
     const panel = page.getByTestId('voice-link-panel-e2e-v2')
     await expect(panel).toBeVisible()
-    await expect(panel.locator('select').first()).toContainText('E2E idea')
+    // The idea is chosen by typing (Kaizen #81): accents and case off, every word anywhere in the title.
+    const ideaBox = page.getByTestId('voice-link-idea-e2e-v2')
+    const ideaInput = page.getByTestId('voice-link-idea-e2e-v2-input')
+    await ideaInput.fill('chaim')
+    await expect(ideaBox.getByTestId('voice-link-idea-e2e-v2-row')).toHaveCount(1)
+    await expect(ideaBox).toContainText('Chaïm Soutine')
+    await expect(ideaBox).toContainText('Une lumière rasante')
+    await ideaInput.fill('oblique SOUTINE')
+    await expect(ideaBox.getByTestId('voice-link-idea-e2e-v2-row')).toHaveCount(1)
+    await ideaInput.fill('zzz')
+    await expect(ideaBox.getByTestId('voice-link-idea-e2e-v2-none')).toBeVisible()
+    await expect(ideaBox.getByTestId('voice-link-idea-e2e-v2-new')).toBeVisible()
+    await ideaInput.fill('e2e')
+    await ideaBox.getByTestId('voice-link-idea-e2e-v2-row').click()
+    await expect(ideaInput).toHaveValue('E2E idea')
+    // « Relier » (the idea one) keeps its door: only the idea id goes.
+    await panel.getByRole('button', { name: /^(Relier|Link)$/ }).nth(1).click()
+    await expect.poll(() => routed.length, { timeout: 10_000 }).toBe(1)
+    expect(routed[0]).toEqual(['e2e-v2', { concept_id: '00000000-0000-4000-8000-000000000001' }])
+    // Nothing sideways, taps tall enough.
+    const box = await ideaInput.boundingBox()
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
     await page.getByTestId('voice-link-work-e2e-v2').fill('2233')
     await panel.getByRole('button', { name: /^(Relier|Link)$/ }).first().click()
-    await expect.poll(() => routed.length, { timeout: 10_000 }).toBe(1)
-    expect(routed[0]).toEqual(['e2e-v2', { oeuvre_id: 2233 }])
+    await expect.poll(() => routed.length, { timeout: 10_000 }).toBe(2)
+    expect(routed[1]).toEqual(['e2e-v2', { oeuvre_id: 2233 }])
 
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(scroll).toBeLessThanOrEqual(0)

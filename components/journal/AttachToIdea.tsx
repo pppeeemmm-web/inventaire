@@ -8,9 +8,11 @@ import { useMemo, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { surfaceError } from '@/lib/error-reporter/client'
+import { matchIdeaTitle } from '@/lib/ideas/match'
 import { ideaChoicesForDocument, setDocumentConcept, type IdeaChoice } from '@/app/atelier/(portal)/concepts/document-actions'
 
-export type AttachedIdea = { id: string; title: string } | null
+/** `glimpse`: what the idea is about (#76), carried by the day read; a fresh « → Idée » pick has none until the day is read again. */
+export type AttachedIdea = { id: string; title: string; glimpse?: string | null } | null
 
 export function AttachToIdea({ docId, idea, testId, onDone }: { docId: string; idea: AttachedIdea; testId: string; onDone: (idea: AttachedIdea) => void }) {
   const { t } = useI18n()
@@ -65,8 +67,8 @@ export function AttachToIdea({ docId, idea, testId, onDone }: { docId: string; i
   }
 
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase()
-    return (choices ?? []).filter((c) => !needle || c.title.toLowerCase().includes(needle))
+    // The same matcher as the `#` picker and « Relier » (lib/ideas/match.ts, Kaizen #81): accents and case off, every word.
+    return (choices ?? []).filter((c) => matchIdeaTitle(c.title, q))
   }, [choices, q])
 
   const row = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: '6px 10px', border: 0, borderTop: '1px solid var(--bd)', background: 'none', color: 'var(--tx)', textAlign: 'left' as const, font: 'inherit', fontSize: 13, cursor: 'pointer' }

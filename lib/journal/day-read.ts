@@ -500,7 +500,7 @@ export async function readJournalDays(
 
   const conceptOptions = (conceptsRes.data ?? [])
     .filter((c) => (c.titre ?? '').trim())
-    .map((c) => ({ id: c.id, title: (c.titre as string).trim() }))
+    .map((c) => ({ id: c.id, title: (c.titre as string).trim(), glimpse: ideaGlimpse(c.description, c.notes) }))
     .sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base', numeric: true })) // A → Z (Pem 2026-11-23)
 
   const out = new Map<string, JournalDayExtras>()

@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { WorkChip } from '@/components/atelier/WorkChip'
+import { IdeaCombobox, IDEA_NEW as NEW, type IdeaOption } from '@/components/journal/IdeaCombobox'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import {
@@ -16,8 +17,6 @@ import {
   type VoiceNoteRoutePatch,
 } from '@/app/atelier/(portal)/notes/actions'
 import type { VoiceNoteLinks } from '@/app/atelier/(portal)/journal/entry-actions'
-
-const NEW = '__new__'
 
 function localToday(): string {
   const d = new Date()
@@ -58,6 +57,8 @@ export function VoiceNoteLinkPanel({
     () => [...(targets?.concepts ?? [])].sort((a, b) => a.titre.localeCompare(b.titre, loc)),
     [targets, loc],
   )
+  // What the idea combobox searches: A → Z already (`concepts`), each with what it is about (its glimpse, Kaizen #81).
+  const ideaOptions: IdeaOption[] = useMemo(() => concepts.map((c) => ({ id: c.id, title: c.titre, glimpse: c.glimpse ?? null })), [concepts])
   const processes = useMemo(
     () => [...(targets?.processes ?? [])].sort((a, b) => a.nom.localeCompare(b.nom, loc)),
     [targets, loc],
@@ -146,19 +147,16 @@ export function VoiceNoteLinkPanel({
           linked(linkedConcept?.titre ?? links.concept_id.slice(0, 8), `/atelier/concepts?concept=${links.concept_id}`, () => void run({ concept_id: null }))
         ) : (
           <div style={row}>
-            <select
-              className="input"
-              style={field}
+            <IdeaCombobox
+              ideas={ideaOptions}
               value={conceptPick}
-              onChange={(e) => setConceptPick(e.target.value)}
-              aria-label={t('je_voice_link_idea')}
-            >
-              <option value="">{t('je_voice_link_idea_ph')}</option>
-              <option value={NEW}>{t('je_voice_link_idea_new')}</option>
-              {[...concepts].sort((a, b) => (a.titre ?? '').localeCompare(b.titre ?? '', 'fr', { sensitivity: 'base', numeric: true })).map((c) => (
-                <option key={c.id} value={c.id}>{c.titre}</option>
-              ))}
-            </select>
+              onChange={setConceptPick}
+              allowNew
+              placeholder={t('je_idea_search_ph')}
+              ariaLabel={t('je_voice_link_idea')}
+              testId={`voice-link-idea-${noteId}`}
+              disabled={busy}
+            />
             {conceptPick === NEW ? (
               <input
                 className="input"

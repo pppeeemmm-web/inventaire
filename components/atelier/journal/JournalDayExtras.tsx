@@ -30,6 +30,7 @@ import { SeeAgainCard, JOURNAL_COMPOSE_EVENT } from '@/components/atelier/SeeAga
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { VoiceNoteSheet } from '@/components/shared/VoiceNoteSheet'
 import { VoiceNoteLinkPanel } from '@/components/atelier/journal/VoiceNoteLinkPanel'
+import { IdeaCombobox } from '@/components/journal/IdeaCombobox'
 import { deleteVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
@@ -721,20 +722,14 @@ export function JournalDayExtras({
           {data && data.conceptOptions.length > 0 ? (
             <label className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11 }}>
               {t('je_concept_label')}
-              <select
-                className="input"
-                data-testid="journal-entry-concept"
+              <IdeaCombobox
+                ideas={data.conceptOptions}
                 value={conceptId}
-                onChange={(ev) => setConceptId(ev.target.value)}
-                style={{ minHeight: 44 }}
-              >
-                <option value="">{t('je_concept_none')}</option>
-                {data.conceptOptions.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
+                onChange={setConceptId}
+                placeholder={t('je_idea_search_ph')}
+                ariaLabel={t('je_concept_label')}
+                testId="journal-entry-concept"
+              />
             </label>
           ) : null}
           <label className="t-mono-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11 }}>

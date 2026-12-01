@@ -7,11 +7,14 @@ import { createClient } from '@/lib/supabase/server'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { searchBooks } from '@/lib/library/read'
 import { ideaGlimpse } from '@/lib/ideas/glimpse'
+import { rankIdeas } from '@/lib/ideas/match'
 
 /** `document`: a Bibliothèque book (id = the paper's uuid, label = its title, `sub` = its author). `concept`: `sub` = its glimpse (#68). */
 export type LinkTarget = { kind: 'oeuvre' | 'concept' | 'contact' | 'document'; id: number | string; label: string; thumb?: string | null; sub?: string | null }
 
 const MAX_RESULTS = 8
+/** Idea titles read to match a `#word` (same bound as `listNoteRouteTargets`). */
+const IDEA_SCAN_MAX = 500
 const byLabel = (a: LinkTarget, b: LinkTarget) => a.label.localeCompare(b.label, 'fr', { sensitivity: 'base' })
 
 /** Characters that would change an ilike pattern or break an `.or()` filter. */
@@ -19,8 +22,8 @@ function clean(q: string): string {
   return q.replace(/[%_,()\\*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
 }
 
-/** `books`: a third `#` group « Livres » (title or author) — only where the field saves a Journal link (useLinkPicker `books`). */
-export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { books?: boolean } = {}): Promise<LinkTarget[]> {
+/** `ideas: false`: works only (the person page asks for works alone: no idea titles read). `books`: a third `#` group « Livres » (title or author) — only where the field saves a Journal link (useLinkPicker `books`). */
+export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { books?: boolean; ideas?: boolean } = {}): Promise<LinkTarget[]> {
   const term = clean(String(q ?? ''))
   if (kind !== 'hash' && kind !== 'at') return []
   const digits = kind === 'hash' && /^\d{1,9}$/.test(term)
@@ -60,17 +63,27 @@ export async function searchLinkTargets(kind: 'hash' | 'at', q: string, opts: { 
     }
   }
   if (!digits) {
-    const [works, ideas] = await Promise.all([
+    const [works, titles] = await Promise.all([
       supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').ilike('Titre', `%${term}%`).is('deleted_at', null).limit(5),
-      supabase.from('concept').select('id, titre, description, notes').ilike('titre', `%${term}%`).limit(5),
+      // Ideas are matched by `lib/ideas/match.ts` (accents and case off, every word anywhere in the title: Kaizen #81) on
+      // their titles only; the ≤ 500 bound is the one `listNoteRouteTargets` already uses.
+      opts.ideas === false ? Promise.resolve({ data: [] as Array<{ id: string; titre: string | null }> }) : supabase.from('concept').select('id, titre').order('updated_at', { ascending: false }).limit(IDEA_SCAN_MAX),
     ])
     for (const w of works.data ?? []) {
       out.push({ kind: 'oeuvre', id: w.OeuvreID, label: w.Titre?.trim() || `#${w.OeuvreID}`, thumb: w.txtImageNameLink ?? null })
     }
     out.sort(byLabel)
-    // An idea row says what the idea is about (Kaizen #68): its glimpse, as `sub`.
-    const found: LinkTarget[] = (ideas.data ?? []).map((c) => ({ kind: 'concept' as const, id: c.id, label: c.titre, sub: ideaGlimpse(c.description, c.notes) }))
-    out.push(...found.sort(byLabel))
+    const top = rankIdeas((titles.data ?? []).filter((c) => (c.titre ?? '').trim()), term).slice(0, 5)
+    // An idea row says what the idea is about (Kaizen #68): its glimpse, as `sub` — read for those five only.
+    const texts = top.length
+      ? await supabase.from('concept').select('id, description, notes').in('id', top.map((c) => c.id))
+      : { data: [] as Array<{ id: string; description: string | null; notes: string | null }> }
+    const textOf = new Map((texts.data ?? []).map((c) => [c.id, c]))
+    const found: LinkTarget[] = top.map((c) => {
+      const t = textOf.get(c.id)
+      return { kind: 'concept' as const, id: c.id, label: c.titre, sub: ideaGlimpse(t?.description, t?.notes) }
+    })
+    out.push(...found)
   }
   // Books by title or author, three at most so works and ideas keep their room.
   const withBooks = opts.books === true && !digits

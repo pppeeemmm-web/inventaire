@@ -220,7 +220,7 @@ export type JournalDayExtras = {
   voices: JournalDayVoice[]
   creation: JournalDayCreation[]
   /** Concepts (Recherche) the entry form can link to. */
-  conceptOptions: Array<{ id: string; title: string }>
+  conceptOptions: Array<{ id: string; title: string; glimpse?: string | null }>
   /** Inspiration photos of the day (R1 / R2); empty until supabase/sql/inspiration_photo.sql is live. */
   inspirations: InspirationPhoto[]
 }

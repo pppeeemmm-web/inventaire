@@ -8,7 +8,6 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl } from '@/lib/data'
 
 const HOVER_MS = 300
@@ -21,7 +20,8 @@ export type IdeaRefData = { id: string; title: string | null; glimpse?: string |
 type Open = { mode: 'hover'; rect: DOMRect } | { mode: 'hold' }
 
 export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CSSProperties; testId?: string }) {
-  const { t } = useI18n()
+  // Kaizen #76: a card with only the title would repeat the chip — it opens only when there is a cover or a glimpse to show.
+  const hasCard = Boolean(idea.cover || idea.glimpse)
   const [open, setOpen] = useState<Open | null>(null)
   const timer = useRef<number | null>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
@@ -32,11 +32,15 @@ export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CS
     if (timer.current != null) window.clearTimeout(timer.current)
     timer.current = null
   }
-  const show = useCallback((mode: 'hover' | 'hold') => {
-    if (mode === 'hold') return setOpen({ mode: 'hold' })
-    const r = anchor.current?.getBoundingClientRect()
-    if (r) setOpen({ mode: 'hover', rect: r })
-  }, [])
+  const show = useCallback(
+    (mode: 'hover' | 'hold') => {
+      if (!hasCard) return
+      if (mode === 'hold') return setOpen({ mode: 'hold' })
+      const r = anchor.current?.getBoundingClientRect()
+      if (r) setOpen({ mode: 'hover', rect: r })
+    },
+    [hasCard],
+  )
 
   // A tap anywhere else closes the held card.
   useEffect(() => {
@@ -72,7 +76,7 @@ export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CS
         aria-label={idea.glimpse ? `${title} — ${idea.glimpse}` : title}
         style={{ WebkitTouchCallout: 'none', ...style }}
         onPointerEnter={(e) => {
-          if (e.pointerType !== 'mouse') return
+          if (e.pointerType !== 'mouse' || !hasCard) return
           clear()
           timer.current = window.setTimeout(() => show('hover'), HOVER_MS)
         }}
@@ -82,7 +86,7 @@ export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CS
           if (open?.mode === 'hover') setOpen(null)
         }}
         onPointerDown={(e) => {
-          if (e.pointerType === 'mouse') return
+          if (e.pointerType === 'mouse' || !hasCard) return
           start.current = { x: e.clientX, y: e.clientY }
           clear()
           timer.current = window.setTimeout(() => {
@@ -117,7 +121,7 @@ export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CS
       >
         ✦ {title}
       </Link>
-      {open && typeof document !== 'undefined'
+      {open && hasCard && typeof document !== 'undefined'
         ? createPortal(
             <div
               data-testid="idea-glimpse-card"
@@ -143,9 +147,11 @@ export function IdeaRef({ idea, style, testId }: { idea: IdeaRefData; style?: CS
               ) : null}
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx)', overflowWrap: 'anywhere' }}>✦ {title}</div>
-                <div data-testid="idea-glimpse-text" style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 4, overflowWrap: 'anywhere' }}>
-                  {idea.glimpse ?? t('idea_glimpse_none')}
-                </div>
+                {idea.glimpse ? (
+                  <div data-testid="idea-glimpse-text" style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 4, overflowWrap: 'anywhere' }}>
+                    {idea.glimpse}
+                  </div>
+                ) : null}
               </div>
             </div>,
             document.body,
