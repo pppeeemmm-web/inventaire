@@ -4,8 +4,8 @@ import { defineMessages } from '../message-core'
 export const workRulesMessages = defineMessages({
   wr_tab: { fr: 'Règles', en: 'Rules' },
   wr_intro: {
-    fr: 'Les règles d’une œuvre (WORK_RULES §2), vérifiées sur la base. Lecture seule : rien n’est modifié ici. Chaque règle doit revenir vide.',
-    en: 'A work’s rules (WORK_RULES §2), checked against the database. Read only: nothing is changed here. Every rule should come back empty.',
+    fr: 'Les règles d’une œuvre (docs/reference/work-rules.md §2), vérifiées sur la base. Lecture seule : rien n’est modifié ici. Chaque règle doit revenir vide.',
+    en: 'A work’s rules (docs/reference/work-rules.md §2), checked against the database. Read only: nothing is changed here. Every rule should come back empty.',
   },
   wr_run: { fr: 'Vérifier', en: 'Check' },
   wr_running: { fr: 'Vérification…', en: 'Checking…' },

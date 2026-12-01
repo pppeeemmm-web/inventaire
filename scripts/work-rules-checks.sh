@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Work rule checks (docs/WORK_RULES.md §2, §6) — runs supabase/sql/work_rules_checks.sql READ ONLY,
+# Work rule checks (docs/reference/work-rules.md §2, §6) — runs supabase/sql/work_rules_checks.sql READ ONLY,
 # then writes one summary row to work_rule_run (Overview « Système », Pem 2026-11-18).
 # Prints each breaking work ("rule | oeuvre_id | titre | detail"); exits 1 when any rule returns rows.
 # Required env: SUPABASE_DB_URL (same secret as the nightly backup). Needs psql on PATH.

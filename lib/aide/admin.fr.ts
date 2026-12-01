@@ -299,7 +299,7 @@ Une destruction, une perte ou un vol ne se « suppriment » pas : on les déclar
     title: 'Les règles d\'une œuvre et les vérifications',
     verified: '2026-11-18',
     md: `
-Vos règles pour une œuvre sont écrites dans le dépôt (docs/WORK_RULES.md) et tenues, pour la plupart, par la base elle-même : chaque écran, le téléphone et les scripts les suivent. Le guide d'équipe les raconte au chapitre « Ce que l'application fait d'elle-même ».
+Vos règles pour une œuvre sont écrites dans le dépôt (docs/reference/work-rules.md) et tenues, pour la plupart, par la base elle-même : chaque écran, le téléphone et les scripts les suivent. Le guide d'équipe les raconte au chapitre « Ce que l'application fait d'elle-même ».
 
 ## Les règles vérifiées
 
@@ -526,7 +526,7 @@ L'IA du PC ne tourne pas en permanence : elle tourne quand vous la lancez, fait 
 
 Une sauvegarde qu'on n'a jamais relue n'est qu'un espoir. Une fois par trimestre, vérifiez qu'une copie de nuit se relit.
 
-1. Demandez-le à une session de développement : « exercice de restauration, docs/BACKUP_RECOVERY.md ».
+1. Demandez-le à une session de développement : « exercice de restauration, docs/RUNBOOK.md ».
 2. Elle télécharge la dernière copie depuis Cloudflare R2 et la charge dans une base **neuve et jetable** (jamais dans la base réelle).
 3. Elle compte les lignes des tables principales (œuvres, contacts, propositions, versions) et vous donne les chiffres.
 4. Comparez-les aux nombres de l'application (par exemple le nombre d'œuvres de l'Inventaire).

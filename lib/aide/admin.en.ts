@@ -299,7 +299,7 @@ A destruction, a loss or a theft are not "deleted": they are recorded with a con
     title: "A work's rules and the checks",
     verified: '2026-11-18',
     md: `
-Your rules for a work are written in the repository (docs/WORK_RULES.md) and held, for the most part, by the database itself: every screen, the phone and the scripts follow them. The team guide tells them in the chapter "What the app does by itself".
+Your rules for a work are written in the repository (docs/reference/work-rules.md) and held, for the most part, by the database itself: every screen, the phone and the scripts follow them. The team guide tells them in the chapter "What the app does by itself".
 
 ## The rules checked
 
@@ -526,7 +526,7 @@ The PC's AI does not run all the time: it runs when you start it, does everythin
 
 A backup that was never read back is only a hope. Once a quarter, check that a night copy reads back.
 
-1. Ask a development session: "restore drill, docs/BACKUP_RECOVERY.md".
+1. Ask a development session: "restore drill, docs/RUNBOOK.md".
 2. It downloads the latest copy from Cloudflare R2 and loads it into a **new, throwaway** database (never into the real one).
 3. It counts the rows of the main tables (works, contacts, proposals, versions) and gives you the figures.
 4. Compare them with the app's numbers (for example the number of works in the Inventory).
