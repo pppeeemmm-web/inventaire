@@ -31,7 +31,6 @@ export type SaveConfigResult =
   | { ok: true; etag: string | null }
 export type LoadConfigResult = { error: string } | { ok: true; config: any; documents: any[]; etag: string | null }
 export type ExtractTextResult    = { error: string } | { ok: true; text: string }
-export type DocSignedUrlsResult  = { statementUrl: string | null; cvUrl: string | null }
 
 /**
  * Server Actions are POST endpoints: the middleware's page redirects don't cover them.
@@ -48,40 +47,6 @@ async function siteAccessError(level: 'signedIn' | 'team'): Promise<string | nul
     if (error || !isTeam) return 'Accès refusé'
   }
   return null
-}
-
-export async function getDocSignedUrls(
-  statementDocId: string | null,
-  cvDocId: string | null,
-): Promise<DocSignedUrlsResult> {
-  const ids = [statementDocId, cvDocId].filter(Boolean) as string[]
-  if (!ids.length) return { statementUrl: null, cvUrl: null }
-
-  try {
-    const sb = createServiceClient()
-    const { data: docs } = await sb.from('document')
-      .select('id, storage_path')
-      .in('id', ids)
-
-    if (!docs?.length) return { statementUrl: null, cvUrl: null }
-
-    async function signed(docId: string | null): Promise<string | null> {
-      if (!docId) return null
-      const doc = docs.find((d: any) => d.id === docId)
-      if (!doc) return null
-      const { data } = await sb.storage.from('vault').createSignedUrl(doc.storage_path, 3600)
-      return data?.signedUrl ?? null
-    }
-
-    const [statementUrl, cvUrl] = await Promise.all([
-      signed(statementDocId),
-      signed(cvDocId),
-    ])
-    return { statementUrl, cvUrl }
-  } catch (e) {
-    await logError('getDocSignedUrls failed', e, { source: 'getDocSignedUrls' })
-    return { statementUrl: null, cvUrl: null }
-  }
 }
 
 export async function loadPortfolioConfig(): Promise<LoadConfigResult> {
