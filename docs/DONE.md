@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — private voice notes, photos, scans (release 3.24)
+- A voice note, photo or scan locks with its private Journal line: only its author opens it (Pem included); others see « 🔒 Privé · <name> » in the Vault, an idea, a person, linked voice notes; the PC and the archive skip it; a locked recording or photo moves to a fresh address (Kaizen #43 slice 2, `ceb3bd7`; SQL `stream_private_media` + `_2` live on Pem's OKs). The Vault signs only a file whose paper the caller reads; uploads finalize only on a key issued to the caller; a delete removes only the row's own file (lead's security review).
+
 ## 2026-12-01 — Kaizen batch #73–#82 (release 3.23)
 - « Écarter » / « Remettre » on each line of a work's notes, for an admin, through the Fil's doors (Kaizen #80, `3e1ac30`).
 - A Journal line whose reminder is done folds to « ✓ Rappel fait · first line ▸ », a tap opens it (Kaizen #75); a voice note linked to an idea shows the idea on its card and its line (#82); research notes and scans are « Ressources du Coffre » (#73 / #79, `b4fa921`); a suggested work gives « #1234 » and its full name on hover, no empty square (#77); « Mettre sur ce jour » leaves a result line with « Voir dans le jour » (#74); « Écartées » starts folded (#78) (`973cc18`).

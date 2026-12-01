@@ -96,26 +96,24 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
 - **Open and closed work:** [`TODO.md`](../TODO.md) · [`DONE.md`](../DONE.md) · decisions [`LOG.md`](./LOG.md).
 
 ## Next actions (in order)
-- **01/12 night (releases 3.22 → 3.23, last push `ba9a70d`, deployed; supersedes the #43 / #72 / #69 / Kaizen lines below):**
-  #43 slice 1 and #72 live; Kaizen batch #73 #74 #75 #77 #78 #82 live (`973cc18`); #72 #73 #74 #75 #77 #78 #82 marked
-  done (« À vérifier », Pem confirms). Docs-only commits after the push: `33b5cf4`, `58280dc`, `5f0866d` (BookCover
-  sheet) + this STATE / LOG.
-  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` reviewed (blocker found: robot `KINDS`) and
-    answered by Pem « As recommended » (cover kept in `document.cover_key`, both models tried, ISBN only when printed).
-    **Open: build now as a freeze exception, or after the test week** — asked, no answer yet.
-  - **#69 names as links + #92:** slice 1 SQL draft (`journal_name_links.sql` + test) uncommitted in
-    `app-worktrees/kaizen-flags-ab3af5` with the sheet `docs/design/2026-11-30/NamesAsLinks.scope.md` (Pem's §3 answers
-    in §2b); its SQL review was still running at session end (session `kaizen` not archived for that). Live SQL: Pem « OK at landing » (01/12) for that file + the private-card fix, applied with slice 2. Slice 2 takes the
-    picker / day read and #92: (a) « + Personne » from @ queues a name lookup for the new card (SQL); (b) an @word left
-    neither picked nor looked up is ASKED « choisir ou chercher » on save (Pem « As recommended »). (c) the bare cards
-    983, 985, 986, 990, 995: not picked.
-  - **#43 slice 2:** SQL `stream_private_media.sql` LIVE (migration 20261201004155, 01:41) on Pem's « OK, apply » in the main session « Lead: check and apply #43 slice 2 SQL live » (local_3248c423, archived): private_by on voice_note / inspiration_photo / document, `document_team_all` replaced by select / insert / update / delete rules (the open rule Pem had to decide is closed), storage ledger read admin-only, guards and doors md5-guarded. The SQL file and the screens stay uncommitted in `app-worktrees/stream-private-2-c6cc5e`; `stream_private_media_2.sql` (move_locked_media_key) is NOT live — lead check + Pem. The lead to read the applied SQL against live once.
-  - **« Kaizen waiting »** (cwd = the main checkout) was still running at session end; it opened `app-worktrees/kaizen-79`
-    (one copy change) although #79 waits for Pem to show where « Ressource » appears — check before landing anything.
-  - **Open for Pem:** #79 (where « Ressource »), #80 (test remark: hide / test mark / delete), docket / invoice reader
-    design timing, plus the older list below.
-  - **Cleanup left:** `glimpse-stress-tmp` (uncommitted, unneeded — remove only on Pem's OK), `gifted-jennings-d5b424`
-    (locked), `stress-live`.
+- **01/12 night (releases 3.22 → 3.24; last push `3721d31`, deployed `b825bb6`+; supersedes the lines below on these items):**
+  - **Live:** #43 slice 1 + 2 (private lines, voice notes, photos, scans — `f3ce747`, `ceb3bd7` landed locally); #72; Kaizen batch
+    #73 #74 #75 #77 #78 #79 #80 #82 (marked done, « À vérifier »). SQL live tonight on Pem's OKs: `stream_private_media` (in
+    session local_3248c423) and `stream_private_media_2` (the lead). #43 slice 2 passed the lead's security review (B1 scan PDF
+    re-registration, B2 re-lock address, B3 the _2 SQL) after fixes.
+  - **#69 + #92 (names as links, « Choisir · Chercher »):** SQL checked against live by the lead, private cards excluded; Pem
+    « OK at landing ». Screens built (session `kaizen`, now Sonnet), rebasing onto main after #43; then the lead lands, applies
+    `journal_name_links.sql`, writes 3.25. The PC name pass stays OFF (`JOURNAL_NAMES`) until Pem sees the dry count and
+    picks « all lines » or « last 30 days + 105 ».
+  - **Kaizen bug batch** (session « Kaizen bugs #85–#94 (Sonnet) », worktree `kaizen-bugs-c4e702`, Pem GO): #85 #86 #87 #88 #89
+    #90 #91 #93 #94 — diagnose all, fix outside the #43 / #69 files first. Still in TODO: #76, #81, #83, #84.
+  - **Book cover reader:** sheet `design/2026-12-01/BookCover.scope.md` answered « As recommended »; build timing open (freeze).
+  - **Invoice / docket reader:** designed (`design/2026-12-01/InvoiceReader.md`), Pem's answers in §6: micro-BNC at first,
+    payment method kept, « Créer la fiche » always, PDFs by email; build S1 with the batch « Lot de factures » before the
+    test week, not tonight.
+  - **Open for Pem:** the bag of dockets waits for S1; Evans / Gladstone wording; SIRET / URSSAF / accountant; the badge.
+  - **Cleanup left:** worktrees `glimpse-stress-tmp` (uncommitted, unneeded — Pem's OK), `gifted-jennings-d5b424` (locked),
+    `stress-live`, `stream-private-2-c6cc5e` (landed — remove after the push).
 - **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
   file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
   guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
