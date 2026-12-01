@@ -1,0 +1,27 @@
+{
+  "_readme": "Copy to %USERPROFILE%/PEM-AI-bench/manifest.json and list your real samples. Paths: absolute, or relative to the manifest folder. All entries below are INVENTED.",
+  "cover": [
+    {
+      "id": "cover-1",
+      "file": "C:/path/to/a-book-cover.jpg",
+      "expected": { "title": "Atlas des nuages", "subtitle": null, "authors": ["Jeanne Roux"], "publisher": "Éditions Inventées", "year": "1999", "isbn": null },
+      "unsure_fields": ["publisher"]
+    }
+  ],
+  "card": [
+    {
+      "id": "card-1",
+      "file": "C:/path/to/a-business-card.jpg",
+      "expected": { "prenom": "Ada", "nom": "Exemple", "institution": "Galerie Exemple", "emails": ["ada@exemple.test"], "phones": ["+33 1 00 00 00 00"], "websites": ["exemple.test"], "ville": "Paris" }
+    }
+  ],
+  "scan": [
+    { "id": "scan-1", "files": ["C:/path/to/page1.jpg", "C:/path/to/page2.jpg"], "expected_file": "scan-1.expected.txt" }
+  ],
+  "voice": [
+    { "id": "voice-1", "file": "C:/path/to/note.m4a", "language": "fr", "expected_text": "Bonjour, ceci est un exemple inventé." }
+  ],
+  "embed": [
+    { "id": "embed-1", "query": "a painting of the sea", "documents": ["a recipe for soup", "oil on canvas, harbour at dawn"], "expected": 1 }
+  ]
+}

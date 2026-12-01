@@ -4,6 +4,7 @@
  * text and the fields. Nothing leaves the PC except the Vault read. The result is a SUGGESTION: it reaches the contact
  * only when an admin opens it in the contact editor and saves.
  */
+import { readFileSync } from 'node:fs'
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3'
 import sharp from 'sharp'
 import { requireEnv } from '../embed-worker/supabase-admin.mjs'
@@ -58,10 +59,13 @@ export async function checkCardKey(sb, key, targetId) {
   return null
 }
 
+async function toJpeg(raw) {
+  return sharp(raw).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer()
+}
+
 async function readVaultJpeg(key) {
   const out = await vault().send(new GetObjectCommand({ Bucket: process.env.R2_VAULT_BUCKET?.trim() || 'vault', Key: key }))
-  const raw = Buffer.from(await out.Body.transformToByteArray())
-  return sharp(raw).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer()
+  return toJpeg(Buffer.from(await out.Body.transformToByteArray()))
 }
 
 const str = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 300) : null)
@@ -92,15 +96,14 @@ function toContact(j) {
   }
 }
 
-/** Read one card photo. Returns { text, contact, model } or throws. */
-export async function readCard(key) {
-  const jpeg = await readVaultJpeg(key)
+/** Ask a vision model to read one card photo (already a JPEG). Returns { text, contact, model } or throws. */
+async function askCard(jpeg, model) {
   const res = await fetch(`${ollamaBaseUrl()}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     body: JSON.stringify({
-      model: CARD_MODEL,
+      model,
       stream: false,
       format: 'json',
       options: { temperature: 0 },
@@ -115,5 +118,15 @@ export async function readCard(key) {
   } catch {
     throw new Error(`model answer is not JSON: ${String(body?.message?.content ?? '').slice(0, 200)}`)
   }
-  return { text: str(j.text) ? String(j.text).slice(0, 4000) : null, contact: toContact(j), model: CARD_MODEL }
+  return { text: str(j.text) ? String(j.text).slice(0, 4000) : null, contact: toContact(j), model }
+}
+
+/** Read one card photo. Returns { text, contact, model } or throws. */
+export async function readCard(key) {
+  return askCard(await readVaultJpeg(key), CARD_MODEL)
+}
+
+/** Read a local image file with a chosen model (the AI bench, scripts/ai-bench): nothing is read from the Vault. */
+export async function readCardFile(file, model = CARD_MODEL) {
+  return askCard(await toJpeg(readFileSync(file)), model)
 }

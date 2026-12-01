@@ -46,6 +46,17 @@ def clean_text(text: str) -> str:
     return re.sub(r"[ ]{2,}", " ", _BAD_CHARS.sub(" ", text)).strip()
 
 
+def transcribe_audio(model, audio, language, prompt):
+    """One audio file -> (cleaned text, info), exactly as the batch reads a voice note. The AI bench
+    (scripts/ai-bench/voice_bench.py) calls this with each candidate model, so it measures what production runs."""
+    segments, info = model.transcribe(str(audio), language=language, vad_filter=True, beam_size=5, initial_prompt=prompt)
+    text = clean_text("\n".join(s.text.strip() for s in segments if s.text.strip()))
+    if not text:  # short clip: the voice filter may have cut it all — once more without it
+        segments, info = model.transcribe(str(audio), language=language, vad_filter=False, beam_size=5, initial_prompt=prompt)
+        text = clean_text("\n".join(s.text.strip() for s in segments if s.text.strip()))
+    return text, info
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="transcribe (default: list only)")
@@ -145,15 +156,7 @@ def main() -> None:
             if not audio.exists():
                 download(f"{public_r2}/{quote_key(n['audio_r2_key'])}", audio)
             t1 = time.time()
-            segments, info = model.transcribe(
-                str(audio), language=args.language, vad_filter=True, beam_size=5, initial_prompt=prompt
-            )
-            text = clean_text("\n".join(s.text.strip() for s in segments if s.text.strip()))
-            if not text:  # short clip: the voice filter may have cut it all — once more without it
-                segments, info = model.transcribe(
-                    str(audio), language=args.language, vad_filter=False, beam_size=5, initial_prompt=prompt
-                )
-                text = clean_text("\n".join(s.text.strip() for s in segments if s.text.strip()))
+            text, info = transcribe_audio(model, audio, args.language, prompt)
         except Exception as err:  # noqa: BLE001 — one bad file must not stop the rest
             print(f"  FAILED {n['id']}: {err}")
             continue

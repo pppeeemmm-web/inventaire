@@ -396,7 +396,20 @@ async function scanPictures(key, pageCount) {
 
 export async function readScan(key, onPage = () => {}, pageCount = null) {
   const jpegs = await scanPictures(key, pageCount)
-  if (tesseractInstalled()) {
+  // Tesseract when installed, else the first installed vision model (production's choice, unchanged).
+  return readScanPictures(jpegs, onPage, tesseractInstalled() ? TESSERACT_ENGINE : await pickScanModel())
+}
+
+/** The engine name of the OCR path in a scan result (`result.model`). */
+export const TESSERACT_ENGINE = 'tesseract'
+
+/**
+ * Read page pictures already in memory with a chosen engine: TESSERACT_ENGINE (OCR) or the name of an installed vision
+ * model. `readScan` picks the engine as production does; the AI bench (scripts/ai-bench) passes each candidate in turn.
+ * A `null` picture is a page that is missing: marked « not read », never skipped.
+ */
+export async function readScanPictures(jpegs, onPage = () => {}, engine = TESSERACT_ENGINE) {
+  if (engine === TESSERACT_ENGINE) {
     let title = ''
     const pages = []
     const texts = []
@@ -410,9 +423,9 @@ export async function readScan(key, onPage = () => {}, pageCount = null) {
       texts.push(r.failed ? `[page ${n + 1}: not read — ${r.failed}]` : r.text)
       onPage(page, jpegs.length)
     }
-    return { ...shapeScan(texts, title), text: texts.join('\n\n').trim(), pages, model: 'tesseract' }
+    return { ...shapeScan(texts, title), text: texts.join('\n\n').trim(), pages, model: TESSERACT_ENGINE }
   }
-  const model = await pickScanModel()
+  const model = engine
   const pages = []
   const texts = []
   for (let n = 0; n < jpegs.length; n++) {

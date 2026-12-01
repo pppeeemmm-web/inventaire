@@ -21,6 +21,8 @@
     "storage:ledger:backfill": "node scripts/storage-ledger-backfill.mjs",
     "embed:worker": "node scripts/embed-worker/index.mjs",
     "ai:agent": "node scripts/ai-agent/index.mjs",
+    "ai:bench": "node scripts/ai-bench/index.mjs",
+    "ai:score": "node scripts/ai-bench/score.mjs",
     "archive": "node scripts/archive-export.mjs",
     "research:file": "node scripts/research-file.mjs",
     "test:e2e": "playwright test",
