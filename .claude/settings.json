@@ -85,6 +85,17 @@
         ]
       },
       {
+        "matcher": "mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs\" session",
+            "timeout": 15,
+            "statusMessage": "Session guard: checking the side session's model..."
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*__execute_sql",
         "hooks": [
           {

@@ -4,6 +4,173 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-01 night — method tools (PLAN step 2, side session)
+
+- Built (lead + Sonnet): `scripts/todo-stamp.mjs` (stamps, `Closes:`), `ship.ps1` / `land.ps1` (`Closes:`, `By:`, tally, graph check), `scripts/checks/graph-links.mjs` + `.json`, « now » in the session-start hook, four questions in `scope.mjs`, the session guard. Scope sheet `design/2026-12-01/MethodTools.scope.md`.
+- STATE « Next actions » moved here (section below); CLAUDE.md rules of METHOD §6 replaced in the same change, except the delegation line: the session guard is not proven (hooks load at session start).
+- The graph check's first run found 44 tables linking records outside the graph: PLAN's 11 + 8 more link tables + 25 records with link columns — all listed, the 33 extra ones « waits for Pem's look ».
+- TODO stamping not run on the real file: the restore drill session still held TODO; one command for the lead at landing.
+
+## 2026-12-01 — moved from STATE « Next actions »
+
+The « Next actions » section of `STATE.md`, moved here verbatim when the session-start hook began printing « now » (PLAN step 2). History, not instructions.
+
+- **01/12 — docs cleanup, lead session:** the new set is in place (`PRINCIPLES.md`, `METHOD.md`, `PLAN.md`,
+  `RUNBOOK.md`, `reference/`, `legal/`); Pem said yes to batches A–E and the 25 top pages are merged or moved, old ones in
+  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Pem's answers to §4: « G1 »–« G5 » mean the graph rules only, builds go by step number (PLAN); the admin guide and Audit text renamed (`e105cdf`); a dead-pointer check (`docs:pointers:check`, inside `docs:routes:check`) built. Second half landed too (`c9a4008`): 98 dated design notes sorted on Pem's answers — open designs by subject under `design/`, surveys in `design/surveys/`, inputs notes in `design/inputs/`, the rest in `archive/design/<day>/`, no new reference pages. Restore drill under way in its own session. Next: restore drill
+  → method tools → step 3 (the Journal joins the graph) → step 4 (rating). « supabase-lecture »: Pem pasted the hook
+  line (committed with the batch); his `/mcp` sign-in and a proof that the connection refuses a write are still open.
+- **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`
+  (`Foundation_1_Principles`, `_2_Method`, `_3_Plan`, `_4_PagesToCorrect`, all `.draft.md`). They replace the open handoff
+  once Pem agrees. Order agreed with Pem: his review + one round of corrections + the old pages corrected (list in
+  draft 4) → restore drill → method tools → G1 (the Journal joins the graph, #83) → rating 0–5 and the faster tap → test
+  week and runbook; invoice reader S1 → January. « The order holds, the dates give way » moves a date only: every GO,
+  SQL OK and rule stands (Pem). Nothing of this is built. The lines below this one predate it: #83 and #95 are no
+  longer « to triage », the two Sonnet builds landed (see `LOG.md` 01/12).
+- **Read-only SQL without prompts:** `.mcp.json` declares « supabase-lecture » (read-only, this project). Not active
+  until Pem signs in from a new session (`/mcp`) and pastes one line in `sql-readonly.mjs` (given to him 01/12); not
+  proven yet. The prompts came from that hook, not from the app (Pem's « Toujours autoriser » is set).
+- **01/12 late night (releases 3.22 → 3.29; last push `0cdfbcc`, deployed, checked on live):**
+  - **Live since 3.25:** Kaizen bug batch #85–#94 (`4e3a2cc`), #91 Contact.Notes → text (SQL); phone Vault fits (`883a305`);
+    `getDocSignedUrls` removed (`3095f39`); #76 + #81 ideas by typing (`482248a`: provenance lines out of glimpses / research
+    previews, IdeaCombobox, one matcher `lib/ideas/match.ts`); `#` works ignore accents (`a8c106c`, SQL `search_work_titles`);
+    book cover reader slices 1 + 2 (`34df503`, `58e0155`, `44ae926`; SQL `ai_job_cover`, `bibliotheque_cover`; qwen2.5vl:7b;
+    an unreadable cover is not kept — Pem); « Choisir · Chercher » in Lab / idea sheets (`1e58a48`); Journal hide all or
+    nothing (`4318198`, SQL `journal_hide`, option A). Kaizen #76 #81 #84 (#84: Pem « old stuff », no change) marked done.
+  - **Name pass ON** from 1 Nov (`JOURNAL_NAMES=on`, `JOURNAL_NAMES_SINCE=2026-11-01` in the PC `.env.local`); review with Pem
+    at the test week start (10 Dec).
+  - **Building (Sonnet, uncommitted in their worktrees):** « Missing tests » (`missing-tests-ecb0d5`, tests/ only; the run of
+    all four files together failed once in `ideas-by-typing`); « AI bench » (`ai-bench-3f9640`: `npm run ai:bench`, `ai:score`;
+    samples outside the repo in `%USERPROFILE%PEM-AI-bench`; scan / card / voice need Pem's samples). Land both, then push.
+  - **Next:** the monthly model check (scheduled task, not set); Kaizen #83 (note-to-note links, Turrell / Rothko) and #95
+    (« you roughly always suggest the same works ») to triage; invoice reader S1 before the test week.
+  - **Ollama on the PC:** gemma3:4b, qwen2.5vl:7b, llama3.2:1b, nomic-embed-text, qwen3-context (hand-made, kept); four
+    unused models removed on Pem's « Go ».
+  - **Open for Pem:** Evans wording; SIRET / URSSAF / accountant; the Bureau IA badge.
+  - **Cleanup left:** the folders of `stream-private-2-c6cc5e` and `kaizen-flags-ab3af5` (landed, out of git, locked by a process).
+- **30/11 late night (releases 3.17 → 3.21, last push `514473b`, deployed):** papers attached to dossiers (applications
+  file Pending / Past both ways; every dossier takes papers), Kaizen #67 (Evans page sentence), #70 (« Vu » on colour
+  guesses), #71 (spheres under Rôle), #68 (idea glimpse), the colour-guess array fix, the contact editor fitting on desk,
+  scans as AVIF pages (`document.page_count` live on Pem's OK; Vault image previews back), the Bibliothèque
+  (`34bdc81`), suite chips + same-day suite once only, « → Idée » on Recherche cards. Kaizen #67, #68, #70, #71 marked
+  done.
+- **Still open from 30/11:** the Bureau IA badge (count only what Pem decides + a dot when the PC should run) — proposed, no
+  answer; Evans (card 2) and Gladstone (card 963) wording; SIRET / URSSAF and an accountant (accounts design, TODO §3); the
+  exact undo for #72 (SQL) if he wants it; the date of the Eric Petr book purchase. A guard on scratch-only SQL tests (they
+  once wiped the shared copy) is TODO §1.
+- **Cleanup + backup (Pem « do the backup. Not now, but shortly »):** now unblocked (stream landed). List first, back up
+  `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` (uncommitted) outside the repo, delete
+  `app/.next` and the empty leftover folders; nothing removed without Pem's OK.
+- **Reading list / Bibliothèque:** designed (`ReadingList.md`); the Alcazar export of 30/11 is in
+  `ReadingList.library.md` (14 loans, 49 wishlist titles); build after the freeze or on Pem's word; Pem adds photos of
+  other books later.
+- **Next for the Kaizen tested-once list (TODO §1):** #63 end to end on the first real reading; the PC agent restart
+  picks up #56b (descriptions FR / EN).
+- **30/11, done and pushed (`4b19795`):** « À faire » (`32e9d7e`), « c. » dates (`0174122`), provenance box
+  (`add44c7`), Kaizen #40–#42 (`4b19795`); SQL live on Pem's OKs: `reminders_todo_v3.sql`, `circa_dates.sql`,
+  `provenance_step.sql`. Releases 3.8 → 3.10. No open read rule on live (`checks:access`: 0 open, 11 reasoned visitor rules).
+- **Maroselli (30/11, Pem « enter the Maroselli steps »):** card #976 Marie Josèphe (1943–2013, no place yet: towns are
+  place lines, the door refuses « Ville »); #2410 / #2412 don c. 1999 → Marie Josèphe, succession 2013 → Paule (#31);
+  #2411 don c. 1999 → Paule; all three Paule's, « Don », public, place Madrid (#69). Entered through the doors as Pem.
+- **Review process (Pem 30/11, CLAUDE.md):** scope sheet first (`npm run scope -- <names> --out …`, every place from code
+  + live DB), reviewed before the build, final review ticks it; blockers only reopen. First used on the provenance box.
+- **Kaizen flags (Pem 30/11, CLAUDE.md):** sort the open « App » flags at session start and batch end; fixed ones get
+  `fixed_sha` once pushed. Open now: #43 (private switch on the stream) → TODO §5; #41 to try once on the iPhone (TODO §6).
+- **Worktrees (30/11):** circa-fixes, reminders, provenance removed; ~40 merged local branches deleted (`-d`). Left for
+  Pem: `app-worktrees/stress-live` and `app-worktrees/app-worktrees/stress-live` hold uncommitted changes (not
+  removed); 19 local branches not in `main` kept (`git branch` lists them).
+- **Read-only SQL prompts:** the connector's current name is in `.claude/settings.json` allow; the read-only hook still
+  asks on several statements in one call — send one query per call (changing the hook was refused by the safety check).
+- **Thread, day link `/`, first trace:** designed with Pem's answers (`design/threads-days/ThreadsDaysFirstTrace.md`);
+  one batch when the freeze allows or on Pem's word.
+- **Proofs waiting on Pem:** [`ToProve.md`](../design/inputs/ToProve.md).
+- **What Pem needs from inputs (interview 29/11):** [`InputsInterview.md`](../design/inputs/InputsInterview.md) — read
+  before any plan on capture, the stream, ideas, the ⚑ or team rights. Next gap named by Pem: stream colours with filter.
+- **Watch (kaizen, two ways, 29/11):** Pem feeds art-world practice, Claude watches AI and web practice. First item:
+  [`research/2026-11-29_pricing-and-discretion.md`](./research/2026-11-29_pricing-and-discretion.md) (gallery pricing,
+  discretion, exclusivity; Limna / Artfacts / Arthur addenda; several sources unread, marked unverified; not yet
+  checked by the lead; ends with questions for Pem).
+- **Stream colours, step 1 (29/11, Pem « Yes, step 1 »):** coloured edge by kind and three switches on the day's page,
+  no SQL → [`StreamColours.md`](../archive/design/2026-11-29/StreamColours.md). Step 2 (colours set, suggested, confirmed; one
+  table) starts after `@name` lands (Pem 30/11 « Yes, after @name »; SQL still its own OK). All twelve research notes are filed in the live Vault (read on live 29/11; the older ones by the survey session, `a53d548`).
+- **Research notes are entries in the Hub (29/11, Pem « excellent go »):** `scripts/research-file.mjs` files a note in the
+  Vault (kind « recherche »), the Journal stream shows one line on its day, opened in place or at `/atelier/doc/<id>`
+  → [`ResearchEntries.md`](../archive/design/2026-11-29/ResearchEntries.md). Proved on the copy. All 12 notes filed on
+  Pem's word (29/11, `research:file --all`); from now on, the push that carries a note files it.
+- **Inputs review with Pem, end of 29/11 (live `54a4caf`):** every input lands where it is used →
+  [`InputsChecklist.md`](../design/inputs/InputsChecklist.md). Live today: Tesseract scan reader, share → today's page,
+  search by words (notes, voice, scans), team inputs (accept / refuse / park, both SQL files live), placing a note on a
+  day only (month / year refused), Bureau IA scans + Tesseract. Pem's checks once: TODO §6. In flight: the shared
+  pieces (one `#`/`@` field + one link display + one work thumbnail with preview everywhere, enforced by a check) in
+  the voice-photo side session. Test entries 80–94 deleted on live 29/11 (checked 30/11: the last entry is #79).
+- **Inputs review with Pem (29/11, live in `eedc5bd`):** share sheet → today's Journal page at once (admin;
+  `landShareInboxOnJournal`; the Réception partage form keeps the choices; unlanded shares kept 30 days); links for
+  web addresses / e-mails / phone numbers on Journal cards + scroll to the new note; voice under 1 KB refused,
+  `#equipe` without accent. Open: links on the desk « Création » card and voice subjects; French scan page; the
+  photo delete « Oui, supprimer » sits 8 px from « Annuler » (likely mis-tap, entry 89). Side sessions: tests 6 / 7 / 9
+  (with Pem), team inputs = scenario 8 (design + SQL OK first, `TeamInputs.md`), search by words (voice session
+  worktree, uncommitted). Park = « I don't know yet », shown greyed (InputsInterview §9).
+- **Scan reader = Tesseract (29/11):** turns the page itself, reads every column, never invents; the vision model only
+  when Tesseract is missing → [`ScanReader.md`](../archive/design/2026-11-29/ScanReader.md). Ganesh scan (job 18) read for
+  real. Open: a French page, garbled ends of pages that curve away, misread letters not marked on the card.
+- **Phone inputs + document scan (29/11, exceptions to the freeze on Pem's word):** a double tap (or the Back Tap
+  address) opens the capture box: write, voice, inspiration photo, document. A document scan is saved to the Vault,
+  queued for the PC (`ai_job` kind `scan`), read there by the local model (`scripts/ai-agent/scan.mjs`, picks an
+  installed vision model, a looping page is marked « not read »), and shows as a card on its day in the Journal
+  stream: opens in place, « Mettre dans le Journal » makes one entry whose text takes `#` / `@` links, folds back.
+  Proved on the Docker copy (`tests/scan-to-journal.spec.ts`, `scan-pages`, `capture-fork-box`, 9 of 9).
+  `supabase/sql/ai_job_scan.sql` is live (29/11, Pem « Yes, both »). Any team member reads a scan's text; putting it
+  in the Journal stays the admin's. Next: one real scan end to end with Pem (phone, PC agent pass, card, Journal).
+  Open, Pem to decide: a regular agent pass while the PC is on (Task Scheduler); lighter storage of scans
+  (AVIF pages, PDF on request, or delete the image once the text is checked); triple tap (Pem checks the floating ⚑
+  first); reload when a new version takes over. Rules from Pem: no model download before telling him; a spec for a
+  gesture or a link opens the address his device really opens; impatience is never a GO.
+- **Three doors (29/11, Pem « GO, build all three »):** public enquiry, Production columns, Fiscal expenses now write
+  through server actions; a column that still holds tasks is refused. Checks pass; real saves proved on the Docker
+  copy (`tests/three-doors.spec.ts`, `@writes`, 3 of 3, `d332f91`). Debt left: `SystemTab` 4, `PipelineProcessModal` 8,
+  `Themes` 12, and 69 whole-Atelier refreshes. The four database rules behind them are live (30/11, `0a383ad`). This desk session was opened in the parent folder `Art db`, so the pinned
+  agents and hooks of `app\.claude\` were not loaded (no `flow-reviewer`, no commit guard): open sessions in `app`.
+- **Before the freeze (29/11): MasterPlan §5 steps 1–9 and the design-only line done, pushed to origin/main**
+  (`fe9bb63`; Laboratoire landing `a759229`). `tab_use.sql`, `record_post.sql`, `location_by_stage_definer.sql` live.
+  Now the freeze: no new feature until the 10 → 17 Dec test week (mock year, restore drill, R2 rotation, runbook).
+  Pem to decide: the 11 test opens in `tab_use` (delete or keep); a second Instagram post of one work (SQL, TODO §2).
+  Landed worktrees removed from git; folders `app-worktrees\inline-title`, `record-post-dc4f07` (`.next` left),
+  `laboratoire-book-d704b4` (empty) and `qr-labels-27ca8b` wait for Pem's hand-delete. Branch `claude/laboratoire-book-d704b4` deleted (was 21be6f3).
+Rewritten by the lead 2026-11-29 from `origin/main` (`a759229`).
+- **Data-safety batch — SQL live 2026-11-29 (Pem « Yes, apply all five »), code pushed with it.** `journal_entry_mine_tighten.sql` also live (Pem « Yes, apply it »). Production phone = one stage at a time (`3fcd1d6`).
+  Next: the « c. » build (card proposed, its own session), then the provenance box. Flow streams: later (Pem).
+- **Live since 28/11, Pem to try on the phone / desk:** phone Journal · ⚑ paste / drop / tab picker · Bureau IA ·
+  « Œuvres ajoutées » · Œuvres + Suivi phone faces · Editions incl. EA / HC / EI / BAT · QR labels · « Compléter »
+  pass (first real save not tried) · works in boxes (first real « Ranger » / « Sortir » on a work Pem names).
+- **Phone 375 px guard (29/11):** 17 / 19 tabs pass; Production (sideways kanban) waits on Pem's call, Fiscal pending. The dev server dies after ~10 compiled pages (webpack « Invalid string length »): run the guard in parts.
+- **Laboratoire network:** design + both SQL files landed on main 29/11 (`TechniqueBook.md`; `laboratoire_network.sql`
+  and `laboratoire_versions.sql`, both live, checked). Next: build step 3 (move the conjectures and recipes in, Pem
+  checks the list), then the screens.
+- **Double tap (29/11, Pem « Yes, design it »):** `archive/design/2026-11-29/DoubleTapCapture.md` + mockup — one box above the
+  phone bar, note · voix · document, nothing chosen on opening; in-app double tap on the Journal and `?capture=1` for
+  the Back Tap. Built on Pem's answers (« everywhere », the iPhone's chooser, « Écrire » unchanged, « now » — a stated
+  freeze exception), 4 of 4 on the copy (`tests/capture-fork-box.spec.ts`). As built the line and 🎙️ open the existing
+  sheets (one more card than the mockup). Fault on live: the Back Tap Shortcut opens `?write=1`, which still showed
+  the writing card — now a `?write=1` opened from outside shows the box, the Shortcut unchanged. Pem to try on the
+  iPhone → TODO §6. Not known: the exact address in Pem's Shortcut (ask if the box still does not come).
+- **Document scan (29/11):** pages straight is built (tap to turn, orientation kept, landscape pages; `scan-pages.spec.ts`).
+  Open, Pem's choice first: which reader gives the text of a scan (TODO §2), then the scan as an entry on the day's
+  page with the PDF kept in the Vault (TODO §3). « Article ft 2026 2811 » (live, Vault root) is the trial piece.
+- **Designs waiting on Pem:** « c. » dates + provenance answered (build next, `CircaAndProvenance.md` §6) ·
+  `@` names looked up by the PC (`NameLookup.md`, answers in, build = its own batch).
+- **Research (outside the app):** Thyssen 53 works → `Art db
+esearch	hyssen-2026-11-28` + Desktop « Thyssen MAdrid »;
+  Prado: 98 works collected in `prado-2026-11-28\_raw\`, blocked by Cloudflare at P2507, deliverables not made.
+- **Waiting on Pem:** « Emportée aujourd'hui » by default on a new sale? · R4 / R6 desk look · restore drill + R2 key
+  rotation · lawyer / accountant pages.
+- Doerner's own rye-flour recipe: not found online yet (his tempera chapter, 1934 English edition).
+0. **SIRET: not in Pem's plan (28/11) — never remind him.** The 1 Dec routine now only checks new calls; the Pipeline reminder 15 Dec is still live data (deleting it waits for Pem's OK). DRAC AIC 2027 is out without it.
+0b. **Pem (Therapeia, open since 27/11):** title ὄναρ / ὕπαρ or « Paxos, l'île rêvée » · Reel length (22 s planned) ·
+   shoot the six shots of `video/2026-11-27_onar-upar.md` · (Pipeline dated + reminder 15/12 + contact #975: done 27/11) · verify Journal #57 · merge PR #9.
+1. Claude: one selection for Therapeia + Paréidolie proposed 27/11 → [`selections/2027_therapeia-pareidolie.md`](./selections/2027_therapeia-pareidolie.md) (Pem chooses; years missing on 11 of 15). Gallery shortlist by 20 Dec.
+2. Claude: Documents d'Artistes PACA requirements + dossier draft (the week-1 report is done: `reports/2026-11-28_system-overview.md`).
+3. Claude: shortlist of galleries for Paréidolie 2027 + drawing selection (case file).
+
 ## 2026-12-01 evening — restore drill (PLAN step 1, side session)
 
 - Pem downloaded the 30/11 dump himself; restored on the throwaway copy only, counts read on live (read-only). Three gaps → `RUNBOOK.md` « Recovery — full restore »; none fixed in the backup itself yet.

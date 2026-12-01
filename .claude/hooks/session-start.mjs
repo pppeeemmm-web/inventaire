@@ -1,7 +1,7 @@
 // SessionStart hook (owner GO 2026-11-18; Node since 2026-11-28 — `pwsh` is not installed in cloud sessions, so the
 // PowerShell version never ran there). Every session opens knowing: the git state, every branch with work not on
 // main (Pem 2026-11-28: a design left on an unmerged branch was missed by the next session), the read order and
-// STATE's next actions. Read only; one `git fetch`. stdout goes into the session's context: keep it short.
+// « now »: TODO « Now », the lines marked ▶, open Kaizen, the PC's last pass. Read only; one `git fetch`. stdout goes into the session's context: keep it short.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -48,10 +48,18 @@ else out.push('No unmerged branches on origin.')
 const readOrder = read('docs/README.md').split('\n').find((l) => l.startsWith('**Read order'))
 if (readOrder) out.push('', `docs/README.md: ${readOrder}`)
 
-// STATE's next actions (the repository is the only memory between sessions).
-const state = read('docs/agent/STATE.md')
-const at = state.indexOf('## Next actions')
-if (at >= 0) out.push('', ...state.slice(at).split('\n').slice(0, 14))
+// « Now » from TODO (METHOD §2–3, PLAN step 2 — generated, so it cannot go stale; STATE keeps no next actions):
+// the « Now » section, cut short, and every line marked ▶ <session> <day> (being worked on).
+const todo = read('docs/TODO.md').split(/\r?\n/)
+const short = (l) => l.replace(/\s+/g, ' ').slice(0, 150)
+const nowAt = todo.findIndex((l) => l.startsWith('## Now'))
+if (nowAt >= 0) {
+  const end = todo.findIndex((l, i) => i > nowAt && l.startsWith('## '))
+  const now = todo.slice(nowAt + 1, end < 0 ? undefined : end).filter((l) => l.startsWith('- '))
+  out.push('', `**Now (TODO « Now », ${now.length} lines):**`, ...now.slice(0, 12).map(short))
+}
+const working = todo.filter((l) => l.startsWith('- ') && l.includes('▶'))
+out.push(working.length ? '**Being worked on (▶):**' : 'No TODO line marked ▶ (being worked on).', ...working.map(short))
 
 // Pem's open reports (⚑ Revue → Kaizen « App », not yet verified): every session sees them (Pem 2026-11-28 « are you
 // not supposed to catch the Kaizen review things »). Read only; the key stays on this PC (.env.local). A cloud session
@@ -77,5 +85,27 @@ async function openKaizen() {
   }
 }
 out.push('', ...(await openKaizen()))
+
+// The PC's last pass (table ai_agent, « Dernier passage » on the desk); older than 3 days is said loudly.
+async function pcLastPass() {
+  const env = Object.fromEntries(read('.env.local').split('\n').map((l) => l.match(/^\s*([A-Z_]+)\s*=\s*"?([^"\r]*)"?/)).filter(Boolean).map((m) => [m[1], m[2].trim()]))
+  const url = env.NEXT_PUBLIC_SUPABASE_URL
+  const key = env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) return "PC's last pass: not read here (no .env.local)."
+  try {
+    const r = await fetch(`${url}/rest/v1/ai_agent?select=seen_at&order=seen_at.desc.nullslast&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!r.ok) return `PC's last pass: read failed (${r.status}).`
+    const seen = (await r.json())[0]?.seen_at
+    if (!seen) return "PC's last pass: none recorded."
+    const days = (Date.now() - Date.parse(seen)) / 86_400_000
+    return `${days > 3 ? '**PC LAST PASS IS OLD** — ' : ''}PC's last pass: ${String(seen).slice(0, 16).replace('T', ' ')} UTC (${days < 1 ? 'within a day' : `${Math.floor(days)} day(s) ago`}).`
+  } catch {
+    return "PC's last pass: read failed (network)."
+  }
+}
+out.push('', await pcLastPass())
 
 process.stdout.write(out.join('\n') + '\n')

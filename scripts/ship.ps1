@@ -60,6 +60,19 @@ if ($willPush) {
   }
 }
 
+# Who built it (METHOD §5, PLAN step 2): feat/fix messages carry `By: lead`, `By: sonnet`, `By: haiku` or a mix
+# (`By: lead+sonnet`). A count, not a judgement: the tally at push shows Pem how much the cheaper models did.
+if ($dirty -and $m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^By:\s*(lead|sonnet|haiku)') {
+  throw "Refusing: feat/fix message without a 'By:' line. Add 'By: lead', 'By: sonnet', 'By: haiku' or a mix ('By: lead+sonnet')."
+}
+
+# Stamps (METHOD §3): `Closes: T-nnn` must name a line open in TODO; the line moves to DONE right after the commit.
+if ($dirty -and $m -match '(?mi)^Closes:') {
+  $env:TODO_CLOSES_MSG = $m  # through the environment: PowerShell before 7.3 mangles quotes in native arguments
+  & node scripts/todo-stamp.mjs --check-closes
+  if ($LASTEXITCODE -ne 0) { throw "Refusing: unknown or closed stamp in 'Closes:' (see above). Nothing committed." }
+}
+
 # No push state in the living docs (Pem 2026-11-29) — also with -NoChecks: docs-only commits are where it slips in.
 if ($dirty -or $willPush) {
   $out = & node scripts/docs-status-check.mjs 2>&1
@@ -87,6 +100,30 @@ if ($willPush) {
   if ($LASTEXITCODE -ne 0) { throw "Access checks failed: who-can-read-what broke (see above). Nothing pushed." }
 }
 
+# The graph (G1, PLAN step 2): every live table that links two records is wired to the graph or listed with its reason
+# in scripts/checks/graph-links.json. A new one that is neither STOPS the push. Read only.
+if ($willPush) {
+  & node scripts/checks/graph-links.mjs
+  if ($LASTEXITCODE -ne 0) { throw "Graph check failed: a table links records outside the graph (see above). Nothing pushed." }
+}
+
+# Stamps closed in this push really left TODO, and who built it — the tally (a count, never a block).
+if ($willPush) {
+  $log = [System.Collections.Generic.List[object]]::new()  # a List: @(…) would unroll a single commit into its 3 strings
+  foreach ($c in ((G log --format='%aI%x1f%h %s%x1f%B%x1e' origin/main..HEAD) -split [char]0x1e)) { if ($c.Trim()) { $log.Add([string[]]($c.Trim() -split [char]0x1f)) } }
+  $todo = Get-Content docs/TODO.md -Raw
+  $stillOpen = @($log | Where-Object { $_.Count -ge 3 } | ForEach-Object { [regex]::Matches($_[2], '(?mi)^Closes:\s*(.+)$') } | ForEach-Object { [regex]::Matches($_.Groups[1].Value, 'T-\d+') } | ForEach-Object { $_.Value } | Where-Object { $todo -match "\[$_\]" })
+  if ($stillOpen.Count) { throw "Refusing: closed in a commit but still open in TODO: $($stillOpen -join ', '). Run: node scripts/todo-stamp.mjs --close <that commit>, commit, push again." }
+  $tally = [ordered]@{ lead = 0; sonnet = 0; haiku = 0; none = 0 }
+  foreach ($p in $log) {
+    if ($p.Count -lt 3 -or $p[1] -notmatch '^\w+ (feat|fix)(\(|:|!)') { continue }
+    $by = [regex]::Match($p[2], '(?mi)^By:\s*(.+)$')
+    if (-not $by.Success) { $tally.none++; continue }
+    foreach ($w in @('lead', 'sonnet', 'haiku')) { if ($by.Groups[1].Value -match "(?i)\b$w\b") { $tally[$w]++ } }
+  }
+  Write-Host "By (feat/fix commits in this push): lead $($tally.lead) · sonnet $($tally.sonnet) · haiku $($tally.haiku) · none $($tally.none)"
+}
+
 if ($dirty) {
 
   G add -A | Out-Null
@@ -96,6 +133,18 @@ if ($dirty) {
   Write-Host "Staged ($($staged.Count)):"; $staged | ForEach-Object { Write-Host "  $_" }
 
   G commit -q -m $m | Out-Null
+
+  # The commit closes its lines: TODO → DONE with its sha, in a docs commit of its own (a commit cannot name its own sha).
+  if ($m -match '(?mi)^Closes:') {
+    $closed = G rev-parse --short HEAD
+    & node scripts/todo-stamp.mjs --close HEAD
+    if ($LASTEXITCODE -ne 0) { throw "Closing the TODO lines of $closed failed; run: node scripts/todo-stamp.mjs --close $closed" }
+    if (G status --porcelain -- docs/TODO.md docs/DONE.md) {
+      G add docs/TODO.md docs/DONE.md | Out-Null
+      $ids = (([regex]::Matches($m, '(?mi)^Closes:\s*(.+)$') | ForEach-Object { $_.Groups[1].Value }) -join ', ')
+      G commit -q -m "docs: close $ids ($closed) — TODO → DONE" | Out-Null
+    }
+  }
 }
 elseif ($m) { throw "Nothing to commit." }
 

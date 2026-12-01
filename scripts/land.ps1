@@ -41,6 +41,14 @@ if (G -C $wt status --porcelain) {
   if ($m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?m)^Flow:\s*\S') {
     throw "Refusing: feat/fix message without a 'Flow:' line (readers checked, after the flow-reviewer pass). Add e.g. 'Flow: writer X, readers Y and Z updated' or 'Flow: none — copy only'."
   }
+  if ($m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^By:\s*(lead|sonnet|haiku)') {
+    throw "Refusing: feat/fix message without a 'By:' line. Add 'By: lead', 'By: sonnet', 'By: haiku' or a mix ('By: lead+sonnet')."
+  }
+  if ($m -match '(?mi)^Closes:') {
+    $env:TODO_CLOSES_MSG = $m  # through the environment: PowerShell before 7.3 mangles quotes in native arguments
+    & node scripts/todo-stamp.mjs --check-closes
+    if ($LASTEXITCODE -ne 0) { throw "Refusing: unknown or closed stamp in 'Closes:' (see above). Nothing committed." }
+  }
   G -C $wt add -A | Out-Null
   $staged = @((G -C $wt diff --cached --name-only) -split "`r?`n" | Where-Object { $_ })
   $bad = @($staged | Where-Object { $_ -match '(^|/)(\.next|node_modules|test-results|playwright-report)/' -or $_ -match 'tsbuildinfo$|\.log$' })
@@ -74,3 +82,20 @@ G merge -q --ff-only $branch | Out-Null
 $files = @((G diff --name-only "HEAD~$n" HEAD) -split "`r?`n" | Where-Object { $_ })
 Write-Host "Landed $n commit(s) from $branch ($($files.Count) file(s)); committed locally $(G rev-parse --short HEAD)"
 $files | ForEach-Object { Write-Host "  $_" }
+
+# Who built what was landed (the tally again at push), and the TODO lines its commits close → DONE (METHOD §3).
+$landed = @((G log --reverse --format=%h "HEAD~$n..HEAD") -split "`r?`n" | Where-Object { $_ })
+foreach ($c in $landed) {
+  $body = G log -1 --format=%B $c
+  $by = [regex]::Match($body, '(?mi)^By:\s*(.+)$')
+  Write-Host "  $c By: $(if ($by.Success) { $by.Groups[1].Value.Trim() } else { '—' })"
+  if ($body -match '(?mi)^Closes:') {
+    & node scripts/todo-stamp.mjs --close $c
+    if ($LASTEXITCODE -ne 0) { throw "Closing the TODO lines of $c failed; run: node scripts/todo-stamp.mjs --close $c" }
+    if (G status --porcelain -- docs/TODO.md docs/DONE.md) {
+      G add docs/TODO.md docs/DONE.md | Out-Null
+      G commit -q -m "docs: close the TODO lines of $c — TODO → DONE" | Out-Null
+      Write-Host "  closed in $(G rev-parse --short HEAD)"
+    }
+  }
+}

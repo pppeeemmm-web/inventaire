@@ -3,7 +3,7 @@
 **Truth order:** live code → [`CLAUDE.md`](../CLAUDE.md) → [`SITE_MAP.md`](../SITE_MAP.md) → files below.
 **DB schema:** always live (Supabase MCP / `lib/types/supabase.generated.ts`) — never from guides.
 
-**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases, next actions) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → [`PRINCIPLES.md`](./PRINCIPLES.md) (the graph, building, the feel — read before any plan) → [`METHOD.md`](./METHOD.md) (how the work is done) → [`PLAN.md`](./PLAN.md) (the order of work) → `STRATEGY.md` (owner intent).
+**Read order for a cold session:** CLAUDE.md (auto-loaded) → [`agent/STATE.md`](./agent/STATE.md) (where Claude's roles stand, active cases; « now » is printed by the session-start hook) → this table → `TODO.md` (live checklist; the « First: » line = the current step) → [`PRINCIPLES.md`](./PRINCIPLES.md) (the graph, building, the feel — read before any plan) → [`METHOD.md`](./METHOD.md) (how the work is done) → [`PLAN.md`](./PLAN.md) (the order of work) → `STRATEGY.md` (owner intent).
 
 | Doc | Use when | Verified |
 |-----|----------|----------|

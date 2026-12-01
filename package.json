@@ -14,6 +14,8 @@
     "docs:status:check": "node scripts/docs-status-check.mjs",
     "checks:live": "node scripts/checks/live-checks.mjs",
     "checks:access": "node scripts/checks/access-checks.mjs",
+    "checks:graph": "node scripts/checks/graph-links.mjs",
+    "todo:stamp": "node scripts/todo-stamp.mjs",
     "scope": "node scripts/scope.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "gen:types": "node scripts/gen-supabase-types.mjs",

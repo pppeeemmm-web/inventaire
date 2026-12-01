@@ -38,6 +38,21 @@ function run(input) {
     block(`Agent guard: '${t}' inherits the main model (token burn). Use scout (read-only search), builder (mechanical edit), or flow-reviewer. Max 3 subagents at once; long work = new session or cloud.`)
   }
 
+  if (mode === 'session') {
+    // A side session names its model (METHOD §5, PLAN step 2): with no model, a top model, or a fork (which always
+    // inherits the top one), the brief must say why — design, SQL or security. A call with no brief (an « offer »
+    // card, a proposal started by its id) passes: its brief, when sent, is checked then.
+    const ti = input?.tool_input ?? {}
+    const brief = String(ti.prompt ?? '')
+    if (!brief.trim()) process.exit(0)
+    const model = String(ti.model ?? '')
+    const top = ti.context === 'fork' || !model || /opus|fable/i.test(model)
+    if (top && !/\b(design|sql|rls|grants?|security)\b/i.test(brief)) {
+      block(`Session guard: this side session would run on the top model (${ti.context === 'fork' ? 'a fork inherits it' : model || 'no model named'}). Name a cheaper model (a Sonnet or Haiku id) for read-only or mechanical work, or say in the brief that it is design, SQL or security work.`)
+    }
+    process.exit(0)
+  }
+
   const cmd = String(input?.tool_input?.command ?? input?.command ?? '')
   // The session's folder (a worktree session is checked against its own tree, not the main checkout).
   const cwd = typeof input?.cwd === 'string' && existsSync(input.cwd) ? input.cwd : process.cwd()
