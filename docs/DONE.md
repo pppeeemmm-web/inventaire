@@ -2,6 +2,10 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — private lines, colours at a tap (release 3.22)
+- A Journal line can be made private by its author; the stream filters by « Tous · Moi · <person> » (Kaizen #43 slice 1, `f3ce747`; SQL `stream_private.sql` live on Pem's OK).
+- A colour tap saves at once with « Annuler »; Bureau IA guesses change on the row; holding a chip on the phone no longer opens the colour box (Kaizen #72, `525538a`).
+
 ## 2026-11-30 — papers attached to applications, Kaizen #67 / #70, scans as images (releases 3.19–3.20)
 - An idea shows what it is about — its first line and its work's cover — on hover / hold, under a ✦ guess, in the side panel and the # list (Kaizen #68).
 - A research note on its Journal card is linked to an idea with « → Idée » and shows on the idea's page (`76a9d20`).

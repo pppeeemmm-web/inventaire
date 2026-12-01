@@ -120,7 +120,8 @@
 // '3.19' (2026-11-30): a scan or Vault paper attached to its application; its papers follow the dossier's status.
 // '3.20' (2026-11-30): a scan keeps its pages as images, « Ouvrir » shows them, « PDF » on request; Vault image previews back.
 // '3.21' (2026-11-30): the Bibliothèque — other people's books, with their author.
-export const WHATS_NEW_RELEASE = '3.21'
+// '3.22' (2026-12-01): private Journal lines + « Tous · Moi · <person> »; a colour tap saves at once.
+export const WHATS_NEW_RELEASE = '3.22'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -146,6 +147,8 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'stream_private', day: '2026-12-01', spot: 'journal' },
+  { id: 'colours_inline', day: '2026-12-01', spot: 'journal' },
   { id: 'idea_glimpse', day: '2026-11-30', spot: 'journal' },
   { id: 'research_to_idea', day: '2026-11-30', spot: 'journal' },
   { id: 'suite_once_chips', day: '2026-11-30', spot: 'journal' },

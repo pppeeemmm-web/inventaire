@@ -12,6 +12,17 @@ export const whatsNewItemMessages = defineMessages({
   // 3.16 (2026-11-30) — Kaizen numbers.
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
+  // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  wn_stream_private_t: { fr: 'Journal : lignes privées', en: 'Journal: private lines' },
+  wn_stream_private_d: {
+    fr: '🔒 Lignes privées dans le Journal : dans le menu ⋯ d’une de vos lignes, « Rendre privé » — vous seul la voyez, Pem compris ; « Rendre visible à l’équipe » la partage à nouveau. Et au-dessus du flux : Tous · Moi · chaque membre de l’équipe, gardé sur l’appareil.',
+    en: '🔒 Private lines in the Journal: in the ⋯ menu of one of your lines, « Make private » — only you see it, Pem included; « Show to the team » shares it again. Above the stream: All · Me · each team member, kept on the device.',
+  },
+  wn_colours_inline_t: { fr: 'Couleurs : un toucher suffit', en: 'Colours: one tap' },
+  wn_colours_inline_d: {
+    fr: 'Couleurs du Journal : un toucher sur une couleur l’enregistre tout de suite, avec « Annuler » ; dans le Bureau IA, les couleurs devinées se changent directement sur la ligne.',
+    en: 'Journal colours: a tap on a colour saves it at once, with « Undo »; in Bureau IA, guessed colours are changed right on the row.',
+  },
   // 3.21 (2026-11-30) — the Bibliothèque; a suite shows once with its links; a research note → its idea; an idea's glimpse.
   wn_idea_glimpse_t: { fr: 'Idées : de quoi parle une idée', en: 'Ideas: what an idea is about' },
   wn_idea_glimpse_d: {
