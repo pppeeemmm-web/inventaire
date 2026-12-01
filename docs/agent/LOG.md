@@ -6,6 +6,9 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- `journal_hide.sql` (door `set_journal_entry_hidden`, invoker, authenticated only) applied live by the lead on Pem's « OK, apply it »; checked after: not security definer, execute authenticated only, md5 `1154ac09…`. Journal hide §1b: the lead chose option A (stamp rule, no new column).
+- Pem « manage all sessions now » / « get moving »: landed `58e0155` (cover prompt), `1e58a48` (« Choisir · Chercher » Lab / plant), `4318198` (Journal hide); archived the book cover, accent search and Journal hide sessions; started « Missing tests » (Sonnet). Pem « Wait for the batch » before the next push.
+
 - Pem « OK, apply them » (lead's conversation) → applied live by the lead, in order: `search_work_titles.sql`, `ai_job_cover.sql`, `bibliotheque_cover.sql` (md5 guard on `save_reading` passed). Checked after: kinds list has `cover`, `ai_job_team_cover_select` present, `document.cover_key` + unique index, both functions authenticated-only; live `save_reading` md5 `975ca236…` = the copy's body without its CR line endings.
 - Pem « Yes, with Capture »: accent-blind `#` work search + Capture's idea field (Sonnet session), landed `a8c106c`.
 - Cover photos for the model test: Pem shared `Desktop\Sync once for claude\Books` « once »; the lead picked IMG_1088, IMG_1099, IMG_0591, IMG_0495; qwen2.5vl:7b kept.

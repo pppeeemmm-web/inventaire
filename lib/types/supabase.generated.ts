@@ -7096,6 +7096,10 @@ export type Database = {
         Args: { p_contact: number; p_keys: string[] }
         Returns: Json
       }
+      set_journal_entry_hidden: {
+        Args: { p_entry: number; p_hidden: boolean }
+        Returns: Json
+      }
       set_journal_visibility: {
         Args: { p_entry: number; p_private: boolean }
         Returns: Json
