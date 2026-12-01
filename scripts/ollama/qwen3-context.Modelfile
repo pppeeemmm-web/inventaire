@@ -1,0 +1,6 @@
+# qwen3-context — the PC's hand-made Ollama model (restore drill 01/12/2026).
+# Base identified: the public qwen3:14b (Q4_K_M, 14.8B) — same model file, sha256:a8cc1361…c40e.
+# Only change from the stock model: a 32 768-token context window.
+# Rebuild on any PC:  ollama pull qwen3:14b  then  ollama create qwen3-context -f scripts/ollama/qwen3-context.Modelfile
+FROM qwen3:14b
+PARAMETER num_ctx 32768
