@@ -90,7 +90,10 @@ A voice note is a way in, not a kind: it lands as a thought; the PC may propose 
   simplest thing is kept**, and when Pem builds up an idea later, the app **nudges**: « two years ago you said this, you
   were already on track » — the timeline connected. That is the graph's meaning links (PLAN Q1: the PC proposes old
   lines close to an idea). Name candidate to show Pem: « Pistes » (a lead you are on; it can stay small).
-- **The 6 Business items** (nothing moved yet):
+- **The 6 Business items** — written live on Pem's « Yes, write them » (01/12), through the doors as Pem: ideas « Cartes et
+  tirages » (business) with children « Jeu de cartes postales » and « Tirage XL — Golden Boy 1998, Era 1 », « Sélections —
+  Strong's, PURINOS, ALPHA Strong » (creative); their lines moved to the day each note was first written; a reminder for
+  #32; Kaizen #14 #21 #27 #29 #31 #32 closed. Kaizen open now: App 3. Ideas cannot link to a theme yet (no door).
   - #14 Priorities + #21 Marseille printer of the Carte → one business idea, the **postcard set**.
   - #29 Golden Boy 1998, Era 1, XL print, costs → business idea, **a print**: a ramification of the same family
     (postcard → print) — child ideas of one parent.

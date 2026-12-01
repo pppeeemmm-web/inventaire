@@ -6,6 +6,8 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — Kaizen #96 and Kaizen's scope
 
+- The 6 open Kaizen Business notes (Terena Gill) sorted with Pem and written live on his word: 4 ideas (« Cartes et
+  tirages » + 2 children, « Sélections ») on their first days, 1 reminder, 6 items closed; NFS stamp parked (T-167).
 - ⚑ dictation on the iPhone fixed in the shared helper (`1f1e0b5`); finished worktrees removed after every push (Pem:
   « tidying should be automatic ») → `CLAUDE.md`, `scripts/worktrees-tidy.mjs`.
 - Kaizen = the app only; ⚑ « Bug » | « Amélioration »; no improvement on the stream; re-routed voice note leaves the
