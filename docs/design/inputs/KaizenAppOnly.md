@@ -17,8 +17,14 @@ stops the input. Today the word « idée » means two things:
 1. **Kaizen = the app only**: bugs and improvements to the app. « It has to be reflected clearly in the titles used. »
 2. ⚑'s two choices: **« Bug »** and **« Amélioration »** — both go to Kaizen (App), never to the Journal.
 3. **No improvement idea on the stream.** « That's not the place … it's just clutter. »
-4. A voice note can be **re-routed** to Kaizen; once in Kaizen it **leaves the Journal** (moved, not copied).
+4. A voice note can be **re-routed** to Kaizen; it then **leaves the stream**. Pem saw the clash with the Journal's rules;
+   by PRINCIPLES 9 (one log, each item its audience) it stays on the log, labelled « app », never shown on the stream,
+   shown in Kaizen — nothing thrown away (G4), no clutter.
 5. Creative, business and operations ideas go to **Idées**, never to Kaizen.
+6. **An idea does not have to be big.** Pem: « it can just be something, just a thought ». The name « Idées » makes him
+   think it must be a big idea: part of the confusion. Same family: reminders (settled), thoughts, notes.
+7. **Design now** (before PLAN step 4), build after step 4. Pem: all inputs of this sort « laid down so they can be
+   clearly displayed, mapped in my mind, and I can move forward » → an inputs map, one page, before the Kaizen screen.
 
 ## To think through with Pem (« we have to go around with ideas »)
 
@@ -30,7 +36,39 @@ stops the input. Today the word « idée » means two things:
   things I need to check spring to my sight? » → monitoring stays quiet; only what needs Pem comes up.
 - Capture first: whatever the routing, speaking into the phone never stops on a choice; a wrong route is fixed after.
 
+## The inputs map (draft for Pem, 01/12)
+
+**The way in is not the kind.** Speaking, typing, a photo, the share sheet, ⚑ are ways in; what Pem says decides the
+kind. Capture never asks the kind first: it lands, then it is sorted (by Pem, or a PC proposal Pem ticks).
+
+| Kind | What it is, in plain words | Lands | Who sees it |
+|---|---|---|---|
+| A thought | anything in the head worth keeping, small or big | the Journal, its day | Pem (+ team if not private) |
+| An idea | a thought Pem wants to come back to and grow — creative, business, operations; **small is fine** | Idées (planted from the line: « En faire une idée ») | Pem + team |
+| A reminder | something to do at a date | Rappel on its line | Pem (+ the person it names) |
+| A bug | the app does something wrong | Kaizen | Pem + the sessions |
+| An improvement (« Amélioration ») | the app could work better | Kaizen | Pem + the sessions |
+| A team member's input | anything the team adds | held for Pem: accept / refuse / park | Pem first |
+
+A voice note is a way in, not a kind: it lands as a thought; the PC may propose « rappel », « idée » or « app ».
+
+## Kaizen today (scout, 01/12)
+
+- Menu group « Kaizen »: Audit Log (admin: ledger of every change, Validation of team edits, Fil, rules, bin) ·
+  Bureau IA (admin) · Opérations & Stratégie (pills App / Système / Business / À valider) · Aide · « Suggestions 💡 »
+  (phone; opens Système).
+- Live: open — App 3, Business 6; done — App 59, Création 18, Système 9. One ⚑ « Idée » note on the stream.
+- ⚑ « Idée » writes a Journal note (`ReviewWindow.tsx` kind `idea` → `createJournalEntry`); « Bug » → Kaizen App.
+
+## Kaizen tomorrow (proposal)
+
+- One name: **« L'app »** (Kaizen) — one list: open bugs and improvements on top, done folded. Système joins App;
+  Business's 6 open items sorted with Pem (most go to Idées).
+- **Quiet monitoring**: the change ledger, errors and team edits waiting are not lists to read. One line appears only
+  when something needs Pem (« 2 erreurs nouvelles », « 3 changements à valider »); the full ledger stays one tap away.
+- Bureau IA and Aide leave the Kaizen group (their own places); « Suggestions 💡 » goes.
+
 ## Next
 
-Inventory of the Kaizen screen (tabs, what each shows, who reads it) and of the open items per section → a whole-screen
-design shown to Pem → scope sheet → build. Order against PLAN step 4: Pem's word.
+Pem's answers on the map and the proposal → the 6 Business items and the ⚑ note sorted with him → the Kaizen screen
+drawn whole (desk + phone) → scope sheet → build after PLAN step 4.
