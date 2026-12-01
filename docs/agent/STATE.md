@@ -105,7 +105,7 @@ Last updated: 2026-11-30 night (desk — stream colours step 2 landed, releases 
     **Open: build now as a freeze exception, or after the test week** — asked, no answer yet.
   - **#69 names as links + #92:** slice 1 SQL draft (`journal_name_links.sql` + test) uncommitted in
     `app-worktrees/kaizen-flags-ab3af5` with the sheet `docs/design/2026-11-30/NamesAsLinks.scope.md` (Pem's §3 answers
-    in §2b); its SQL review was still running at session end (session `kaizen` not archived for that). Slice 2 takes the
+    in §2b); its SQL review was still running at session end (session `kaizen` not archived for that). Live SQL: Pem « OK at landing » (01/12) for that file + the private-card fix, applied with slice 2. Slice 2 takes the
     picker / day read and #92: (a) « + Personne » from @ queues a name lookup for the new card (SQL); (b) an @word left
     neither picked nor looked up is ASKED « choisir ou chercher » on save (Pem « As recommended »). (c) the bare cards
     983, 985, 986, 990, 995: not picked.
