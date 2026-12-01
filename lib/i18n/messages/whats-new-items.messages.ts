@@ -13,6 +13,12 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.27 (2026-12-01) — ideas: found by typing, cards without import notes.
+  wn_idea_search_typing_t: { fr: 'Idées : on les trouve en tapant', en: 'Ideas: found by typing' },
+  wn_idea_search_typing_d: {
+    fr: 'La liste « Relier » d’une note vocale et le champ « Idée » se cherchent en tapant, sans souci des accents ni des majuscules (« soutine » trouve « Chaïm Soutine et l’oblique ») ; la carte d’une idée ou d’une note de recherche ne montre plus son texte d’import.',
+    en: 'The « Link » list on a voice note and the « Idea » field are searched by typing, accents and capitals ignored (« soutine » finds « Chaïm Soutine et l’oblique »); an idea’s or a research note’s card no longer shows its import text.',
+  },
   // 3.26 (2026-12-01) — Kaizen bug batch #85–#94.
   wn_phone_vault_fits_t: { fr: 'Téléphone : le Coffre et les idées tiennent dans l’écran', en: 'Phone: the Vault and ideas fit the screen' },
   wn_phone_vault_fits_d: {

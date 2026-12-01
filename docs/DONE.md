@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — ideas found by typing (release 3.27)
+- An idea's card and a research note's preview leave out import / origin lines (« Copy of … imported », « Venue d'un rappel… », « Venue de Kaizen… », bare links); nothing left → no card; the research preview opens from its title, its idea chip is the shared idea card (#76 — Pem's screenshot was the research preview, not the idea glimpse). One matcher (accents and case off, every word anywhere) for the `#` picker, « → Idée » and a new idea field you type into on the voice note « Relier » panel and the entry form (#81) (`482248a`, Sonnet side session, sheet `design/2026-12-01/KaizenIdeas.scope.md`).
+
 ## 2026-12-01 — Kaizen bug batch #85–#94 (release 3.26)
 - `getDocSignedUrls` removed: an exported server action that signed any Vault paper by id with the service key and no access check, no caller (`3095f39`). `loadCvText` kept: a private helper of the PDF export that reads only the CV set in the portfolio config (the TODO line called it uncalled; it is not).
 - #87 cause (Pem 01/12): a photo stays on offer in the tray until it is put in the stream and then marked « pas pour le flux » — then it leaves; a known quirk, no fix asked.
