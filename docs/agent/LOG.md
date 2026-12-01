@@ -6,6 +6,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- #83 → artist matching (Pem): no note-to-note linking (« huge scope »); instead a matching table of artists and their name variants, queried — a note naming several artists comes up under each, with a computed weight Pem does not need to see; called only on demand (artist card section unfolded, search, a tap on a name), never on page loads or while typing; the pairing done by the local PC worker at write time. Pem: an artist needs a card (« that was why I did » the Turrell one); card 993's name stays as it is (« Not a chance »); build now as a freeze exception (« not a big build »). SQL its own OK.
+- #95: the session's measure showed the repeats were mostly the 12 Nov batch (old K = 3 rule); closeness does not separate Pem's yes from no; rule C (per-work z over Journal lines + cap 2 per 14 days) gives variety (40 works instead of 31, max ×2); lead « OK build »; ideas unchanged.
+- Missing tests landed (`d966271`, 18 / 18 together on the copy); AI bench landed (`06dcd99`).
+
 - Pem « Push it » → 3.29 pushed (`0cdfbcc`), deployed. « Réessayez » after the usage limit: both side sessions resumed; STATE refreshed (`2776077`).
 - Kaizen #95 « you roughly always suggest the same works » triaged by the lead: friction, real — hubs in the ✦ work guess (69 proposals, 38 works, three works a quarter of them, 47 refused); fix proposed, measured first on the 69 decisions; waits for Pem's go.
 
