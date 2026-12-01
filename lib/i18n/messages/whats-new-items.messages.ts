@@ -13,6 +13,37 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.26 (2026-12-01) — Kaizen bug batch #85–#94.
+  wn_tray_select_all_t: { fr: 'Sur ce PC : tout cocher, Maj+clic', en: 'On this PC: tick all, Shift+click' },
+  wn_tray_select_all_d: {
+    fr: 'Sur ce PC : tout cocher, Maj+clic pour une série ; les photos déjà dans le Journal ne sont plus proposées ; un jour sans rien dedans accepte maintenant des photos.',
+    en: 'On this PC: tick all, Shift+click for a range; photos already in the Journal are no longer offered; a day with nothing on it now accepts photos.',
+  },
+  wn_research_reading_day_t: { fr: 'Journal : une recherche, un seul jour', en: 'Journal: a research paper, one day' },
+  wn_research_reading_day_d: {
+    fr: 'Une recherche apparaît une seule fois dans le Journal, au jour où vous l’avez lue ; sa date de publication reste sur la fiche.',
+    en: 'A research paper appears once in the Journal, on the day you read it; its publication date stays on the card.',
+  },
+  wn_library_sheet_beside_t: { fr: 'Bibliothèque : la fiche à côté', en: 'Library: the sheet beside' },
+  wn_library_sheet_beside_d: {
+    fr: 'Bibliothèque : la fiche d’un livre n’écrase plus les colonnes.',
+    en: 'Library: a book’s sheet no longer covers the columns.',
+  },
+  wn_contact_phone_code_t: { fr: 'Contacts : l’indicatif à sa place', en: 'Contacts: the country code in its field' },
+  wn_contact_phone_code_d: {
+    fr: 'Contacts : l’indicatif d’un numéro proposé va dans son champ.',
+    en: 'Contacts: a proposed number’s country code goes in its own field.',
+  },
+  wn_scan_paste_drop_t: { fr: 'Scanner un document : coller ou glisser', en: 'Scan a document: paste or drop' },
+  wn_scan_paste_drop_d: {
+    fr: 'Scanner un document : sur le PC, on peut coller ou glisser des images.',
+    en: 'Scan a document: on the PC you can paste or drop images.',
+  },
+  wn_correction_revert_t: { fr: 'Corriger : écarter la correction', en: 'Correct: discard the correction' },
+  wn_correction_revert_d: {
+    fr: 'Corriger : « Écarter la correction » remet le texte d’origine.',
+    en: 'Correct: « Discard the correction » puts the original text back.',
+  },
   // 3.25 (2026-12-01) — names as links (#69), « + Personne » looked up and « Choisir · Chercher » (#92).
   wn_names_as_links_t: { fr: 'Journal : les noms deviennent des liens proposés', en: 'Journal: names become proposed links' },
   wn_names_as_links_d: {
