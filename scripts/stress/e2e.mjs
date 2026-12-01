@@ -122,12 +122,19 @@ try {
   else if (devMode) started.app = startBg('app', ['scripts/stress/run-stress-dev.mjs']);
   else {
     // The copy's code = its commit + the uncommitted changes up.ps1 laid over it (tracked and new files).
-    const g = (args) => spawnSync('git', args, { cwd: wt, encoding: 'buffer', maxBuffer: 1 << 30 }).stdout ?? Buffer.alloc(0);
+    // A git read that fails makes the stamp unusable: rebuild rather than reuse (security review 02/12, d).
+    let gitFailed = false;
+    const g = (args) => {
+      const r = spawnSync('git', args, { cwd: wt, encoding: 'buffer', maxBuffer: 1 << 30 });
+      if (r.status !== 0) gitFailed = true;
+      return r.stdout ?? Buffer.alloc(0);
+    };
     const untracked = g(['ls-files', '--others', '--exclude-standard', '-z']).toString('utf8').split(String.fromCharCode(0)).filter(Boolean).sort();
-    const stamp = sha256(Buffer.concat([g(['rev-parse', 'HEAD']), g(['diff', 'HEAD', '--binary']),
+    // The port is baked into the build (NEXT_PUBLIC_SITE_URL): part of the stamp (review a).
+    const stamp = sha256(Buffer.concat([Buffer.from(`port ${PORT}\n`), g(['rev-parse', 'HEAD']), g(['diff', 'HEAD', '--binary']),
       ...untracked.map((f) => { try { return Buffer.concat([Buffer.from(f), fs.readFileSync(path.join(wt, f))]); } catch { return Buffer.from(f); } })]));
     const buildMark = path.join(wtDump, 'build.mark');
-    const built = fs.existsSync(path.join(wt, '.next', 'BUILD_ID')) && fs.existsSync(buildMark) && fs.readFileSync(buildMark, 'utf8').trim() === stamp;
+    const built = !gitFailed && fs.existsSync(path.join(wt, '.next', 'BUILD_ID')) && fs.existsSync(buildMark) && fs.readFileSync(buildMark, 'utf8').trim() === stamp;
     if (built) log('finished build of this code already there — reused');
     else {
       log('building the app once (next build, a few minutes; reused next time while the code is unchanged)');
