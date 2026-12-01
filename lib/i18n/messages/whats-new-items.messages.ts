@@ -14,6 +14,11 @@ export const whatsNewItemMessages = defineMessages({
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
   // 3.29 (2026-12-01) — the ask in the idea sheets; cleaner cover readings; hiding a line all or nothing.
+  wn_private_reminders_t: { fr: 'Rappels : privés par défaut', en: 'Reminders: private by default' },
+  wn_private_reminders_d: {
+    fr: 'Un nouveau rappel est privé : vous seul le voyez (🔒 dans « À faire »). « Partager avec l’équipe » le rend visible ; un rappel pour quelqu’un d’autre est toujours partagé. Les dates des notes vocales deviennent des rappels sur leur ligne du Journal.',
+    en: 'A new reminder is private: only you see it (🔒 in « To do »). « Share with the team » makes it visible; a reminder for someone else is always shared. Voice-note dates become reminders on their Journal line.',
+  },
   wn_idea_theme_link_t: { fr: 'Idées : une idée se lie à un thème', en: 'Ideas: an idea links to a theme' },
   wn_idea_theme_link_d: {
     fr: 'Sur une idée, « + Thème » la relie à un thème du catalogue ; le thème liste ensuite ses idées. Sur l’idée de quelqu’un d’autre, votre thème est une proposition que son auteur garde ou retire.',
