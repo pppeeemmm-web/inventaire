@@ -6,6 +6,10 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 
 ## 2026-12-01 night — releases 3.22 → 3.23
 
+- Book cover: Pem « No, if it's saved in the iPhone » → an unreadable cover is not kept on the book (`44ae926`).
+- Old worktrees `glimpse-stress-tmp` (68 uncommitted changes of a #43 / #69 stress copy, landed since; patch kept in the lead's scratchpad) and `stress-live` removed on Pem's « we go ahead ».
+- AI bench: session « AI bench » started (Sonnet) on Pem's earlier « Okay »; samples stay outside the repo.
+
 - `journal_hide.sql` (door `set_journal_entry_hidden`, invoker, authenticated only) applied live by the lead on Pem's « OK, apply it »; checked after: not security definer, execute authenticated only, md5 `1154ac09…`. Journal hide §1b: the lead chose option A (stamp rule, no new column).
 - Pem « manage all sessions now » / « get moving »: landed `58e0155` (cover prompt), `1e58a48` (« Choisir · Chercher » Lab / plant), `4318198` (Journal hide); archived the book cover, accent search and Journal hide sessions; started « Missing tests » (Sonnet). Pem « Wait for the batch » before the next push.
 
