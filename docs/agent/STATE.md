@@ -83,7 +83,7 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
   index [`research/2026-11-28_oil-refractive-index.md`](./research/2026-11-28_oil-refractive-index.md) · price by kind
   of work [`PriceSurvey.md`](../design/surveys/PriceSurvey.md) · reverse pricing
   [`ReversePricing.md`](../design/reverse-pricing/ReversePricing.md) · six surveys of 21/11 in
-  [`design/2026-11-21/`](../design/2026-11-21/): museum standards, journal and capture, legacy archive, contacts and
+  [`design/surveys/`](../design/surveys/): museum standards, journal and capture, legacy archive, contacts and
   care, links and digests, Delacroix's Journal.
 - **What Pem needs:** inputs interview [`InputsInterview.md`](../design/inputs/InputsInterview.md) · flow streams
   [`FlowStreams.notes.md`](../design/inputs/FlowStreams.notes.md) · strategy [`STRATEGY.md`](../STRATEGY.md).
@@ -98,7 +98,7 @@ Last updated: 2026-12-01 late (overview session: four Foundation drafts wait for
 ## Next actions (in order)
 - **01/12 — docs cleanup, lead session:** the new set is in place (`PRINCIPLES.md`, `METHOD.md`, `PLAN.md`,
   `RUNBOOK.md`, `reference/`, `legal/`); Pem said yes to batches A–E and the 25 top pages are merged or moved, old ones in
-  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Pem's answers to §4: « G1 »–« G5 » mean the graph rules only, builds go by step number (PLAN); the admin guide and Audit text renamed (`e105cdf`); a dead-pointer check (`docs:pointers:check`, inside `docs:routes:check`) built. Next: the cleanup's second half (dated design notes, beside the builds) → restore drill
+  `archive/` (commits `5e52896`, `adc49e5` and the batch commit after them). Pem's answers to §4: « G1 »–« G5 » mean the graph rules only, builds go by step number (PLAN); the admin guide and Audit text renamed (`e105cdf`); a dead-pointer check (`docs:pointers:check`, inside `docs:routes:check`) built. Second half landed too (`c9a4008`): 98 dated design notes sorted on Pem's answers — open designs by subject under `design/`, surveys in `design/surveys/`, inputs notes in `design/inputs/`, the rest in `archive/design/<day>/`, no new reference pages. Restore drill under way in its own session. Next: restore drill
   → method tools → step 3 (the Journal joins the graph) → step 4 (rating). « supabase-lecture »: Pem pasted the hook
   line (committed with the batch); his `/mcp` sign-in and a proof that the connection refuses a write are still open.
 - **01/12 late — overview session (Fable), drafts waiting for Pem's reading:** four local drafts in `design/2026-12-01/`

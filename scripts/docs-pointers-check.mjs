@@ -33,6 +33,16 @@ const ALLOW = [
     path: 'docs/WORK_CUSTODY_MODEL.md',
     reason: 'the text of a `comment on` statement, kept equal to the live database comment',
   },
+  {
+    file: 'supabase/sql/journal_link_hubs.sql',
+    path: 'docs/design/2026-12-01/WorkGuessHubs.scope.md',
+    reason: 'the text of a `comment on function` statement, kept equal to the live database comment',
+  },
+  {
+    file: 'supabase/sql/places_phase_b_switch.sql',
+    path: 'docs/design/2026-11-23/Places.md',
+    reason: 'a value written into the database by a migration already applied, kept equal to live',
+  },
 ]
 
 async function walk(dir) {

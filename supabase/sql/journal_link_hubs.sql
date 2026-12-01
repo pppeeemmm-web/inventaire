@@ -148,7 +148,7 @@ end;
 $function$;
 
 comment on function public.journal_propose_links(integer, integer, double precision, double precision, double precision, integer, integer) is
-  'PC embed worker: ✦ proposals for new Journal lines. Works half = rule C (per-work z over the Journal lines, best of the 60 closest, cap p_cap per p_cap_days); ideas half = raw top-K with p_margin. docs/archive/design/2026-12-01/WorkGuessHubs.scope.md';
+  'PC embed worker: ✦ proposals for new Journal lines. Works half = rule C (per-work z over the Journal lines, best of the 60 closest, cap p_cap per p_cap_days); ideas half = raw top-K with p_margin. docs/design/2026-12-01/WorkGuessHubs.scope.md';
 
 revoke execute on function public.journal_propose_links(integer, integer, double precision, double precision, double precision, integer, integer) from public, anon, authenticated;
 grant execute on function public.journal_propose_links(integer, integer, double precision, double precision, double precision, integer, integer) to service_role;

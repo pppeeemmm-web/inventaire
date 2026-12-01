@@ -77,7 +77,7 @@ select 'PLACES_PHASE_B',
               (select count(*) from public.work_order where place_id is not null),
               (select count(*) from public.shipment where place_id is not null)),
        'Oeuvres',
-       jsonb_build_object('design', 'docs/archive/design/2026-11-23/Places.md §7', 'map', 'place_address_map');
+       jsonb_build_object('design', 'docs/design/2026-11-23/Places.md §7', 'map', 'place_address_map');
 
 -- 4. rules in the database --------------------------------------------------------------------------------------------
 

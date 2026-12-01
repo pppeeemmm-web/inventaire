@@ -37,12 +37,10 @@
 | **The business side** (`agent/`) | | |
 | [`agent/STATE.md`](./agent/STATE.md) | **Continuity for Claude's roles** — read first, updated last each session; with `agent/ROLE.md` (roles + rule on reaching outside), `agent/LOG.md` (decisions, sends), `agent/SERIES.md` (series meanings → applications), `agent/cases/`, `agent/leads/` | 2026-12-01 |
 | [`agent/reports/`](./agent/reports/) | Claude's reports for Pem — week-1 system overview + data-quality report (`2026-11-28_system-overview.md`) | 2026-11-28 |
-| **Designs** (`design/<day>/`, sorted by subject in the cleanup's second half) | | |
-| [`design/2026-11-29/`](./design/2026-11-29/) | « c. » dates + the provenance box (design, 12 questions), flow streams (Pem's 28/11 reflection, notes, 10 questions), the double tap → the phone capture box with three forks (design + mockup; built) | 2026-11-29 |
-| [`design/2026-11-28/`](./design/2026-11-28/) | This week's designs: review tool, Laboratoire, Équipement, one phone pattern (each note opens with a verified « Now » line) | 2026-11-28 |
-| [`design/2026-11-18/`](./design/2026-11-18/) | This week's designs: R7b order chain, supply orders, collector share kit (Pem's answers), human What's new, Kaizen Création → Idées, products engine | 2026-11-18 |
-| [`design/catalogue-gaps/CatalogueGaps.notes.md`](./design/catalogue-gaps/CatalogueGaps.notes.md) | Catalogue gaps, steps 1–8 (the old master plan §4) | 2026-11-19 |
-| [`archive/design/2026-11-17/Rethink_Board.html`](./archive/design/2026-11-17/Rethink_Board.html) | **Rethink board** — every R step by step, what waits on Pem | 2026-11-18 |
+| **Designs** (`design/<subject>/`: open designs only; built ones are in `archive/design/<day>/`) | | |
+| [`design/surveys/`](./design/surveys/) | Field research — museum standards, Journal capture, legacy archive, contacts and care, links and digests, Delacroix's Journal, prices, collaboration; read before designing in that field (principle 11) | 2026-12-01 |
+| [`design/inputs/`](./design/inputs/) | Pem's inputs interview, the inputs checklist, what is left to prove, flow streams — until the inputs review closes | 2026-12-01 |
+| [`design/`](./design/) | One folder per open design: order papers, public site, legal pages, catalogue gaps, reverse pricing, the test copy, moments, Laboratoire network, threads and days, private items on the stream, the invoice reader | 2026-12-01 |
 
 **Maintenance rule:** touching a feature → update its doc **and** the `Verified` date in this table, same change.
 
