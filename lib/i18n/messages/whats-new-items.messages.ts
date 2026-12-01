@@ -13,6 +13,32 @@ export const whatsNewItemMessages = defineMessages({
   // 3.17 (2026-11-30) — scanning a document from the computer.
   // 3.18 (2026-11-30) — a scan in the Journal is one folded card.
   // 3.22 (2026-12-01) — private lines; colours saved at a tap.
+  // 3.23 (2026-12-01) — Kaizen batch (#73 #74 #75 #77 #78 #82).
+  wn_reminder_done_fold_t: { fr: 'Journal : rappel fait, ligne repliée', en: 'Journal: reminder done, line folded' },
+  wn_reminder_done_fold_d: {
+    fr: 'Journal : une ligne dont le rappel est fait se replie en une ligne « ✓ Rappel fait » ; un toucher la rouvre.',
+    en: 'Journal: a line whose reminder is done folds into one « ✓ Reminder done » line; a tap opens it.',
+  },
+  wn_voice_idea_chip_t: { fr: 'Journal : l’idée d’une note vocale', en: 'Journal: a voice note’s idea' },
+  wn_voice_idea_chip_d: {
+    fr: 'Journal : une note vocale reliée à une idée montre cette idée sur sa carte.',
+    en: 'Journal: a voice note linked to an idea shows that idea on its card.',
+  },
+  wn_suggest_work_number_t: { fr: 'Journal : le numéro de l’œuvre suggérée', en: 'Journal: the suggested work’s number' },
+  wn_suggest_work_number_d: {
+    fr: 'Journal : une suggestion d’œuvre donne son numéro (#1234), utile quand l’œuvre n’a pas d’image ; le survol montre le nom entier.',
+    en: 'Journal: a suggested work shows its number (#1234), useful when it has no picture; hovering shows the full name.',
+  },
+  wn_in_the_vault_labels_t: { fr: 'Journal : « dans le Coffre »', en: 'Journal: « in the Vault »' },
+  wn_in_the_vault_labels_d: {
+    fr: 'Journal : les recherches et les documents scannés disent qu’ils sont dans le Coffre.',
+    en: 'Journal: research notes and scans say they are in the Vault.',
+  },
+  wn_pc_tray_result_t: { fr: 'Sur ce PC : ce qui est parti', en: 'On this PC: what was sent' },
+  wn_pc_tray_result_d: {
+    fr: 'Sur ce PC : après « Mettre sur ce jour », une ligne dit ce qui est parti, avec « Voir dans le jour » ; les écartées sont repliées.',
+    en: 'On this PC: after « Put on this day », a line says what was sent, with « Show in the day »; set-aside photos start folded.',
+  },
   wn_stream_private_t: { fr: 'Journal : lignes privées', en: 'Journal: private lines' },
   wn_stream_private_d: {
     fr: '🔒 Lignes privées dans le Journal : dans le menu ⋯ d’une de vos lignes, « Rendre privé » — vous seul la voyez, Pem compris ; « Rendre visible à l’équipe » la partage à nouveau. Et au-dessus du flux : Tous · Moi · chaque membre de l’équipe, gardé sur l’appareil.',

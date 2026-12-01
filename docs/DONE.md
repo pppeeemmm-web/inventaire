@@ -2,6 +2,9 @@
 
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
+## 2026-12-01 — Kaizen batch #73–#82 (release 3.23)
+- A Journal line whose reminder is done folds to « ✓ Rappel fait · first line ▸ », a tap opens it (Kaizen #75); a voice note linked to an idea shows the idea on its card and its line (#82); a suggested work gives « #1234 » and its full name on hover, no empty square (#77); research notes and scans say « dans le Coffre » (#73); « Mettre sur ce jour » leaves a result line with « Voir dans le jour » (#74); « Écartées » starts folded (#78) (`973cc18`).
+
 ## 2026-12-01 — private lines, colours at a tap (release 3.22)
 - A Journal line can be made private by its author; the stream filters by « Tous · Moi · <person> » (Kaizen #43 slice 1, `f3ce747`; SQL `stream_private.sql` live on Pem's OK).
 - A colour tap saves at once with « Annuler »; Bureau IA guesses change on the row; holding a chip on the phone no longer opens the colour box (Kaizen #72, `525538a`).
