@@ -33,6 +33,8 @@ export async function getTeamVoiceCard(): Promise<TeamVoiceCard | null> {
     .select('id, created_at, subject, transcript, audio_r2_key, user_id')
     .or(TAGS.map((t) => `subject.ilike.%${t}%`).join(','))
     .not('audio_r2_key', 'is', null)
+    // Kaizen #43 slice 2: the service key reads past the rules — a voice note its author locked never reaches the card.
+    .is('private_by', null)
     .gte('created_at', since)
     .order('created_at', { ascending: false })
     .limit(5)

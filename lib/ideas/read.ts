@@ -5,6 +5,7 @@ import 'server-only'
 // of the database, commandment 7); one idea's desk reads its moments through the Journal's own day read, so a
 // moment shows exactly as on its day (corrections, labels, suites, works).
 
+import { fetchLockedMedia, type LockedMedia } from '@/lib/locked-media'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { readJournalDays } from '@/lib/journal/day-read'
@@ -47,6 +48,8 @@ export type IdeaDesk = {
   moments: IdeaMoment[]
   history: IdeaHistory[]
   documents: ConceptDocument[]
+  /** Kaizen #43 slice 2: what its author locked here (voice note, photo, paper) — « 🔒 Privé · <name> » only. */
+  locked: LockedMedia[]
   works: Array<{ id: number; title: string | null; thumb: string | null; mentions: number }>
   branches: IdeaListRow[]
   /** Ideas named in this idea's moments, or whose moments name it. */
@@ -144,11 +147,12 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
   }
   if (!row) return { error: 'not_found' }
 
-  const [linksRes, historyRes, docsRes, branchRes] = await Promise.all([
+  const [linksRes, historyRes, docsRes, branchRes, locked] = await Promise.all([
     supabase.from('journal_entry_link').select('entry_id').eq('concept_id', id).not('validated_at', 'is', null).is('rejected_at', null).limit(1000),
     supabase.from('concept_change').select('id, what, from_value, to_value, changed_at, changed_by').eq('concept_id', id).order('changed_at', { ascending: false }).limit(200),
     supabase.from('document').select('id, concept_id, name, kind, source, storage_path, external_url, local_location, file_size, mime_type, notes, created_at, reading_status').eq('concept_id', id).order('created_at', { ascending: false }).limit(200),
     supabase.from('concept').select('id').eq('parent_id', id).limit(500),
+    fetchLockedMedia(supabase, { concept: id }),
   ])
 
   // The moments: the linked entries, read through the Journal's day read (one read per run of their days).
@@ -294,6 +298,7 @@ export async function readIdeaDesk(id: string): Promise<IdeaDesk | { error: stri
       ...(d as unknown as ConceptDocument),
       source: d.source === 'link' || d.source === 'local' ? d.source : 'file',
     })),
+    locked,
     works: [...workCount].map(([wid, w]) => ({ id: wid, title: w.title, thumb: w.thumb, mentions: w.n })),
     branches,
     linked,

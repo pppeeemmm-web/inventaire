@@ -7,6 +7,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { boughtBookIds } from '@/lib/contacts/bought-books'
+import { fetchLockedMedia, type LockedMedia } from '@/lib/locked-media'
 
 export type PersonWorkRel = 'owns' | 'holds' | 'bought'
 const REL_COLUMN: Record<PersonWorkRel, 'ContactID' | 'LocalisationID' | 'AcheteurID'> = {
@@ -137,6 +138,14 @@ export async function readPersonOrders(contactId: number, offset = 0): Promise<P
       currency: o.currency,
     })),
   }
+}
+
+/** Kaizen #43 slice 2: papers filed under this person that their author locked — « 🔒 Privé · <name> » only. */
+export async function readPersonLocked(contactId: number): Promise<LockedMedia[]> {
+  if (!validId(contactId)) return []
+  const supabase = await teamClient()
+  if (!supabase) return []
+  return fetchLockedMedia(supabase, { contact: contactId, kinds: ['document'] })
 }
 
 /** Papers filed under this person, newest first. */

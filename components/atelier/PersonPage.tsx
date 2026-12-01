@@ -18,6 +18,7 @@ import { formatDated } from '@/lib/dated'
 import { ContactJournalSection } from '@/components/atelier/ContactJournalSection'
 import {
   readPersonOrders,
+  readPersonLocked,
   readPersonPapers,
   readPersonSeen,
   readPersonWorks,
@@ -30,6 +31,8 @@ import { PersonTimeline } from '@/components/atelier/PersonTimeline'
 import { MomentSheet } from '@/components/atelier/MomentSheet'
 import { PersonSpheres } from '@/components/atelier/PersonSpheres'
 import { PersonLinks } from '@/components/atelier/PersonLinks'
+import { LockedMediaList } from '@/components/shared/LockedMediaList'
+import type { LockedMedia } from '@/lib/locked-media'
 import type {
   ContactAddress,
   ContactEmail,
@@ -254,6 +257,13 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
   const id = contact.ContactID
   const [menu, setMenu] = useState(false)
+  // Kaizen #43 slice 2: papers filed here that their author locked.
+  const [lockedPapers, setLockedPapers] = useState<LockedMedia[]>([])
+  useEffect(() => {
+    let live = true
+    void readPersonLocked(id).then((l) => { if (live) setLockedPapers(l) })
+    return () => { live = false }
+  }, [id])
   const [momentOpen, setMomentOpen] = useState(false)
   const [timelineKey, setTimelineKey] = useState(0)
   const [folded, setFolded] = useState(false)
@@ -489,7 +499,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
         testId="person-papers"
         reader={(o) => readPersonPapers(id, o)}
         pageKey={`${id}-papers`}
-        empty={t('pp_papers_none')}
+        empty={lockedPapers.length ? '' : t('pp_papers_none')}
         row={(p) => (
           <Link key={p.id} href={p.book ? `/atelier/library?book=${p.id}` : '/atelier/vault'} style={ROW}>
             <span className="t-mono-sm" style={{ color: 'var(--tx3)', minWidth: 78, flexShrink: 0 }}>{p.date ? formatDated(p.date, p.precision, p.circa, locale, { monthStyle: 'short' }) : ''}</span>
@@ -498,6 +508,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
           </Link>
         )}
       />
+      <LockedMediaList items={lockedPapers} testId="person-papers-locked" />
       <ContactJournalSection contactId={id} />
       {!archived ? (
         <MomentSheet open={momentOpen} contactId={id} contactName={name} narrow={narrow} onClose={() => setMomentOpen(false)} onSaved={() => setTimelineKey((k) => k + 1)} />

@@ -661,6 +661,8 @@ export async function readJournalDays(
     return (v === 'pending' || v === 'refused') && r.author_id !== userId
   }
   const photoReview = new Map<string, JournalReview>()
+  // Kaizen #43 slice 2: a photo locked with its line (only its author reads it — the read rules keep it from others).
+  const photoPrivate = new Set<string>()
   const heldPhotos = new Set<string>()
   // Scans put in the Journal (« Mettre dans le Journal »: `document_id`, provenance 'ai'): the entry is the scan's one
   // card, drawn folded with « Ouvrir » (its pages); its name and file are read here, with the reader's own rights.
@@ -678,6 +680,7 @@ export async function readJournalDays(
       if (heldFromMe(r)) heldPhotos.add(photoId)
       else {
         photoEntries.set(photoId, r.id)
+        if ((r as { visibility?: string }).visibility === 'private') photoPrivate.add(photoId)
         const v = reviewOf(r)
         if (v) photoReview.set(photoId, v)
       }
@@ -818,6 +821,8 @@ export async function readJournalDays(
       conceptTitle: p.concept_id ? conceptTitles.get(p.concept_id) ?? null : null,
       author: names[author_id] || '—',
       authorId: author_id,
+      mine: author_id === userId,
+      private: photoPrivate.has(p.id),
       entryId,
       testLabelId: entryId != null ? stepBRes.labels.find((l) => Number(l.entry_id) === entryId && l.label === TEST_LABEL)?.id ?? null : null,
       hidden: !!hidden_at,

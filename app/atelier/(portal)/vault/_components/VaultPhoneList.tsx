@@ -4,6 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { formatDated } from '@/lib/dated'
 import { useI18n } from '@/lib/i18n/context'
+import { LockedMediaList } from '@/components/shared/LockedMediaList'
+import type { LockedMedia } from '@/lib/locked-media'
 import type { VaultDoc } from '@/app/atelier/(portal)/vault/actions'
 import { PhoneListToolbar, PhoneChip } from '@/components/shared/phone/PhoneListToolbar'
 import { PhoneListRow } from '@/components/shared/phone/PhoneListRow'
@@ -14,10 +16,12 @@ import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
  * toolbar, sub-folders then documents as rows (tap a document → the same preview rail as the desk, in a sheet). State stays in Vault.
  */
 export function VaultPhoneList({
-  docs, folders, loading, hasAnyDoc, search, onSearch, currentPath, onGoToPath, kindFilter, kindLabel, onClearKind,
+  docs, locked = [], folders, loading, hasAnyDoc, search, onSearch, currentPath, onGoToPath, kindFilter, kindLabel, onClearKind,
   mimeIcon, formatSize, onEnterFolder, onOpen, onImport, onNewFolder, onCoa,
 }: {
   docs: VaultDoc[]
+  /** Kaizen #43 slice 2: papers of this folder their author locked (« 🔒 Privé · <name> »). */
+  locked?: LockedMedia[]
   folders: string[]
   loading: boolean
   hasAnyDoc: boolean
@@ -38,7 +42,7 @@ export function VaultPhoneList({
 }) {
   const { t, lang } = useI18n()
   const [sheet, setSheet] = useState<'more' | null>(null)
-  const empty = folders.length === 0 && docs.length === 0
+  const empty = folders.length === 0 && docs.length === 0 && locked.length === 0
 
   const chips = (
     <>
@@ -98,6 +102,7 @@ export function VaultPhoneList({
           />
         ))}
       </ul>
+      {loading ? null : <LockedMediaList items={locked} testId="vault-phone-locked" />}
 
       {sheet === 'more' ? (
         <PhoneSheet title={t('phone_more_actions')} onClose={() => setSheet(null)} testId="atelier-vault-phone-more">

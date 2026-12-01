@@ -61,9 +61,10 @@ def main() -> None:
     sb = Supabase(env)
     engine = f"faster-whisper {args.model}"
 
+    # Kaizen #43 slice 2: a voice note locked by its author is never transcribed (the PC never reads it).
     query = (
-        "select=id,created_at,user_id,subject,transcript,audio_r2_key,audio_mime,duration_ms,oeuvre_id,concept_id"
-        "&audio_r2_key=not.is.null&order=created_at.asc"
+        "select=id,created_at,user_id,subject,transcript,audio_r2_key,audio_mime,duration_ms,oeuvre_id,concept_id,private_by"
+        "&audio_r2_key=not.is.null&private_by=is.null&order=created_at.asc"
     )
     if args.only:
         query += f"&id=eq.{args.only}"
@@ -134,6 +135,10 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for n in todo:
+        # Locked after the list was read: look again just before the audio is touched.
+        if sb.select("voice_note", f"select=id&id=eq.{n['id']}&private_by=not.is.null&limit=1"):
+            print(f"  SKIP {n['id']}: locked by its author")
+            continue
         ext = (n.get("audio_mime") or "audio/webm").split("/")[-1].split(";")[0]
         audio = out_dir / f"{n['id']}.{ext}"
         try:

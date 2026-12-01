@@ -140,8 +140,8 @@ export async function r2DeleteObject(filename: string): Promise<void> {
   })
 }
 
-/** Server-side COPY inside the bucket (same signing as the works actions' r2Copy). */
-async function r2CopyObject(srcKey: string, dstKey: string): Promise<void> {
+/** Server-side COPY inside the bucket (same signing as the works actions' r2Copy). Exported for the move of a locked recording / photo to a fresh key (Kaizen #43 slice 2, journal entry-actions moveLockedFiles). */
+export async function r2CopyObject(srcKey: string, dstKey: string): Promise<void> {
   const account = process.env.R2_ACCOUNT_ID ?? ''
   const accessKey = process.env.R2_ACCESS_KEY_ID!
   const secretKey = process.env.R2_SECRET_ACCESS_KEY!

@@ -6,6 +6,7 @@
 // into the idea writes a Journal entry on today linked to it. Phone: one column with segments; desk: Fil |
 // Texte in the centre and a rail on the right (`wide`).
 
+import { LockedMediaList } from '@/components/shared/LockedMediaList'
 import { linkErrorText } from '@/lib/journal/link-error-text'
 import { useCallback, useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { LinkedText } from '@/components/journal/LinkedText'
@@ -354,7 +355,12 @@ export function IdeaDesk({
     </div>
   )
 
-  const docs = <ConceptDocuments key={id} conceptId={id} initialDocs={desk.documents} canEdit={desk.isAdmin} />
+  const docs = (
+    <>
+      <ConceptDocuments key={id} conceptId={id} initialDocs={desk.documents} canEdit={desk.isAdmin} />
+      <LockedMediaList items={desk.locked} testId="idea-locked" style={{ marginTop: 6 }} />
+    </>
+  )
 
   const works = desk.works.length ? (
     desk.works.map((w) => (

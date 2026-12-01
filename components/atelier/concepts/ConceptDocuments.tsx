@@ -5,6 +5,7 @@
 
 import { useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { uploadErrorKey } from '@/lib/vault/upload-errors'
 import { toast } from '@/lib/ui/toast'
 import { stringifyError } from '@/lib/error'
 import { surfaceError } from '@/lib/error-reporter/client'
@@ -54,6 +55,8 @@ export function ConceptDocuments({
   canEdit?: boolean
 }) {
   const { t, lang } = useI18n()
+  // The upload doors' refusal codes in words (Kaizen #43 slice 2); any other message as it is.
+  const words = (code: string) => { const k = uploadErrorKey(code); return k ? t(k) : code }
   // A scan opens its pages, any other paper its file (components/journal/ScanPages.tsx).
   const scanOpener = useScanOpener()
   const [docs, setDocs] = useState<ConceptDocument[]>(initialDocs)
@@ -91,7 +94,7 @@ export function ConceptDocuments({
         fd.set('name', file.name)
         fd.set('concept_id', conceptId)
         const res = await uploadDocument(fd)
-        if ('error' in res) throw new Error(res.error)
+        if ('error' in res) throw new Error(words(res.error))
         added({ ...(res.doc as unknown as ConceptDocument), source: 'file' })
         return
       }
@@ -99,7 +102,7 @@ export function ConceptDocuments({
       const signed = await createVaultUploadUrl({
         fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size, name: file.name,
       })
-      if ('error' in signed) throw new Error(signed.error)
+      if ('error' in signed) throw new Error(words(signed.error))
       // A network-level TypeError here means the bucket refused the cross-origin PUT (no CORS rule).
       const put = await fetch(signed.url, {
         method: 'PUT',
@@ -108,7 +111,7 @@ export function ConceptDocuments({
       })
       if (!put.ok) throw new Error(t('concept_docs_direct_failed'))
       const res = await finalizeVaultUpload({ key: signed.key, name: file.name, conceptId })
-      if ('error' in res) throw new Error(res.error)
+      if ('error' in res) throw new Error(words(res.error))
       added({ ...(res.doc as unknown as ConceptDocument), source: 'file' })
     } catch (e) {
       const message = e instanceof TypeError ? t('concept_docs_direct_failed') : stringifyError(e)

@@ -10,6 +10,9 @@ import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { VaultPhoneList } from './VaultPhoneList'
+import { LockedMediaList } from '@/components/shared/LockedMediaList'
+import { fetchLockedMedia, type LockedMedia } from '@/lib/locked-media'
+import { uploadErrorKey } from '@/lib/vault/upload-errors'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -60,6 +63,8 @@ export function Vault({ oeuvres, tM }: Props) {
   const { t, lang } = useI18n()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [docs,     setDocs]     = useState<VaultDoc[]>([])
+  // Kaizen #43 slice 2: papers their author locked — « 🔒 Privé · <name> » in their folder, nothing to open.
+  const [lockedDocs, setLockedDocs] = useState<LockedMedia[]>([])
   const [loading,  setLoading]  = useState(true)
   const [kindFilter, setKindFilter] = useState<string | null>(null)
   const [search,   setSearch]   = useState('')
@@ -113,11 +118,13 @@ export function Vault({ oeuvres, tM }: Props) {
   const fetchDocs = useCallback(async () => {
     setLoading(true)
     const sb = createClient()
-    const [{ data }, { data: concepts }] = await Promise.all([
+    const [{ data }, { data: concepts }, locked] = await Promise.all([
       sb.from('document').select('*').order('created_at', { ascending: false }),
       sb.from('concept').select('id, titre'),
+      fetchLockedMedia(sb, { kinds: ['document'] }),
     ])
     setDocs((data as VaultDoc[]) ?? [])
+    setLockedDocs(locked)
     setConceptTitles(new Map((concepts ?? []).map((c: { id: string; titre: string }) => [c.id, c.titre])))
     setLoading(false)
   }, [])
@@ -262,11 +269,25 @@ export function Vault({ oeuvres, tM }: Props) {
       }
     })
 
+    // A folder holding only locked papers is still a folder (« locked, not gone »).
+    lockedDocs.forEach((m) => {
+      const folderPath = m.folder || ''
+      if (!folderPath) return
+      if (currentFolderStr) {
+        if (folderPath.startsWith(currentFolderStr + '/')) folderSet.add(folderPath.slice(currentFolderStr.length + 1).split('/')[0])
+      } else folderSet.add(folderPath.split('/')[0])
+    })
+
     return { 
       visibleFolders: Array.from(folderSet).sort(), 
       visibleDocs: docsInDir 
     }
-  }, [docs, realDocs, currentFolderStr, search, kindFilter])
+  }, [docs, realDocs, currentFolderStr, search, kindFilter, lockedDocs])
+  // The locked papers of this folder; a search or a type reads what can be read, so they step aside there.
+  const lockedHere = useMemo(
+    () => (search || kindFilter ? [] : lockedDocs.filter((m) => (m.folder || '') === currentFolderStr)),
+    [lockedDocs, currentFolderStr, search, kindFilter],
+  )
 
   const handleDownload = async (doc: VaultDoc) => {
     if (!doc.storage_path) return
@@ -382,6 +403,7 @@ export function Vault({ oeuvres, tM }: Props) {
       {narrow ? (
         <VaultPhoneList
           docs={filtered}
+          locked={lockedHere}
           folders={visibleFolders}
           loading={loading}
           hasAnyDoc={docs.length > 0}
@@ -635,7 +657,7 @@ export function Vault({ oeuvres, tM }: Props) {
             <div style={{ padding: 40, textAlign: 'center', color: 'var(--tx3)' }} className="t-mono-sm">
               {t('loading')}
             </div>
-          ) : filtered.length === 0 && (visibleFolders.length === 0 || search) ? (
+          ) : filtered.length === 0 && lockedHere.length === 0 && (visibleFolders.length === 0 || search) ? (
             // Kaizen #59: a folder holding only subfolders is not empty — they are listed below, like on the phone.
             // A search reads documents only: no hit still says « Aucun résultat » rather than showing the folders.
             <div data-testid="vault-desk-empty" style={{ padding: 40, textAlign: 'center', color: 'var(--tx3)' }} className="t-mono-sm">
@@ -838,6 +860,7 @@ export function Vault({ oeuvres, tM }: Props) {
               onDeleteFolder={requestDeleteFolder}
             />
           )}
+          {!loading ? <LockedMediaList items={lockedHere} testId="vault-desk-locked" /> : null}
         </div>
       </div>
 
@@ -1641,7 +1664,7 @@ function UploadModal({
     startUpload(async () => {
       try {
         const r = await uploadDocument(fd)
-        if ('error' in r) { setError(stringifyError(r.error)); return }
+        if ('error' in r) { const k = uploadErrorKey(r.error); setError(k ? t(k) : stringifyError(r.error)); return }
         onUploaded(r.doc)
       } catch (err) {
         setError(stringifyError(err))

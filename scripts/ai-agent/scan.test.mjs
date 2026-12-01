@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { SCAN_KEY_RE, SCAN_PAGE_ONE_RE, scanPageKeys } from './scan.mjs'
+import { SCAN_KEY_RE, SCAN_PAGE_ONE_RE, checkScanKey, scanPageKeys } from './scan.mjs'
 
 const root = new URL('../../', import.meta.url)
 const source = (rel) => readFileSync(new URL(rel, root), 'utf8')
@@ -45,4 +45,10 @@ test('the page-1 pattern is the same in the app, the PC agent, the ledger backfi
   const sql = /storage_path ~ '([^']+)'/.exec(source('supabase/sql/scan_page_count.sql'))?.[1]
   const asSql = String(SCAN_PAGE_ONE_RE).slice(1, -1).replace(/\\d/g, '[0-9]').replace(/\\\//g, '/').replace('(', '').replace(')', '')
   assert.equal(sql, asSql)
+})
+
+test('a scan locked by its author is refused', async () => {
+  const q = { select: () => q, eq: () => q, limit: () => q, then: (ok) => ok({ data: [{ id: 'd1', page_count: 2, private_by: 'u1' }], error: null }) }
+  const r = await checkScanKey({ from: () => q }, 'scans/2026-01-01_x_0123abcd/p01.avif', null)
+  assert.deepEqual(r, { refused: 'locked by its author' })
 })

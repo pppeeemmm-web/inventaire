@@ -82,7 +82,7 @@ begin
   r := public.set_journal_visibility(current_setting('t.t6')::bigint, true);
   assert r->>'refused' = 'reminder_for_other', 'T''s own done reminder carries the words: shared: ' || r;
   r := public.set_journal_visibility(current_setting('t.t5')::bigint, true);
-  assert r->>'refused' = 'carries_media', 'a voice line waits for slice 2: ' || r;
+  assert r->>'ok' = 'true', 'a voice line locks with its own voice note (slice 2, stream_private_media.sql): ' || r;
   r := public.set_journal_visibility(t1, true);
   assert r->>'ok' = 'true' and (r->>'lines')::int = 2, 'locked with its correction: ' || r;
   r := public.set_journal_visibility(t1, true);

@@ -71,7 +71,12 @@ const csvCell = (v) => {
 // ";" separator + BOM: opens correctly in a French Excel.
 const toCsv = (rows, cols) => '\uFEFF' + [cols.join(';'), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(';'))].join('\r\n')
 
-/** Mirror a bucket into a folder; skip files already there with the same size. */
+// Kaizen #43 slice 2: objects locked by someone else (filled in main(), read by mirrorBucket). A file mirrored on an
+// earlier run may stay on disk; nothing is deleted here.
+const lockedKeys = new Set()
+const lockedPrefixes = []
+
+/** Mirror a bucket into a folder; skip files already there with the same size (and anything locked by someone else). */
 async function mirrorBucket(bucket, relDir) {
   let token
   let seen = 0, fetched = 0, bytes = 0
@@ -80,6 +85,7 @@ async function mirrorBucket(bucket, relDir) {
     const page = await s3.send(new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token }))
     for (const obj of page.Contents ?? []) {
       if (!obj.Key || obj.Key.endsWith('/') || SKIP_PREFIX.some((p) => obj.Key.startsWith(p))) continue
+      if (lockedKeys.has(obj.Key) || lockedPrefixes.some((p) => obj.Key.startsWith(p))) continue
       seen++
       bytes += obj.Size ?? 0
       const dest = path.join(OUT, relDir, ...obj.Key.split('/'))
@@ -157,6 +163,18 @@ async function main() {
       db[t] = db[t].filter((r) => !notMine.has(r.entry_id) && !notMine.has(r.target_entry_id))
     db.studio_task = db.studio_task.filter((r) => !notMine.has(r.journal_entry_id))
   }
+  // Kaizen #43 slice 2: a voice note, photo or paper locked by someone else is left out too (rows here, files in the
+  // bucket mirror below) — Pem's own locked items stay.
+  const othersLocked = (r) => r.private_by && !pemUsers.has(r.private_by)
+  for (const v of db.voice_note ?? []) if (othersLocked(v) && v.audio_r2_key) lockedKeys.add(v.audio_r2_key)
+  for (const d of db.document ?? []) if (othersLocked(d) && d.storage_path) lockedKeys.add(d.storage_path)
+  for (const d of db.document ?? [])
+    if (othersLocked(d) && /^scans\/[^/]+\/p\d+\.avif$/.test(d.storage_path ?? '')) lockedPrefixes.push(d.storage_path.replace(/[^/]+$/, ''))
+  const removedVoice = new Set((db.voice_note ?? []).filter(othersLocked).map((v) => v.id))
+  const removedDoc = new Set((db.document ?? []).filter(othersLocked).map((d) => d.id))
+  db.voice_note = (db.voice_note ?? []).filter((v) => !removedVoice.has(v.id))
+  db.document = (db.document ?? []).filter((d) => !removedDoc.has(d.id))
+  db.stream_mark = (db.stream_mark ?? []).filter((m) => !removedVoice.has(m.voice_note_id) && !removedDoc.has(m.document_id))
   for (const t of Object.keys({ ...tables, ...privateTables })) {
     const dir = t in privateTables ? 'private' : 'data/json'
     await writeText(`${dir}/${t}.json`, JSON.stringify(db[t], null, 1))
@@ -262,7 +280,13 @@ async function main() {
   const byYear = group(entries.map((e) => ({ ...e, y: year(e.event_on) })), 'y')
   // Inspiration photos (not hidden): linked to the copy mirrored under images/<image_key> (mirrorBucket below).
   // inspiration_photo_place (GPS) is never read.
-  const photoRows = (await all('inspiration_photo', 'day')).filter((p) => !p.hidden_at && !heldPhotoIds.has(String(p.id)))
+  const photoRows = (await all('inspiration_photo', 'day')).filter((p) => {
+    if (othersLocked(p)) {
+      if (p.image_key) { lockedKeys.add(p.image_key); lockedKeys.add(`thumbs/${p.image_key}`) }
+      return false
+    }
+    return !p.hidden_at && !heldPhotoIds.has(String(p.id))
+  })
   const photosByYear = new Map()
   for (const p of photoRows) {
     const day = String(p.day).slice(0, 10)

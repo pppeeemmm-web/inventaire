@@ -23,6 +23,9 @@ export type InspirationPhoto = {
   author: string
   /** Who took it (auth user id): the stream's « Moi / <person> » filter (Kaizen #43). */
   authorId?: string | null
+  /** Kaizen #43 slice 2: the reader took it (may lock it with its line), and it is locked (only they see it). */
+  mine?: boolean
+  private?: boolean
   /** Journal Step B part 2 (journal_step_b2.sql): the photo's text is a Journal entry — its id and links. */
   entryId?: number | null
   hidden?: boolean

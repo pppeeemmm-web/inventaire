@@ -177,11 +177,12 @@ function vault() {
 export async function checkScanKey(sb, key, targetId) {
   if (typeof key !== 'string' || !SCAN_KEY_RE.test(key)) return { refused: 'not a scan key' }
   const pageScan = SCAN_PAGE_ONE_RE.test(key)
-  let q = sb.from('document').select(pageScan ? 'id, page_count' : 'id').eq('kind', 'scan').eq('storage_path', key).limit(1)
+  let q = sb.from('document').select(pageScan ? 'id, page_count, private_by' : 'id, private_by').eq('kind', 'scan').eq('storage_path', key).limit(1)
   if (targetId) q = q.eq('id', String(targetId))
   const { data, error } = await q
   if (error) return { refused: `document check failed: ${error.message}` }
   if (!data?.length) return { refused: 'no scan document for this key' }
+  if (data[0].private_by) return { refused: 'locked by its author' } // Kaizen #43: never read a locked scan
   const n = pageScan ? Number(data[0].page_count) : null
   if (pageScan && !(Number.isInteger(n) && n >= 1 && n <= MAX_PAGES)) return { refused: 'page-scan without a page count' }
   return { pageCount: n }

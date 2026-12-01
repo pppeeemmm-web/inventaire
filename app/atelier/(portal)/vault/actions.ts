@@ -6,7 +6,7 @@
 // R2:  npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
 
 import { asPrecision, formatAnnee } from '@/lib/dated'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { nanoid }       from 'nanoid'
 import { createHash }   from 'crypto'
 import {
@@ -203,11 +203,14 @@ async function buildVaultObjectKey(
   const { data: profile } = await fromProfiles(supabase).select('full_name').eq('id', user?.id ?? '').single()
   const uploader = (profile?.full_name || user?.email?.split('@')[0] || 'User').replace(/\s+/g, '_')
   const { count } = await fromDocument(supabase).select('*', { count: 'exact', head: true })
-  const serial = (count ?? 0) + 1
+  // A random part (Kaizen #43 slice 2 review): the count only sees the papers this person reads, so two keys could meet;
+  // a key that meets another paper's would overwrite its file. One paper per file is also a rule in the database.
+  const serial = `${(count ?? 0) + 1}-${crypto.randomUUID().slice(0, 8)}`
   const dateStr   = input.docDate || new Date().toISOString().slice(0, 10)
   const cleanDesc = (input.name || '').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30)
   const cleanOrig = input.fileName.replace(/[^a-zA-Z0-9.-]/g, '_')
-  return `${dateStr}_${input.typeStr}_${cleanDesc}_${uploader}_${serial}_${cleanOrig}`
+  // Flat (no « / »): a direct upload is finalized only on a flat key issued here (keyIssuedTo).
+  return `${dateStr}_${input.typeStr}_${cleanDesc}_${uploader}_${serial}_${cleanOrig}`.replace(/[/\\]/g, '_')
 }
 
 // ── Upload document ───────────────────────────────────────────────────────
@@ -273,8 +276,9 @@ export async function uploadDocument(formData: FormData): Promise<UploadResult> 
     .single()
 
   if (dbErr) {
-    await r2Delete(finalPath).catch(() => {})
-    return { error: dbErr.message }
+    // A key another paper holds (unique index, stream_private_media.sql): its file is that paper's — never deleted here.
+    if (dbErr.code !== '23505') await r2Delete(finalPath).catch(() => {})
+    return { error: dbErr.code === '23505' ? 'key_taken' : dbErr.message }
   }
 
   return { ok: true, doc: asVaultDoc(doc) }
@@ -351,8 +355,10 @@ export async function deleteDocument(id: string, storagePath: string | null): Pr
   if (isPageScanKey(stored.storage_path)) {
     const keys = [...scanPageKeys(stored.storage_path, stored.page_count), scanPdfKey(stored.storage_path) as string]
     for (const key of keys) await r2Delete(key).catch(() => {})
-  } else if (stored.storage_path ?? storagePath) {
-    await r2Delete((stored.storage_path ?? storagePath) as string).catch(() => {})
+  } else if (stored.storage_path) {
+    // Only the row's own file — never a path the browser sent (it could name another paper's file, a locked one too).
+    void storagePath
+    await r2Delete(stored.storage_path).catch(() => {})
   }
   return { ok: true }
 }
@@ -569,6 +575,15 @@ export async function createVaultUploadUrl(input: {
     new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: input.contentType || 'application/octet-stream' }),
     { expiresIn: 900 },
   )
+  // Kaizen #43 slice 2 review: the key is issued to this person — `finalizeVaultUpload` accepts only a key issued here.
+  // Written here, not best-effort: without it the upload could not be finalized — no URL then.
+  const { error: issueErr } = await (createServiceClient() as unknown as { from: (t: string) => any })
+    .from('storage_object_ledger')
+    .upsert({ provider: 'r2', bucket: BUCKET, object_key: key, status: 'missing', source: 'vault_upload_issued', classification: 'unidentified', linked_refs: [], uploaded_by: user?.id ?? null, metadata: { issued: true }, last_seen_at: new Date().toISOString() }, { onConflict: 'bucket,object_key' })
+  if (issueErr) {
+    await logError('vault: upload key not recorded', issueErr, { source: 'vault.createVaultUploadUrl' })
+    return { error: 'upload_ledger' }
+  }
   return { ok: true, key, url }
 }
 
@@ -582,7 +597,11 @@ export async function finalizeVaultUpload(input: {
   conceptId?: string | null
 }): Promise<UploadResult> {
   const { error: authErr, supabase, user } = await guardTeam()
-  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  if (authErr || !supabase || !user) return { error: authErr ?? 'Auth' }
+  // Kaizen #43 slice 2 review: only a key `createVaultUploadUrl` issued to this person (flat, no folder: never a scan
+  // page, research or card key: those are never issued here), so no one finalizes a row onto another paper's file and
+  // reads or deletes it.
+  if (!input.key || !(await keyIssuedTo(input.key, user.id))) return { error: 'key_not_issued' }
 
   let size: number
   let contentType: string
@@ -593,26 +612,15 @@ export async function finalizeVaultUpload(input: {
   } catch {
     return { error: 'Fichier introuvable dans le stockage — envoi interrompu ?' }
   }
+  // The key was issued to this person (checked above): the file is theirs, a too-large one is deleted.
   if (size > MAX_VAULT_UPLOAD_BYTES) {
     await r2Delete(input.key).catch(() => {})
     return { error: 'Fichier trop lourd' }
   }
-
+  // One paper per file (unique index): a key another paper holds is refused, and that file is never touched.
   const typeStr = input.kind?.trim() || 'autre'
   const docName = input.name.trim() || input.key
   const notes = input.notes?.trim() || null
-  await recordStorageObject({
-    bucket: BUCKET,
-    objectKey: input.key,
-    sizeBytes: size,
-    contentType,
-    source: 'vault_upload_direct',
-    classification: 'linked',
-    linkedRefs: [{ table: 'document', column: 'storage_path' }],
-    uploadedBy: user?.id ?? null,
-    metadata: { document_name: docName, kind: typeStr },
-  })
-
   const { data: doc, error: dbErr } = await fromDocument(supabase)
     .insert({
       name:         docName,
@@ -628,15 +636,43 @@ export async function finalizeVaultUpload(input: {
     .select()
     .single()
   if (dbErr) {
+    if (dbErr.code === '23505') return { error: 'key_taken' }
     await r2Delete(input.key).catch(() => {})
     return { error: dbErr.message }
   }
+  await recordStorageObject({
+    bucket: BUCKET,
+    objectKey: input.key,
+    sizeBytes: size,
+    contentType,
+    source: 'vault_upload_direct',
+    classification: 'linked',
+    linkedRefs: [{ table: 'document', column: 'storage_path' }],
+    uploadedBy: user?.id ?? null,
+    metadata: { document_name: docName, kind: typeStr },
+  })
   return { ok: true, doc: asVaultDoc(doc) }
 }
 
+/** The file ledger (admin-read only; service key here) says this key was issued to this person for a Vault upload. */
+async function keyIssuedTo(key: string, userId: string): Promise<boolean> {
+  // A flat key, issued by `createVaultUploadUrl` (source) to this person: a ledger row of another source (a scan's PDF
+  // made when someone opened it, a page, a card) never counts, even when it names this person (security review B1).
+  if (!key || key.includes('/')) return false
+  const { data } = await (createServiceClient() as unknown as { from: (t: string) => any })
+    .from('storage_object_ledger').select('uploaded_by, source').eq('bucket', BUCKET).eq('object_key', key).maybeSingle()
+  return !!data && data.uploaded_by === userId && data.source === 'vault_upload_issued'
+}
+
 export async function getSignedUrl(storagePath: string): Promise<{ url: string } | { error: string }> {
-  const { error: authErr } = await guardTeam()
-  if (authErr) return { error: authErr }
+  const { error: authErr, supabase } = await guardTeam()
+  if (authErr || !supabase) return { error: authErr ?? 'Auth' }
+  // Kaizen #43 slice 2: a file is signed only when this person reads its paper (a locked paper is its author's only) —
+  // for a page-scan, any page or the PDF of a scan whose row they read.
+  const page = /^(scans\/[^/]+)\/(p\d+\.avif|scan\.pdf)$/.exec(storagePath)
+  const candidates = page ? [storagePath, `${page[1]}/p01.avif`] : [storagePath]
+  const { data: held } = await fromDocument(supabase).select('id').in('storage_path', candidates).limit(1)
+  if (!held?.length) return { error: 'NOT_FOUND' }
 
   try {
     const url = await r2SignedUrl(storagePath, 3600)

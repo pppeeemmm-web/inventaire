@@ -43,9 +43,10 @@ function validPhotoLinks(v: unknown): v is PhotoLink[] {
 }
 
 // The RPCs raise one word (not_found, hidden, text_required, bad_link, not_allowed); it is passed on as is,
-// any other Postgres message too.
+// any other Postgres message too. A photo its author locked (Kaizen #43 slice 2: `media_private`, `private`) is, for
+// anyone else, not there.
 function mapRpcError(message: string): string {
-  return message
+  return /^(media_private|private)$/.test(message) ? 'not_found' : message
 }
 
 const META_STR_KEYS = ['taken_at', 'make', 'model', 'lens', 'file_name'] as const

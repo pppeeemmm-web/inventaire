@@ -8,6 +8,8 @@ import { worksMentioned } from '@/lib/journal/works-mentioned'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
+import { r2CopyObject, r2DeleteObject } from '@/lib/r2-s3-object'
+import { markStorageObject, recordStorageObject } from '@/lib/storage-object-ledger'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { INSPIRATION_SQL_LIVE, type InspirationPhoto, type JournalReview } from '@/lib/inspiration-photo'
 import { plantedFromLink } from '@/lib/ideas/planted'
@@ -580,7 +582,7 @@ export async function setJournalEntryHidden(id: number, hidden: boolean): Promis
 }
 
 /** Why the lock door said no (stream_private.sql `set_journal_visibility`), shown in words by the stream. */
-export type JournalVisibilityRefusal = 'forbidden' | 'not_found' | 'is_correction' | 'not_author' | 'hidden' | 'decided' | 'reminder_for_other' | 'carries_media'
+export type JournalVisibilityRefusal = 'forbidden' | 'not_found' | 'is_correction' | 'not_author' | 'hidden' | 'decided' | 'reminder_for_other' | 'media_not_yours' | 'media_shared'
 
 /**
  * Kaizen #43 (StreamPrivate.md §6): its author makes a line private (only them, Pem included) or shared again; its
@@ -589,7 +591,7 @@ export type JournalVisibilityRefusal = 'forbidden' | 'not_found' | 'is_correctio
 export async function setJournalVisibility(
   entryId: number,
   makePrivate: boolean,
-): Promise<{ ok: true; visibility: 'team' | 'private'; unchanged?: true } | { refused: JournalVisibilityRefusal } | Err> {
+): Promise<{ ok: true; visibility: 'team' | 'private'; unchanged?: true; fileKept?: true } | { refused: JournalVisibilityRefusal } | Err> {
   if (!Number.isInteger(entryId) || entryId <= 0) return { error: 'bad_id' }
   const supabase = await createClient()
   const { data, error } = await (supabase as unknown as { rpc: (f: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }> }).rpc(
@@ -602,9 +604,103 @@ export async function setJournalVisibility(
   }
   const r = (data ?? {}) as { ok?: boolean; unchanged?: boolean; visibility?: 'team' | 'private'; refused?: JournalVisibilityRefusal }
   if (r.refused) return { refused: r.refused }
-  if (r.unchanged) return { ok: true, visibility: r.visibility ?? (makePrivate ? 'private' : 'team'), unchanged: true }
-  if (!r.ok) return { error: 'unknown' }
-  return { ok: true, visibility: r.visibility ?? (makePrivate ? 'private' : 'team') }
+  if (!r.unchanged && !r.ok) return { error: 'unknown' }
+  const visibility = r.visibility ?? (makePrivate ? 'private' : 'team')
+  // Kaizen #43 slice 2: a locked recording or photo gets a fresh file name — its old public address dies. On every real
+  // lock (lock → unlock → lock: the address the team saw while it was shared dies too, security review B2); on a
+  // repeated lock (« unchanged ») only a move that failed the first time is tried again.
+  const moved = visibility === 'private' ? await moveLockedFiles(supabase, entryId, !r.unchanged) : true
+  if (r.unchanged) return { ok: true, visibility, unchanged: true, ...(moved ? {} : { fileKept: true as const }) }
+  return { ok: true, visibility, ...(moved ? {} : { fileKept: true as const }) }
+}
+
+type LockDb = { from: (t: string) => any; rpc: (f: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>; auth: { getUser: () => Promise<{ data: { user: { id: string } | null } }> } }
+
+/**
+ * After a lock (stream_private_media.sql §9): copy the line's voice recording / photo (+ its thumbnail) to a fresh
+ * random key, record it through `move_locked_media_key` (author only, locked only), then delete the old objects. The
+ * images bucket is public: the old address stops working. `always` false (a repeated lock): a file already in the
+ * fresh-key form is left. Answers
+ * false when a file could not be moved (the lock stands; the stream says the file kept its address).
+ */
+async function moveLockedFiles(sb: unknown, entryId: number, always: boolean): Promise<boolean> {
+  const db = sb as LockDb
+  try {
+    const { data: auth } = await db.auth.getUser()
+    const uid = auth.user?.id ?? null
+    const { data: line } = await db.from('journal_entry').select('voice_note_id, photo_id').eq('id', entryId).maybeSingle()
+    if (!line) return true
+    const hex = () => crypto.randomUUID().replace(/-/g, '')
+    let ok = true
+    if (line.voice_note_id) {
+      const id = String(line.voice_note_id)
+      const { data: v } = await db.from('voice_note').select('audio_r2_key, private_by').eq('id', id).maybeSingle()
+      const old = (v?.audio_r2_key as string | null) ?? null
+      if (v?.private_by && old && (always || !new RegExp(`^voice-note/${id}/[0-9a-f]{32}\\.[a-z0-9]+$`).test(old))) {
+        const ext = (/\.([a-z0-9]+)$/i.exec(old)?.[1] ?? 'webm').toLowerCase()
+        const fresh = `voice-note/${id}/${hex()}.${ext}`
+        ok = (await moveOne(db, 'voice', id, old, [[old, fresh]], uid)) && ok
+      }
+    }
+    if (line.photo_id) {
+      const id = String(line.photo_id)
+      const { data: p } = await db.from('inspiration_photo').select('image_key, private_by').eq('id', id).maybeSingle()
+      const old = (p?.image_key as string | null) ?? null
+      const prefix = `inspiration/P_${id.replace(/-/g, '')}_`
+      if (p?.private_by && old && (always || !old.startsWith(prefix))) {
+        const fresh = `${prefix}${hex()}.avif`
+        ok = (await moveOne(db, 'photo', id, old, [[old, fresh], [`thumbs/${old}`, `thumbs/${fresh}`]], uid)) && ok
+      }
+    }
+    return ok
+  } catch (e) {
+    await logError('journal: locked file move failed', e, { source: 'journal.moveLockedFiles', metadata: { entryId } })
+    return false
+  }
+}
+
+/** Copy every pair, record the new main key in the database, then delete the old objects. A failure before the
+ *  database step leaves the old files (and address) in place; copies already made are removed. */
+async function moveOne(db: LockDb, kind: 'voice' | 'photo', id: string, oldKey: string, pairs: Array<[string, string]>, uid: string | null): Promise<boolean> {
+  const made: string[] = []
+  try {
+    for (const [src, dst] of pairs) {
+      try {
+        await r2CopyObject(src, dst)
+        made.push(dst)
+      } catch (e) {
+        if (src === oldKey) throw e // the main file must move
+        await logError('journal: locked thumbnail not moved', e, { source: 'journal.moveOne', metadata: { kind, id } })
+      }
+    }
+    const { data, error } = await db.rpc('move_locked_media_key', { p_kind: kind, p_id: id, p_key: pairs[0][1] })
+    const res = (data ?? {}) as { ok?: boolean; unchanged?: boolean; refused?: string }
+    if (error || !(res.ok || res.unchanged)) throw new Error(error?.message ?? res.refused ?? 'move refused')
+  } catch (e) {
+    await logError('journal: locked file move failed', e, { source: 'journal.moveOne', metadata: { kind, id } })
+    // The row may point at the new key already (an error after the commit): then the copies are the files. The copies
+    // are deleted only when the row provably points elsewhere; a failed re-read keeps them (the lock is said as kept).
+    const col = kind === 'voice' ? 'audio_r2_key' : 'image_key'
+    const { data: now, error: readErr } = await db.from(kind === 'voice' ? 'voice_note' : 'inspiration_photo').select(col).eq('id', id).maybeSingle()
+    if (readErr || !now) return false
+    if ((now as Record<string, unknown>)[col] === pairs[0][1]) return finishMove(pairs, made, uid)
+    for (const k of made) await r2DeleteObject(k).catch(() => {})
+    return false
+  }
+  return finishMove(pairs, made, uid)
+}
+
+/** The row points at the new key: record each copy and delete its old object. An object that was not copied (a
+ *  thumbnail) is kept, and the move is said as not complete (« fileKept »): its old address may still answer. */
+async function finishMove(pairs: Array<[string, string]>, made: string[], uid: string | null): Promise<boolean> {
+  const bucket = (process.env.R2_BUCKET ?? 'paintings').trim()
+  for (const [src, dst] of pairs) {
+    if (!made.includes(dst)) continue
+    await recordStorageObject({ bucket, objectKey: dst, source: 'r2_move', uploadedBy: uid, metadata: { moved_from: 'locked' } })
+    await r2DeleteObject(src).catch(() => {})
+    await markStorageObject({ bucket, objectKey: src, status: 'deleted', metadata: { moved: 'locked' } })
+  }
+  return made.length === pairs.length
 }
 
 /** Admin marks a machine transcript as checked (or back to unchecked). `verification` is outside the append-only guard. */

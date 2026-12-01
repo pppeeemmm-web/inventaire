@@ -1,5 +1,6 @@
 'use server'
 
+import { fetchLockedMedia, type LockedMedia } from '@/lib/locked-media'
 import { WAITING_TRANSCRIPT, isPlaceholderText } from '@/lib/journal/nothing-heard'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import crypto from 'crypto'
@@ -649,6 +650,14 @@ export async function routeVoiceNote(
 
   revalidatePath('/atelier')
   return { ok: true, row: saved as RouteVoiceNoteResult['row'], createdConcept }
+}
+
+/** Kaizen #43 slice 2: voice notes routed here that their author locked — « 🔒 Privé · <name> », for Pem (the only
+ *  other reader of a voice note before the lock; the database answers nothing to anyone else). */
+export async function listLockedVoiceNotes(field: 'concept_id' | 'oeuvre_id' | 'process_id', value: string | number): Promise<LockedMedia[]> {
+  if (field === 'process_id') return []
+  const supabase = await createClient()
+  return fetchLockedMedia(supabase, field === 'oeuvre_id' ? { oeuvre: Number(value), kinds: ['voice'] } : { concept: String(value), kinds: ['voice'] })
 }
 
 export type LinkedVoiceNote = Pick<VoiceNoteRow, 'id' | 'created_at' | 'subject' | 'transcript' | 'duration_ms'>

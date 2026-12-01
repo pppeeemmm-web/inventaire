@@ -275,8 +275,9 @@ export async function loadItem(sb, key) {
     return { text, links: await lineLinks(sb, [key.p_entry]), folder: null }
   }
   if (key.p_voice) {
-    const { data: v } = await sb.from('voice_note').select('subject, transcript, oeuvre_id, concept_id').eq('id', key.p_voice).maybeSingle()
+    const { data: v } = await sb.from('voice_note').select('subject, transcript, oeuvre_id, concept_id, private_by').eq('id', key.p_voice).maybeSingle()
     if (!v) return null
+    if (v.private_by) return null // Kaizen #43: locked by its author, never read
     const { data: lines } = await sb.from('journal_entry').select('id').eq('voice_note_id', key.p_voice).is('corrects_id', null)
     const ids = (lines ?? []).map((l) => l.id)
     if (await anyPrivate(sb, ids)) return null
@@ -290,8 +291,9 @@ export async function loadItem(sb, key) {
       folder: null,
     }
   }
-  const { data: d } = await sb.from('document').select('kind, name, notes, folder, oeuvre_id, concept_id').eq('id', key.p_document).maybeSingle()
+  const { data: d } = await sb.from('document').select('kind, name, notes, folder, oeuvre_id, concept_id, private_by').eq('id', key.p_document).maybeSingle()
   if (!d || (d.kind !== 'scan' && d.kind !== 'recherche')) return null
+  if (d.private_by) return null // Kaizen #43: locked by its author, never read
   let body = ''
   if (d.kind === 'scan') {
     // This PC's own reading of the scan (ai_job 'scan', done).
@@ -351,8 +353,9 @@ const SOURCES = [
       .is('document_id', null).is('photo_id', null),
     selfBlocked: true,
   },
-  { prefix: 'voice', col: 'voice_note_id', page: (sb) => sb.from('voice_note').select('id, created_at') },
-  { prefix: 'document', col: 'document_id', page: (sb) => sb.from('document').select('id, created_at').in('kind', ['scan', 'recherche']) },
+  // Kaizen #43 slice 2: a voice note / scan locked by its author is never listed (and loadItem checks again at read time).
+  { prefix: 'voice', col: 'voice_note_id', page: (sb) => sb.from('voice_note').select('id, created_at').is('private_by', null) },
+  { prefix: 'document', col: 'document_id', page: (sb) => sb.from('document').select('id, created_at').in('kind', ['scan', 'recherche']).is('private_by', null) },
 ]
 
 /** One page (oldest first, keyset on created_at then id) of items not yet handled, with their target. */

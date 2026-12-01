@@ -6,7 +6,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
-import { listLinkedVoiceNotes, type LinkedVoiceNote } from '@/app/atelier/(portal)/notes/actions'
+import { listLinkedVoiceNotes, listLockedVoiceNotes, type LinkedVoiceNote } from '@/app/atelier/(portal)/notes/actions'
+import { LockedMediaList } from '@/components/shared/LockedMediaList'
+import type { LockedMedia } from '@/lib/locked-media'
 import { openReadOr } from '@/lib/atelier/open-reads'
 import { linkedVoiceNotesKey } from '@/lib/atelier/open-read-keys'
 import { LinkedText } from '@/components/journal/LinkedText'
@@ -26,9 +28,11 @@ export function LinkedVoiceNotes({
 }) {
   const { t, lang } = useI18n()
   const [rows, setRows] = useState<LinkedVoiceNote[]>([])
+  const [locked, setLocked] = useState<LockedMedia[]>([])
 
   useEffect(() => {
     let live = true
+    void listLockedVoiceNotes(field, value).then((l) => { if (live) setLocked(l) })
     void openReadOr(linkedVoiceNotesKey(field, value), () => listLinkedVoiceNotes(field, value)).then((r) => {
       if (live) {
         setRows(r)
@@ -41,7 +45,7 @@ export function LinkedVoiceNotes({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onCount is a state setter from the parent
   }, [field, value])
 
-  if (rows.length === 0) return null
+  if (rows.length === 0 && locked.length === 0) return null
   const loc = lang === 'fr' ? 'fr-FR' : 'en-GB'
 
   return (
@@ -85,6 +89,7 @@ export function LinkedVoiceNotes({
           </div>
         )
       })}
+      <LockedMediaList items={locked} testId={`linked-voice-locked-${field}`} />
     </div>
   )
 }

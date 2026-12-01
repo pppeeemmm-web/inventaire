@@ -4,7 +4,7 @@
 // job unless Ollama itself fails. The model is never called: fetch is replaced.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AnswerNotUsable, checkAnswer, fromPackedList, suggestStreams } from './stream.mjs'
+import { AnswerNotUsable, checkAnswer, fromPackedList, loadItem, suggestStreams } from './stream.mjs'
 
 test('the object answer reads as before', () => {
   assert.deepEqual(checkAnswer('{"streams":["creation","business"],"sure":0.8,"why":"a show"}'), { streams: ['creation', 'business'], sure: 0.8, why: 'a show' })
@@ -109,4 +109,20 @@ test('Ollama itself failing still fails the job (asked again on a later pass)', 
   try {
     await assert.rejects(() => suggestStreams(PLAIN), /Ollama 503/)
   } finally { m.restore() }
+})
+
+// Kaizen #43 slice 2: a row locked by its author is never read (the fake answers every query with that one row).
+function fakeRow(row) {
+  const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: row }) }
+  return { from: () => q }
+}
+
+test('a voice note locked by its author is not read', async () => {
+  const sb = fakeRow({ subject: 'x', transcript: 'secret words here', oeuvre_id: null, concept_id: null, private_by: 'u1' })
+  assert.equal(await loadItem(sb, { p_entry: null, p_voice: 'a'.repeat(8) + '-' + 'b'.repeat(4) + '-' + 'c'.repeat(4) + '-' + 'd'.repeat(4) + '-' + 'e'.repeat(12), p_document: null }), null)
+})
+
+test('a document locked by its author is not read', async () => {
+  const sb = fakeRow({ kind: 'recherche', name: 'x', notes: 'secret', folder: null, oeuvre_id: null, concept_id: null, private_by: 'u1' })
+  assert.equal(await loadItem(sb, { p_entry: null, p_voice: null, p_document: 'a'.repeat(8) + '-' + 'b'.repeat(4) + '-' + 'c'.repeat(4) + '-' + 'd'.repeat(4) + '-' + 'e'.repeat(12) }), null)
 })

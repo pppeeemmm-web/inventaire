@@ -55,6 +55,7 @@ import {
   type JournalDayVoice,
   type VoiceNoteLinks,
   setJournalVisibility,
+  type JournalVisibilityRefusal,
 } from '@/app/atelier/(portal)/journal/entry-actions'
 import { deleteVoiceNote } from '@/app/atelier/(portal)/notes/actions'
 import { removeInspirationPhoto } from '@/app/atelier/capture/inspiration-actions'
@@ -147,6 +148,44 @@ const metaStyle: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 6, al
 const textStyle: CSSProperties = { margin: '6px 0 4px', fontSize: 15, lineHeight: 1.5, overflowWrap: 'anywhere' }
 /** A private line (Kaizen #43): a faint violet ground, as in StreamPrivate.mockup.html. */
 const PRIVATE_CARD_STYLE: CSSProperties = { background: 'color-mix(in srgb, #7a5cd6 9%, var(--bg2))', borderColor: 'color-mix(in srgb, #7a5cd6 35%, var(--bd))' }
+/** The lock door's refusal in words (principle 3), for a line and for a photo's line (Kaizen #43). */
+function lockRefusalKey(r: JournalVisibilityRefusal): string {
+  switch (r) {
+    case 'decided': return 'sp_refused_decided'
+    case 'reminder_for_other': return 'sp_refused_reminder'
+    case 'media_shared': return 'sp_refused_media_shared'
+    case 'media_not_yours': return 'sp_refused_media_not_yours'
+    case 'hidden': return 'sp_refused_hidden'
+    default: return 'sp_refused_other'
+  }
+}
+
+/** « 🔒 Rendre privé » / « Rendre visible à l'équipe » on one's own line — what it carries (voice note, photo, scan)
+ *  locks with it (slice 2). « unchanged » is said as done; a file that kept its address is said too. */
+/** A lock already on its way, by line: a second tap waits (two moves would leave a stray copy of the file). */
+const lockInFlight = new Set<number>()
+
+function lockItem(entryId: number, isPrivate: boolean, t: (k: string) => string, setBusy: (b: boolean) => void, refresh: () => Promise<void>, errText: (code: string) => string = (c) => c): MenuItem {
+  return {
+    key: 'private',
+    label: t(isPrivate ? 'sp_make_shared' : 'sp_make_private'),
+    on: async () => {
+      if (lockInFlight.has(entryId)) return
+      lockInFlight.add(entryId)
+      setBusy(true)
+      const r = await setJournalVisibility(entryId, !isPrivate).finally(() => lockInFlight.delete(entryId))
+      setBusy(false)
+      if ('refused' in r) toast.error(t(lockRefusalKey(r.refused)))
+      else if ('error' in r) toast.error(errText(r.error))
+      else {
+        if (r.fileKept) toast.error(t('sp_file_kept'))
+        else toast.success(t(r.visibility === 'private' ? 'sp_made_private' : 'sp_made_shared'))
+        await refresh()
+      }
+    },
+  }
+}
+
 const quietBtn: CSSProperties = { minWidth: 44, minHeight: 44, background: 'none', border: 0, color: 'var(--tx3)', cursor: 'pointer', borderRadius: 8, fontSize: 18 }
 const chipStyle: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid var(--bd2)', borderRadius: 999, padding: '2px 9px 2px 3px', fontSize: 12, color: 'var(--tx2)', textDecoration: 'none', maxWidth: '100%' }
 
@@ -371,26 +410,11 @@ export function EntryCard({
     })
   // Idées (design 2026-11-23 §2): the moment stays on its day and becomes the idea's first page.
   const isPrivate = e.visibility === 'private'
-  // Kaizen #43: its author locks or unlocks a plain line (a voice note, a photo or a scan: slice 2) — not one Pem has
-  // decided on, not one with a reminder someone else reads. The door says the same in words.
-  const lockable = e.mine && !e.hidden && !noteId && !e.scanDoc && (isPrivate || (!e.decided && !e.reminder))
-  if (lockable)
-    menu.push({
-      key: 'private',
-      label: t(isPrivate ? 'sp_make_shared' : 'sp_make_private'),
-      on: async () => {
-        setBusy(true)
-        const r = await setJournalVisibility(e.id, !isPrivate)
-        setBusy(false)
-        // The door's refusal, in words (principle 3); « unchanged » is said as done — the line is as asked.
-        if ('refused' in r) toast.error(r.refused === 'decided' ? t('sp_refused_decided') : r.refused === 'reminder_for_other' ? t('sp_refused_reminder') : r.refused === 'carries_media' ? t('sp_refused_media') : r.refused === 'hidden' ? t('sp_refused_hidden') : t('sp_refused_other'))
-        else if ('error' in r) toast.error(errText(r.error))
-        else {
-          toast.success(t(r.visibility === 'private' ? 'sp_made_private' : 'sp_made_shared'))
-          await refresh()
-        }
-      },
-    })
+  // Kaizen #43: its author locks or unlocks a line — and the voice note or scan it carries (slice 2) — not one Pem has
+  // decided on, not one with a reminder someone else reads. The door says the same in words (someone else's recording
+  // or scan, a certificate, a moment's paper).
+  const lockable = e.mine && !e.hidden && (isPrivate || (!e.decided && !e.reminder))
+  if (lockable) menu.push(lockItem(e.id, isPrivate, t as (k: string) => string, setBusy, refresh, errText))
   // An idea or a book is read by the team: not from a private line (ideas get their own lock in slice 3).
   if (!e.hidden && !nothing && !waiting && !isPrivate) menu.push({ key: 'idea', label: t('js_menu_make_idea'), on: () => setPanel('idea') })
   // Bibliothèque (Pem 2026-11-30): the line becomes a book, or is linked to one; the line's author or Pem.
@@ -689,6 +713,8 @@ function PhotoCard({
     const entryId = p.entryId
     menu.push({ key: 'test', label: t(stamp ? 'ts_unmark' : 'ts_mark'), on: () => run(() => toggleTestStamp(entryId, stamp ? [{ id: stamp.id, label: TEST_LABEL }] : []), t(stamp ? 'ts_unmarked' : 'ts_marked')) })
   }
+  // Kaizen #43 slice 2: the photo locks with its line, by whoever took it.
+  if (p.mine && p.entryId != null && !p.hidden) menu.push(lockItem(p.entryId, !!p.private, t as (k: string) => string, () => {}, refresh))
   if (isAdmin && !p.hidden) menu.push({ key: 'del', label: t('js_menu_delete'), on: () => setAsking(true), danger: true })
   // Camera facts from the file: the day it was taken when that is not this day, the time, the phone model.
   const takenIso = typeof p.meta?.taken_at === 'string' ? p.meta.taken_at : null
@@ -702,12 +728,13 @@ function PhotoCard({
     : null
   const metaText = [takenPart, model].filter(Boolean).join(' · ')
   return (
-    <article data-testid={`js-photo-${p.id}`} data-test-stamp={stamp ? '1' : undefined} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1, ...reviewCardStyle(p.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
+    <article data-testid={`js-photo-${p.id}`} data-test-stamp={stamp ? '1' : undefined} data-private={p.private ? '1' : undefined} style={{ ...cardStyle, opacity: p.hidden ? 0.55 : 1, ...(p.private ? PRIVATE_CARD_STYLE : {}), ...reviewCardStyle(p.review), ...(stamp ? TEST_CARD_STYLE : {}) }}>
       <div style={metaStyle}>
         <span>{time(p.created_at)}</span>
         {stamp ? <TestBadge testId={`js-photo-test-${p.id}`} /> : null}
         <ReviewMark review={p.review} testId={`js-photo-review-${p.id}`} />
         <span style={{ color: 'var(--ac)' }}>{t('js_kind_photo')}</span>
+        {p.private ? <span data-testid={`js-photo-private-${p.id}`} style={{ color: '#7a5cd6', fontWeight: 600 }}>· {t('sp_private')}</span> : null}
         {addedOn && addedOn !== day ? <span data-testid={`js-photo-added-${p.id}`}>· {t('jd_added_on').replace('{day}', shortDay(addedOn))}</span> : null}
         {p.conceptTitle && !p.concepts?.length ? <span>· ✦ {p.conceptTitle}</span> : null}
         {p.author !== '—' ? <span>· {p.author}</span> : null}
