@@ -74,7 +74,7 @@ const WORK_CHOICES = [
   { href: SESSION_CAPTURE_HREF, icon: '📷', label: 'today_work_session', sub: 'today_work_session_sub', testId: 'phone-work-session' },
 ] as const
 
-type Choice = { href?: string; run?: () => void; icon: string; label: DictKey; sub?: DictKey; testId?: string }
+type Choice = { href?: string; run?: () => void; /** Opens a file picker: iOS only allows that from a real tap, so a hold-and-release lands on the choice sheet instead. */ tap?: boolean; /** With `tap`: the file input the row is a real <label> for (no programmatic click). */ inputId?: string; icon: string; label: DictKey; sub?: DictKey; testId?: string }
 
 /** Bottom sheet of all of a button's choices (« Tous les choix »: the way in without a hold). */
 function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choices: readonly Choice[]; onClose: () => void; testId: string }) {
@@ -91,7 +91,9 @@ function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choic
   )
   return (
     <PhoneSheet title={title} onClose={onClose} testId={testId}>
-        {choices.map((c) => c.href ? (
+        {choices.map((c) => c.inputId ? (
+          <label key={c.label} htmlFor={c.inputId} data-testid={c.testId} style={row}>{inner(c)}</label>
+        ) : c.href ? (
           <Link key={c.label} href={c.href} onClick={onClose} data-testid={c.testId} style={row}>{inner(c)}</Link>
         ) : (
           <button key={c.label} type="button" onClick={() => { onClose(); c.run?.() }} data-testid={c.testId} style={row}>{inner(c)}</button>
@@ -100,6 +102,7 @@ function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choic
   )
 }
 
+const IMPORT_INPUT_ID = 'phone-voice-import-input-id'
 const HOLD_MS = 450
 const CHIP_W = 200
 const CHIP_STEP = 56
@@ -110,7 +113,7 @@ const CHIP_STEP = 56
  * blocked. A hidden « Tous les choix » button opens the full sheet (`onMore`) for the screen reader and the keyboard.
  */
 function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = false, children }: {
-  choices: readonly Choice[]; onPick: (c: Choice) => void; onMore: () => void; name: string; testId: string
+  choices: readonly Choice[]; onPick: (c: Choice, fromHold?: boolean) => void; onMore: () => void; name: string; testId: string
   style: CSSProperties; hintBelow?: boolean; children: ReactNode
 }) {
   const { t } = useI18n()
@@ -186,12 +189,12 @@ function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = 
           const i = hit(e.clientX, e.clientY)
           if (e.pointerType === 'touch') { touchPick.current = i; close(); return }
           close()
-          if (i != null) onPick(more[i])
+          if (i != null) onPick(more[i], true)
         }}
         onTouchEnd={() => {
           const i = touchPick.current
           touchPick.current = null
-          if (i != null) onPick(more[i])
+          if (i != null) onPick(more[i], true)
         }}
         onPointerCancel={() => { held.current = false; box.current = null; close() }}
         onLostPointerCapture={() => { if (stackRef.current) close() }}
@@ -276,11 +279,11 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
   // Capture is admin-only: only the session-capture href gets the sheet; anyone else keeps the plain link.
   const workSheet = workHref === SESSION_CAPTURE_HREF
 
-  const pick = (c: Choice) => (c.run ? c.run() : c.href ? router.push(c.href) : undefined)
+  const pick = (c: Choice, fromHold = false) => (c.tap && fromHold ? setSheet('voice') : c.run ? c.run() : c.href ? router.push(c.href) : undefined)
   const photoChoices: readonly Choice[] = INSPIRATION_SQL_LIVE ? [INSPIRATION_CHOICE, ...DOC_CHOICES] : DOC_CHOICES
   const voiceChoices: readonly Choice[] = [
     { run: onVoice, icon: '🎙️', label: 'today_bar_voice', testId: 'phone-voice-record' },
-    ...(onImportAudio ? [{ run: () => importRef.current?.click(), icon: '🎧', label: 'vc_import', sub: 'vc_import_sub', testId: 'phone-voice-import' } as const] : []),
+    ...(onImportAudio ? [{ run: () => importRef.current?.click(), icon: '🎧', label: 'vc_import', sub: 'vc_import_sub', testId: 'phone-voice-import', tap: true, inputId: IMPORT_INPUT_ID } as const] : []),
   ]
 
   const btn: CSSProperties = {
@@ -344,9 +347,10 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
       </nav>
       {/* Voice Memos import: one hidden picker, opened from Vocal's stack or its sheet (a tap, so Safari allows it). */}
       {onImportAudio ? (
-        <input ref={importRef} type="file" accept="audio/*,audio/x-m4a,audio/mp4,.m4a" hidden data-testid="phone-voice-import-input" onChange={(e) => {
+        <input id={IMPORT_INPUT_ID} ref={importRef} type="file" accept="audio/*,audio/x-m4a,audio/mp4,.m4a" tabIndex={-1} style={{ position: 'fixed', width: 1, height: 1, opacity: 0, overflow: 'hidden', pointerEvents: 'none' }} data-testid="phone-voice-import-input" onChange={(e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
+          setSheet(null)
           if (f) onImportAudio(f)
         }} />
       ) : null}
