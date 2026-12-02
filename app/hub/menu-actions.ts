@@ -84,7 +84,7 @@ export async function searchMenuWorks(q: string): Promise<MenuWork[]> {
   if (exact.length >= 8 || term.length < 3) return exact
   // A misspelling (« tracandi ») finds nothing above: similar titles after the exact ones (T-180, fuzzy_search.sql —
   // the reader's own Oeuvres rules apply). Until that SQL is live the door errors and only the exact hits are shown.
-  const { data: similar, error } = await supabase.rpc('search_works_fuzzy' as never, { p_q: term, p_limit: 8 } as never)
+  const { data: similar, error } = await supabase.rpc('search_works_fuzzy', { p_q: term, p_limit: 8 })
   if (error) return exact
   const seen = new Set(exact.map((w) => w.id))
   const more = ((similar ?? []) as unknown as Array<{ OeuvreID: number; Titre: string | null; txtImageNameLink: string | null }>)

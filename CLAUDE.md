@@ -40,6 +40,14 @@ Repo guide. Conflict → ask owner before edit. Area rules live next to their co
   5. Small slices, landed the same day; no branch drifts behind `main`.
 - Before landing or committing a feat / fix: run the `flow-reviewer` agent to tick the scope sheet against the diff (or, for a change with no sheet, on the diff + trace); fix every line it marks failed or « NOT updated », or say why not. `land.ps1` prints the diff it lands — read it.
 
+## Spirit (owner 2026-12-02 — read with the principles)
+- The aim: a powerful tool with a beautiful, fluid interface and a bit of intelligence; the PC watches what comes in and suggests.
+- Fewer doors: every step between Pem and the thing is friction; the box comes to him (F6), shortcuts and hotkeys cut the in-between.
+- Screens are containers on one grid: liquid (squeeze, reflow), layered on the z axis, movable.
+- Never read the whole phone book: indexes, search as you type, approximate matching where a little precision can be given up for speed; a whole-list read for a few lines is a warning.
+- Dials, not switches: thresholds and probabilities (« stern 60 % ») over absolute rules, for the PC's behaviour too.
+- ANSWER EVERY QUESTION AND POINT PEM RAISES — list them, answer each, say when one is unclear; never offer an option without saying what it means; silence is not a go.
+
 ## Principles (owner 2026-12-01) — full text `docs/PRINCIPLES.md`
 Read that page before any plan, brief or proposal. A proposal answers first: which kind of thing is this, which home does it live in, what it adds to the graph, what changes. A new table, store, door or screen says why no existing one fits — before building.
 **The graph**

@@ -7300,6 +7300,16 @@ export type Database = {
           txtImageNameLink: string
         }[]
       }
+      search_works_fuzzy: {
+        Args: { p_limit?: number; p_q: string }
+        Returns: {
+          exact: boolean
+          OeuvreID: number
+          sim: number
+          Titre: string
+          txtImageNameLink: string
+        }[]
+      }
       set_contact_spheres: {
         Args: { p_contact: number; p_keys: string[] }
         Returns: Json
@@ -7334,6 +7344,7 @@ export type Database = {
         Args: { p_filter?: string; p_limit?: number }
         Returns: Json
       }
+      work_title_fold: { Args: { p: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

@@ -7,6 +7,22 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.37 (2026-12-02) — the PC's proposals on the person page itself.
+  wn_search_misspelled_t: {
+    fr: 'La recherche retrouve une œuvre même mal orthographiée',
+    en: 'Search finds a work even when its name is misspelled',
+  },
+  wn_search_misspelled_d: {
+    fr: 'Dans la recherche ☰ du téléphone et quand vous tapez « # » pour lier une œuvre, un nom mal écrit trouve quand même l’œuvre : « tracandi » trouve « Traquandi ». Les titres exacts viennent d’abord, puis les titres qui y ressemblent.',
+    en: 'In the phone ☰ search and when you type “#” to link a work, a misspelled name still finds the work: “tracandi” finds “Traquandi”. Exact titles come first, then the titles that look like it.',
+  },
+  wn_voice_note_recovery_t: {
+    fr: 'Une note vocale n’est plus perdue si le téléphone s’éteint',
+    en: 'A voice note is no longer lost if the phone shuts down',
+  },
+  wn_voice_note_recovery_d: {
+    fr: 'Sur le téléphone, pendant une note vocale, l’enregistrement est gardé sur l’appareil toutes les 5 secondes. Si l’app se ferme ou le téléphone s’éteint en plein enregistrement, à la prochaine ouverture la note est proposée : la réécouter, l’enregistrer ou l’effacer.',
+    en: 'On the phone, while you record a voice note, the recording is kept on the device every 5 seconds. If the app closes or the phone shuts down mid-recording, the note is offered the next time you open it: play it back, save it or discard it.',
+  },
   wn_private_cards_t: {
     fr: 'Une fiche « Privé » ne montre plus que le nom à l’équipe',
     en: 'A “Private” card now shows only the name to the team',
