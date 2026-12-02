@@ -4,6 +4,20 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 — step 4, Pem's rating 0–5 (lead session)
+
+- Scope sheet `design/graph/Rating.scope.md`; `flow-reviewer` (Opus) before the build found 3 blockers (a re-link making a
+  fact at weight 0, the backfill contradicting Pem's pick, a test claim) — folded in; after the build no blocker.
+- Pem's answers (02/12): an old ✓ = 3; a link he types = 5; a team owner's number is the weight; Fil « Garder » = 3; dots
+  only on open proposals this step; delete ✓ / ✕, `decideJournalLink`, `idea_theme_refuse`; try before live.
+- `rating.sql` applied live on Pem's « Yes, apply it » in the lead's conversation (guards equal live first). After:
+  8 function bodies = the file (md5); 39 ✕ → 0, 27 ✓ → 3, 43 own links → 5, 46 PC threshold refusals refused at 0
+  unrated, 39 open at 3; 194 links = 194 connections; 3 800 other rows unchanged; `idea_theme_refuse` dropped; doors
+  signed-in only. Applied through the Supabase tool's migration call: the `.env.local` access token is read-only.
+- `gen:types` not taken again (T-017: it breaks the exhibition files); the doors are called through casts.
+- Pull request from this PC refused by the push guard (only a cloud session pushes a `claude/…` branch): Pem chooses
+  between trying on his phone against the local server (live database) and a direct push.
+
 ## 2026-12-02 — Retour (METHOD §4 step 6) — batch of 01–02/12: step 3, ⚑ dictation, idea ↔ theme, private reminders
 
 - **Longest:** waiting on the test copy — specs in development mode compile each page on first visit (one timed out at
