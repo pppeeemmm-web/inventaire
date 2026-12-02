@@ -37,6 +37,11 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
   The final review of T-175 found 3 blockers (the Journal line could reach an outside search engine; the hourly pass
   with no lock would fail a running job; the code needs the SQL live first) — fixed the same hour, builder on the code
   and the lead on the SQL in parallel. Pem: « almost a symbiosis when everything is running smoothly ».
+- **T-175 live (02/12):** `card_first_look.sql` applied on Pem's « Yes, apply it » in the lead's conversation (guards =
+  live md5 first). After: `decisions` column + guard trigger, `card_look_take` definer / signed-in only (not anon), the
+  guard function not callable, `queue_card_lookup` / `decide_web_job` unchanged, no other job touched, 4 looks queued.
+  First PC pass: Turrell 7 findings, Obalk 4, « JaumedePiensa » missed (split wrong, T-178), Henri Ward closed by
+  Wikipedia's 429 → retry fix `8151c34`, job 140 re-run on Pem's OK: really nothing found. Pushed `8151c34` (7 commits).
 
 ## 2026-12-02 — step 4, Pem's rating 0–5 (lead session)
 
