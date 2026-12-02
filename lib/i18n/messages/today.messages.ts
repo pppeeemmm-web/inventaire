@@ -24,7 +24,6 @@ export const todayMessages = defineMessages({
   today_bar_write: { fr: 'Écrire', en: 'Write' },
   today_bar_voice: { fr: 'Vocal', en: 'Voice' },
   today_bar_work: { fr: 'Œuvre', en: 'Work' },
-  bar_hold_hint: { fr: 'maintenir : {n} choix', en: 'hold: {n} choices' },
   bar_all_choices: { fr: 'Tous les choix — {label}', en: 'All choices — {label}' },
   today_bar_aria: { fr: 'Saisie rapide', en: 'Quick input' },
   // The capture box (double tap / ?capture=1): CaptureForkBox.

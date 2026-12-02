@@ -14,14 +14,14 @@ test.describe('Atelier mobile action bar', () => {
 
   test.use({ viewport: { width: 375, height: 812 } })
 
-  test('narrow atelier shows the four-slot field bar, without new work', async ({ page }) => {
+  test('narrow atelier shows the six-tile input dock, without new work', async ({ page }) => {
     await page.goto('/atelier/inventory', { waitUntil: 'domcontentloaded' })
     const bar = page.getByTestId('phone-input-bar')
     await expect(bar).toBeVisible({ timeout: 45_000 })
-    for (const slot of ['phone-bar-write', 'phone-bar-voice', 'phone-bar-work', 'phone-bar-doc']) {
+    for (const slot of ['phone-bar-write', 'phone-bar-voice', 'phone-bar-photo', 'phone-bar-doc', 'phone-bar-work', 'phone-bar-plus']) {
       await expect(bar.getByTestId(slot)).toBeVisible()
     }
-    await expect(bar.locator(':scope > *')).toHaveCount(4)
+    await expect(bar.locator(':scope > *')).toHaveCount(6)
     // « Œuvre » never opens the new-work form (capture for admins, the Journal for the team).
     const work = bar.getByTestId('phone-bar-work')
     if ((await work.evaluate((el) => el.tagName)) === 'A') {

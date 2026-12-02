@@ -1257,8 +1257,7 @@ export function JournalStream({
   refreshDaySignal,
   editPhotoId,
   dayTop,
-  barTools,
-  barBox,
+  barViews,
 }: {
   initial: JournalStreamPage
   narrow: boolean
@@ -1277,10 +1276,9 @@ export function JournalStream({
   editPhotoId?: string | null
   /** Desk: under a day's divider (the « Sur ce PC » chip and strip). */
   dayTop?: (day: string) => ReactNode
-  /** Desk (Kaizen #44): beside the switches in the bar pinned at the top of the stream (the Test switch and « + »),
-   *  and under it when opened (today's writing box). */
-  barTools?: ReactNode
-  barBox?: ReactNode
+  /** Desk (T-187): the views — scale and « go to » date — at the right end of the filters bar pinned at the top of the
+   *  stream (the inputs are in the input dock above, not here). Shown in every scale. */
+  barViews?: ReactNode
   /** Desk: the scale switch lives in the toolbar and drives this. Phone: pinch drives it. */
   scale?: Scale
   onScaleChange?: (s: Scale) => void
@@ -1824,7 +1822,7 @@ export function JournalStream({
       {scale === 0 || !narrow || scrolled ? (
         // The shared pinned bar (Kaizen #44); here it sits under the phone's pinned header (--js-head, set by JournalPhone).
         <StickyBar testId="js-stream-bar" style={{ top: 'var(--js-head, 0px)', padding: narrow ? '4px 12px 8px' : '8px 0', display: 'grid', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: narrow ? 'nowrap' : 'wrap' }}>
             {!narrow ? (
               <button type="button" data-testid="js-bar-today" onClick={() => void goTop()} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 700, color: 'var(--tx)', cursor: 'pointer', whiteSpace: 'nowrap', minHeight: 36 }}>
                 {dayLong(today, today)}
@@ -1870,7 +1868,7 @@ export function JournalStream({
               <span style={{ flex: 1 }} />
             )}
             {!narrow ? <span style={{ flex: 1 }} /> : null}
-            {scale === 0 ? barTools : null}
+            {barViews}
             {scrolled || newerFrom ? (
               <button
                 type="button"
@@ -1917,8 +1915,6 @@ export function JournalStream({
               })}
             </div>
           ) : null}
-          {/* Kept mounted in Month / Year (hidden): a text typed in it is not lost. */}
-          <div hidden={scale !== 0}>{barBox}</div>
         </StickyBar>
       ) : null}
       {scale === 0 ? (

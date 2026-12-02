@@ -68,7 +68,7 @@ test.describe('Left-over @words and new cards looked up @writes', () => {
       if (phone) {
         // The phone writes through the hub's « Écrire » sheet (DayWriteSheet).
         await page.goto('/hub')
-        await page.getByTestId('phone-bar-write').click()
+        await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
         await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 60_000 })
         scope = page.getByTestId('day-write-sheet')
         await page.getByTestId('day-write-body').fill(body)

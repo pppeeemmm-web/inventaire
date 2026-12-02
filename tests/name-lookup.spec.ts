@@ -88,7 +88,7 @@ test.describe('Name lookup @writes', () => {
     const write = page.getByTestId('phone-bar-write')
     await expect(write).toBeVisible({ timeout: 60_000 })
     await expect(async () => {
-      await write.click()
+      await write.click({ position: { x: 28, y: 8 } })
       await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 3000 })
     }).toPass({ timeout: 30_000 })
     const body = page.getByTestId('day-write-body')

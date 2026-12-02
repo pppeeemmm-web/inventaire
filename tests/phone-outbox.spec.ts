@@ -28,7 +28,7 @@ async function openHub(page: Page, path: string) {
 }
 
 async function writeLine(page: Page, body: string) {
-  await page.getByTestId('phone-bar-write').click()
+  await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
   await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 45_000 })
   const box = page.getByTestId('day-write-body')
   await expect(async () => {

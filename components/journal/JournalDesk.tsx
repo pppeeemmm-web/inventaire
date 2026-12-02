@@ -14,22 +14,19 @@ import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { thumbUrl } from '@/lib/data'
 import { foregroundSettled } from '@/lib/atelier/foreground-gate'
 import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
-import { TestSwitch } from '@/components/journal/TestSwitch'
-import { JournalDeskMoreMenu } from '@/components/journal/TestPurgeMenu'
+import { JournalInputDock } from '@/components/journal/JournalInputDock'
 import { JournalScaleSwitch, JournalStream, type JournalSelection } from '@/components/journal/JournalStream'
 import { MAIN_ACTION_STYLE } from '@/lib/ui/main-action'
 import { IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
 import type { JournalStreamPage, JournalWorkMentions } from '@/lib/journal/stream'
 import { useDeskImageCapture } from '@/components/journal/DeskImageCapture'
 import { DayTray, TrayPane, usePcTray } from '@/components/journal/PcTray'
-import { DOC_CAPTURE_HREF } from '@/lib/pending-capture-files'
 
 const VoiceNoteSheet = dynamic(() => import('@/components/shared/VoiceNoteSheet').then((m) => m.VoiceNoteSheet), { ssr: false })
 
@@ -262,6 +259,12 @@ export function JournalDesk() {
     }
   }, [])
 
+  const toggleCompose = () => {
+    setComposeOpen((v) => !v)
+    // Opening: the cursor goes to the box (it stays mounted, so typed text survives closing).
+    if (!composeOpen) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="js-composer"] input, [data-testid="js-composer"] textarea')?.focus())
+  }
+
   const onJump = useCallback((day: string) => {
     setJump(null)
     requestAnimationFrame(() => setJump(day))
@@ -269,64 +272,28 @@ export function JournalDesk() {
 
   return (
     <div data-testid="journal-desk" style={{ display: 'flex', flexDirection: 'column', width: '100%', flex: 1, minWidth: 0, alignSelf: 'stretch', height: 'calc(100dvh - var(--atelier-top-h, 56px))', minHeight: 480, background: 'var(--bg0)' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '10px 20px', borderBottom: '1px solid var(--bd)', background: 'var(--bg1)' }}>
-        <h1 style={{ fontSize: 18, margin: 0, marginRight: 6 }}>{t('js_title')}</h1>
-        <JournalScaleSwitch scale={scale} onChange={setScale} />
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--tx3)' }}>
-          {t('js_go_to')}
-          <input
-            type="date"
-            className="input"
-            value={dateInput}
-            max={page?.today}
-            onChange={(e) => {
-              setDateInput(e.target.value)
-              if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) onJump(e.target.value)
-            }}
-            style={{ minHeight: 34, width: 150 }}
-          />
-        </label>
-        {page?.isAdmin && scale === 0 ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{t('jd_hint')}</span> : null}
-        {page?.isAdmin && tray.status !== 'unsupported' ? (
-          <button
-            type="button"
-            className="btn ghost sm"
-            data-testid="jt-open"
-            aria-pressed={trayOpen}
-            title={t('jt_button_aria')}
-            onClick={() => setTrayOpen((v) => !v)}
-            style={{ marginLeft: 'auto', minHeight: 36, borderRadius: 999, border: '1px solid var(--ac)', color: 'var(--ac)' }}
-          >
-            {t('jt_button').replace('{n}', tray.status === 'ready' ? String(tray.count) : '…')}
-          </button>
-        ) : null}
-        <button
-          type="button"
-          className="btn sm"
-          data-testid="journal-desk-mic"
-          aria-label={t('jd_mic_aria')}
-          title={t('jd_mic_aria')}
-          onClick={() => { setImportFile(null); setVoiceOpen(true) }}
-          style={{ ...MAIN_ACTION_STYLE, marginLeft: page?.isAdmin && tray.status !== 'unsupported' ? 0 : 'auto', minHeight: 36, borderRadius: 999, padding: '0 14px' }}
-        >
-          🎤 {t('jd_mic')}
-        </button>
-        {/* « Importer un enregistrement » (Voice Memos, RecorderPause.md): filed on the day it was recorded. */}
-        <label className="btn ghost sm" data-testid="journal-desk-import-audio" title={t('vc_import_sub')} style={{ minHeight: 36, borderRadius: 999, padding: '0 12px', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-          🎧 {t('vc_import')}
-          <input type="file" accept="audio/*,.m4a" hidden onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) { setImportFile(f); setVoiceOpen(true) }
-          }} />
-        </label>
-        {/* « Scanner un document » (Kaizen, Pem 2026-11-30: the desk had no way to the scan): the same screen and door as the
-            phone; several pages dropped together on the stream open it too (DeskImageCapture). */}
-        <Link href={DOC_CAPTURE_HREF} className="btn ghost sm" data-testid="journal-desk-scan" title={t('jd_scan_sub')} style={{ minHeight: 36, borderRadius: 999, padding: '0 12px', display: 'inline-flex', alignItems: 'center' }}>
-          📄 {t('jd_scan')}
-        </Link>
-        <JournalDeskMoreMenu isAdmin={!!page?.isAdmin} />
-      </div>
+      {/* T-187: ONE dock for every input (mock docs/design/2026-12-02/InputDock.mock.html); the filters stay in the stream's bar.
+          T-196 HOOK (not built): the hot corner opens this same dock as a floating window. */}
+      <JournalInputDock
+        title={<h1 style={{ fontSize: 16, margin: 0 }}>{t('js_title')}</h1>}
+        isAdmin={!!page?.isAdmin}
+        composeOpen={composeOpen}
+        onToggleCompose={toggleCompose}
+        composeTest={composeTest}
+        onToggleTest={() => setComposeTest((v) => !v)}
+        onVoice={() => { setImportFile(null); setVoiceOpen(true) }}
+        onImportFile={(f) => { setImportFile(f); setVoiceOpen(true) }}
+        zone={capture.zone}
+        tray={page?.isAdmin && tray.status !== 'unsupported' ? { count: tray.status === 'ready' ? tray.count : null, open: trayOpen, onToggle: () => setTrayOpen((v) => !v) } : null}
+      />
+      {page ? (
+        // Today's writing box, opened by « Écrire » (it stays mounted, so typed text survives closing it).
+        <div hidden={!composeOpen} style={{ padding: '8px 20px', borderBottom: '1px solid var(--bd)', background: 'var(--bg1)' }}>
+          <div style={{ maxWidth: 780, margin: '0 auto' }}>
+            <Composer today={page.today} test={composeTest} setTest={setComposeTest} onAdded={() => setRefreshSignal((n) => n + 1)} />
+          </div>
+        </div>
+      ) : null}
       {voiceOpen ? (
         <VoiceNoteSheet
           open={voiceOpen}
@@ -371,30 +338,23 @@ export function JournalDesk() {
                 refreshDaySignal={refreshDaySignal}
                 editPhotoId={editPhotoId}
                 dayTop={page.isAdmin && tray.status === 'ready' ? dayTop : undefined}
-                barTools={
-                  <>
-                    <TestSwitch on={composeTest} onChange={setComposeTest} testId="js-composer-test" />
-                    <button
-                      type="button"
-                      className="btn sm"
-                      data-testid="js-bar-add"
-                      aria-label={t('js_bar_add')}
-                      title={t('js_bar_add')}
-                      aria-expanded={composeOpen}
-                      onClick={() => {
-                        setComposeOpen((v) => !v)
-                        // Opening: the cursor goes to the box (it stays mounted, so typed text survives « × »).
-                        if (!composeOpen) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="js-composer"] input, [data-testid="js-composer"] textarea')?.focus())
-                      }}
-                      style={{ ...MAIN_ACTION_STYLE, width: 36, minHeight: 36, padding: 0, borderRadius: 999, flexShrink: 0, fontSize: 18 }}
-                    >
-                      {composeOpen ? '×' : '+'}
-                    </button>
-                  </>
-                }
-                barBox={
-                  <div hidden={!composeOpen}>
-                    <Composer today={page.today} test={composeTest} setTest={setComposeTest} onAdded={() => setRefreshSignal((n) => n + 1)} />
+                barViews={
+                  <div role="group" aria-label={t('dk_views_aria')} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <JournalScaleSwitch scale={scale} onChange={setScale} />
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--tx3)' }}>
+                      {t('js_go_to')}
+                      <input
+                        type="date"
+                        className="input"
+                        value={dateInput}
+                        max={page?.today}
+                        onChange={(e) => {
+                          setDateInput(e.target.value)
+                          if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) onJump(e.target.value)
+                        }}
+                        style={{ minHeight: 34, width: 150 }}
+                      />
+                    </label>
                   </div>
                 }
               />

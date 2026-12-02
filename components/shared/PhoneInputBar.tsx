@@ -1,24 +1,28 @@
 'use client'
 
-// R2 — the one sticky input bar on every phone screen (docs/archive/design/2026-11-17/PhoneToday.notes.md,
-// « Rules shown »): Écrire · Vocal · Œuvre · Photo. Replaces the old Atelier `MobileActionBar`
-// (reminders stay in the menu and the pulse line).
-// Tap = do, hold = choose (docs/archive/design/2026-11-27/PhoneBarTapHold.md, Pem 2026-11-27): a tap does the first choice
-// straight away; a hold stacks the others above the button — slide onto one and release, it opens; released, the
-// stack goes. Every choice opens exactly what it opened before. « Tous les choix » (screen reader) opens the old sheet.
+// R2 → T-187 — the one sticky input bar on every phone screen, now the input dock (mock docs/design/2026-12-02/
+// InputDock.mock.html, owner GO 03/12): six tiles of one family (components/shared/InputDock.tsx) — Écrire · Voix · Photo ·
+// Document · Œuvre · Plus. A tap does the tile's first choice straight away; a tile with a little grip line on top opens a
+// slide-up menu of its other choices when swiped up (the hold-and-slide is retired: Pem 02/12, « the hold did not work » —
+// and a real tap on a menu row is what lets iOS open a file picker). « Tous les choix » (screen reader) opens the same menu.
 // Écrire opens a writing sheet over the page, saved on the day shown (PhoneNav.notes.md, option A):
 // `?write=1` (empty) or `?write=#1234` (a mention) on the URL, or the PHONE_WRITE_EVENT, open it too — except a
 // `?write=1` the page was opened with from outside (the Back Tap Shortcut), which opens the capture box below.
 // Double tap on an empty part of any phone screen, or `?capture=1` (the Back Tap Shortcut): the capture box with
 // three forks — note · voix · document — nothing chosen when it opens (docs/archive/design/2026-11-29/DoubleTapCapture.md).
+//
+// T-196 HOOK (not built): the same dock as a sheet from Back Tap / one gesture, from any app. The capture box (`fork`) is where
+// that opens today; the dock's tiles and doors below are what it would show instead of its three forks.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { PEM_Z_INDEX, useBottomChromeHeight } from '@/components/shared/BottomStack'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
+import { DockTile } from '@/components/shared/InputDock'
+import { armTestStamp } from '@/components/journal/TestSwitch'
 import { INSPIRATION_SQL_LIVE } from '@/lib/inspiration-photo'
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { PHONE_WRITE_EVENT } from '@/lib/phone-write-event'
@@ -74,7 +78,7 @@ const WORK_CHOICES = [
   { href: SESSION_CAPTURE_HREF, icon: '📷', label: 'today_work_session', sub: 'today_work_session_sub', testId: 'phone-work-session' },
 ] as const
 
-type Choice = { href?: string; run?: () => void; /** Opens a file picker: iOS only allows that from a real tap, so a hold-and-release lands on the choice sheet instead. */ tap?: boolean; /** With `tap`: the file input the row is a real <label> for (no programmatic click). */ inputId?: string; icon: string; label: DictKey; sub?: DictKey; testId?: string }
+type Choice = { href?: string; run?: () => void; /** Opens a file picker: iOS only allows that from a real tap, so a hold-and-release lands on the choice sheet instead. */ tap?: boolean; /** With `tap`: the file input the row is a real <label> for (no programmatic click). */ inputId?: string; icon: string; label: DictKey; sub?: DictKey; testId?: string; /** A switch row (the Test arm): shows « ✓ » when on. */ on?: boolean }
 
 /** Bottom sheet of all of a button's choices (« Tous les choix »: the way in without a hold). */
 function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choices: readonly Choice[]; onClose: () => void; testId: string }) {
@@ -84,7 +88,7 @@ function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choic
     <>
       <span aria-hidden="true" style={{ fontSize: 20, width: 24, textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 15 }}>{t(c.label)}</span>
+        <span style={{ display: 'block', fontSize: 15 }}>{t(c.label)}{c.on ? ' ✓' : ''}</span>
         {c.sub ? <span style={{ display: 'block', fontSize: 12, color: 'var(--tx3)' }}>{t(c.sub)}</span> : null}
       </span>
     </>
@@ -103,144 +107,37 @@ function ChoiceSheet({ title, choices, onClose, testId }: { title: string; choic
 }
 
 const IMPORT_INPUT_ID = 'phone-voice-import-input-id'
-const HOLD_MS = 450
-const CHIP_W = 200
-const CHIP_STEP = 56
 
 /**
- * One bar button: tap = `choices[0]`; hold ≈½ s = `choices[1…]` stacked straight above (the nearest one closest to
- * the thumb). Slide onto one and release → `onPick`; released anywhere, the stack goes. Safari's long-press menu is
- * blocked. A hidden « Tous les choix » button opens the full sheet (`onMore`) for the screen reader and the keyboard.
+ * One tile of the bar: a tap = `choices[0]`; with more choices the tile shows a grip and a swipe up (or the hidden « Tous les
+ * choix » button, for the screen reader and the keyboard) opens the slide-up menu through `onMore`.
  */
-function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = false, children }: {
-  choices: readonly Choice[]; onPick: (c: Choice, fromHold?: boolean) => void; onMore: () => void; name: string; testId: string
-  style: CSSProperties; hintBelow?: boolean; children: ReactNode
+function PhoneTile({ icon, label, choices, onPick, onMore, testId, tone, expanded, on }: {
+  icon: string; label: string; choices: readonly Choice[]; onPick: (c: Choice) => void; onMore: () => void; testId: string
+  tone?: 'main'; expanded?: boolean; on?: boolean
 }) {
   const { t } = useI18n()
-  const more = choices.slice(1)
-  const [stack, setStack] = useState<{ x: number; y: number } | null>(null)
-  const [hot, setHot] = useState<number | null>(null)
-  const timer = useRef<number | undefined>(undefined)
-  const stackRef = useRef<{ x: number; y: number } | null>(null)
-  const held = useRef(false)
-  /** Touch release over a chip: its index, picked on `touchend` (a user gesture iOS accepts for a file picker). */
-  const touchPick = useRef<number | null>(null)
-  const box = useRef<DOMRect | null>(null)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const close = () => {
-    window.clearTimeout(timer.current)
-    stackRef.current = null
-    setStack(null)
-    setHot(null)
-  }
-  // Which chip the thumb is on, from the stack's geometry (the chips take no pointer events).
-  const hit = (cx: number, cy: number): number | null => {
-    const s = stackRef.current
-    if (!s || Math.abs(cx - s.x) > CHIP_W / 2 + 24) return null
-    for (let i = 0; i < more.length; i++) if (Math.abs(cy - (s.y - 40 - i * CHIP_STEP)) <= CHIP_STEP / 2) return i
-    return null
-  }
-  const hint = more.length ? <span style={{ fontSize: 10, lineHeight: 1.1, color: 'var(--tx3)', textAlign: 'center', overflowWrap: 'anywhere' }}>{t('bar_hold_hint').replace('{n}', String(more.length))}</span> : null
+  const more = choices.length > 1
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: hintBelow ? 'center' : 'stretch', justifyContent: 'center', minWidth: 0 }}>
-      <button
-        type="button"
-        data-testid={testId}
-        aria-label={hintBelow ? name : undefined}
-        onClick={() => {
-          if (held.current) { held.current = false; return }
-          onPick(choices[0])
-        }}
-        onContextMenu={(e) => e.preventDefault()}
-        onPointerDown={(e) => {
-          held.current = false
-          touchPick.current = null
-          if (!more.length || (e.pointerType === 'mouse' && e.button !== 0)) return
-          const el = e.currentTarget
-          el.setPointerCapture(e.pointerId)
-          box.current = el.getBoundingClientRect()
-          window.clearTimeout(timer.current)
-          timer.current = window.setTimeout(() => {
-            const r = el.getBoundingClientRect()
-            const s = { x: Math.min(window.innerWidth - CHIP_W / 2 - 8, Math.max(CHIP_W / 2 + 8, r.left + r.width / 2)), y: r.top }
-            held.current = true
-            stackRef.current = s
-            setStack(s)
-          }, HOLD_MS)
-        }}
-        onPointerMove={(e) => {
-          if (stackRef.current) { setHot(hit(e.clientX, e.clientY)); return }
-          // Off the button before the hold: no tap, no stack (as an ordinary button cancels).
-          const b = box.current
-          if (b && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) {
-            window.clearTimeout(timer.current)
-            box.current = null
-            held.current = true
-          }
-        }}
-        onPointerUp={(e) => {
-          window.clearTimeout(timer.current)
-          box.current = null
-          // The click that follows (if any) is swallowed; a phone often sends none after a hold, so the flag lapses.
-          if (held.current) window.setTimeout(() => { held.current = false }, 500)
-          if (!stackRef.current) return
-          // Touch: the pick runs on `touchend` — iOS Safari does not count `pointerup` as a tap, so a file picker opened
-          // from it (« Importer un enregistrement ») is silently ignored.
-          const i = hit(e.clientX, e.clientY)
-          if (e.pointerType === 'touch') { touchPick.current = i; close(); return }
-          close()
-          if (i != null) onPick(more[i], true)
-        }}
-        onTouchEnd={() => {
-          const i = touchPick.current
-          touchPick.current = null
-          if (i != null) onPick(more[i], true)
-        }}
-        onPointerCancel={() => { held.current = false; box.current = null; close() }}
-        onLostPointerCapture={() => { if (stackRef.current) close() }}
-        style={{
-          ...style, WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none', touchAction: 'none',
-          ...(stack && !hintBelow ? { background: 'color-mix(in srgb, var(--ac) 14%, transparent)', borderRadius: 12 } : null),
-        }}
-      >
-        {children}
-        {hintBelow ? null : hint}
-      </button>
-      {hintBelow ? hint : null}
-      {more.length ? (
+    <div style={{ display: 'flex', minWidth: 0, flex: '1 1 0', position: 'relative' }}>
+      <DockTile icon={icon} label={label} size="phone" tone={tone} testId={testId} grip={more} expanded={expanded} on={on} onClick={() => onPick(choices[0])} onSwipeUp={more ? onMore : undefined} />
+      {more ? (
         <button type="button" onClick={onMore} data-testid={`${testId}-more`} style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }}>
-          {t('bar_all_choices').replace('{label}', name)}
+          {t('bar_all_choices').replace('{label}', label)}
         </button>
-      ) : null}
-      {stack ? (
-        <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', background: 'rgba(0,0,0,.12)' }}>
-          {more.map((c, i) => (
-            <div
-              key={c.label}
-              style={{
-                position: 'fixed', left: stack.x, top: stack.y - 40 - i * CHIP_STEP, transform: 'translate(-50%, -50%)',
-                width: CHIP_W, minHeight: 48, padding: '8px 12px', borderRadius: 24, boxShadow: '0 6px 18px rgba(0,0,0,.18)',
-                display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--tx)', whiteSpace: 'nowrap', overflow: 'hidden',
-                background: hot === i ? 'color-mix(in srgb, var(--ac) 18%, var(--bg1))' : 'var(--bg1)',
-                border: `1px solid ${hot === i ? 'var(--ac)' : 'var(--bd)'}`,
-              }}
-            >
-              <span style={{ width: 22, textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{t(c.label)}</span>
-            </div>
-          ))}
-        </div>
       ) : null}
     </div>
   )
 }
 
-/** `stream` (the Journal stream, design 2026-11-22): ✍️ · 📷 · 🎤 large in the middle · 🖼️ — same doors, ranked for the thumb. */
-export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stream = false }: { onVoice: () => void; /** « Importer un enregistrement » (Voice Memos): the picked file opens the voice sheet on it. */ onImportAudio?: (file: File) => void; workHref: string; writeDay?: string; stream?: boolean }) {
+/** The input dock of the phone: ✍️ · 🎙️ · 📷 · 📄 · 🖼️ · ⋯ — same doors, one family of tiles, at the thumb. */
+export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay }: { onVoice: () => void; /** « Importer un enregistrement » (Voice Memos): the picked file opens the voice sheet on it. */ onImportAudio?: (file: File) => void; workHref: string; writeDay?: string }) {
   const { t } = useI18n()
   const router = useRouter()
   /** The « Tous les choix » sheet open, if any. */
-  const [sheet, setSheet] = useState<'photo' | 'voice' | 'work' | null>(null)
+  const [sheet, setSheet] = useState<'doc' | 'voice' | 'work' | 'plus' | null>(null)
+  /** « Test » armed for the next entry (Plus): the next sheet that opens takes it once (`takeTestStamp`). */
+  const [testArm, setTestArm] = useState(false)
   /** Écrire sheet: null = closed, else the text it starts with. */
   const [writing, setWriting] = useState<string | null>(null)
   /** The capture box (double tap / `?capture=1`): three forks, nothing chosen. */
@@ -250,6 +147,8 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
   // Its height (safe area included) → `--pem-phone-bar-h`: toasts, the selection bar and page padding sit above it.
   const barRef = useRef<HTMLElement>(null)
   useBottomChromeHeight(barRef, '--pem-phone-bar-h')
+  // An armed Test never outlives the bar silently (the sheet that takes it has already done so when it mounted).
+  useEffect(() => () => armTestStamp(false), [])
 
   useEffect(() => {
     const onWrite = (ev: Event) => setWriting(String((ev as CustomEvent<string>).detail ?? ''))
@@ -279,24 +178,25 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
   // Capture is admin-only: only the session-capture href gets the sheet; anyone else keeps the plain link.
   const workSheet = workHref === SESSION_CAPTURE_HREF
 
-  const pick = (c: Choice, fromHold = false) => (c.tap && fromHold ? setSheet('voice') : c.run ? c.run() : c.href ? router.push(c.href) : undefined)
-  const photoChoices: readonly Choice[] = INSPIRATION_SQL_LIVE ? [INSPIRATION_CHOICE, ...DOC_CHOICES] : DOC_CHOICES
+  /** Any tile's action disarms the local « Test » mark: the sheet it opens has taken the stamp. */
+  const spent = () => setTestArm(false)
+  const pick = (c: Choice) => {
+    spent()
+    // A work or the sessions page never takes the stamp: drop the module flag too, or a later note would carry « Test ».
+    if ((WORK_CHOICES as readonly Choice[]).includes(c) || c.testId === 'phone-plus-seances') armTestStamp(false)
+    return c.run ? c.run() : c.href ? router.push(c.href) : undefined
+  }
+  const photoChoices: readonly Choice[] = [INSPIRATION_CHOICE]
+  const docChoices: readonly Choice[] = DOC_CHOICES
   const voiceChoices: readonly Choice[] = [
-    { run: onVoice, icon: '🎙️', label: 'today_bar_voice', testId: 'phone-voice-record' },
+    { run: () => onVoice(), icon: '🎙️', label: 'dk_voice', testId: 'phone-voice-record' },
     ...(onImportAudio ? [{ run: () => importRef.current?.click(), icon: '🎧', label: 'vc_import', sub: 'vc_import_sub', testId: 'phone-voice-import', tap: true, inputId: IMPORT_INPUT_ID } as const] : []),
   ]
-
-  const btn: CSSProperties = {
-    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
-    minHeight: 56, minWidth: 0, fontSize: 12, color: 'var(--tx)', textDecoration: 'none',
-    background: 'none', border: 0, cursor: 'pointer', padding: 4,
-  }
-  const icon: CSSProperties = { fontSize: 18, lineHeight: 1 }
-  const photo = (
-    <HoldButton choices={photoChoices} onPick={pick} onMore={() => setSheet('photo')} name={t('js_bar_photo')} testId="phone-bar-doc" style={btn}>
-      <span aria-hidden="true" style={icon}>📷</span>{t('js_bar_photo')}
-    </HoldButton>
-  )
+  const plusChoices: readonly Choice[] = [
+    ...(onImportAudio ? [{ icon: '🎧', label: 'vc_import', sub: 'vc_import_sub', testId: 'phone-plus-import', inputId: IMPORT_INPUT_ID } as const] : []),
+    { href: `/atelier/journal?seance=${todayCalendarDayInParis()}`, icon: '🗓️', label: 'dk_seances', sub: 'dk_seances_sub', testId: 'phone-plus-seances' },
+    { run: () => { armTestStamp(!testArm); setTestArm(!testArm) }, icon: '🧪', label: 'dk_test_next', sub: 'dk_test_next_sub', testId: 'phone-plus-test', on: testArm },
+  ]
 
   return (
     <>
@@ -307,43 +207,28 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
         data-testid="phone-input-bar"
         style={{
           position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: PEM_Z_INDEX.mobileActionBar,
-          display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          paddingTop: 4,
+          display: 'flex', gap: 4,
+          paddingTop: 6,
           paddingLeft: 'max(6px, env(safe-area-inset-left, 0px))',
           paddingRight: 'max(6px, env(safe-area-inset-right, 0px))',
           paddingBottom: 'max(8px, env(safe-area-inset-bottom, 0px))',
-          background: 'var(--bg1)', borderTop: '1px solid var(--bd)',
+          background: 'var(--bg1)', borderTop: `${testArm ? 2 : 1}px solid ${testArm ? 'var(--rust)' : 'var(--bd)'}`,
         }}
       >
-        <button type="button" onClick={() => setWriting('')} aria-expanded={writing != null} data-testid="phone-bar-write" style={btn}><span aria-hidden="true" style={icon}>✍️</span>{t('today_bar_write')}</button>
-        {stream ? (
-          <>
-            {photo}
-            <HoldButton
-              choices={voiceChoices}
-              onPick={pick}
-              onMore={() => setSheet('voice')}
-              name={t('today_bar_voice')}
-              testId="phone-bar-voice"
-              hintBelow
-              style={{ ...btn, width: 68, height: 68, minHeight: 68, marginTop: -22, borderRadius: '50%', background: 'var(--ac)', color: 'var(--bg0)', boxShadow: '0 4px 16px rgba(0,0,0,.4)', fontSize: 26 }}
-            >
-              <span aria-hidden="true">🎙️</span>
-            </HoldButton>
-          </>
-        ) : (
-          <HoldButton choices={voiceChoices} onPick={pick} onMore={() => setSheet('voice')} name={t('today_bar_voice')} testId="phone-bar-voice" style={btn}>
-            <span aria-hidden="true" style={icon}>🎙️</span>{t('today_bar_voice')}
-          </HoldButton>
-        )}
+        <div style={{ display: 'flex', minWidth: 0, flex: '1 1 0' }}>
+          <DockTile icon="✍️" label={t('today_bar_write')} size="phone" tone="main" testId="phone-bar-write" expanded={writing != null} onClick={() => { spent(); setWriting('') }} />
+        </div>
+        <PhoneTile icon="🎙️" label={t('dk_voice')} choices={voiceChoices} onPick={pick} onMore={() => setSheet('voice')} testId="phone-bar-voice" />
+        {INSPIRATION_SQL_LIVE ? <PhoneTile icon="📷" label={t('js_bar_photo')} choices={photoChoices} onPick={pick} onMore={() => setSheet('doc')} testId="phone-bar-photo" /> : null}
+        <PhoneTile icon="📄" label={t('dk_document')} choices={docChoices} onPick={pick} onMore={() => setSheet('doc')} testId="phone-bar-doc" />
         {workSheet ? (
-          <HoldButton choices={WORK_CHOICES} onPick={pick} onMore={() => setSheet('work')} name={t('today_bar_work')} testId="phone-bar-work" style={btn}>
-            <span aria-hidden="true" style={icon}>🖼️</span>{t('today_bar_work')}
-          </HoldButton>
+          <PhoneTile icon="🖼️" label={t('today_bar_work')} choices={WORK_CHOICES} onPick={pick} onMore={() => setSheet('work')} testId="phone-bar-work" />
         ) : (
-          <Link href={workHref} data-testid="phone-bar-work" style={btn}><span aria-hidden="true" style={icon}>🖼️</span>{t('today_bar_work')}</Link>
+          <div style={{ display: 'flex', minWidth: 0, flex: '1 1 0' }}>
+            <DockTile icon="🖼️" label={t('today_bar_work')} size="phone" testId="phone-bar-work" href={workHref} />
+          </div>
         )}
-        {stream ? null : photo}
+        <PhoneTile icon="⋯" label={t('dk_plus')} choices={[{ icon: '⋯', label: 'dk_plus' }]} onPick={() => setSheet('plus')} onMore={() => setSheet('plus')} testId="phone-bar-plus" on={testArm} />
       </nav>
       {/* Voice Memos import: one hidden picker, opened from Vocal's stack or its sheet (a tap, so Safari allows it). */}
       {onImportAudio ? (
@@ -367,14 +252,15 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
         <CaptureForkBox
           onClose={() => setFork(false)}
           onWrite={() => { setFork(false); setWriting('') }}
-          onVoice={() => { setFork(false); onVoice() }}
+          onVoice={() => { setFork(false); spent(); onVoice() }}
           onPhoto={INSPIRATION_SQL_LIVE ? () => { setFork(false); router.push(INSPIRATION_CHOICE.href) } : undefined}
           onDocument={() => { docRef.current?.click(); setFork(false) }}
         />
       ) : null}
 
-      {sheet === 'photo' ? <ChoiceSheet title={t('js_bar_photo')} choices={photoChoices} onClose={() => setSheet(null)} testId="phone-doc-sheet" /> : null}
+      {sheet === 'doc' ? <ChoiceSheet title={t('dk_document')} choices={docChoices} onClose={() => setSheet(null)} testId="phone-doc-sheet" /> : null}
       {sheet === 'voice' ? <ChoiceSheet title={t('today_bar_voice')} choices={voiceChoices} onClose={() => setSheet(null)} testId="phone-voice-sheet" /> : null}
+      {sheet === 'plus' ? <ChoiceSheet title={t('dk_plus')} choices={plusChoices} onClose={() => setSheet(null)} testId="phone-plus-sheet" /> : null}
       {sheet === 'work' ? <ChoiceSheet title={t('today_work_title')} choices={WORK_CHOICES} onClose={() => setSheet(null)} testId="phone-work-sheet" /> : null}
       {writing != null ? <DayWriteSheet day={writeDay ?? todayCalendarDayInParis()} initialText={writing} onClose={() => setWriting(null)} /> : null}
     </>

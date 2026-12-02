@@ -26,11 +26,10 @@ test.describe('Session journal tab', () => {
     await expect(page.getByTestId('journal-seance-back')).toHaveAttribute('href', '/atelier/journal')
   })
 
-  // The ways in from the stream (admin, desk): the ⋯ menu always, and « Séance → » on a day with a work session.
+  // The ways in from the stream (admin, desk): the dock's « Séances » tile always, and « Séance → » on a day with a work session.
   test('desktop stream offers « Séances, jour par jour » and « Séance → » links to ?seance=', async ({ page }) => {
     await page.goto('/atelier/journal')
     await expect(page.getByTestId('journal-desk')).toBeVisible({ timeout: 45_000 })
-    await page.getByTestId('journal-desk-more').click()
     await expect(page.getByTestId('journal-seances')).toHaveAttribute('href', /^\/atelier\/journal\?seance=\d{4}-\d{2}-\d{2}$/)
     const open = page.locator('[data-testid^="js-session-open-"]')
     for (const a of await open.all()) await expect(a).toHaveAttribute('href', /^\/atelier\/journal\?seance=\d{4}-\d{2}-\d{2}$/)

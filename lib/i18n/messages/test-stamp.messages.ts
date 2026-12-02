@@ -43,5 +43,4 @@ export const testStampMessages = defineMessages({
   ts_purge_err_changed: { fr: 'La liste a changé — rouvrez la fenêtre.', en: 'The list changed — open it again.' },
   ts_purge_err_admin: { fr: 'Seul l’administrateur peut supprimer les tests.', en: 'Only the admin can delete tests.' },
   ts_purge_err_auth: { fr: 'Session expirée — reconnectez-vous.', en: 'Session expired — sign in again.' },
-  ts_purge_more: { fr: 'Plus d’options', en: 'More options' },
 })

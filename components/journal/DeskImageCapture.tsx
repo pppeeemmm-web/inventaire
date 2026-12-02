@@ -234,6 +234,69 @@ export function useDeskImageCapture({
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA)$/.test(el.tagName)) && ![...e.dataTransfer.types].includes('Files')) return false
     return [...e.dataTransfer.types].some((x) => x === 'Files' || x === 'text/uri-list')
   }
+  // The files of a drop or of the dock's « choose » picker, onto `d` (the day under the pointer, or the day on screen).
+  const handleFiles = (files: File[], d: string | null) => {
+    const pdfs = files.filter(isPdf)
+    const texts = files.filter((f) => !isPdf(f) && isText(f))
+    const images = files.filter((f) => !texts.includes(f) && (f.type.startsWith('image/') || isHeic(f)))
+    // Each text file is its own note on that day; images in the same drop keep their own rules below.
+    if (texts.length && d) for (const f of texts) void sendText(f, d)
+    // A PDF is not read yet (its pages come from the PC reader, which only knows the scan screen's PDFs): said, not
+    // the old « not its link » hint.
+    if (pdfs.length) toast.info(t('jd_pdf_soon'))
+    // Mixed with pictures, PDFs or texts, any other file is left out — said, not silently skipped.
+    const known = images.length + pdfs.length + texts.length
+    if (known && files.length > known) toast.error(t('jd_err_type'))
+    if (texts.length && !images.length) return
+    // Several pages dropped together = one document: the scan screen opens with them (same door as the phone).
+    if (images.length > 1) {
+      if (images.some(isHeic)) toast.error(t('jd_err_heic'))
+      const pages = images.filter((f) => !isHeic(f))
+      if (pages.length > 1) {
+        setPendingCaptureFiles(pages)
+        router.push(DOC_CAPTURE_HREF)
+        return
+      }
+      if (pages.length === 1 && d) void send(pages[0], d)
+      return
+    }
+    if (!d) return
+    // One image: a photo on that day, as before. Anything else but a PDF is refused in words by `send`.
+    const file = images[0] ?? (pdfs.length ? null : files[0])
+    if (file) void send(file, d)
+  }
+  // T-187 — the dock's wide « Photo » tile: paste works anywhere (above); a drop on it and its « click to choose » land on
+  // the day on screen, the same rules as a paste (one door, `send`).
+  const screenDay = (): string | null => {
+    const root = scrollRef.current
+    if (!root) return null
+    const top = root.getBoundingClientRect().top + 48
+    return dayOf([...root.querySelectorAll(DAY_SECTION)].find((s) => s.getBoundingClientRect().bottom > top) ?? null)
+  }
+  const [zoneOver, setZoneOver] = useState(false)
+  const zone = enabled
+    ? {
+        over: zoneOver,
+        pick: (files: File[]) => handleFiles(files, screenDay()),
+        handlers: {
+          onDragOver: (e: DragEvent) => {
+            if (!isFileDrag(e)) return
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'copy'
+            setZoneOver(true)
+          },
+          onDragLeave: () => setZoneOver(false),
+          onDrop: (e: DragEvent) => {
+            setZoneOver(false)
+            if (!isFileDrag(e)) return
+            e.preventDefault()
+            const files = [...e.dataTransfer.files]
+            if (!files.length) return void toast.error(t('jd_err_link'))
+            handleFiles(files, screenDay())
+          },
+        },
+      }
+    : null
   const handlers = enabled
     ? {
         onDragOver: (e: DragEvent) => {
@@ -253,34 +316,7 @@ export function useDeskImageCapture({
           e.preventDefault()
           const files = [...e.dataTransfer.files]
           if (!files.length) return void toast.error(t('jd_err_link'))
-          const pdfs = files.filter(isPdf)
-          const texts = files.filter((f) => !isPdf(f) && isText(f))
-          const images = files.filter((f) => !texts.includes(f) && (f.type.startsWith('image/') || isHeic(f)))
-          // Each text file is its own note on that day; images in the same drop keep their own rules below.
-          if (texts.length && d) for (const f of texts) void sendText(f, d)
-          // A PDF is not read yet (its pages come from the PC reader, which only knows the scan screen's PDFs): said, not
-          // the old « not its link » hint.
-          if (pdfs.length) toast.info(t('jd_pdf_soon'))
-          // Mixed with pictures, PDFs or texts, any other file is left out — said, not silently skipped.
-          const known = images.length + pdfs.length + texts.length
-          if (known && files.length > known) toast.error(t('jd_err_type'))
-          if (texts.length && !images.length) return
-          // Several pages dropped together = one document: the scan screen opens with them (same door as the phone).
-          if (images.length > 1) {
-            if (images.some(isHeic)) toast.error(t('jd_err_heic'))
-            const pages = images.filter((f) => !isHeic(f))
-            if (pages.length > 1) {
-              setPendingCaptureFiles(pages)
-              router.push(DOC_CAPTURE_HREF)
-              return
-            }
-            if (pages.length === 1 && d) void send(pages[0], d)
-            return
-          }
-          if (!d) return
-          // One image: a photo on that day, as before. Anything else but a PDF is refused in words by `send`.
-          const file = images[0] ?? (pdfs.length ? null : files[0])
-          if (file) void send(file, d)
+          handleFiles(files, d)
         },
       }
     : {}
@@ -309,5 +345,5 @@ export function useDeskImageCapture({
       : !scanDrop && drag.images === 1 && drag.day
         ? t('jd_drop_scan_hint')
         : null
-  return { dropDay, dropLabel, dropHint, handlers }
+  return { dropDay, dropLabel, dropHint, handlers, zone }
 }

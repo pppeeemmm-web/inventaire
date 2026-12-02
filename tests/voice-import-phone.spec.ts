@@ -6,8 +6,7 @@ import path from 'node:path'
 /**
  * « Importer un enregistrement » on the phone (375 px). A file is picked with setInputFiles; nothing is saved
  * (the Import button is never tapped, no request carries the sound). Fake bytes are enough.
- * What this cannot prove: iPhone Safari's own rule that a file picker opens only from a real tap. The hold → slide →
- * release path now opens the choice sheet, whose import row is a <label> for the file input — Pem's own check.
+ * What this cannot prove: iPhone Safari's own rule that a file picker opens only from a real tap. A swipe up on the Voix tile (T-187; the hold is retired) opens the slide-up menu, whose import row is a <label> for the file input — Pem's own check.
  */
 test.use({ viewport: { width: 375, height: 667 } })
 

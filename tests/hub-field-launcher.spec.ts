@@ -63,7 +63,7 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
 
   test('Écrire opens the writing sheet over the day (no page change, old day page)', async ({ page }) => {
     await openHub(page, OLD_DAY)
-    await page.getByTestId('phone-bar-write').click()
+    await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
     await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 45_000 })
     await expect(page).toHaveURL(/\/hub/)
   })
@@ -106,8 +106,8 @@ test.describe('Hub « Aujourd’hui » (R2)', () => {
     await expect(page.getByTestId('ring-b-voice-sheet')).not.toBeVisible()
   })
 
-  // Tap = do, hold = choose (PhoneBarTapHold.md): « Tous les choix » opens the full sheet without a hold.
-  test('Photo › Tous les choix › Document opens capture with doc mode', async ({ page }) => {
+  // Tap = do, swipe up = choose (T-187 input dock): « Tous les choix » opens the same slide-up menu without a swipe.
+  test('Document › Tous les choix › Document opens capture with doc mode', async ({ page }) => {
     await openHub(page)
     // Visually hidden (screen reader) button: dispatch the click, Playwright can't hit-test a clipped element.
     await page.getByTestId('phone-bar-doc-more').dispatchEvent('click')

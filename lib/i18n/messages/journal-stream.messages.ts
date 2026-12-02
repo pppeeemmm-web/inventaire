@@ -77,7 +77,6 @@ export const journalStreamMessages = defineMessages({
   // Desk capture (design 2026-11-23 JournalDesk): paste / drop an image onto a day, 🎤 with the PC microphone.
   jd_added_on: { fr: 'ajouté le {day}', en: 'added on {day}' },
   jd_drop_on: { fr: 'Déposer sur {day}', en: 'Drop on {day}' },
-  jd_hint: { fr: 'Coller une image (Ctrl+V) ou la déposer sur un jour', en: 'Paste an image (Ctrl+V) or drop it on a day' },
   jd_sending: { fr: 'Envoi de l’image sur {day}…', en: 'Sending the image to {day}…' },
   jd_saved_on: { fr: 'Image ajoutée sur {day}', en: 'Image added to {day}' },
   jd_already: { fr: 'Déjà dans le Journal, le {day} — rien d’ajouté', en: 'Already in the Journal, on {day} — nothing added' },
@@ -87,7 +86,6 @@ export const journalStreamMessages = defineMessages({
   jd_err_type: { fr: 'Ce n’est pas une image (JPG, PNG, WebP, GIF, AVIF)', en: 'Not an image (JPG, PNG, WebP, GIF, AVIF)' },
   jd_err_link: { fr: 'Glisse le fichier, ou copie l’image (pas son lien)', en: 'Drag the file, or copy the image (not its link)' },
   // Document scan from the desk (Kaizen, Pem 2026-11-30): the header button, and several pages dropped together.
-  jd_scan: { fr: 'Scanner un document', en: 'Scan a document' },
   // A long line, or a scan's reading, folded in the stream (Kaizen, Pem 2026-11-30).
   js_read_more: { fr: 'Lire la suite', en: 'Read more' },
   js_read_less: { fr: 'Replier', en: 'Fold' },
@@ -115,10 +113,8 @@ export const journalStreamMessages = defineMessages({
     en: '{name} is too long for a note ({n} characters, 20,000 at most): nothing added',
   },
   jd_err_too_large: { fr: 'Image trop lourde (12 Mo au plus)', en: 'Image too large (12 MB at most)' },
-  jd_mic: { fr: 'Note vocale', en: 'Voice note' },
   jd_mic_aria: { fr: 'Note vocale avec le micro du PC', en: 'Voice note with the PC microphone' },
   // « Sur ce PC »: the iPhone's photos synced to this PC (Syncthing), readied by the PC agent (JournalDesk §6).
-  jt_button: { fr: '📁 Sur ce PC · {n}', en: '📁 On this PC · {n}' },
   jt_button_aria: { fr: 'Photos du téléphone arrivées sur ce PC, pas encore dans le Journal', en: 'Phone photos on this PC, not yet in the Journal' },
   jt_title: { fr: 'Sur ce PC', en: 'On this PC' },
   jt_intro: { fr: 'Photos arrivées du téléphone par Syncthing (« Sync all »), pas encore dans le Journal. Rien n’est envoyé avant ton choix ; elles restent sur le téléphone et le PC.', en: 'Photos synced from the phone (Syncthing, « Sync all »), not yet in the Journal. Nothing is sent until you choose; they stay on the phone and the PC.' },

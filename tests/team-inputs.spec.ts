@@ -61,7 +61,7 @@ async function writeNote(page: Page, text: string) {
   await expect(page.getByTestId('journal-phone')).toBeVisible({ timeout: 60_000 })
   // A tap before the page is ready opens nothing: tap again until the sheet is there.
   await expect(async () => {
-    await page.getByTestId('phone-bar-write').click()
+    await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
     await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 3_000 })
   }).toPass({ timeout: 45_000 })
   await expect(async () => {

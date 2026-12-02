@@ -1,6 +1,7 @@
 import { atelierMessages } from './atelier.messages'
 import { hubMessages } from './hub.messages'
 import { todayMessages } from './today.messages'
+import { inputDockMessages } from './input-dock.messages'
 import { todayCacheMessages } from './today-cache.messages'
 import { swipeDeckMessages } from './swipe-deck.messages'
 import { filMessages } from './fil.messages'
@@ -116,6 +117,7 @@ export const featureMessages = {
   ...publicSiteMessages,
   ...hubMessages,
   ...todayMessages,
+  ...inputDockMessages,
   ...todayCacheMessages,
   ...swipeDeckMessages,
   ...filMessages,

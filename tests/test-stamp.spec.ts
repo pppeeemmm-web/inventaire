@@ -56,7 +56,7 @@ async function writeNote(page: Page, text: string, test: boolean) {
   await page.goto('/hub', { waitUntil: 'networkidle' })
   await expect(page.getByTestId('journal-phone')).toBeVisible({ timeout: 60_000 })
   await expect(async () => {
-    await page.getByTestId('phone-bar-write').click()
+    await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
     await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 3_000 })
   }).toPass({ timeout: 45_000 })
   const sw = page.getByTestId('day-write-test')
@@ -228,7 +228,7 @@ test.describe('Test stamp @writes', () => {
     const hold = page.getByTestId('outbox-bar').getByTestId('outbox-hold-input')
     await expect(hold).toBeChecked({ timeout: 30_000 })
     await expect(async () => {
-      await page.getByTestId('phone-bar-write').click()
+      await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
       await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 3_000 })
     }).toPass({ timeout: 45_000 })
     await page.getByTestId('day-write-test').click()

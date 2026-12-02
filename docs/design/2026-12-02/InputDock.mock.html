@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-187 · One input dock for the Journal (mock) — 2026-12-02</title>
+<style>
+/* Colours = app/globals.css dark theme (--bg0..bg3, --bd, --bd2, --tx, --tx2, --tx3, --ac, --ac2, --rust). Font = --font-ui (Sofia Sans, system fallback here). */
+:root{--bg0:#080809;--bg1:#101011;--bg2:#19191b;--bg3:#222225;--bd:#2d2d32;--bd2:#3f3f46;--tx:#f8f7f3;--tx2:#b4afa1;--tx3:#807c72;--ac:#d4b886;--ac2:#a68b55;--rust:oklch(0.72 0.16 35);
+--font-ui:'Sofia Sans','Sofia Pro Variable',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--tx);font-family:var(--font-ui);font-size:14px;line-height:1.4}
+.page{max-width:1760px;margin:0 auto;padding:24px 28px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin:34px 0 10px}
+.lead{color:var(--tx2);max-width:980px;margin:0 0 14px}
+.states{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.states button{font:inherit;color:var(--tx2);background:none;border:1px solid var(--bd2);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.states button[aria-pressed=true]{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1280px) 375px;gap:28px;align-items:start}
+@media(max-width:1760px){.stage{grid-template-columns:1fr}}
+.cap{font-size:12px;color:var(--tx3);margin:0 0 6px;letter-spacing:.04em}
+.frame{background:var(--bg0);border:1px solid var(--bd);border-radius:12px;overflow:hidden;position:relative}
+.desk{width:1280px;max-width:100%}.phone{width:375px;height:760px;border-radius:30px;border:6px solid #1c1c1f;display:flex;flex-direction:column}
+.chrome{display:flex;align-items:center;gap:14px;height:44px;padding:0 20px;background:var(--bg1);border-bottom:1px solid var(--bd);color:var(--tx2);font-size:13px}
+.chrome b{color:var(--tx);font-size:15px}.chrome .sp{flex:1}
+/* THE DOCK — one family: every tile 64 high, radius 14, same border; only the wide Photo tile is wider */
+.dock{display:flex;gap:8px;padding:10px 20px;background:var(--bg1);position:relative;z-index:5}
+.dock.armed{box-shadow:inset 0 0 0 2px var(--rust)}
+.tile{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--bd2);border-radius:14px;height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0 6px;position:relative;text-align:center}
+.tile .ic{font-size:21px;line-height:1}.tile .lb{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile.std{width:88px;flex:none}.tile.sm{width:74px;flex:none;height:64px}.tile.sm .lb{font-size:11px}.grp{display:flex;flex-direction:column;gap:3px}.grp .gl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding-left:2px}.grp .row{display:flex;gap:8px}.sep{width:1px;background:var(--bd2);align-self:stretch;margin:14px 6px 0}.tile.on{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 14%,var(--bg0))}.tile.on .lb{color:var(--rust);font-weight:700}.tile.rustlb .lb{color:var(--rust)}
+.tile.main{background:var(--ac);border-color:var(--ac);color:#111}.tile.main .lb{color:#111;font-weight:600}
+.tile.hov{border-color:var(--ac);background:var(--bg3)}
+.tile .key{position:absolute;top:5px;right:7px;font-size:10px;color:var(--tx3);border:1px solid var(--bd2);border-radius:4px;padding:0 4px}
+.tile.dim{opacity:.4}
+.drop{flex:1;border-style:dashed;border-width:2px;flex-direction:row;gap:14px;justify-content:center;background:transparent}
+.drop .big{font-size:17px;color:var(--tx);font-weight:600}.drop .sm2{font-size:12px;color:var(--tx3);display:block;font-weight:400}
+.drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#111;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rec{flex:1;border-color:var(--rust);background:color-mix(in srgb,var(--rust) 12%,var(--bg0));flex-direction:row;gap:16px;cursor:default;justify-content:flex-start;padding:0 18px}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:var(--rust);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+.rec .t{font-variant-numeric:tabular-nums;font-size:18px;font-weight:700}
+.wave{flex:1;height:30px;background:repeating-linear-gradient(90deg,var(--rust) 0 3px,transparent 3px 7px);-webkit-mask:linear-gradient(90deg,#000,#000 70%,transparent);opacity:.7;min-width:30px}
+.mini{font:inherit;color:var(--tx);background:var(--bg3);border:1px solid var(--bd2);border-radius:999px;min-height:40px;padding:0 14px}
+.landing{flex:1;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg0));flex-direction:row;gap:14px;cursor:default;justify-content:flex-start;padding:0 10px}
+.thumb{width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,#6b5a3a,#2a3a4a 60%,#a68b55)}
+.landing .tx{text-align:left;font-size:13px}.landing .tx b{display:block;font-size:14px}
+.chip{font:inherit;font-size:13px;color:var(--tx2);background:none;border:1px solid var(--bd);border-radius:22px;padding:0 12px;min-height:34px;white-space:nowrap}
+.chip.on{background:var(--tx);color:var(--bg1);border-color:var(--tx);font-weight:600}
+.chip.s{display:inline-flex;align-items:center;gap:6px}.chip.s i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.s.on{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--tx);border-color:var(--c)}
+/* the filters strip: lighter, flat, no fill-buttons — a different family from the dock on purpose */
+.filters{display:flex;align-items:center;gap:8px;padding:8px 20px;border-bottom:1px solid var(--bd);background:var(--bg0);flex-wrap:wrap}
+.filters .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-right:2px}
+.filters .gap{width:1px;height:20px;background:var(--bd);margin:0 6px}.filters .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--bd2);border-radius:8px;overflow:hidden}.seg span{padding:6px 12px;color:var(--tx2);font-size:13px}.seg span.on{background:var(--bg3);color:var(--tx)}
+.pop{position:absolute;right:20px;top:78px;width:300px;background:var(--bg1);border:1px solid var(--bd2);border-radius:14px;padding:6px;z-index:20;box-shadow:0 16px 40px #000a}
+.pop .it{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:9px;color:var(--tx)}.pop .it:hover{background:var(--bg2)}
+.pop .it small{display:block;color:var(--tx3);font-size:11px}.pop hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.tg{margin-left:auto;width:34px;height:18px;border-radius:9px;background:var(--bd2);position:relative}.tg:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:var(--bg0)}.tg.on{background:var(--rust)}.tg.on:after{left:18px}
+.stream{padding:14px 20px;display:grid;gap:10px}
+.day{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-top:4px}
+.card{background:var(--bg1);border:1px solid var(--bd);border-radius:10px;padding:11px 14px;color:var(--tx2);font-size:13px}.card b{color:var(--tx)}
+.card.new{border-color:var(--ac)}
+.hook{position:absolute;right:0;bottom:0;width:44px;height:44px;border-top-left-radius:22px;background:linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--ac) 45%,transparent));display:flex;align-items:flex-end;justify-content:flex-end;padding:5px 8px;font-size:10px;color:var(--ac)}
+.callout{position:absolute;font-size:11px;color:var(--ac);border:1px dashed var(--ac2);border-radius:8px;padding:3px 8px;background:var(--bg0);z-index:9}
+/* phone */
+.ph-head{padding:10px 12px 6px;background:var(--bg1);border-bottom:1px solid var(--bd)}.ph-head h3{margin:0 0 6px;font-size:17px}
+.ph-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px}.ph-filters .chip{min-height:44px;flex:none}
+.ph-streams{display:flex;gap:6px}.ph-streams .chip{flex:1;min-height:44px;display:flex;justify-content:center}
+.ph-body{flex:1;overflow:hidden;padding:12px;display:grid;gap:10px;align-content:start;position:relative}
+.ph-dock{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 8px max(14px,env(safe-area-inset-bottom));background:var(--bg1);border-top:1px solid var(--bd);position:relative}
+.ph-dock .tile{height:64px;padding:0 2px}.ph-dock .tile .lb{font-size:10.5px}.grip{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:18px;height:3px;border-radius:2px;background:var(--tx3)}.sheetup{position:absolute;left:0;right:0;bottom:84px;z-index:20;background:var(--bg1);border-top:1px solid var(--bd2);border-radius:20px 20px 0 0;padding:10px 12px 12px;box-shadow:0 -12px 30px #000a}.sheetup .it{display:flex;gap:12px;align-items:center;min-height:52px;padding:0 12px;border-radius:12px;background:var(--bg2);margin-top:6px}.sheetup .it.first{background:var(--ac);color:#111;font-weight:600}.sheetup small{margin-left:auto;font-size:11px;opacity:.7}
+.ph-dock.armed{box-shadow:inset 0 2px 0 var(--rust)}
+.stack{position:absolute;bottom:84px;width:200px;background:var(--bg1);border:1px solid var(--bd2);border-radius:14px;padding:5px;z-index:20;box-shadow:0 12px 30px #000a}
+.stack .it{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 12px;border-radius:9px}.stack .it.hot{background:var(--ac);color:#111;font-weight:600}
+.phrec{position:absolute;left:8px;right:8px;bottom:84px;z-index:15;background:color-mix(in srgb,var(--rust) 14%,var(--bg1));border:1px solid var(--rust);border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px}
+.drag{position:absolute;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet{width:100%;background:var(--bg1);border-top:1px solid var(--bd2);border-radius:20px 20px 0 0;padding:14px 12px 22px}
+.hr{display:flex;gap:6px;align-items:center;margin:0 0 10px;color:var(--tx3);font-size:11px;justify-content:center}.hr:before{content:"";width:36px;height:4px;border-radius:2px;background:var(--bd2)}
+/* strip of all states, desk dock only */
+.strip{display:grid;gap:10px}.strip .row{display:grid;grid-template-columns:1fr;gap:4px}.strip .row .nm{color:var(--tx3);font-size:12px}
+.strip .frame{overflow:visible}
+.t2{display:grid;grid-template-columns:minmax(0,1280px) 375px;gap:28px}
+.fl{width:430px}.fl .dock{padding:10px}.fl .tile.std{width:72px}
+table{border-collapse:collapse;width:100%;max-width:1500px;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--bg1);color:var(--tx3);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td code{color:var(--ac);font-size:12px}td:nth-child(3){color:var(--tx)}tr.ret td:nth-child(3){color:var(--rust)}
+.notes{max-width:1100px;color:var(--tx2)}.notes li{margin:4px 0}
+.on-phone .ph-note{display:none}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>T-187 · One dock for every input — Journal, desk + phone</h1>
+<p class="lead">Mock only, no app code touched. Colours and fonts are the app's dark theme (<code>app/globals.css</code>). <b>One family</b>: every input is a tile of the same height, shape and border, in one row. <b>Always visible</b>: Écrire · Voix · Photo (the wide tile is the paste / drop zone) · Document · Œuvre, then a Tools group (Importer, Sur ce PC, Séances, Test, Purger). <b>Desk: no « ⋯ »</b>, everything is visible, in two groups. <b>Phone</b>: six tiles + « Plus » (Importer, Séances, Test); tiles with a grip slide up a menu, no hold.  <b>Filters</b> sit in their own flat strip under the dock, a different look (chips, no filled tiles). The gold corner on the desk frame and the sheet on the phone are where T-196 hooks in (section below).</p>
+
+<div class="states" id="states" role="group" aria-label="State"></div>
+
+<div class="stage">
+  <div><p class="cap">DESK · 1280 px · Journal top (the dock is sticky: replaces the toolbar + the pinned bar's tools)</p><div class="frame desk" id="desk"></div></div>
+  <div><p class="cap">PHONE · 375 px · dock at the thumb, filters at the top</p><div class="frame phone" id="phone"></div></div>
+</div>
+
+<h2>All states at a glance (desk dock)</h2>
+<div class="strip" id="strip"></div>
+
+<h2>T-196 — same dock, opened from anywhere (hook only, not built)</h2>
+<div class="t2">
+  <div>
+    <p class="cap">DESK · hot corner bottom-right on every page → one click / a key → the same dock as a floating window (Document Picture-in-Picture), above every app</p>
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+      <div class="frame" style="width:600px;height:330px"><div class="chrome"><b>Any page · Œuvres</b><span class="sp"></span><span>hover the corner ↘</span></div><div class="stream"><div class="card"><b>Œuvre · Série bleue</b> · fiche</div><div class="card">…</div></div><div class="hook" style="width:60px;height:60px;border-top-left-radius:30px">◰</div><div class="callout" style="right:70px;bottom:22px">hover shows « Dock » · click or key opens it</div></div>
+      <div><p class="cap" style="margin:0 0 4px">Floating window (≈ 430 px wide), always on top</p>
+        <div class="frame fl"><div class="chrome" style="height:30px;font-size:11px"><b style="font-size:12px">PEM · Dock</b><span class="sp"></span>✕</div><div id="floatdock"></div><div style="padding:6px 12px 12px;color:var(--tx3);font-size:11px">Same tiles, same doors, same order; in this narrow window the Tools group wraps under Add, no « ⋯ ». Filters are not shown here.</div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="cap">PHONE · Back Tap (two taps on the back) or one in-app gesture → the same dock as a sheet, from any app</p>
+    <div class="frame phone" style="height:360px"><div class="ph-body" style="opacity:.35"><div class="card">any app / screen behind</div></div><div class="drag"><div class="sheet"><div class="hr">Back Tap · or double tap</div><div class="ph-dock" style="border:0;background:none;padding:0" id="backtapdock"></div><p style="color:var(--tx3);font-size:11px;margin:10px 4px 0">Nothing chosen when it opens (today's capture box, <code>?capture=1</code>). Voice starts on one tap.</p></div></div></div>
+  </div>
+</div>
+
+<h2>Today's control → where it goes</h2>
+<table>
+<thead><tr><th>Today's control</th><th>file:line</th><th>In the dock</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>« + » write on today (round gold button, 36 px)</td><td><code>JournalDesk.tsx:377-393</code>, box <code>:395</code></td><td>Écrire tile (gold = the main action). Opens the same writing box under the dock</td><td>A tile with a word, not a lone « + ». Same box, same door</td></tr>
+<tr><td>Test switch (pill with toggle)</td><td><code>JournalDesk.tsx:376</code> → <code>TestSwitch.tsx:25</code></td><td>Tools group, « Test » tile (on = rust + whole dock outlined). Phone: Plus</td><td>It is a modifier on what you write, not an input; rare. Armed state stays impossible to miss</td></tr>
+<tr><td>🎤 Note vocale (gold pill)</td><td><code>JournalDesk.tsx:303-313</code></td><td>Voix tile (tap = record; recording grows in place)</td><td>Same door as phone « Vocal »</td></tr>
+<tr><td>🎧 Importer un enregistrement (ghost label)</td><td><code>JournalDesk.tsx:315-322</code></td><td>Tools group, « Importer » tile (desk). Phone: slide-up of the Voix tile</td><td>Used after the fact, not every day</td></tr>
+<tr><td>📄 Scanner un document (ghost link)</td><td><code>JournalDesk.tsx:325-327</code></td><td>Document tile (phone slide-up: Carte, QR)</td><td>Daily use for Pem; stays visible</td></tr>
+<tr><td>« Coller une image (Ctrl+V) ou la déposer » (12 px grey)</td><td><code>JournalDesk.tsx:289</code>, <code>jd_hint</code></td><td>Photo tile, the wide one: large plain text, dashed, takes the free width. Click = file picker</td><td>Pem asked: large and plain. Paste / drop / click are one tile</td></tr>
+<tr><td>📁 Sur ce PC · n (outlined pill)</td><td><code>JournalDesk.tsx:290-302</code>, <code>PcTray.tsx</code></td><td>Tools group, « Sur ce PC » tile with the count as a gold badge (desk only)</td><td>A pending list, not a way to write; badge keeps it noticed without a tile</td></tr>
+<tr><td>⋯ (menu: séances, purge tests)</td><td><code>JournalDesk.tsx:328</code>, <code>TestPurgeMenu.tsx:39-98</code></td><td>Dissolved: « Séances » and « Purger · n » become Tools tiles. No « ⋯ » on desk</td><td>Two « more » doors become one</td></tr>
+<tr><td>Création / Affaires / Opérations chips</td><td><code>JournalStream.tsx:1825-1860</code></td><td>Filters strip, left</td><td>Not an input: apart, flat, different look</td></tr>
+<tr><td>Tous / Moi / names</td><td><code>JournalStream.tsx:1879-1911</code></td><td>Filters strip, same line after a divider (phone: scrolling row)</td><td>Same</td></tr>
+<tr><td>Jours · Mois · Années, « Aller à » date</td><td><code>JournalDesk.tsx:274-288</code>, <code>JournalStream.tsx:1989</code></td><td>Filters strip, right end</td><td>View controls, not inputs</td></tr>
+<tr><td>Today's date button, ↑ to top</td><td><code>JournalStream.tsx:1821, 1866-1877</code></td><td>Stay, right end of the filters strip</td><td>Navigation</td></tr>
+<tr><td>Phone: bottom bar Écrire · Vocal · Œuvre · Photo (hold-and-slide)</td><td><code>PhoneInputBar.tsx:318-344, 106-212</code></td><td>Same bar, six equal tiles: Écrire · Voix · Photo · Document · Œuvre · Plus. Hold-and-slide replaced by a slide-up menu (tap or swipe up on a tile with a grip)</td><td>Pem 02/12: hold did not work; a real tap opens the file picker on iOS</td></tr>
+<tr><td>Phone Œuvre button</td><td><code>PhoneInputBar.tsx:340</code></td><td>Own tile on both (Pem 02/12); slide-up above it: Nouvelle · Nouvelle version / Reprise · Session</td><td>Creates a work or a new version of one</td></tr>
+<tr><td>Phone double-tap capture box, Back Tap <code>?capture=1</code></td><td><code>PhoneInputBar.tsx:266</code>, <code>CaptureForkBox</code></td><td>The same dock as a sheet (T-196 hook)</td><td>One dock, not a second set of forks</td></tr>
+<tr class="ret"><td>Round « + » / separate Test pill / loose hint line</td><td>as above</td><td>Retired as separate controls</td><td>Replaced by tiles; no function lost</td></tr>
+</tbody></table>
+
+<h2>Notes</h2>
+<ul class="notes">
+<li>Desk keys are only proposed (W · V · P · D) and shown as small key caps; they are the shortcut, never the only way (F6).</li>
+<li>Desk and phone: same five doors, same order, same names. Desk is led by paste / drop / keys; phone by thumb tap, hold-and-slide, Back Tap.</li>
+<li>Recording grows inside the dock and dims the other tiles: nothing else moves (F1). Pause / stop stay in the same place on both devices.</li>
+<li>The paste landing shows what arrived and which day it goes to before anything is saved (the day chips are today's choice: today / the day under the pointer).</li>
+<li>Font: Sofia Sans may be missing when this file is opened outside the app; the fallback is a system sans.</li>
+</ul>
+</div>
+
+<script>
+const S=[['rest','Rest'],['hover','Hover / slide-up'],['rec','Recording'],['paste','A paste landing'],['more','Phone: Plus open · Desk: Test on']];
+let cur='rest';
+const T=(ic,lb,o={})=>`<button class="tile std ${o.c||''}" ${o.k?'':''}><span class="ic">${ic}</span><span class="lb">${lb}</span>${o.k?`<span class="key">${o.k}</span>`:''}${o.b?`<span class="badge">${o.b}</span>`:''}</button>`;
+function deskDock(st,cls='',wrap=false){
+  const rec=st==='rec', hv=st==='hover', tst=st==='more';
+  const dim=rec?' dim':'';
+  const photo = rec
+   ? `<div class="tile rec"><span class="dot"></span><span class="t">00:42</span><span class="wave"></span><button class="mini">⏸ Pause</button><button class="mini" style="background:var(--rust);color:#111;border-color:var(--rust);font-weight:700">■ Stop</button></div>`
+   : st==='paste'
+   ? `<div class="tile landing"><span class="thumb"></span><span class="tx"><b>Image received</b>→ today, 2 Dec · add a text below</span><button class="mini" style="margin-left:auto">Today ▾</button><button class="mini" style="background:var(--ac);color:#111;border-color:var(--ac);font-weight:600">Save</button></div>`
+   : `<div class="tile drop ${hv?'over':''}"><span class="ic" style="font-size:26px">🖼️</span><span class="big">Paste an image (Ctrl+V) or drop it here<span class="sm2">or click to choose · lands on today, or on the day you drop it on</span></span></div>`;
+  const S=(ic,lb,o={})=>`<button class="tile sm ${o.c||''}"><span class="ic">${ic}</span><span class="lb">${lb}</span>${o.b?`<span class="badge">${o.b}</span>`:''}</button>`;
+  const add=`<div class="grp" style="flex:1;min-width:0"><span class="gl">Add</span><div class="row">
+   ${rec?T('✍️','Écrire',{c:'dim'}):T('✍️','Écrire',{c:'main',k:'W'})}
+   ${rec?photo:T('🎙️','Voix',{c:hv?'hov':'',k:'V'})}
+   ${rec?'':photo}
+   ${T('📄','Document',{c:dim,k:'D'})}${T('🖼️','Œuvre',{c:dim})}</div></div>`;
+  const tools=`<div class="grp"><span class="gl">Tools</span><div class="row">
+   ${S('🎧','Importer',{c:dim})}${S('📁','Sur ce PC',{c:dim,b:'3'})}${S('🗓️','Séances',{c:dim})}${S('🧪','Test',{c:tst?'on':dim})}${S('🗑️','Purger · 4',{c:'rustlb'+dim})}</div></div>`;
+  return `<div class="dock ${cls||''} ${tst?'armed':''}" ${wrap?'style="flex-wrap:wrap;padding:10px"':''}>${add}<span class="sep"></span>${tools}</div>`;
+}
+function deskFilters(){
+ return `<div class="filters"><span class="lbl">Show</span>
+  <button class="chip s on" style="--c:#7aa7d4"><i style="background:#7aa7d4"></i>Création</button>
+  <button class="chip s on" style="--c:#d4b886"><i style="background:#d4b886"></i>Affaires</button>
+  <button class="chip s" style="--c:#8fc59b"><i style="border:1.5px solid var(--tx3)"></i>Opérations</button>
+  <span class="gap"></span><span class="lbl">By</span>
+  <button class="chip on">Tous</button><button class="chip">Moi</button><button class="chip">Léa</button><button class="chip">Marc</button>
+  <span class="sp"></span><span class="seg"><span class="on">Jours</span><span>Mois</span><span>Années</span></span>
+  <button class="chip">Aller à 02/12 ▾</button><button class="chip">Today</button></div>`;
+}
+function popover(){
+ return `<div class="pop"><div class="it">🎧<span>Importer un enregistrement<small>Dictaphone · filed on its recording day</small></span></div>
+ <div class="it">📁<span>Sur ce PC<small>3 photos waiting · nothing sent until you choose</small></span></div>
+ <div class="it">🖼️<span>Œuvre<small>New · rework · session</small></span></div>
+ <hr><div class="it">🗓️<span>Séances du jour</span></div>
+ <div class="it">🧪<span>Test mode<small>stamps what you add as Test</small></span><span class="tg"></span></div>
+ <div class="it" style="color:var(--rust)">🗑️<span>Purger les tests · 4</span></div></div>`;
+}
+const stream=`<div class="stream"><div class="day">Today · Wednesday 2 December</div>
+<div class="card"><b>Pem</b> · 10:12 — Called the framer about the Turrell crate; Rothko notes to link.</div>
+<div class="card">🎙️ Voice note · 08:40 · transcribed</div><div class="day">Yesterday</div><div class="card"><b>Léa</b> · Photo of the studio wall</div></div>`;
+function deskHTML(st){
+  const landed = st==='paste' ? `<div class="stream" style="padding-bottom:0"><div class="card new"><b>Pem</b> · now — 🖼️ image added to today · <span style="color:var(--ac)">write a text under it…</span></div></div>`:'';
+  return `<div class="chrome"><b>Journal</b><span>Atelier › Journal</span><span class="sp"></span><span>pem</span></div>
+  ${deskDock(st)}${deskFilters()}
+  ${landed}${stream}
+  <div class="hook" title="T-196 hot corner">◰</div>
+  <div class="callout" style="right:58px;bottom:14px">T-196: hot corner opens this dock as a floating window</div>`;
+}
+function pTile(ic,lb,o={}){return `<button class="tile ${o.c||''}">${o.g?'<span class="grip"></span>':''}<span class="ic">${ic}</span><span class="lb">${lb}</span>${o.b?`<span class="badge">${o.b}</span>`:''}</button>`}
+function phoneHTML(st){
+  const rec=st==='rec';
+  const dock=`<div class="ph-dock ${''}">
+   ${pTile('✍️','Écrire',{c:rec?'dim':'main'})}${pTile('🎙️','Voix',{c:rec?'main':(st==='hover'?'hov':''),g:1})}${pTile('📷','Photo',{c:rec?'dim':'',g:1})}${pTile('📄','Document',{c:rec?'dim':'',g:1})}${pTile('🖼️','Œuvre',{c:rec?'dim':'',g:1})}${pTile('⋯','Plus',{c:st==='more'?'hov':(rec?'dim':'')})}</div>`;
+  let over='';
+  if(st==='hover') over=`<div class="sheetup"><div class="hr">Voix · slid up (tap the tile, or swipe up on it)</div><div class="it first">🎙️ Note vocale<small>starts at once</small></div><div class="it">🎧 Importer un enregistrement<small>real tap: file picker opens</small></div></div>`;
+  if(rec) over=`<div class="phrec"><span class="dot" style="width:12px;height:12px;border-radius:50%;background:var(--rust);animation:p 1s infinite"></span><b style="font-variant-numeric:tabular-nums;font-size:18px">00:42</b><span class="wave" style="height:24px"></span><button class="mini" style="min-height:44px">⏸</button><button class="mini" style="min-height:44px;background:var(--rust);color:#111;border-color:var(--rust)">■</button></div>`;
+  if(st==='paste') over=`<div class="phrec" style="border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--bg1))"><span class="thumb"></span><span style="font-size:13px"><b>Image received</b><br>→ today · add a text</span><button class="mini" style="margin-left:auto;min-height:44px;background:var(--ac);color:#111;border-color:var(--ac)">Save</button></div>`;
+  if(st==='more') over=`<div class="stack" style="right:8px;width:250px;bottom:84px"><div class="it">🎧 Importer un enregistrement</div><div class="it">🗓️ Séances du jour</div><div class="it">🧪 Test mode <span class="tg" style="margin-left:auto"></span></div></div>`;
+  return `<div class="ph-head"><h3>Journal</h3>
+   <div class="ph-streams"><button class="chip s on" style="--c:#7aa7d4"><i style="background:#7aa7d4"></i>Création</button><button class="chip s on" style="--c:#d4b886"><i style="background:#d4b886"></i>Affaires</button><button class="chip s" style="--c:#8fc59b"><i style="border:1.5px solid var(--tx3)"></i>Opér.</button></div>
+   <div class="ph-filters"><button class="chip on">Tous</button><button class="chip">Moi</button><button class="chip">Léa</button><button class="chip">Marc</button></div></div>
+  <div class="ph-body">${st==='paste'?'<div class="card new"><b>Pem</b> · now — 🖼️ image on today</div>':''}${stream.replace('class="stream"','style="display:contents"').replace(/ style="display:contents"/,'')}${over}</div>${dock}`;
+}
+function render(){
+  document.getElementById('desk').innerHTML=deskHTML(cur);
+  document.getElementById('phone').innerHTML=phoneHTML(cur);
+  document.querySelectorAll('#states button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===cur));
+}
+const sb=document.getElementById('states');
+S.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.s=k;b.onclick=()=>{cur=k;render()};sb.appendChild(b)});
+render();
+document.getElementById('strip').innerHTML=S.map(([k,l])=>`<div class="row"><div class="nm">${l}</div><div class="frame" style="width:1280px;max-width:100%;">${deskDock(k)}</div></div>`).join('');
+document.getElementById('floatdock').innerHTML=deskDock('rest','',true).replace(/<span class="sep"><\/span>/,'');
+document.getElementById('backtapdock').innerHTML=pTile('✍️','Écrire',{c:'main'})+pTile('🎙️','Voix')+pTile('📷','Photo')+pTile('📄','Document')+pTile('🖼️','Œuvre')+pTile('⋯','Plus');
+</script>
+</body></html>

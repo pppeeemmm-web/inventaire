@@ -87,7 +87,7 @@ test.describe('Phone capture box', () => {
     await page.waitForTimeout(600)
     await page.touchscreen.tap(180, 200)
     await expect(page.getByTestId('capture-fork-box')).toHaveCount(0)
-    await page.getByTestId('phone-bar-write').click()
+    await page.getByTestId('phone-bar-write').click({ position: { x: 28, y: 8 } })
     await expect(page.getByTestId('day-write-sheet')).toBeVisible({ timeout: 15_000 })
   })
 
