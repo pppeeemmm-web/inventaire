@@ -6,7 +6,7 @@ Every open line carries a stamp `[T-nnn]`, never reused (`npm run todo:stamp` gi
 
 ## Now — being worked on
 
-- [ ] [T-176] **Key rotation, app half left:** backups done 02/12 night (new backup token, Object Read & Write on `art-db-backups`; Daily #229 and Weekly #31 green) — delete the two unused Dec 2 backup tokens. App: the new app token (`paintings` + `vault`) goes in Vercel + `.env.local`; the Vercel redeploy failed on a Google Fonts hiccup, so the site still runs the old keys — redeploy, check images + Vault, then delete the old « All buckets / Admin Read & Write » tokens (May, April). Supabase keys not started (procedure in the conversation of 02/12).
+- [ ] [T-176] **Key rotation, last steps:** R2 done 02/12 night — backups (Daily #229, Weekly #31) and the live app (Vault file opens on the redeploy) run on new tokens. Left: the new app token's two values in `.env.local` (PC agent), then delete in Cloudflare the unused Dec 2 tokens and the old « All buckets / Admin Read & Write » tokens (May, April). Supabase keys not started (procedure in the conversation of 02/12).
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - [T-001] **The order of work** → [PLAN](./PLAN.md): docs cleanup (A–E) → restore drill → method tools → step 3 the Journal joins the graph (#83) → step 4 rating 0–5 and the faster tap → the test week, which starts when those are in. No other new feature before the test week; exceptions on Pem's word: the inputs review → [InputsChecklist](./design/inputs/InputsChecklist.md).
