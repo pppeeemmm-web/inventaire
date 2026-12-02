@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.41 (2026-12-02) — F6 part 2; the cut voice note offered on opening.
+  wn_person_on_top_t: {
+    fr: 'Un nom de personne ouvre sa fiche par-dessus la page',
+    en: 'A person’s name opens their card on top of the page',
+  },
+  wn_person_on_top_d: {
+    fr: 'Dans le Journal, Aujourd’hui (téléphone), le Bureau IA, le tri, l’auteur d’un livre, les fournisseurs et les Relations d’une fiche, un clic sur une personne ouvre sa fiche par-dessus, sans quitter l’écran. Ctrl + clic ouvre toujours la vraie page dans un onglet.',
+    en: 'In the Journal, Today (phone), the AI desk, triage, a book’s author, suppliers and a card’s Relations, clicking a person opens their card on top, without leaving the screen. Ctrl + click still opens the real page in a tab.',
+  },
   wn_open_on_top_more_t: {
     fr: 'Encore plus de liens ouvrent l’œuvre par-dessus la page',
     en: 'More links now open the work on top of the page',
