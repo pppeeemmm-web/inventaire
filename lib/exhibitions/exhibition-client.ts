@@ -15,8 +15,8 @@ export function fromExhibitionLayout(sb: unknown) {
   return asTypedSupabase(sb).from('exhibition_layout')
 }
 
-export function toLayoutJson<T>(value: T): Json {
-  return value as unknown as Json
+export function toLayoutJson<T>(value: T): NonNullable<Json> {
+  return value as unknown as NonNullable<Json>
 }
 
 export interface LayoutWall {

@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.37 (2026-12-02) — the PC's proposals on the person page itself.
+  wn_private_cards_t: {
+    fr: 'Une fiche « Privé » ne montre plus que le nom à l’équipe',
+    en: 'A “Private” card now shows only the name to the team',
+  },
+  wn_private_cards_d: {
+    fr: 'Dans Contacts, une personne marquée « Privé » montre à l’équipe son nom, son rôle et ses autres noms — plus d’e-mail, de téléphone, d’adresse ni de notes ; Pem voit tout. Dès qu’elle entre dans le travail (commande, vente, prêt, demande, œuvre détenue), elle cesse d’être privée, sauf si Pem l’a marquée « Privé » lui-même. Seul Pem peut changer « Privé ».',
+    en: 'In Contacts, a person marked “Private” shows the team their name, role and other names — no e-mail, phone, address or notes any more; Pem sees everything. As soon as they enter the business (order, sale, loan, enquiry, a work they hold), they stop being private, unless Pem marked them “Private” himself. Only Pem can change “Private”.',
+  },
   wn_card_findings_page_t: {
     fr: 'Les propositions de l’ordinateur se voient sur la fiche, sans ouvrir « Modifier »',
     en: 'The computer’s proposals show on the card, without opening “Edit”',
