@@ -4,6 +4,14 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 evening — Retour (METHOD §4 step 6) — iPhone voice import, F6 part 3
+
+- **Dangerous advice (Pem, angry, rightly):** for a recording too big to import, the lead told Pem to use Voice Memos' « Trim » — which deletes the cut part for good — without the « Dupliquer » step first. Pem could have lost the recording. The app's own refusal message (`vc_import_too_big`) also told him to cut the file.
+- **Changed:** never advise an action that can lose Pem's data (trim, delete, overwrite, replace, « clean up ») without (1) saying plainly what is lost, (2) a copy-first step that keeps the original, (3) « wait for the fix » offered first when a fix is coming. The same holds for app copy: a refusal never asks Pem to cut or delete his own material. Memory `feedback-never-advise-data-loss`.
+- **Longest / wasted:** the iPhone import took three tries. Fix 1 (`touchend` pick) shipped without checking how iOS WebKit opens a file picker — only a real tap on a mounted input or its `<label>` works; fix 2 (`<label htmlFor>`, 7d95f11) worked. A look at the frontier first (PRINCIPLES 11) would have given fix 2 at once. The incident session meanwhile asked Pem to find other ways — the very thing being fixed — and was stopped. Pem also tested before the deploy was live.
+- **Changed:** a phone-platform bug (iOS picker, audio, gestures) starts with a web search of the platform's rule, cited in the brief; the lead tells Pem when a fix is live (`x-build-sha`) before asking him to test; an incident session never asks Pem for workarounds.
+- **Open:** big recordings (over 4.2 MB) — direct-to-storage import being built (session « Import big voice recordings »), refusal copy reworded there. F6 part 3 committed locally (1629a85, What's new 3.42 75850b3), push on Pem's word.
+
 ## 2026-12-02 afternoon — Retour (METHOD §4 step 6) — the new lead's first hours, T-175
 
 - **Failed:** the lead mixed Pem's asks — a side incident (search bar « traqua ») and a hook question took the turns, Pem's « Why? » went unanswered, and the lead took « nothing is happening » for a go to build. Pem: « like a headless chicken ».
