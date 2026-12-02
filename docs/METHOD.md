@@ -113,7 +113,10 @@ A stamp is a claim, so one check keeps it honest: `npm run todo:check` lists sta
    4. Commit it locally.
    5. Put the fresh lead session to Pem as a one-click card, with the brief « read the hand-over entry first ».
 
-   The new lead adopts the running side sessions; the old one goes quiet and is archived once Pem has opened the new one.
+   The new lead adopts the running side sessions and, first thing, tells each of them to send its reports to the new
+   lead (their automatic reports still go to the session that started them). Then it archives the old lead itself,
+   without asking (Pem 03/12). Archiving the old lead also archives its idle side sessions, so a side session that is
+   idle but not finished (waiting on a test run) is landed first, and the old lead is archived right after.
 
 **Push or pull request?** Both stay (`CLAUDE.md`). A direct push to `main` (live in about a minute) for small desk work
 Pem watches. A pull request when Pem wants to **try before it is live** — anything he must feel in the hand, such as
