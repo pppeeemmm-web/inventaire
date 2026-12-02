@@ -1257,6 +1257,11 @@ export function VoiceNoteSheet({
               <div className="t-mono-sm" style={{ fontSize: 12, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>
                 {importFile.name} · {t('vc_import_size_fmt').replace('{kb}', String(Math.round(importFile.size / 1024)))}{importDurMs ? ` · ${formatVoiceDuration(importDurMs)}` : ''}
               </div>
+              {!importMime(importFile) || importFile.size > MAX_UPLOAD_BYTES ? (
+                <div role="alert" data-testid="voice-import-refused" style={{ fontSize: 13, color: 'var(--rust)' }}>
+                  {t(!importMime(importFile) ? 'vc_import_type' : 'vc_import_too_big')}
+                </div>
+              ) : null}
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                 {t('vc_import_date')}
                 <input type="date" value={importDay} max={dayOf(Date.now())} onChange={(e) => setImportDay(e.target.value)}

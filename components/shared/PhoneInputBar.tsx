@@ -120,6 +120,8 @@ function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = 
   const timer = useRef<number | undefined>(undefined)
   const stackRef = useRef<{ x: number; y: number } | null>(null)
   const held = useRef(false)
+  /** Touch release over a chip: its index, picked on `touchend` (a user gesture iOS accepts for a file picker). */
+  const touchPick = useRef<number | null>(null)
   const box = useRef<DOMRect | null>(null)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const close = () => {
@@ -149,6 +151,7 @@ function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = 
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           held.current = false
+          touchPick.current = null
           if (!more.length || (e.pointerType === 'mouse' && e.button !== 0)) return
           const el = e.currentTarget
           el.setPointerCapture(e.pointerId)
@@ -178,8 +181,16 @@ function HoldButton({ choices, onPick, onMore, name, testId, style, hintBelow = 
           // The click that follows (if any) is swallowed; a phone often sends none after a hold, so the flag lapses.
           if (held.current) window.setTimeout(() => { held.current = false }, 500)
           if (!stackRef.current) return
+          // Touch: the pick runs on `touchend` — iOS Safari does not count `pointerup` as a tap, so a file picker opened
+          // from it (« Importer un enregistrement ») is silently ignored.
           const i = hit(e.clientX, e.clientY)
+          if (e.pointerType === 'touch') { touchPick.current = i; close(); return }
           close()
+          if (i != null) onPick(more[i])
+        }}
+        onTouchEnd={() => {
+          const i = touchPick.current
+          touchPick.current = null
           if (i != null) onPick(more[i])
         }}
         onPointerCancel={() => { held.current = false; box.current = null; close() }}
@@ -333,7 +344,7 @@ export function PhoneInputBar({ onVoice, onImportAudio, workHref, writeDay, stre
       </nav>
       {/* Voice Memos import: one hidden picker, opened from Vocal's stack or its sheet (a tap, so Safari allows it). */}
       {onImportAudio ? (
-        <input ref={importRef} type="file" accept="audio/*,.m4a" hidden data-testid="phone-voice-import-input" onChange={(e) => {
+        <input ref={importRef} type="file" accept="audio/*,audio/x-m4a,audio/mp4,.m4a" hidden data-testid="phone-voice-import-input" onChange={(e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
           if (f) onImportAudio(f)
