@@ -8,7 +8,16 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { insertPickedLinks, parsePickedLinks } from '@/lib/journal/picked-links'
-import { r2PutObject } from '@/lib/r2-s3-object'
+import { r2PutObject, r2DeleteObject } from '@/lib/r2-s3-object'
+import { recordStorageObject } from '@/lib/storage-object-ledger'
+import { MAX_VOICE_IMPORT_BYTES } from '@/lib/voice-import-limits'
+import {
+  VOICE_IMPORT_ISSUED_SOURCE,
+  headVoiceObject,
+  presignVoicePut,
+  voiceBucket,
+  voiceImportKey,
+} from '@/lib/voice-import-r2'
 import type { VoiceNoteRow } from '@/lib/types/database'
 import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
 import { ideaGlimpse } from '@/lib/ideas/glimpse'
@@ -78,6 +87,54 @@ async function machineTranscripts(
   return out
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const audioExt = (mime: string) => (mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm')
+
+type LooseDb = { from: (t: string) => any }
+
+/** Step 1 of a long imported recording (over the Server Action body cap): a presigned PUT, so the bytes go from the
+ *  phone straight to R2. Same key as a small import. The key is issued to this person; `createVoiceNote` (step 2,
+ *  field `audio_key`) accepts only a key issued here, checks the object really landed, and writes the row. */
+export async function createVoiceImportUrl(input: {
+  clientId: string
+  mime: string
+  size: number
+}): Promise<{ ok: true; url: string; key: string; contentType: string; already?: true } | NotesActionErr> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'auth' }
+  const id = String(input.clientId ?? '').trim().toLowerCase()
+  if (!UUID_RE.test(id)) return { error: 'client_id' }
+  const mime = normalizeAudioMime(String(input.mime ?? 'audio/webm'))
+  if (!allowedAudioMime(mime)) return { error: 'audio_mime' }
+  if (!(input.size >= MIN_AUDIO_BYTES)) return { error: 'audio_empty' }
+  if (input.size > MAX_VOICE_IMPORT_BYTES) return { error: 'audio_too_large' }
+  const key = voiceImportKey(id, audioExt(mime))
+  const service = createServiceClient() as unknown as LooseDb
+  // Already saved (a resend after a lost answer): never overwrite the saved recording; `createVoiceNote` answers « ok ».
+  const { data: saved } = await service.from('voice_note').select('id').eq('id', id).maybeSingle()
+  if (saved) return { ok: true, url: '', key, contentType: mime, already: true }
+  // Another person's issued key is never reissued.
+  const bucket = voiceBucket()
+  const { data: held } = await service.from('storage_object_ledger').select('uploaded_by').eq('bucket', bucket).eq('object_key', key).maybeSingle()
+  if (held && held.uploaded_by && held.uploaded_by !== user.id) return { error: 'key_taken' }
+  const url = await presignVoicePut(key, mime)
+  // Written here, not best-effort: without it the upload could not be finalized — no URL then.
+  const { error: issueErr } = await service
+    .from('storage_object_ledger')
+    .upsert(
+      { provider: 'r2', bucket, object_key: key, status: 'missing', source: VOICE_IMPORT_ISSUED_SOURCE, classification: 'unidentified', linked_refs: [], uploaded_by: user.id, metadata: { issued: true }, last_seen_at: new Date().toISOString() },
+      { onConflict: 'bucket,object_key' },
+    )
+  if (issueErr) {
+    await logError('voice import: upload key not recorded', issueErr, { source: 'notes.createVoiceImportUrl' })
+    return { error: 'upload_ledger' }
+  }
+  return { ok: true, url, key, contentType: mime }
+}
+
 export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNoteResult | NotesActionErr> {
   const supabase = await createClient()
   const {
@@ -125,6 +182,32 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
     if (already) return { ok: true, id: clientId, followUpOk: true }
   }
 
+  // A long import already in R2 (`createVoiceImportUrl`): accepted only for the key issued to this person, and only
+  // when the object really landed within the limits. All or nothing: a refusal leaves no row (and an oversize or
+  // wrong-type object is deleted).
+  const directKey = String(formData.get('audio_key') ?? '').trim()
+  let directMime: string | null = null
+  let directSize = 0
+  if (directKey) {
+    if (!clientId || formData.get('imported') !== '1') return { error: 'audio_key' }
+    const service = createServiceClient() as unknown as LooseDb
+    const bucket = voiceBucket()
+    const { data: issued } = await service.from('storage_object_ledger').select('uploaded_by, source').eq('bucket', bucket).eq('object_key', directKey).maybeSingle()
+    const exts = ['m4a', 'ogg', 'webm'] as const
+    const keyOk = exts.some((e) => directKey === voiceImportKey(clientId, e))
+    if (!keyOk || !issued || issued.uploaded_by !== user.id || issued.source !== VOICE_IMPORT_ISSUED_SOURCE) return { error: 'key_not_issued' }
+    const head = await headVoiceObject(directKey)
+    if (!head) return { error: 'audio_missing' }
+    const headMime = normalizeAudioMime(head.contentType || '')
+    const bad = head.size > MAX_VOICE_IMPORT_BYTES ? 'audio_too_large' : head.size < MIN_AUDIO_BYTES ? 'audio_empty' : !allowedAudioMime(headMime) ? 'audio_mime' : null
+    if (bad) {
+      await r2DeleteObject(directKey).catch(() => {})
+      return { error: bad }
+    }
+    directMime = headMime.toLowerCase().split(';')[0]!.trim()
+    directSize = head.size
+  }
+
   // When the recording started (client clock): the note's date/time. Kept only when plausible (last 24 h;
   // 14 days for a note that waited on the phone with no network; any past date for an imported recording
   // (`imported`, below); not ahead of the server by more than 5 min); otherwise the DB default (now).
@@ -134,7 +217,7 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
   let conceptId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conceptRaw) ? conceptRaw : null
   let created_at: string | undefined
   // « Importer un enregistrement » (RecorderPause.md, Pem 2026-11-27): a memo recorded earlier keeps its own day.
-  const imported = formData.get('imported') === '1' && !!file && file.size > 0
+  const imported = formData.get('imported') === '1' && ((!!file && file.size > 0) || !!directMime)
   if (recordedAtRaw) {
     const ts = new Date(recordedAtRaw).getTime()
     const now = Date.now()
@@ -147,7 +230,21 @@ export async function createVoiceNote(formData: FormData): Promise<CreateVoiceNo
   const id = clientId ?? crypto.randomUUID()
   let audio_r2_key: string | null = null
 
-  if (audioBuf && audioMime) {
+  if (directMime) {
+    audioMime = directMime
+    audio_r2_key = directKey
+    await recordStorageObject({
+      bucket: voiceBucket(),
+      objectKey: directKey,
+      source: 'voice_note',
+      classification: 'linked',
+      linkedRefs: [{ table: 'voice_note', column: 'audio_r2_key', row_id: id }],
+      uploadedBy: user.id,
+      contentType: directMime,
+      sizeBytes: directSize,
+      metadata: { kind, bucket, duration_ms, direct: true },
+    })
+  } else if (audioBuf && audioMime) {
     const ext = audioMime.includes('mp4') ? 'm4a' : audioMime.includes('ogg') ? 'ogg' : 'webm'
     audio_r2_key = `voice-note/${id}/recording.${ext}`
     try {

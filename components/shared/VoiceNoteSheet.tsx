@@ -6,7 +6,9 @@ import { useEscapeClose } from '@/hooks/useEscapeClose'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
-import { createVoiceNote, updateVoiceNoteDetails } from '@/app/atelier/(portal)/notes/actions'
+import { createVoiceImportUrl, createVoiceNote, updateVoiceNoteDetails } from '@/app/atelier/(portal)/notes/actions'
+import { MAX_VOICE_IMPORT_BYTES } from '@/lib/voice-import-limits'
+import { putToR2 } from '@/lib/voice-import-client'
 import { MIN_AUDIO_BYTES, RECOVERY_FLUSH_MS, clearRecovery, findRecoverable, holdRecordingLock, writeRecoveryFlush, type Recoverable, type RecoveryMeta } from '@/lib/voice/recovery-store'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, startMicRecorder, type RecorderSession } from '@/lib/voice/web-speech'
@@ -51,6 +53,8 @@ const NEXT_ACTIONS: NextActionKey[] = ['today', 'tomorrow', 'week', 'waiting', '
 const AUDIO_BITS_PER_SECOND = 32_000
 /** A Server Action body is capped at 4.5 MB on Vercel; stop and save before that. */
 const MAX_UPLOAD_BYTES = 4_200_000
+/** An imported recording over MAX_UPLOAD_BYTES goes straight to R2 (`createVoiceImportUrl`), up to the door's cap. */
+const MAX_IMPORT_BYTES = MAX_VOICE_IMPORT_BYTES
 const LEVEL_BARS = 24
 /** Per-device switch for live words (on by default); the audio is kept either way. */
 const LIVE_WORDS_KEY = 'pem.voice-note.live-words.v1'
@@ -234,6 +238,8 @@ export function VoiceNoteSheet({
   const [stopReason, setStopReason] = useState<StopReason>('user')
   const [failKey, setFailKey] = useState<DictKey | null>(null)
   const [hasPending, setHasPending] = useState(false)
+  /** Upload progress (0–99) of a long import going straight to R2; null otherwise. */
+  const [upPct, setUpPct] = useState<number | null>(null)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [saved, setSaved] = useState<SavedNote | null>(null)
   const [details, setDetails] = useState<Details>(() => emptyDetails(defaultWork))
@@ -474,10 +480,12 @@ export function VoiceNoteSheet({
       setPhase('saving')
       setFailKey(null)
     }
-    if (p.blob.size > MAX_UPLOAD_BYTES * 1.05) {
-      fail('voice_note_err_audio_size')
+    // An import may be long: over the Server Action body cap it goes straight to R2 (below), up to MAX_IMPORT_BYTES.
+    if (p.imported ? p.blob.size > MAX_IMPORT_BYTES : p.blob.size > MAX_UPLOAD_BYTES * 1.05) {
+      fail(p.imported ? 'vc_import_too_big' : 'voice_note_err_audio_size')
       return
     }
+    const direct = !!p.imported && p.blob.size > MAX_UPLOAD_BYTES
     const d = detailsRef.current
     const ext = p.mime.includes('mp4') ? 'm4a' : p.mime.includes('ogg') ? 'ogg' : 'webm'
     const fields: Record<string, string> = {
@@ -508,20 +516,53 @@ export function VoiceNoteSheet({
       onSaved?.({ day: calendarDayInParisFromIso(p.recordedAt.toISOString()) })
       if (!background && gen === genRef.current) onClose()
     }
+    // A long import is never queued (the outbox replays through the small-file door): it needs the network now.
+    let directKey: string | null = null
+    if (direct) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        fail('vc_err_offline')
+        return
+      }
+      // « Garder les envois jusqu'au Wi-Fi » is on: a long file is not sent over the mobile network behind Pem's back.
+      if (outboxHolding()) {
+        fail('vc_import_big_hold')
+        return
+      }
+      try {
+        const issued = await createVoiceImportUrl({ clientId: p.clientId, mime: p.mime, size: p.blob.size })
+        if ('error' in issued) {
+          fail(issued.error === 'auth' ? 'login_restricted' : issued.error === 'audio_too_large' ? 'vc_import_too_big' : issued.error === 'audio_mime' ? 'voice_note_err_audio_mime' : 'vc_err_server')
+          return
+        }
+        // `already`: the note was saved by an earlier send whose answer got lost; the door below answers « ok ».
+        if (!issued.already) {
+          setUpPct(0)
+          await putToR2(issued.url, p.blob, issued.contentType, (pct) => setUpPct(pct))
+        }
+        directKey = issued.key
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- shown: fail() puts the sheet on « échec » with Réessayer
+      } catch {
+        setUpPct(null)
+        fail('vc_err_network')
+        return
+      }
+      setUpPct(null)
+    }
     // No network, or « Garder les envois jusqu'au Wi-Fi » on: straight to the outbox.
-    if (keepCaptureOnPhone()) {
+    if (!direct && keepCaptureOnPhone()) {
       await keepOnPhone()
       return
     }
     const fd = new FormData()
     for (const [k, v] of Object.entries(fields)) fd.append(k, v)
-    fd.append('audio', p.blob, `note.${ext}`)
+    if (directKey) fd.append('audio_key', directKey)
+    else fd.append('audio', p.blob, `note.${ext}`)
     let res: Awaited<ReturnType<typeof createVoiceNote>>
     try {
       res = await createVoiceNote(fd)
     // eslint-disable-next-line pem-i18n/no-silent-catch -- network → kept on the phone; otherwise shown by fail()
     } catch (err) {
-      if (isNetworkFailure(err)) {
+      if (isNetworkFailure(err) && !direct) {
         await keepOnPhone()
         return
       }
@@ -533,7 +574,7 @@ export function VoiceNoteSheet({
         res.error === 'auth'
           ? 'login_restricted'
           : res.error === 'audio_too_large'
-            ? 'voice_note_err_audio_size'
+            ? direct ? 'vc_import_too_big' : 'voice_note_err_audio_size'
             : res.error === 'audio_mime'
               ? 'voice_note_err_audio_mime'
               : res.error === 'audio_empty'
@@ -780,7 +821,7 @@ export function VoiceNoteSheet({
     if (!importFile) return
     const mime = importMime(importFile)
     if (!mime) return void toast.error(t('vc_import_type'))
-    if (importFile.size > MAX_UPLOAD_BYTES) return void toast.error(t('vc_import_too_big'))
+    if (importFile.size > MAX_IMPORT_BYTES) return void toast.error(t('vc_import_too_big'))
     if (!/^\d{4}-\d{2}-\d{2}$/.test(importDay)) return void toast.error(t('vc_import_date'))
     // The file's own time of day when its day was kept; noon otherwise (never a day off at midnight).
     const fileDay = dayOf(importFile.lastModified || 0)
@@ -1257,7 +1298,7 @@ export function VoiceNoteSheet({
               <div className="t-mono-sm" style={{ fontSize: 12, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>
                 {importFile.name} · {t('vc_import_size_fmt').replace('{kb}', String(Math.round(importFile.size / 1024)))}{importDurMs ? ` · ${formatVoiceDuration(importDurMs)}` : ''}
               </div>
-              {!importMime(importFile) || importFile.size > MAX_UPLOAD_BYTES ? (
+              {!importMime(importFile) || importFile.size > MAX_IMPORT_BYTES ? (
                 <div role="alert" data-testid="voice-import-refused" style={{ fontSize: 13, color: 'var(--rust)' }}>
                   {t(!importMime(importFile) ? 'vc_import_type' : 'vc_import_too_big')}
                 </div>
@@ -1312,6 +1353,9 @@ export function VoiceNoteSheet({
             <div role="status" aria-live="polite" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '24px 0' }}>
               <div className="vc-spin" aria-hidden style={{ width: 56, height: 56, borderRadius: '50%', border: '4px solid var(--bd)', borderTopColor: 'var(--rust)' }} />
               <div style={{ fontSize: 17, fontWeight: 600 }}>{t('vc_saving')}</div>
+              {upPct != null ? (
+                <div className="t-mono-sm" data-testid="voice-import-progress" style={{ fontSize: 15 }}>{t('vc_up_pct_fmt').replace('{p}', String(upPct))}</div>
+              ) : null}
               <div className="t-mono-sm" style={{ fontSize: 13, color: 'var(--tx2)' }}>{formatVoiceDuration(elapsedMs)}</div>
             </div>
           ) : null}

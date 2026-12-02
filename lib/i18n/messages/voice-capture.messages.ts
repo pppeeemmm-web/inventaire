@@ -160,8 +160,13 @@ export const voiceCaptureMessages = defineMessages({
   vc_import_date: { fr: 'Enregistré le', en: 'Recorded on' },
   vc_import_save: { fr: 'Importer', en: 'Import' },
   vc_import_too_big: {
-    fr: 'Fichier trop long pour un envoi (environ 9 minutes au plus). Coupez-le en deux dans Dictaphone.',
-    en: 'File too long for one upload (about 9 minutes at most). Split it in two in Voice Memos.',
+    fr: 'Fichier trop lourd : 200 Mo au plus (environ 5 heures d’enregistrement).',
+    en: 'File too large: 200 MB at most (about 5 hours of recording).',
   },
+  vc_import_big_hold: {
+    fr: 'Ce long enregistrement ne part pas tant que « Garder les envois jusqu’au Wi-Fi » est actif. Connectez-vous au Wi-Fi ou désactivez ce réglage, puis réessayez.',
+    en: 'This long recording is not sent while “Keep uploads until Wi-Fi” is on. Join Wi-Fi or turn that setting off, then try again.',
+  },
+  vc_up_pct_fmt: { fr: 'Envoi du fichier : {p} %', en: 'Uploading the file: {p}%' },
   vc_import_type: { fr: 'Ce type de fichier n’est pas pris : m4a, mp4, webm ou ogg.', en: 'This file type isn’t taken: m4a, mp4, webm or ogg.' },
 })
