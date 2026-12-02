@@ -6,6 +6,15 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.37 (2026-12-02) — the PC's proposals on the person page itself.
+  wn_card_findings_page_t: {
+    fr: 'Les propositions de l’ordinateur se voient sur la fiche, sans ouvrir « Modifier »',
+    en: 'The computer’s proposals show on the card, without opening “Edit”',
+  },
+  wn_card_findings_page_d: {
+    fr: 'Dans Contacts, quand vous ouvrez une personne, un cadre « Propositions du PC · 7 » apparaît sous « Sphères » s’il reste des propositions à trancher. Avant, il fallait ouvrir « Modifier » pour les voir, et la fiche semblait vide. ✓ et ✕ marchent pareil ; le cadre se replie d’un tap.',
+    en: 'In Contacts, when you open a person, a “Suggestions from the PC · 7” box appears under “Spheres” if some proposals are still waiting. Before, you had to open “Edit” to see them, and the card looked empty. ✓ and ✕ work the same; the box folds with one tap.',
+  },
   // 3.36 (2026-12-02) — search by part of a name; the PC's first look at a new person card.
   wn_card_first_look_t: {
     fr: 'Une nouvelle fiche personne : l’ordinateur propose ce qu’il a trouvé',
