@@ -21,6 +21,7 @@ import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { JournalDayMoments } from '@/components/atelier/journal/JournalDayMoments'
 import { WorkRef } from '@/components/atelier/WorkRef'
+import { useOnTopLinks, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -74,10 +75,6 @@ function kindLabel(kind: string, t: (k: (typeof KIND_KEY)[Kind] | (typeof OTHER_
   return kind
 }
 
-function workHref(id: number): string {
-  return `/atelier/inventory?work=${id}`
-}
-
 const DETAILS_SUMMARY = {
   minHeight: 44,
   display: 'flex',
@@ -103,6 +100,7 @@ export function JournalDayExtras({
   composeSignal?: number
 }) {
   const { t, lang } = useI18n()
+  const onTop = useOnTopLinks()
   const [dictLang] = useDictationLang(lang)
   const narrow = useMediaQuery('(max-width: 767px)')
   const [composing, setComposing] = useState(false)
@@ -518,7 +516,7 @@ export function JournalDayExtras({
                         </Link>
                       ) : null}
                   {(p.people ?? []).map((q) => (
-                    <Link key={`q-${q.id}`} href={`/atelier/contacts?contact=${q.id}`} className="t-mono-sm" style={{ color: 'var(--ac)', textDecoration: 'underline', textUnderlineOffset: 2 }}>
+                    <Link key={`q-${q.id}`} {...onTop.contact(q.id)} className="t-mono-sm" style={{ color: 'var(--ac)', textDecoration: 'underline', textUnderlineOffset: 2 }}>
                       @ {q.name}
                     </Link>
                   ))}
@@ -651,7 +649,7 @@ export function JournalDayExtras({
                           <WorkChip id={p.workId} href={workHref(p.workId)} title={p.title} sub={t('je_ai_proposals')} style={{ flex: '1 1 160px' }} />
                         ) : p.contactId != null ? (
                           // A person the PC found by name (Kaizen #69): their card.
-                          <a href={`/atelier/contacts?contact=${p.contactId}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, flex: '1 1 160px', color: 'var(--tx)' }}>
+                          <a {...onTop.contact(p.contactId)} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, flex: '1 1 160px', color: 'var(--tx)' }}>
                             @{p.title ?? '—'}
                           </a>
                         ) : (

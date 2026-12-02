@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { searchLinkTargets } from '@/app/atelier/(portal)/journal/link-targets'
 import { useI18n } from '@/lib/i18n/context'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 
 export type AuthorValue = { contactId: number | null; name: string }
 
@@ -14,6 +15,7 @@ const rowSt: CSSProperties = { display: 'flex', alignItems: 'center', width: '10
 
 export function AuthorField({ value, onChange, disabled }: { value: AuthorValue; onChange: (v: AuthorValue) => void; disabled?: boolean }) {
   const { t } = useI18n()
+  const onTop = useOnTopLinks()
   const [text, setText] = useState(value.name)
   const [results, setResults] = useState<Array<{ id: number; label: string }>>([])
   const [open, setOpen] = useState(false)
@@ -65,7 +67,7 @@ export function AuthorField({ value, onChange, disabled }: { value: AuthorValue;
           style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', fontSize: 15, padding: 10, minHeight: 44 }}
         />
         {value.contactId != null ? (
-          <Link href={`/atelier/contacts?contact=${value.contactId}`} className="btn ghost sm" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+          <Link {...onTop.contact(value.contactId)} className="btn ghost sm" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
             {t('bk_f_author_card')}
           </Link>
         ) : null}

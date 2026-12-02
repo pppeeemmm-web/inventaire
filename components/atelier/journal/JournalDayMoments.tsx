@@ -59,7 +59,7 @@ export function JournalDayMoments({ moments }: { moments: JournalDayMoment[] | u
                   {m.people.map((p, i) => (
                     <span key={p.id}>
                       {i > 0 ? ', ' : ''}
-                      <Link href={`/atelier/contacts?contact=${p.id}`} style={{ color: 'var(--tx)' }}>
+                      <Link {...onTopLinks.contact(p.id)} style={{ color: 'var(--tx)' }}>
                         {p.name}
                       </Link>
                     </span>

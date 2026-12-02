@@ -31,6 +31,7 @@ import { bumpTabUse } from '@/app/atelier/tab-use-actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
 import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
 import { useI18n } from '@/lib/i18n/context'
+import { useOnTopLinks, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
@@ -70,8 +71,6 @@ const METRIC_LABELS: Record<FieldPulseMetricKey, DictKey> = {
   pending_review: 'field_pulse_metric_pending_review',
   inbox: 'field_pulse_metric_inbox',
 }
-
-const workHref = (id: number) => `/atelier/inventory?work=${id}`
 
 /** YYYY-MM-DD ± n days (calendar arithmetic at noon UTC: no DST edge). */
 function shiftDay(day: string, n: number): string {
@@ -302,6 +301,7 @@ export function TodayEntries({
   isAdmin?: boolean
 }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const router = useRouter()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
@@ -375,7 +375,7 @@ export function TodayEntries({
                             </Link>
                           ) : null}
                       {(p.people ?? []).map((q) => (
-                        <Link key={`q-${q.id}`} href={`/atelier/contacts?contact=${q.id}`} style={{ color: 'var(--ac)', fontSize: 12 }}>
+                        <Link key={`q-${q.id}`} {...onTopLinks.contact(q.id)} style={{ color: 'var(--ac)', fontSize: 12 }}>
                           @ {q.name}
                         </Link>
                       ))}
@@ -490,6 +490,7 @@ type Suggestion = JournalDayEntry['proposals'][number]
 /** ✦ AI link suggestions of the day: thumbnail + `#id` + title; under the chip, Pem's 0–5 rating (admin) = the Journal's `rateJournalLink`. */
 export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canDecide: boolean }) {
   const { t } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const [done, setDone] = useState<Set<number>>(() => new Set())
   const [pending, startTransition] = useTransition()
   const open = rows.filter((r) => !done.has(r.linkId))
@@ -521,7 +522,7 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
             ) : p.contactId != null ? (
               // A person the PC found by name (Kaizen #69): their card.
               <Link
-                href={`/atelier/contacts?contact=${p.contactId}`}
+                {...onTopLinks.contact(p.contactId)}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, flex: 1, minWidth: 0, color: 'var(--tx)', textDecoration: 'none' }}
               >
                 <span style={{ fontSize: 14, lineHeight: 1.3, minWidth: 0, overflowWrap: 'anywhere' }}>

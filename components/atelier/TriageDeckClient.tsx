@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { toast } from '@/lib/ui/toast'
 import { enquiryCategoryKey } from '@/lib/enquiry-categories'
 import { interpolateMessage } from '@/lib/i18n/message-core'
@@ -25,6 +26,7 @@ function cardKey(card: TriageDeckCard): string {
 
 export function TriageDeckClient() {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const [cards, setCards] = useState<TriageDeckCard[] | null>(null)
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
 
@@ -91,7 +93,7 @@ export function TriageDeckClient() {
             <div style={{ fontWeight: 600 }}>{card.name}</div>
             {card.kit ? (
               <Link
-                href={card.kit.contactId != null ? `/atelier/contacts?contact=${card.kit.contactId}` : '/atelier/contacts'}
+                {...(card.kit.contactId != null ? onTopLinks.contact(card.kit.contactId) : { href: '/atelier/contacts' })}
                 data-testid="triage-kit-chip"
                 style={{ display: 'inline-flex', alignItems: 'center', minHeight: 32, fontSize: 11, padding: '2px 10px', border: '1px solid var(--ac)', color: 'var(--ac)', borderRadius: 12, textDecoration: 'none' }}
               >

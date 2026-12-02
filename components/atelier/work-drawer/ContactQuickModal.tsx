@@ -237,6 +237,7 @@ export function ContactQuickModal({
             roleOptions={data.roles}
             isAdminUser={data.isAdmin}
             narrow={narrow}
+            personOnTop
             oeuvres={data.oeuvres}
             onCreated={(c) => {
               onSaved(c)

@@ -7,6 +7,7 @@
 import Link from 'next/link'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useRouter } from 'next/navigation'
+import { useOnTopLinks, useOpenOnTop } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -56,6 +57,8 @@ export function PersonLinks({
 }) {
   const { t, lang } = useI18n()
   const router = useRouter()
+  const onTop = useOpenOnTop()
+  const onTopLinks = useOnTopLinks()
   const [items, setItems] = useState<PersonLink[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -171,14 +174,17 @@ export function PersonLinks({
                   return (
                     <div key={`${l.workId}-${i}`} style={{ flex: '0 0 auto', width: TILE }}>
                       <Link
-                        href={`/atelier/inventory?work=${l.workId}`}
+                        // F6 B7: with a shell provider a work opens on top; otherwise the host's `onOpen`, else the page.
+                        {...(onTop && l.workId != null ? onTopLinks.work(l.workId) : { href: `/atelier/inventory?work=${l.workId}` })}
                         onClick={
-                          onOpen
-                            ? (e) => {
-                                e.preventDefault()
-                                onOpen(`/atelier/inventory?work=${l.workId}`)
-                              }
-                            : undefined
+                          onTop && l.workId != null
+                            ? onTopLinks.work(l.workId).onClick
+                            : onOpen
+                              ? (e) => {
+                                  e.preventDefault()
+                                  onOpen(`/atelier/inventory?work=${l.workId}`)
+                                }
+                              : undefined
                         }
                         aria-label={t('pl_work_open_fmt').replace('{id}', String(l.workId))}
                         title={`#${l.workId}${l.workTitle ? ` ${l.workTitle}` : ''}${l.sourceRef ? ` · ${l.sourceRef}` : ''}`}

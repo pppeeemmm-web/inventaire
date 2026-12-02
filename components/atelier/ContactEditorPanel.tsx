@@ -49,6 +49,7 @@ import { contactLinks, LINK_GLYPH } from '@/lib/contacts/contact-links'
 import { PHONE_LABELS } from '@/lib/contacts/phone-labels'
 import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { useRouter } from 'next/navigation'
+import { useOpenOnTop, WORK_HREF_RE } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { AddressStudio } from '@/components/atelier/AddressStudio'
 
 type EditorTab = 'identity' | 'addresses' | 'about' | 'relations'
@@ -255,6 +256,8 @@ export type ContactEditorPanelProps = {
   onDismissEditor: () => void
   /** The header ✕ is left out: the editor sits in an on-top card whose frame carries the close (F6, G1). */
   hideHeaderClose?: boolean
+  /** A person link in Relations opens that person's card on top (the editor sits in an on-top card); on the Contacts tab it keeps the tab's own navigation (F6 B7). */
+  personOnTop?: boolean
   onDeleteContact?: () => void
   /** After invite / team flag change from server actions */
   onTeamAccessUpdated?: (patch: Pick<ContactRow, 'ContactID' | 'is_team_member' | 'auth_user_id' | 'Email'>) => void
@@ -296,6 +299,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       onUpdated,
       onDismissEditor,
       hideHeaderClose = false,
+      personOnTop = false,
       onDeleteContact,
       onTeamAccessUpdated,
       baselineEpoch,
@@ -309,6 +313,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     const { t } = useI18n()
     const isNew = !contact
     const router = useRouter()
+    const onTop = useOpenOnTop()
     const [tab, setTab] = useState<EditorTab>('identity')
     // Spheres draft (Identité or Relations) / half-done link (Relations): saved by their own buttons, never by this Save.
     const [spheresPending, setSpheresPending] = useState(false)
@@ -1021,6 +1026,14 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       performSave,
     })
     const openFromRelations = (href: string) => {
+      // F6 B7: with a shell provider a work opens over this card (nothing is closed, nothing to guard); a person opens
+      // on top too when this editor is itself an on-top card (the provider's own guard handles the open one).
+      if (onTop) {
+        const w = WORK_HREF_RE.exec(href)
+        if (w) return onTop.openWork(Number(w[1]))
+        const c = personOnTop ? /^\/atelier\/contacts\?contact=(\d+)$/.exec(href) : null
+        if (c) return onTop.openContact(Number(c[1]))
+      }
       openHrefRef.current = href
       attemptOpen()
     }

@@ -10,8 +10,8 @@ import {
 import Link from 'next/link'
 import { loadChildRows, withContactDetails } from '@/lib/contacts/contact-details'
 import { createClient } from '@/lib/supabase/client'
-import { atelierTabHref } from '@/lib/atelier/tab-routes'
 import { useI18n } from '@/lib/i18n/context'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { STOCK_CATEGORY_VALUES, labelStockCategory } from '@/lib/i18n/stockCategories'
 import { useUnsavedCloseGuard } from '@/hooks/useUnsavedCloseGuard'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -123,6 +123,7 @@ function matchesSupplierSearch(c: StockContactLike, q: string): boolean {
 
 export function SupplierHub({ contacts }: Props) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const isAdmin = useIsAdmin()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [items, setItems] = useState<StockItemRow[]>([])
@@ -912,7 +913,7 @@ export function SupplierHub({ contacts }: Props) {
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                           <span style={{ minWidth: 0 }}>{summary ?? '\u2014'}</span>
                           <Link
-                            href={`${atelierTabHref('contacts')}?contact=${s.ContactID}`}
+                            {...onTopLinks.contact(s.ContactID)}
                             className="btn ghost sm"
                             data-testid={`atelier-stock-supplier-open-${s.ContactID}`}
                             aria-label={t('stock_supplier_open_contact')}

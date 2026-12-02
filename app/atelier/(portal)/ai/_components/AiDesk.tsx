@@ -27,6 +27,7 @@ import StickyBar from '@/components/shared/StickyBar'
 import { socialDisplay } from '@/lib/contacts/contact-links'
 import { StreamGuesses } from '@/components/atelier/ai/StreamGuesses'
 import { ContactQuickModal } from '@/components/atelier/work-drawer/ContactQuickModal'
+import { contactHref, onTopClick } from '@/components/atelier/on-top/OpenOnTopProvider'
 
 /**
  * Kaizen #63 (Pem 2026-11-30: « do I really need to be switched to the contact tab? »): « Ouvrir et vérifier » /
@@ -36,9 +37,7 @@ import { ContactQuickModal } from '@/components/atelier/work-drawer/ContactQuick
 const OpenCard = createContext<((jobId: number, contactId: number | null) => void) | null>(null)
 const openCardClick = (open: ((jobId: number, contactId: number | null) => void) | null, jobId: number, contactId: number | null) =>
   (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!open || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    open(jobId, contactId)
+    onTopClick(e, open ? () => open(jobId, contactId) : null)
   }
 
 /** Same scripts as the Overview « Local jobs » card (the `pem-embed:` protocol runs embed-run.ps1). */
@@ -229,7 +228,7 @@ function CardReviews({ items, onDone }: { items: CardReview[]; onDone: () => voi
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
             {c.changes.length > 0 ? (
               <a
-                href={`/atelier/contacts?contact=${c.contactId}&aiJob=${c.jobId}`}
+                href={`${contactHref(c.contactId)}&aiJob=${c.jobId}`}
                 onClick={openCardClick(openCard, c.jobId, c.contactId)}
                 className="btn primary sm"
                 style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
@@ -411,7 +410,7 @@ function LinkExisting({ item, onDone }: { item: NameReview; onDone: () => void }
           </span>
           {c ? (
             <a
-              href={`/atelier/contacts?contact=${f.id}&aiJob=${item.jobId}`}
+              href={`${contactHref(f.id)}&aiJob=${item.jobId}`}
               onClick={openCardClick(openCard, item.jobId, f.id)}
               className="btn primary sm"
               style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
@@ -541,13 +540,15 @@ function NameReviews({ items, onDone }: { items: NameReview[]; onDone: () => voi
 /** Person cards the PC looked up (T-175): each line opens the card, where the findings are answered one by one. */
 function CardLooks({ items }: { items: CardLook[] }) {
   const { t } = useI18n()
+  const openCard = useContext(OpenCard)
   return (
     <div data-testid="ai-desk-card-looks" style={{ marginTop: 20 }}>
       <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_card_looks').replace('{n}', String(items.length))}</div>
       {items.map((c) => (
         <a
           key={c.jobId}
-          href={`/atelier/contacts?contact=${c.contactId}`}
+          href={contactHref(c.contactId)}
+          onClick={openCardClick(openCard, c.jobId, c.contactId)}
           data-testid="ai-desk-card-look"
           style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '6px 0', borderBottom: '1px solid var(--bd)', color: 'var(--ac)', textDecoration: 'none', overflowWrap: 'anywhere' }}
         >

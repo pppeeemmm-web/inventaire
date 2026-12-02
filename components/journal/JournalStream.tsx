@@ -8,7 +8,7 @@
 // main action — the thing it needs now — and the rest under « ⋯ » (§7 of the design).
 
 import { linkErrorText } from '@/lib/journal/link-error-text'
-import { useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
+import { useOnTopLinks, useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
@@ -260,6 +260,7 @@ function ChipRow({
   lookups?: Array<{ name: string; ready: boolean }>
 }) {
   const { t } = useI18n()
+  const onTopLinks = useOnTopLinks()
   if (!works?.length && !concepts?.length && !people?.length && !books?.length && !lookups?.length) return null
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 2px' }}>
@@ -270,7 +271,7 @@ function ChipRow({
         <IdeaRef key={c.id} idea={c} testId={`js-idea-${c.id}`} style={{ ...chipStyle, padding: '2px 9px', borderStyle: 'dashed' }} />
       ))}
       {(people ?? []).map((q) => (
-        <a key={q.id} href={`/atelier/contacts?contact=${q.id}`} data-testid={`js-person-${q.id}`} style={{ ...chipStyle, padding: '2px 9px' }}>
+        <a key={q.id} {...onTopLinks.contact(q.id)} data-testid={`js-person-${q.id}`} style={{ ...chipStyle, padding: '2px 9px' }}>
           @ {q.name}
         </a>
       ))}

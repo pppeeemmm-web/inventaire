@@ -4,6 +4,7 @@
 // database (one colour per kind), « Charger plus ancien » 20 at a time. Reads only (`person-timeline.ts`).
 
 import Link from 'next/link'
+import { useOnTopLinks, WORK_HREF_RE } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -40,6 +41,7 @@ type State = { items: TimelineItem[]; next: TimelineCursor | null; loading: bool
 
 export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId: number; narrow: boolean; reloadKey?: number }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
   const [kind, setKind] = useState<TimelineKind | null>(null)
   const [counts, setCounts] = useState<Record<TimelineKind, number> | null>(null)
@@ -223,7 +225,7 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
                 </div>
               ) : null}
               {it.href ? (
-                <Link href={it.href} style={rowStyle} data-testid="person-tl-row">
+                <Link {...(WORK_HREF_RE.test(it.href) ? onTopLinks.work(Number(WORK_HREF_RE.exec(it.href)![1])) : { href: it.href })} style={rowStyle} data-testid="person-tl-row">
                   {body}
                 </Link>
               ) : (

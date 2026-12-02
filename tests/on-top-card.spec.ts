@@ -300,4 +300,32 @@ test.describe('On-top card (F6 part 1)', () => {
       })
     }
   })
+  // F6 part 3: the person links are taken over too; Ctrl stays the browser's, the URL stays.
+  test.describe('part 3 — a person link opens the person card on top', () => {
+    test.use({ viewport: { width: 1400, height: 860 } })
+    const PERSON_LINK = 'a[href^="/atelier/contacts?contact="]'
+
+    test('FT-2 /atelier/journal: plain click → person card on top, URL unchanged; Ctrl-click left alone', async ({ page }) => {
+      await page.goto('/atelier/journal')
+      await page.locator(PERSON_LINK).first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => undefined)
+      const hrefs = await page.$$eval(PERSON_LINK, (as) =>
+        [...new Set(as.map((a) => a.getAttribute('href') ?? ''))].filter((h) => /^\/atelier\/contacts\?contact=\d+$/.test(h)).slice(0, 4),
+      )
+      test.skip(hrefs.length === 0, 'No person link on the Journal for this profile.')
+      for (const h of hrefs) {
+        expect(await clickTakenOver(page, h, { ctrlKey: true }), `${h} ctrl`).toBe(false)
+        expect(await clickTakenOver(page, h, { button: 1 }), `${h} middle`).toBe(false)
+      }
+      const before = page.url()
+      // A real click when the chip is on screen, else the same click dispatched (a folded day keeps it in the DOM).
+      const first = page.locator(`a[href="${hrefs[0]}"]`).first()
+      if (await first.isVisible()) await first.click()
+      else await first.dispatchEvent('click')
+      const person = page.getByTestId('contact-quick-modal')
+      await expect(person).toBeVisible({ timeout: 30_000 })
+      expect(page.url()).toBe(before)
+      await page.keyboard.press('Escape')
+      await expect(person).toBeHidden()
+    })
+  })
 })
