@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte par-dessus — maquette F6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sofia+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Mock-up only (F6 slice 1, step 0, 2026-12-02). Static: nothing here is wired.
+  Colours and fonts are the app's own (app/globals.css): light by default (what Pem's /hub shows), button top right switches to dark: --bg0…--bg3, --bd…, --tx…, --ac.
+  Scope sheet: docs/design/2026-12-02/OpenOnTopSlice1.scope.md, section G (G1–G6).
+-->
+<style>
+:root{
+  --bg0:#080809;--bg1:#101011;--bg2:#19191b;--bg3:#222225;
+  --bd:#2d2d32;--bd2:#3f3f46;--bd3:#52525b;
+  --tx:#f8f7f3;--tx2:#b4afa1;--tx3:#807c72;--mt:#4c4a44;
+  --ac:#d4b886;--ac2:#a68b55;
+  --sage:oklch(0.78 0.1 140);--cyan:oklch(0.78 0.12 200);--rust:oklch(0.72 0.16 35);--magenta:oklch(0.72 0.2 340);
+  --font-ui:'Sofia Sans',ui-sans-serif,system-ui,sans-serif;
+  --font-serif:'Instrument Serif',Didot,Georgia,serif;
+  --page:#050506;--shadow:rgba(0,0,0,.55);
+}
+/* Light = what Pem's /hub shows (app/globals.css [data-theme='light']) */
+[data-theme='light']{
+  --bg0:#fcfcfc;--bg1:#f5f5f5;--bg2:#ebebeb;--bg3:#e0e0e0;
+  --bd:#e5e5e5;--bd2:#d4d4d4;--bd3:#b5b5b5;
+  --tx:#1a1a1a;--tx2:#4a4a4a;--tx3:#737373;--mt:#a3a3a3;
+  --ac:#b8860b;--ac2:#8b6914;
+  --sage:oklch(0.65 0.1 140);--cyan:oklch(0.65 0.12 200);--rust:oklch(0.6 0.16 35);--magenta:oklch(0.58 0.2 340);
+  --page:#e9e8e4;--shadow:rgba(0,0,0,.18);
+}
+.theme-btn{position:fixed;top:14px;right:18px;z-index:50;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg1);color:var(--tx);font:500 13px var(--font-ui);cursor:pointer}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--tx);font-family:var(--font-ui);font-size:14px;padding:32px 24px 80px}
+h1{font-family:var(--font-serif);font-weight:400;font-size:34px}
+.intro{color:var(--tx2);max-width:1000px;margin:8px 0 28px;line-height:1.5}
+.intro b{color:var(--tx)}
+.frame-label{margin:36px 0 10px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.frame-label .n{font-family:var(--font-serif);font-size:26px;color:var(--ac)}
+.frame-label .fr{font-size:17px;font-weight:600}
+.frame-label .en{font-size:14px;color:var(--tx3);font-style:italic}
+.note{color:var(--tx2);font-size:13px;max-width:1280px;margin:-2px 0 10px;line-height:1.45}
+
+/* ---------- Desk screen (1280 × 760) ---------- */
+.desk{width:1280px;height:760px;background:var(--bg0);border:1px solid var(--bd2);border-radius:10px;position:relative;overflow:hidden}
+.topbar{height:48px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:22px;padding:0 20px;background:var(--bg1)}
+.topbar .brand{font-family:var(--font-serif);font-size:20px}
+.topbar .tab{color:var(--tx3);font-size:13px}
+.topbar .tab.on{color:var(--tx);border-bottom:2px solid var(--ac);padding-bottom:13px;margin-top:15px}
+.page{position:absolute;top:48px;left:0;right:0;bottom:0;padding:22px 40px;overflow:hidden}
+.day-h{font-family:var(--font-serif);font-size:28px;margin-bottom:4px}
+.day-sub{color:var(--tx3);font-size:12px;margin-bottom:18px}
+.entry{border-left:2px solid var(--bd2);padding:8px 0 8px 14px;margin-bottom:12px;max-width:600px;line-height:1.5;color:var(--tx2)}
+.entry .t{font-size:11px;color:var(--tx3);margin-bottom:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd2);background:var(--bg2);border-radius:999px;padding:1px 9px 1px 3px;color:var(--tx);font-size:12.5px;vertical-align:middle}
+.chip .th{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#2f4a6b,#9a7b4f)}
+.chip.p{padding-left:9px;border-color:color-mix(in srgb,var(--cyan) 40%,var(--bd2))}
+.chip.active{outline:2px solid var(--ac);outline-offset:1px}
+.composer{position:absolute;left:40px;bottom:22px;width:600px;border:1px solid var(--bd2);background:var(--bg1);border-radius:10px;padding:12px 14px;color:var(--tx);font-size:14px}
+.composer .caret{display:inline-block;width:1px;height:16px;background:var(--ac);vertical-align:-3px;margin-left:1px}
+.composer .ph{color:var(--tx3);font-size:11px;margin-bottom:4px}
+
+/* ---------- The card (one frame for both records: G1) ---------- */
+.card{position:absolute;background:var(--bg1);border:1px solid var(--bd2);border-radius:14px;box-shadow:0 18px 50px var(--shadow),0 0 0 1px var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 8px;border-bottom:1px solid var(--bd);background:var(--bg2);cursor:grab;flex:none}
+.grip{width:18px;display:grid;grid-template-columns:repeat(2,3px);gap:3px;justify-content:center;opacity:.55}
+.grip i{width:3px;height:3px;border-radius:50%;background:var(--tx2);display:block}
+.kind{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:4px;padding:2px 6px;flex:none}
+.kind.person{color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
+.card-title{font-family:var(--font-serif);font-size:21px;line-height:1.1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-title small{font-family:var(--font-ui);font-size:12px;color:var(--tx3);margin-left:6px}
+.btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg1);color:var(--tx2);display:grid;place-items:center;font-size:16px;flex:none}
+.btn.x{color:var(--tx);font-size:19px}
+.card-b{padding:16px 18px;overflow:hidden;flex:1}
+.img{height:250px;border-radius:8px;background:
+  radial-gradient(ellipse at 30% 35%,rgba(212,184,134,.35),transparent 55%),
+  radial-gradient(ellipse at 70% 70%,rgba(70,110,160,.55),transparent 60%),
+  linear-gradient(160deg,#1d2a3a,#3a2e22);position:relative;margin-bottom:14px}
+.img::after{content:'image';position:absolute;right:10px;bottom:8px;font-size:10px;color:rgba(255,255,255,.4)}
+.grid{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;font-size:13.5px;margin-bottom:14px}
+.grid dt{color:var(--tx3)}
+.grid dd{color:var(--tx)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--sage) 18%,transparent);color:var(--sage);border:1px solid color-mix(in srgb,var(--sage) 40%,transparent)}
+.fold{border-top:1px solid var(--bd);padding:10px 0;color:var(--tx2);font-size:13px;display:flex;justify-content:space-between}
+.fold span:last-child{color:var(--tx3)}
+.save{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;border-top:1px solid var(--bd);background:var(--bg1);display:flex;gap:8px;justify-content:flex-end}
+.b2{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg2);color:var(--tx2);font-size:13px;display:grid;place-items:center}
+.b2.pri{background:var(--ac);color:#1a1408;border-color:var(--ac);font-weight:600}
+.pc{border:1px dashed color-mix(in srgb,var(--ac) 55%,transparent);border-radius:10px;padding:12px;background:color-mix(in srgb,var(--ac) 6%,transparent);margin-top:4px}
+.pc h4{font-size:12px;color:var(--ac);font-weight:600;margin-bottom:8px;letter-spacing:.02em}
+.pc .row{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--bd)}
+.pc .row:first-of-type{border-top:0}
+.pc .row span{flex:1}
+.pc .mini{height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--bd2);background:var(--bg1);font-size:12px;display:grid;place-items:center;color:var(--tx2)}
+.pc .mini.ok{color:var(--sage);border-color:color-mix(in srgb,var(--sage) 45%,transparent)}
+
+/* fold strip (G3) */
+.strip{position:absolute;right:0;top:120px;width:46px;height:300px;background:var(--bg2);border:1px solid var(--bd2);border-right:0;border-radius:12px 0 0 12px;box-shadow:-8px 10px 30px var(--shadow);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:10px}
+.strip .v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--tx);white-space:nowrap;flex:1;display:flex;align-items:center;gap:8px}
+.strip .v b{font-family:var(--font-serif);font-weight:400;font-size:17px}
+
+/* callouts */
+.call{position:absolute;background:var(--ac);color:#1a1408;font-size:11.5px;font-weight:600;border-radius:6px;padding:4px 8px;max-width:230px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:5}
+.call.en{font-weight:400;font-style:italic}
+.call::before{content:'';position:absolute;width:8px;height:8px;background:var(--ac);transform:rotate(45deg)}
+.call.l::before{left:-4px;top:9px}.call.r::before{right:-4px;top:9px}.call.u::before{top:-4px;left:14px}.call.d::before{bottom:-4px;left:14px}
+.tap{position:absolute;width:42px;height:42px;border-radius:50%;border:2px solid var(--ac);background:rgba(212,184,134,.18);z-index:4}
+.tap::after{content:'';position:absolute;inset:12px;border-radius:50%;background:var(--ac)}
+
+/* ---------- Phone (375 × 667, iPhone SE) ---------- */
+.phones{display:flex;gap:34px;flex-wrap:wrap}
+.ph-wrap{width:375px}
+.ph-wrap .frame-label{margin-top:10px}
+.phone{width:375px;height:667px;background:var(--bg0);border:1px solid var(--bd2);border-radius:22px;position:relative;overflow:hidden}
+.ph-status{height:20px;font-size:11px;color:var(--tx2);display:flex;justify-content:space-between;padding:3px 16px 0}
+.ph-head{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--bd)}
+.ph-head .hb{width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--tx2)}
+.ph-head .ttl{font-family:var(--font-serif);font-size:22px;flex:1}
+.ph-head .sug{font-size:11px;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:999px;padding:2px 8px}
+.ph-page{padding:12px 14px}
+.ph-entry{border-left:2px solid var(--bd2);padding:6px 0 6px 10px;margin-bottom:10px;font-size:13.5px;color:var(--tx2);line-height:1.45}
+.ph-entry .t{font-size:10.5px;color:var(--tx3)}
+.ph-input{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--bd);background:var(--bg1);display:flex;align-items:center;gap:8px;padding:0 10px 8px}
+.ph-input .f{flex:1;height:40px;border-radius:20px;border:1px solid var(--bd2);color:var(--tx3);font-size:13px;display:flex;align-items:center;padding:0 14px}
+.ph-input .m{width:44px;height:44px;border-radius:50%;background:var(--bg3);display:grid;place-items:center}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg1);border-top:1px solid var(--bd2);border-radius:16px 16px 0 0;box-shadow:0 -14px 40px var(--shadow);display:flex;flex-direction:column;z-index:3}
+.grab{height:22px;display:grid;place-items:center;flex:none}
+.grab i{width:40px;height:5px;border-radius:3px;background:var(--bd3)}
+.sheet .card-h{border-radius:0;cursor:default;padding:4px 8px 10px 12px;background:transparent}
+.sheet .btn{width:44px;height:44px}
+.sheet .card-title{font-size:19px}
+.sheet .card-b{padding:12px 14px;overflow:hidden}
+.sheet .img{height:190px}
+.sheet .grid{grid-template-columns:92px 1fr;font-size:13px}
+.sheet .save{padding:10px 12px max(10px, env(safe-area-inset-bottom))}
+.sheet .b2{height:44px;flex:1}
+.peek{height:64px;flex-direction:row;align-items:center;gap:10px;padding:0 8px 0 12px;bottom:62px;border-radius:14px 14px 0 0}
+.peek .th{width:40px;height:40px;border-radius:6px;background:linear-gradient(135deg,#2f4a6b,#9a7b4f);flex:none}
+.peek .pt{flex:1;min-width:0}
+.peek .pt .kind{font-size:9.5px;padding:1px 5px}
+.peek .pt div{font-family:var(--font-serif);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.peek .grab{position:absolute;top:0;left:0;right:0;height:10px}
+.peek .grab i{width:32px;height:4px;margin-top:4px}
+
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px 28px;max-width:1280px;margin-top:40px;color:var(--tx2);font-size:13px;line-height:1.45}
+.legend b{color:var(--tx)}
+.legend i{color:var(--tx3)}
+</style>
+</head>
+<body>
+<button class="theme-btn" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme==='light'?'dark':'light';this.textContent=h.dataset.theme==='light'?'Thème sombre · Dark':'Thème clair · Light'">Thème sombre · Dark</button>
+
+<h1>La carte vient à vous · <i style="color:var(--tx2)">The box comes to you</i></h1>
+<p class="intro">
+  Maquette statique pour Pem, F6 tranche 1 (étape 0). <b>Une seule forme de carte</b> pour une œuvre et pour une personne :
+  l’en-tête dit ce que c’est, la croix, le repli « ⇲ » et la poignée restent toujours visibles, rien ne les couvre.
+  Sur le bureau, la page reste visible et utilisable à gauche (pas de voile sombre). Sur le téléphone, une feuille depuis le bas,
+  le haut de la page reste visible : un tap dessus ferme.<br>
+  <i style="color:var(--tx3)">Static mock-up for Pem. One card shape for a work and a person; the header says what it is; close, fold and grip are never covered. Desk: the page stays visible and usable, no dimming. Phone: a bottom sheet, the page's top stays visible — tapping it closes.</i>
+</p>
+
+<!-- ======================= DESK 1 ======================= -->
+<div class="frame-label" id="d1"><span class="n">1</span><span class="fr">Bureau — une œuvre ouverte par-dessus le Journal (carte latérale)</span><span class="en">Desk — a work opened over the Journal (side card)</span></div>
+<p class="note">Clic sur la puce « #1284 » dans une ligne du Journal. La carte arrive à droite (45 %), le Journal reste à gauche, lisible et défilable ; la ligne en cours de frappe n’est pas perdue. Clic sur la page à gauche = fermer. Ctrl-clic sur la puce = nouvel onglet, comme aujourd’hui.</p>
+<div class="desk">
+  <div class="topbar"><span class="brand">PEM Hub</span><span class="tab">Vue d’ensemble</span><span class="tab on">Journal</span><span class="tab">Inventaire</span><span class="tab">Personnes</span><span class="tab">Ventes</span><span class="tab">Événements</span></div>
+  <div class="page">
+    <div class="day-h">Mercredi 2 décembre</div>
+    <div class="day-sub">Atelier · 4 lignes · 2 œuvres · 1 personne</div>
+    <div class="entry"><div class="t">09:40</div>Repris le fond de <span class="chip active"><span class="th"></span>#1284 Vague bleue</span> : glacis outremer, deux couches, laisser sécher jusqu’à vendredi.</div>
+    <div class="entry"><div class="t">11:15</div>Appel de <span class="chip p">Claire Morel</span> — elle veut revoir <span class="chip"><span class="th"></span>#1190 Estran</span> avant Noël.</div>
+    <div class="entry"><div class="t">14:02</div>Commandé châssis 80 × 100 chez le fournisseur, livraison semaine prochaine.</div>
+    <div class="entry"><div class="t">16:30</div>Photo de la série en lumière du soir ; à trier demain.</div>
+    <div class="composer"><div class="ph">Écrire dans le Journal — toujours là pendant que la carte est ouverte</div>Vendredi : vérifier si le glacis de la Vague a bien<span class="caret"></span></div>
+  </div>
+
+  <div class="card" style="right:16px;top:64px;bottom:16px;width:560px">
+    <div class="card-h">
+      <div class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="kind">Œuvre #1284</span>
+      <div class="card-title">Vague bleue <small>2025</small></div>
+      <div class="btn" title="Ouvrir dans un onglet">↗</div>
+      <div class="btn" title="Replier">⇲</div>
+      <div class="btn x" title="Fermer">×</div>
+    </div>
+    <div class="card-b" style="position:relative">
+      <div class="img"></div>
+      <dl class="grid">
+        <dt>Année</dt><dd>2025</dd>
+        <dt>Technique</dt><dd>Huile et glacis</dd>
+        <dt>Support</dt><dd>Toile de lin · 80 × 100 cm</dd>
+        <dt>Propriétaire</dt><dd>Pem (atelier)</dd>
+        <dt>Statut</dt><dd><span class="pill">Disponible</span></dd>
+        <dt>Où</dt><dd>Atelier › mur nord</dd>
+        <dt>Thèmes</dt><dd>Mer · Bleus</dd>
+      </dl>
+      <div class="fold"><span>▸ Expositions</span><span>2</span></div>
+      <div class="fold"><span>▸ Prix et ventes</span><span>—</span></div>
+      <div class="fold"><span>▸ Séances de travail</span><span>5</span></div>
+    </div>
+    <div class="save" style="position:static"><div class="b2">Annuler</div><div class="b2 pri">Enregistrer</div></div>
+  </div>
+
+  <div class="call r" style="right:590px;top:76px">Saisir l’en-tête et glisser = déplacer la carte</div>
+  <div class="call u" style="right:28px;top:142px">⇲ replier · × fermer : jamais couverts</div>
+  <div class="call d" style="left:300px;top:470px">Clic ici, sur la page = fermer la carte</div>
+  <div class="call l" style="left:660px;bottom:40px">La ligne en cours reste</div>
+</div>
+
+<!-- ======================= DESK 2 ======================= -->
+<div class="frame-label" id="d2"><span class="n">2</span><span class="fr">Bureau — la même carte repliée en bande fine</span><span class="en">Desk — the same card folded to a slim strip</span></div>
+<p class="note">Un tap sur « ⇲ » : la carte se range en bande au bord droit (titre seul). Rien n’est fermé, rien n’est perdu — ni ce qui est tapé dans la carte, ni la ligne du Journal. Un tap sur la bande la ramène, telle quelle. On fait deux choses à la fois.</p>
+<div class="desk">
+  <div class="topbar"><span class="brand">PEM Hub</span><span class="tab">Vue d’ensemble</span><span class="tab on">Journal</span><span class="tab">Inventaire</span><span class="tab">Personnes</span><span class="tab">Ventes</span><span class="tab">Événements</span></div>
+  <div class="page">
+    <div class="day-h">Mercredi 2 décembre</div>
+    <div class="day-sub">Atelier · 4 lignes · 2 œuvres · 1 personne</div>
+    <div class="entry" style="max-width:1000px"><div class="t">09:40</div>Repris le fond de <span class="chip"><span class="th"></span>#1284 Vague bleue</span> : glacis outremer, deux couches, laisser sécher jusqu’à vendredi.</div>
+    <div class="entry" style="max-width:1000px"><div class="t">11:15</div>Appel de <span class="chip p">Claire Morel</span> — elle veut revoir <span class="chip"><span class="th"></span>#1190 Estran</span> avant Noël.</div>
+    <div class="entry" style="max-width:1000px"><div class="t">14:02</div>Commandé châssis 80 × 100 chez le fournisseur, livraison semaine prochaine.</div>
+    <div class="entry" style="max-width:1000px"><div class="t">16:30</div>Photo de la série en lumière du soir ; à trier demain.</div>
+    <div class="composer" style="width:900px"><div class="ph">Écrire dans le Journal</div>Vendredi : vérifier si le glacis de la Vague a bien séché, puis signer au dos et noter la date sur la fiche<span class="caret"></span></div>
+  </div>
+  <div class="strip">
+    <div class="btn" style="width:34px;height:34px;font-size:14px">⇱</div>
+    <div class="v"><span class="kind" style="writing-mode:vertical-rl">Œuvre #1284</span><b>Vague bleue</b></div>
+    <div class="btn x" style="width:34px;height:34px;font-size:16px">×</div>
+  </div>
+  <div class="call r" style="right:60px;top:210px">Tap sur la bande = la carte revient, telle quelle</div>
+  <div class="call d" style="left:520px;bottom:100px">Toute la largeur pour écrire</div>
+</div>
+
+<!-- ======================= DESK 3 ======================= -->
+<div class="frame-label" id="d3"><span class="n">3</span><span class="fr">Bureau — une personne ouverte depuis l’œuvre (deux cartes, l’une sur l’autre)</span><span class="en">Desk — a person opened from the work (two cards deep)</span></div>
+<p class="note">Dans la carte de l’œuvre, clic sur la collectionneuse : sa carte se pose par-dessus, décalée, l’en-tête de l’œuvre reste visible (on voit d’où on vient). × ou Échap ferme la carte du dessus seulement. Deux cartes au plus ; une troisième remplace celle du dessus.</p>
+<div class="desk">
+  <div class="topbar"><span class="brand">PEM Hub</span><span class="tab">Vue d’ensemble</span><span class="tab on">Journal</span><span class="tab">Inventaire</span><span class="tab">Personnes</span><span class="tab">Ventes</span><span class="tab">Événements</span></div>
+  <div class="page">
+    <div class="day-h">Mercredi 2 décembre</div>
+    <div class="day-sub">Atelier · 4 lignes · 2 œuvres · 1 personne</div>
+    <div class="entry"><div class="t">09:40</div>Repris le fond de <span class="chip"><span class="th"></span>#1190 Estran</span> : à montrer avant Noël.</div>
+    <div class="entry"><div class="t">11:15</div>Appel de <span class="chip p">Claire Morel</span> — elle veut revoir l’œuvre avant Noël.</div>
+    <div class="entry"><div class="t">14:02</div>Commandé châssis 80 × 100 chez le fournisseur.</div>
+  </div>
+
+  <div class="card" style="right:16px;top:64px;bottom:16px;width:560px;opacity:.97">
+    <div class="card-h">
+      <div class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="kind">Œuvre #1190</span>
+      <div class="card-title">Estran <small>2023</small></div>
+      <div class="btn">↗</div><div class="btn">⇲</div><div class="btn x">×</div>
+    </div>
+    <div class="card-b">
+      <div class="img" style="height:200px"></div>
+      <dl class="grid"><dt>Propriétaire</dt><dd><span class="chip p">Claire Morel</span></dd><dt>Statut</dt><dd><span class="pill" style="color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 40%,transparent);background:color-mix(in srgb,var(--cyan) 15%,transparent)">Vendue</span></dd></dl>
+    </div>
+  </div>
+
+  <div class="card" style="right:40px;top:118px;bottom:16px;width:536px;box-shadow:0 22px 60px var(--shadow),0 0 0 1px var(--shadow)">
+    <div class="card-h">
+      <div class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="kind person">Personne</span>
+      <div class="card-title">MOREL Claire <small>collectionneuse</small></div>
+      <div class="btn">↗</div><div class="btn">⇲</div><div class="btn x">×</div>
+    </div>
+    <div class="card-b">
+      <dl class="grid">
+        <dt>Rôle</dt><dd>Collectionneuse · Amie de l’atelier</dd>
+        <dt>E-mails</dt><dd>claire.morel@exemple.fr<br><span style="color:var(--tx3)">c.morel@cabinet-exemple.fr (travail)</span></dd>
+        <dt>Téléphones</dt><dd>06 12 34 56 78 <span style="color:var(--tx3)">mobile</span></dd>
+        <dt>Ville</dt><dd>Nantes, France</dd>
+        <dt>Œuvres</dt><dd><span class="chip"><span class="th"></span>#1190 Estran</span> <span class="chip"><span class="th"></span>#0874 Laisse de mer</span></dd>
+      </dl>
+      <div class="pc">
+        <h4>✦ Le PC propose — à vérifier</h4>
+        <div class="row"><span>Nouvelle adresse lue dans un e-mail du 28/11 : 14 rue des Halles, Nantes</span><div class="mini ok">Garder</div><div class="mini">Écarter</div></div>
+        <div class="row"><span>Lien : « a vu » <b>#1284 Vague bleue</b> (Journal du 2/12)</span><div class="mini ok">Garder</div><div class="mini">Écarter</div></div>
+      </div>
+    </div>
+    <div class="save"><div class="b2">Annuler</div><div class="b2 pri">Enregistrer</div></div>
+  </div>
+  <div class="call r" style="right:590px;top:74px">L’en-tête de l’œuvre reste visible</div>
+  <div class="call r" style="right:590px;top:130px">La personne, par-dessus</div>
+</div>
+
+<!-- ======================= PHONE ======================= -->
+<div class="phones" style="margin-top:44px">
+
+  <div class="ph-wrap">
+    <div class="frame-label" id="p1"><span class="n">4</span><span class="fr">Téléphone — l’œuvre en feuille (85 %)</span><span class="en">Phone — the work as a sheet (85 %)</span></div>
+    <div class="phone">
+      <div class="ph-status"><span>9:41</span><span>●●● 85 %</span></div>
+      <div class="ph-head"><div class="hb">☰</div><div class="ttl">Aujourd’hui</div><span class="sug">✦ 3</span></div>
+      <div class="ph-page">
+        <div class="ph-entry"><div class="t">09:40</div>Repris le fond de <span class="chip active"><span class="th"></span>#1284</span> : glacis outremer…</div>
+      </div>
+      <div class="sheet" style="height:85%">
+        <div class="grab"><i></i></div>
+        <div class="card-h">
+          <span class="kind">Œuvre #1284</span>
+          <div class="card-title">Vague bleue</div>
+          <div class="btn x">×</div>
+        </div>
+        <div class="card-b">
+          <div class="img"></div>
+          <dl class="grid">
+            <dt>Année</dt><dd>2025</dd>
+            <dt>Technique</dt><dd>Huile et glacis</dd>
+            <dt>Support</dt><dd>Lin · 80 × 100</dd>
+            <dt>Propriétaire</dt><dd>Pem (atelier)</dd>
+            <dt>Statut</dt><dd><span class="pill">Disponible</span></dd>
+          </dl>
+        </div>
+        <div class="save" style="position:static"><div class="b2">Annuler</div><div class="b2 pri">Enregistrer</div></div>
+      </div>
+      <div class="call u" style="left:150px;top:94px;z-index:6">Le haut du Jour reste visible</div>
+    </div>
+  </div>
+
+  <div class="ph-wrap">
+    <div class="frame-label" id="p2"><span class="n">5</span><span class="fr">Téléphone — tirée vers le bas : la bande</span><span class="en">Phone — dragged down to the peek strip</span></div>
+    <div class="phone">
+      <div class="ph-status"><span>9:41</span><span>●●● 85 %</span></div>
+      <div class="ph-head"><div class="hb">☰</div><div class="ttl">Aujourd’hui</div><span class="sug">✦ 3</span></div>
+      <div class="ph-page">
+        <div class="ph-entry"><div class="t">09:40</div>Repris le fond de <span class="chip"><span class="th"></span>#1284 Vague bleue</span> : glacis outremer, deux couches, laisser sécher jusqu’à vendredi.</div>
+        <div class="ph-entry"><div class="t">11:15</div>Appel de <span class="chip p">Claire Morel</span> — elle veut revoir <span class="chip"><span class="th"></span>#1190</span> avant Noël.</div>
+        <div class="ph-entry"><div class="t">14:02</div>Commandé châssis 80 × 100, livraison semaine prochaine.</div>
+        <div class="ph-entry"><div class="t">16:30</div>Photo de la série en lumière du soir ; à trier demain.</div>
+      </div>
+      <div class="sheet peek">
+        <div class="grab"><i></i></div>
+        <div class="th"></div>
+        <div class="pt"><span class="kind">Œuvre #1284</span><div>Vague bleue</div></div>
+        <div class="btn">⇱</div>
+        <div class="btn x">×</div>
+      </div>
+      <div class="ph-input"><div class="f">Écrire…</div><div class="m">🎙</div></div>
+      <div class="call d" style="left:80px;top:430px;z-index:6">On lit le Jour ; on remonte la bande pour revenir</div>
+    </div>
+  </div>
+
+  <div class="ph-wrap">
+    <div class="frame-label" id="p3"><span class="n">6</span><span class="fr">Téléphone — fermer : tap en haut</span><span class="en">Phone — close by a tap on the visible top</span></div>
+    <div class="phone">
+      <div class="ph-status"><span>9:41</span><span>●●● 85 %</span></div>
+      <div class="ph-head"><div class="hb">☰</div><div class="ttl">Aujourd’hui</div><span class="sug">✦ 3</span></div>
+      <div class="ph-page">
+        <div class="ph-entry"><div class="t">09:40</div>Repris le fond de <span class="chip"><span class="th"></span>#1284</span> : glacis outremer…</div>
+      </div>
+      <div class="tap" style="left:250px;top:62px"></div>
+      <div class="sheet" style="height:85%">
+        <div class="grab"><i></i></div>
+        <div class="card-h"><span class="kind">Œuvre #1284</span><div class="card-title">Vague bleue</div><div class="btn x">×</div></div>
+        <div class="card-b"><div class="img"></div>
+          <dl class="grid"><dt>Statut</dt><dd><span class="pill">Disponible</span></dd></dl>
+        </div>
+      </div>
+      <div class="call r" style="left:12px;top:52px;z-index:6;max-width:222px">Tap ici = fermer (ou ×, ou le geste Retour). Modifié ? On demande d’abord.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div><b>G1 · Une seule carte</b> — même cadre pour une œuvre et une personne ; l’en-tête dit ce que c’est (« Œuvre #1284 » / « Personne »). <i>One frame, the header says what it is.</i></div>
+  <div><b>G2 · Rien ne couvre</b> — bureau : carte à droite, la page reste visible, pas de voile. Téléphone : feuille à 85 %, le haut de la page visible. <i>Nothing covers what you need.</i></div>
+  <div><b>G3 · Écarter, garder les deux</b> — glisser l’en-tête ; « ⇲ » replie en bande ; sur le téléphone, tirer vers le bas. <i>Move it away, keep both.</i></div>
+  <div><b>G4 · Fermer</b> — ×, Échap, tap hors de la carte, geste Retour ; ferme seulement la carte du dessus, demande si modifiée. <i>Close only the top card, guarded.</i></div>
+  <div><b>G5 · Survol puis clic</b> — le survol montre l’aperçu (comme aujourd’hui) ; le clic ouvre la carte et efface l’aperçu. <i>Hover previews, click opens.</i></div>
+  <div><b>G6 · Deux cartes au plus</b> — la seconde décalée, l’en-tête de la première visible. <i>Two deep, the first header visible.</i></div>
+</div>
+
+</body>
+</html>
