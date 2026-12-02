@@ -6,7 +6,7 @@
 // seen (sidebar badge) and flags what others added since the last visit.
 
 import { WorkRef } from '@/components/atelier/WorkRef'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
@@ -125,6 +125,24 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
     p.set('view', v)
     router.replace(`${pathname}?${p.toString()}`, { scroll: false })
   }
+
+  // `?k=32` (a « Kaizen #32 » link in the Journal, lib/journal/kaizen-ref.ts): open that item's view and find it by
+  // number (the search below puts it first), once per link.
+  const kParam = searchParams.get('k')
+  const kDone = useRef<string | null>(null)
+  useEffect(() => {
+    if (scope !== 'ops' || !kParam || loading || kDone.current === kParam) return
+    kDone.current = kParam
+    const it = items.find((i) => String(i.id) === kParam)
+    if (!it) { setQ(`#${kParam}`); return }
+    const v: View = it.section ?? 'review'
+    if (v === 'creation') router.replace('/atelier/concepts')
+    else {
+      setQ(`#${kParam}`)
+      setStack(it.section && isClosed(it) ? 'done' : 'live')
+      if (v !== view) setView(v)
+    }
+  }, [kParam, items, loading, scope, view])
 
   const replace = (it: KaizenItem) => setItems((prev) => prev.map((x) => (x.id === it.id ? it : x)))
   const errText = (code: string) =>

@@ -7,6 +7,8 @@
 import type { ReactNode } from 'react'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { autoLinks } from '@/components/atelier/journal/autoLinks'
+import { KaizenLink } from '@/components/atelier/journal/KaizenRef'
+import { KAIZEN_REF_SOURCE, kaizenNumber } from '@/lib/journal/kaizen-ref'
 
 // Web addresses, e-mails and phone numbers first (`autoLinks`, Pem 2026-11-29), so a `#12` or a `*` inside an
 // address stays part of it; the light Markdown and `#` work mentions are read in the plain pieces between them.
@@ -17,7 +19,8 @@ function inline(text: string, key: string): ReactNode[] {
 function marks(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = []
   // `#1234` = a work mention (not inside a word, not `##`): a link with hover / hold preview.
-  const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|(?<![\w#])#\d{1,5}\b)/g
+  // « Kaizen #32 » (Kaizen #100) comes first in the pattern: a Kaizen item link, never a work; inside **bold** it stays text.
+  const re = new RegExp(String.raw`(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\x60[^\x60]+\x60|${KAIZEN_REF_SOURCE}|(?<![\w#])#\d{1,5}\b)`, 'gi')
   let last = 0
   let m: RegExpExecArray | null
   let i = 0
@@ -25,7 +28,8 @@ function marks(text: string, key: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index))
     const tok = m[0]
     const k = `${key}-${i++}`
-    if (tok.startsWith('#'))
+    if (/^kaizen/i.test(tok)) out.push(<KaizenLink key={k} n={kaizenNumber(tok)}>{tok}</KaizenLink>)
+    else if (tok.startsWith('#'))
       out.push(
         <WorkRef key={k} id={Number(tok.slice(1))} style={{ color: 'var(--ac)', textDecoration: 'underline', textUnderlineOffset: 2 }} />,
       )

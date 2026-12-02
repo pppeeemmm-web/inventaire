@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 import { normalizeImageToAvifPair, validateWorkImageBuffer } from '@/lib/image-upload'
 import { r2PutObject, r2SoftDeleteObject } from '@/lib/r2-s3-object'
+import { withoutKaizenRefs } from '@/lib/journal/kaizen-ref'
 import { parseKaizenContext, parseKaizenSection as parseSection, type KaizenItem, type KaizenScope } from '@/lib/kaizen'
 
 export type KaizenErr = { error: string }
@@ -42,7 +43,7 @@ async function worksMentioned(
   supabase: Awaited<ReturnType<typeof createClient>>,
   text: string,
 ): Promise<number[]> {
-  const ids = [...new Set([...text.matchAll(/#\s?(\d{1,5})/g)].map((m) => Number(m[1])))]
+  const ids = [...new Set([...withoutKaizenRefs(text).matchAll(/#\s?(\d{1,5})/g)].map((m) => Number(m[1])))]
   if (!ids.length) return []
   const { data } = await supabase.from('Oeuvres').select('OeuvreID').in('OeuvreID', ids)
   return (data ?? []).map((r) => r.OeuvreID).sort((a, b) => a - b)

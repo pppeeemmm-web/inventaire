@@ -8,6 +8,7 @@
 import { Fragment } from 'react'
 import { WorkRef } from '@/components/atelier/WorkRef'
 import { autoLinks } from '@/components/atelier/journal/autoLinks'
+import { withKaizenRefs } from '@/components/atelier/journal/KaizenRef'
 
 const MENTION = /(?<![\w#])#(\d{1,5})\b/g
 
@@ -30,5 +31,6 @@ function mentions(text: string, key: string): React.ReactNode[] {
 
 export function WorkRefText({ text }: { text: string }) {
   // Addresses first, so a `#12` inside one stays part of it.
-  return <>{autoLinks(text, 'a').flatMap((p, j) => (typeof p === 'string' ? mentions(p, `p${j}`) : [p]))}</>
+  // « Kaizen #32 » → the Kaizen item, never a work (Kaizen #100).
+  return <>{autoLinks(text, 'a').flatMap((p, j) => (typeof p === 'string' ? withKaizenRefs(p, `p${j}`, mentions) : [p]))}</>
 }
