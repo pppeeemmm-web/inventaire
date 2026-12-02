@@ -2,6 +2,8 @@
 
 > Source: an outside engine, pasted as given. Its examples (Cincinnati, Williams RTI, Thyssen technical viewer, Leiden, Morgan, The Met, Gagosian) carry **no links** — check each before it shapes a decision. Feeds T-086 look decisions A–D.
 
+> Pem's comments live on a Claude document copy: https://claude.ai/artifact/3QVqN6igb9C9Ac8FrqsSYU — read them there (docs tools), fold the ideas back here and into TODO.
+
 # Conveying Materiality, Surface, and Light-Shift  
 To capture angle-dependent color and texture, sites should offer *paired views* and interactive toggles. For example, Cincinnati Art Museum conservators display the same painting detail in normal and raking light side-by-side.  The raking-light image (shown right) dramatically emphasizes impasto relief and crack patterns invisible in flat light.  Likewise, Williams College’s RTI viewer lets users “click and drag” a virtual light source to change illumination angle, with “diffuse” and “specular” modes to accentuate pigment sheen and surface bumps.  Leading examples like the Thyssen-Bornemisza Technical Viewer use UI toggles or slider “curtains” to switch between visible, infrared, X‑ray, and even the reverse of a work.  In practice, one can implement these patterns by stacking multiple high-res AVIF images (front, raking-light, macro-detail, etc.) and providing a simple toggle or drag slider to fade between them.  Zoomable 1:1 crops are also key: institutions such as the Morgan Library explicitly offer “zoomable” high‑resolution scans of chalk and pastel drawings so viewers can examine paper tooth and chalk stroke details.  
 
