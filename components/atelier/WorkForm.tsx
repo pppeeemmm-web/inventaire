@@ -435,7 +435,8 @@ export function WorkForm({
     if (ownStage === 'reserved') {
       if (currentOwner) {
         const loc = [currentOwner.Ville, currentOwner.Pays].filter(Boolean).join(', ')
-        return `Réservé — ${contactListLabel(currentOwner, { institution: 'prefer', fallback: '?' })} (${loc || '?'})`
+        // No city (a « Privé » card shows the team its name only): the name alone, never a bare « ? ».
+        return `Réservé — ${contactListLabel(currentOwner, { institution: 'prefer', fallback: '?' })}${loc ? ` (${loc})` : ''}`
       }
       return 'Réservé — acheteur TBD'
     }
@@ -443,11 +444,11 @@ export function WorkForm({
       if (activeConsignment) {
         const c = activeConsignment.Contact
         const loc = [c?.Ville, c?.Pays].filter(Boolean).join(', ')
-        return `${activeConsignment.label ?? 'En dépôt'} · ${contactListLabel(c, { institution: 'prefer', fallback: 'Holder' })} (${loc || '?'})`
+        return `${activeConsignment.label ?? 'En dépôt'} · ${contactListLabel(c, { institution: 'prefer', fallback: 'Holder' })}${loc ? ` (${loc})` : ''}`
       }
       if (currentOwner) {
         const loc = [currentOwner.Ville, currentOwner.Pays].filter(Boolean).join(', ')
-        return `${contactListLabel(currentOwner, { institution: 'prefer', fallback: '?' })} (${loc || '?'})`
+        return `${contactListLabel(currentOwner, { institution: 'prefer', fallback: '?' })}${loc ? ` (${loc})` : ''}`
       }
       return 'En dépôt / Transit'
     }

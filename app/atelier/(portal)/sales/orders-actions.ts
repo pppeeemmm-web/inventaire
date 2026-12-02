@@ -26,6 +26,17 @@ import { contactListLabel, contactProseLabel } from '@/lib/contacts/contact-disp
 import { SHIP_OPEN, type ShipmentStatus } from '@/lib/orders/cascade'
 import { COPY_SETS, copyPhrase, editionOf, type CopyFields, type CopySet, type EditionInfo } from '@/lib/editions'
 
+/**
+ * Why an address is refused: a « Privé » party's address lines are admin-only for the team, so a team member can
+ * never name one — say that, not « not this contact's » (private cards, scope sheet PrivateCards). Admin → unchanged.
+ */
+async function addressRefusal(supabase: Awaited<ReturnType<typeof createClient>>, partyId: number): Promise<string> {
+  const { data: isAdmin } = await supabase.rpc('is_admin')
+  if (isAdmin) return 'ord_err_address'
+  const { data: c } = await supabase.from('Contact').select('is_private').eq('ContactID', partyId).maybeSingle()
+  return c?.is_private ? 'ord_err_address_private' : 'ord_err_address'
+}
+
 /** « entrusted » = « Confié » (framer, restorer…): needs supabase/sql/work_order_r7_decisions.sql first (lib/orders/kinds.ts). */
 export type WorkOrderKind = 'sale' | 'consignment' | 'loan' | 'gift' | 'entrusted'
 
@@ -428,7 +439,7 @@ export async function createWorkOrder(formData: FormData): Promise<OrderWriteRes
 
   if (addressId) {
     const { data: addr } = await supabase.from('contact_place_lines').select('contact_id').eq('place_id', addressId).eq('contact_id', partyId).limit(1).maybeSingle()
-    if (!addr) return { error: 'ord_err_address' }
+    if (!addr) return { error: await addressRefusal(supabase, partyId) }
   } else {
     // No address given (Pipeline, Exhibitions, phone): a party with a single address gets it, as in the form.
     const { data: addrs } = await supabase.from('contact_place_lines').select('place_id').eq('contact_id', partyId)
@@ -562,7 +573,7 @@ export async function setOrderAddress(orderId: string, addressId: number): Promi
   if (error || !o) return { error: error?.message ?? 'Order not found' }
   if ((ORDER_FINISHED as readonly string[]).includes(o.status)) return { error: 'ord_err_step' }
   const { data: addr } = await supabase.from('contact_place_lines').select('contact_id').eq('place_id', addressId).eq('contact_id', o.party_id).limit(1).maybeSingle()
-  if (!addr) return { error: 'ord_err_address' }
+  if (!addr) return { error: await addressRefusal(supabase, o.party_id) }
 
   const { error: upErr } = await supabase.from('work_order').update({ place_id: addressId }).eq('id', o.id)
   if (upErr) return { error: upErr.message }

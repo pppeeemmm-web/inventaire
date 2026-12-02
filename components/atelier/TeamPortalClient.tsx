@@ -1749,7 +1749,8 @@ function CompareModal({ ids, oeuvres, tM, sM, contacts, addresses, statusLabelMa
     
     // If only one address (or none), the location (City/Country) is enough
     if (relevantAddrs.length <= 1) {
-      return geo || c.NomInstitution || '—'
+      // A « Privé » card has no city for the team: its name alone (« chez <name> »), never a bare dash.
+      return geo || c.NomInstitution || contactListLabel(c, { institution: 'prefer', fallback: '' }) || '—'
     }
     
     // Multiple addresses: show address label + city
