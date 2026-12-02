@@ -4,6 +4,20 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 night — Hand-over to a fresh lead (METHOD §4 step 7: this session was compacted)
+
+- **Pem's open asks, in order:**
+  1. T-188 slow screens: slice 1 (the work card opens with one read) plus slice 7 (the check against whole-table reads), building now.
+  2. T-187 input dock: building now from the approved mock.
+  3. Afterwards, the rest of the T-188 slices in order: contact card, Overview, address picker (needs SQL and Pem's OK), Contacts tab and catalogue, Journal twice-loaded. Re-measure before → after for each slice and show Pem.
+- **Side sessions running:**
+  - `local_b1ca24f0-c3a7-4ca1-81e4-ce86ac502d2f` « T-188 slow screens », **Opus — keep it there** (Sonnet failed three times on the safeguard error). Worktree `t188-measure`. Scope sheet: `app-worktrees/t188-measure/docs/design/2026-12-02/SlowScreens.scope.md`. The new GET card read sits outside the middleware, so the lead checks its security (401, team / admin / private checks, read rules, no-store) before landing.
+  - `local_647ccf00-a8ec-4631-a550-acf28cc78eb3` « T-187 input dock », Sonnet. Worktree `t187-input-dock-mock-ab5940`. Mock: `docs/design/2026-12-02/InputDock.mock.html` in that worktree; the desk shows everything in one row, Add | Tools; the phone has 6 tiles, Œuvre among them, plus a slide-up menu.
+- **Committed locally, not pushed:** 380573e (METHOD step 7) and this entry. Push them with the next batch.
+- **OKs Pem still owes:** deleting the stray 428-byte object `paintings/` that the lead wrote by mistake in the paintings R2 bucket (02/12 22:48), and deleting the leftover worktree folders `f6-step0-a48668` (it holds a `.env.local` copy), `t180-t181-da8f58`, `t188-slow-screens-42034e` (half-deleted) and `voice-recovery-e9aab2`.
+- **Live today:** F6 parts 1–3; voice recovery; iPhone import (7d95f11); long voice import up to 200 MB (b3b01a9, CORS PUT rule on `paintings` set by Pem); ✦ suggestion preview (49878f5). Pem has not yet tried the long import on the iPhone.
+- **Next on the list after these:** T-178 / T-179; T-196 (the dock from anywhere, after T-187); T-210 (Kaizen #98).
+
 ## 2026-12-02 — the day, in short
 
 - Live: private cards; search that finds misspelled names; F6 « open on top » parts 1–3 (works and people); a voice note cut mid-recording offered again on opening; iPhone import of Voice Memos (7d95f11).
