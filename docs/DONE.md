@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-02 — closed by commits
+- [T-199] On-top card (F6) part 2: the remaining hand-made links to a work or a person listed under E1 in `scripts/shared-pieces-allow.json` open on top; scope line D5 → [scope sheet](./design/2026-12-02/OpenOnTopSlice1.scope.md). — closed by `531736d`
 - [T-180] Search: a misspelled name (« tracandi ») finds no work — needs a trigram match in the database (SQL). — closed by `244f7e4`
 - [T-181] Voice note on the phone: the sound is kept only in memory while recording — a crash or a dead battery mid-recording loses it; write it to the phone every few seconds (screen off and leaving the sheet already stop and save). — closed by `3acbae3`
 - [T-175] **Next after step 4 (Pem 02/12: « That was the idea from the start »): the PC's first look at a new person** — a card made from a typed name (`@JamesTurrell` → card 993 « JamesTurrell »; also 989 JaumedePiensa, 996 HenriWard, 997 Hector Obalk) is looked up by the PC from its name; it proposes the right spelling in the right fields (Prénom / Nom), dates, a one-line who-they-are, website, other names — each a proposal Pem rates with the step 4 dots; the typed name stays as typed. Today the PC only re-reads a person's own website (`scripts/ai-agent/web.mjs`, cards with a site only), so name-only cards are never looked at. — closed by `8bc0172`
