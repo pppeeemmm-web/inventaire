@@ -2,7 +2,7 @@
 // Same rules as commit-guard.ps1 / pre-push-checks.ps1 / agent-guard.ps1, one file:
 //   node guard.mjs commit — `git commit` refused with no staged source file, or with unstaged source files left.
 //   node guard.mjs push   — force push refused; push allowed from `main` with a clean tree; from a `claude/…` branch
-//                           with a clean tree only in a cloud session (CLAUDE.md: work Pem does not watch → branch →
+//                           with a clean tree (CLAUDE.md: work Pem does not watch → branch →
 //                           draft PR); any other branch refused.
 //   node guard.mjs agent  — subagents only scout / builder / flow-reviewer (the others inherit the top model).
 // Exit 2 + stderr blocks the call (Claude Code PreToolUse); exit 0 with no output lets it through.

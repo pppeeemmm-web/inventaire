@@ -7,6 +7,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { useI18n } from '@/lib/i18n/context'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import {
   WHATS_NEW_DISMISSED_KEY,
   WHATS_NEW_ITEMS,
@@ -22,7 +23,9 @@ type ItemCopy = Record<string, { fr: string; en?: string } | undefined>
 export function WhatsNewList({ isAdmin = false }: { isAdmin?: boolean }) {
   const { lang } = useI18n()
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
-  const items = whatsNewItemsFor(isAdmin)
+  // A phone-only change is not news at the desk (Pem 02/12).
+  const phone = useMediaQuery('(max-width: 767px)')
+  const items = whatsNewItemsFor(isAdmin).filter((i) => !i.phone || phone)
   const days = [...new Set(items.map((i) => i.day))]
   // The items' copy is loaded on open, never in the page's i18n catalog (whats-new-items.messages.ts).
   const [copy, setCopy] = useState<ItemCopy | null>(null)

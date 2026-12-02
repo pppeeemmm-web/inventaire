@@ -4,6 +4,15 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 night — Retour (METHOD §4 step 6) — the whole night: step 3, ⚑ dictation, idea ↔ theme, private reminders, fast test copy, step 4
+
+- **Longest:** the test copy in development mode (a spec timed out at 4 min compiling the overview); now a finished build, ready in ~1 min (52 s build), reused while the code is unchanged. Second: two build sessions queued for one copy.
+- **Failed more than once:** the lead idling between session hand-offs (Pem had to wake it several times); shell-escaped script edits (raw newline, raw NUL); auto mode refusing the archive call twice (a hook rewrites its input); a timing run on a spec that signs itself in (T-042), 4 min per case for nothing.
+- **Waited for, not needed:** confirmations before giving the next session the copy; a pre-release phone preview (pushing live and fixing is as safe, same live database).
+- **Pem said twice (or for a long time):** « keep moving »; What's new texts are cryptic, « a matter of considering myself lucky if I understand »; and he assumed the PC researches a card typed from a name — it never did (T-175).
+- **Changed:** lead acts on every message in the same turn; copy test runs on a finished build; What's new cold-reading test (rule pending Pem's OK); first look at a new person is the next step (T-175); Pem allowed a local `claude/…` branch push (his own hook edit, 906ce02).
+- **Good:** guards on live text (md5) caught nothing changed and made every live SQL apply clean; reviewers caught a real blocker each time (reminders move sweeping system rows; idea-theme owner NULL); all SQL went live through doors as Pem, all-or-nothing.
+
 ## 2026-12-02 — Retour (METHOD §4 step 6) — step 4, the rating (pushed `bd356bf`)
 
 - **Longest (measured):** the copy's spec run, 5.3 min, and it proved nothing about the dots — two specs timed out at
