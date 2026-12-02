@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-02 — closed by commits
+- [T-175] **Next after step 4 (Pem 02/12: « That was the idea from the start »): the PC's first look at a new person** — a card made from a typed name (`@JamesTurrell` → card 993 « JamesTurrell »; also 989 JaumedePiensa, 996 HenriWard, 997 Hector Obalk) is looked up by the PC from its name; it proposes the right spelling in the right fields (Prénom / Nom), dates, a one-line who-they-are, website, other names — each a proposal Pem rates with the step 4 dots; the typed name stays as typed. Today the PC only re-reads a person's own website (`scripts/ai-agent/web.mjs`, cards with a site only), so name-only cards are never looked at. — closed by `8bc0172`
 - [T-171] The test copy's final run uses a finished build (`next build` + `next start`), not development mode: pages compile once instead of on each first visit (a spec timed out at 4 min on the overview, 02/12); development mode stays for building screens → `scripts/stress/README.md`. — closed by `f6555a3`
 
 ## 2026-12-01 — closed by commits
