@@ -137,7 +137,7 @@
 // '3.36' (2026-12-02): search finds a name typed without accents or in part (« traqua »); the PC's first look at a new person card (T-175).
 // '3.37' (2026-12-02): the PC's proposals show on the person page, not only in « Modifier ».
 // '3.41' (2026-12-02): more links open the work on top (Overview, Fil, map, Events…); a cut voice note is offered as soon as the app opens.
-export const WHATS_NEW_RELEASE = '3.43'
+export const WHATS_NEW_RELEASE = '3.44'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -164,6 +164,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'voice_import_long', day: '2026-12-02', phone: true },
   { id: 'suggestion_preview', day: '2026-12-02', spot: 'journal', admin: true },
   { id: 'person_on_top', day: '2026-12-02' },
   { id: 'open_on_top_more', day: '2026-12-02' },

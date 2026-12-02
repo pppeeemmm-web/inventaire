@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.41 (2026-12-02) — F6 part 2; the cut voice note offered on opening.
+  wn_voice_import_long_t: {
+    fr: 'Un long enregistrement du Dictaphone s’importe en entier',
+    en: 'A long Voice Memos recording now imports whole',
+  },
+  wn_voice_import_long_d: {
+    fr: 'Sur le téléphone, « Importer un enregistrement » prend maintenant les fichiers longs (jusqu’à 200 Mo, environ 5 heures) : le fichier part directement au stockage, avec le pourcentage d’envoi à l’écran. Plus besoin de couper l’enregistrement.',
+    en: 'On the phone, « Import a recording » now takes long files (up to 200 MB, about 5 hours): the file goes straight to storage, with the upload percentage on screen. No need to cut the recording any more.',
+  },
   wn_suggestion_preview_t: {
     fr: 'Une suggestion ✦ montre ce qu’elle est avant de l’ouvrir',
     en: 'A ✦ suggestion shows what it is before you open it',
