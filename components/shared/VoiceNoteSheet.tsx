@@ -7,6 +7,7 @@ import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { createVoiceNote, updateVoiceNoteDetails } from '@/app/atelier/(portal)/notes/actions'
+import { RECOVERY_FLUSH_MS, clearRecovery, findRecoverable, writeRecoveryFlush, type Recoverable, type RecoveryMeta } from '@/lib/voice/recovery-store'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, startMicRecorder, type RecorderSession } from '@/lib/voice/web-speech'
 import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
@@ -41,7 +42,7 @@ import { LinkedTextField, useLinkPicker, type LinkPickerHandle } from '@/compone
  */
 
 type NextActionKey = 'today' | 'tomorrow' | 'week' | 'waiting' | 'none'
-type Phase = 'starting' | 'recording' | 'saving' | 'saved' | 'failed' | 'blocked' | 'text' | 'import'
+type Phase = 'starting' | 'recording' | 'saving' | 'saved' | 'failed' | 'blocked' | 'text' | 'import' | 'recover'
 type StopReason = 'user' | 'hidden' | 'size' | 'closed'
 
 const DRAFT_KEY = 'pem.voice-note.draft.v1'
@@ -80,7 +81,7 @@ const emptyDetails = (oeuvreId: string): Details => ({
   nextAction: 'none',
 })
 
-type Pending = { blob: Blob; mime: string; durationMs: number; recordedAt: Date; transcript: string; clientId: string; imported?: boolean }
+type Pending = { blob: Blob; mime: string; durationMs: number; recordedAt: Date; transcript: string; clientId: string; imported?: boolean; /** A recovered recording keeps the idea it was made for (undefined: the sheet's own). */ conceptId?: string | null }
 
 /** An imported file's type as the note door takes it (Voice Memos .m4a comes as audio/x-m4a, audio/m4a or no type). */
 function importMime(f: File): string | null {
@@ -283,6 +284,13 @@ export function VoiceNoteSheet({
   const audioCtxRef = useRef<AudioContext | null>(null)
   const wakeLockRef = useRef<WakeLockLike | null>(null)
   const sizeStopRef = useRef(false)
+  // T-181: the recording is written to the phone every few seconds; `recoveryRef` = the row being written.
+  const recoveryRef = useRef<RecoveryMeta | null>(null)
+  const recoveryBufRef = useRef<Blob[]>([])
+  const recoveryTimerRef = useRef<number | null>(null)
+  const recoveryChainRef = useRef<Promise<void>>(Promise.resolve())
+  const elapsedRef = useRef(0)
+  const [recovered, setRecovered] = useState<Recoverable | null>(null)
   const stopAndSaveRef = useRef<(reason: StopReason) => void>(() => {})
   const dictStopRef = useRef<(() => void) | null>(null)
   const interimRef = useRef('')
@@ -305,6 +313,52 @@ export function VoiceNoteSheet({
   const dirty = useMemo(() => JSON.stringify(details) !== JSON.stringify(baseline), [details, baseline])
 
   // ── Recorder plumbing ────────────────────────────────────────────────────────
+
+  /** Writes what the recorder produced since the last flush (and the length / words so far). Serial; a failed write is only logged. */
+  const flushRecovery = useCallback((): Promise<void> => {
+    recoveryChainRef.current = recoveryChainRef.current.then(async () => {
+      const meta = recoveryRef.current
+      if (!meta) return
+      const blobs = recoveryBufRef.current
+      recoveryBufRef.current = []
+      try {
+        const next = await writeRecoveryFlush(
+          {
+            ...meta,
+            mime: meta.mime || (blobs[0]?.type ?? '').split(';')[0] || 'audio/webm',
+            durationMs: elapsedRef.current,
+            transcript: appendText(liveTextRef.current, liveInterimRef.current),
+            oeuvreId: detailsRef.current.oeuvreId,
+            conceptId: conceptRef.current,
+            test: testRef.current,
+          },
+          blobs,
+        )
+        if (recoveryRef.current?.id === next.id) recoveryRef.current = next
+      } catch {
+        // Not written (storage full / private mode): put the chunks back for the next try; the recording itself goes on.
+        recoveryBufRef.current = [...blobs, ...recoveryBufRef.current]
+      }
+    })
+    return recoveryChainRef.current
+  }, [])
+
+  /** The note is saved, kept in the outbox or thrown away: its copy on the phone is no longer needed. */
+  const dropRecovery = useCallback((noteId?: string) => {
+    const id = noteId ?? recoveryRef.current?.id
+    // Only the row of THIS note: a new recording started meanwhile (sheet reopened during a background save) keeps its own.
+    if (id && recoveryRef.current && recoveryRef.current.id !== id) {
+      recoveryChainRef.current = recoveryChainRef.current.then(() => clearRecovery(id).catch(() => {}))
+      return
+    }
+    if (recoveryTimerRef.current != null) window.clearInterval(recoveryTimerRef.current)
+    recoveryTimerRef.current = null
+    recoveryRef.current = null
+    recoveryBufRef.current = []
+    if (!id) return
+    // After any write in flight, so a late flush cannot bring the row back.
+    recoveryChainRef.current = recoveryChainRef.current.then(() => clearRecovery(id).catch(() => {}))
+  }, [])
 
   const teardownMeters = useCallback(() => {
     if (tickRef.current != null) window.clearInterval(tickRef.current)
@@ -411,7 +465,7 @@ export function VoiceNoteSheet({
       client_id: p.clientId,
       ...(p.imported ? { imported: '1' } : {}),
       ...(d.oeuvreId.trim() ? { oeuvre_id: d.oeuvreId.trim() } : {}),
-      ...(conceptRef.current ? { concept_id: conceptRef.current } : {}),
+      ...((p.conceptId !== undefined ? p.conceptId : conceptRef.current) ? { concept_id: (p.conceptId !== undefined ? p.conceptId : conceptRef.current) as string } : {}),
       ...(testRef.current ? { test: '1' } : {}),
     }
     // No network: the note stays on the phone and is sent when the network returns (capture queue).
@@ -425,6 +479,7 @@ export function VoiceNoteSheet({
       }
       pendingRef.current = null
       setHasPending(false)
+      dropRecovery(p.clientId)
       toast.success(t(outboxHolding() ? 'ob_held_toast' : 'cq_kept'))
       onSaved?.({ day: calendarDayInParisFromIso(p.recordedAt.toISOString()) })
       if (!background && gen === genRef.current) onClose()
@@ -465,6 +520,7 @@ export function VoiceNoteSheet({
     }
     pendingRef.current = null
     setHasPending(false)
+    dropRecovery(p.clientId)
     if (res.testError) toast.error(t('ts_stamp_failed').replace('{msg}', res.testError))
     onSaved?.({ day: calendarDayInParisFromIso(p.recordedAt.toISOString()) })
     if (background || gen !== genRef.current) {
@@ -477,7 +533,7 @@ export function VoiceNoteSheet({
     setBaseline(savedDetails)
     setDetails(savedDetails)
     setPhase('saved')
-  }, [onClose, onSaved, t])
+  }, [dropRecovery, onClose, onSaved, t])
 
   const stopAndSave = useCallback(
     async (reason: StopReason) => {
@@ -492,6 +548,8 @@ export function VoiceNoteSheet({
       setPaused(false)
       const heard = stopLiveWords()
       teardownMeters()
+      if (recoveryTimerRef.current != null) window.clearInterval(recoveryTimerRef.current)
+      recoveryTimerRef.current = null
       setStopReason(reason)
       setConfirmDiscard(false)
       if (reason !== 'closed') setPhase('saving')
@@ -499,6 +557,8 @@ export function VoiceNoteSheet({
       let mime: string
       try {
         ;({ blob, mime } = await session.stop())
+        // The recorder's last chunks are in: write them too, so the copy on the phone is the whole note until it is sent.
+        await flushRecovery()
       } catch {
         if (reason !== 'closed') {
           setFailKey('vc_err_recorder')
@@ -507,13 +567,14 @@ export function VoiceNoteSheet({
         return
       }
       if (blob.size < MIN_AUDIO_BYTES) {
+        dropRecovery()
         if (reason !== 'closed') {
           setFailKey('vc_err_empty')
           setPhase('failed')
         } else toast.error(`${t('vc_failed_title')} — ${t('vc_err_empty')}`)
         return
       }
-      pendingRef.current = { blob, mime, durationMs, recordedAt: started?.at ?? new Date(), transcript: heard, clientId: newCaptureId() }
+      pendingRef.current = { blob, mime, durationMs, recordedAt: started?.at ?? new Date(), transcript: heard, clientId: recoveryRef.current?.id ?? newCaptureId() }
       setHasPending(true)
       if (reason !== 'closed') {
         revokeAudioUrl()
@@ -521,7 +582,7 @@ export function VoiceNoteSheet({
       }
       await upload(reason === 'closed')
     },
-    [revokeAudioUrl, stopLiveWords, t, teardownMeters, upload],
+    [dropRecovery, flushRecovery, revokeAudioUrl, stopLiveWords, t, teardownMeters, upload],
   )
   stopAndSaveRef.current = (reason) => void stopAndSave(reason)
 
@@ -548,6 +609,12 @@ export function VoiceNoteSheet({
     setLevels(Array(LEVEL_BARS).fill(0))
     setStopReason('user')
     sizeStopRef.current = false
+    if (recoveryTimerRef.current != null) window.clearInterval(recoveryTimerRef.current)
+    recoveryTimerRef.current = null
+    recoveryRef.current = null
+    recoveryBufRef.current = []
+    elapsedRef.current = 0
+    setRecovered(null)
     const fresh = emptyDetails(defaultWork)
     setDetails(fresh)
     clearPickedRef.current()
@@ -563,6 +630,9 @@ export function VoiceNoteSheet({
     try {
       session = await startMicRecorder({
         audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+        onChunk: (chunk) => {
+          if (gen === genRef.current) recoveryBufRef.current.push(chunk)
+        },
         onBytes: (total) => {
           setBytes(total)
           if (total >= MAX_UPLOAD_BYTES && !sizeStopRef.current) {
@@ -586,12 +656,16 @@ export function VoiceNoteSheet({
     sessionRef.current = session
     const startMs = Date.now()
     startedAtRef.current = { ms: startMs, at: new Date(startMs) }
+    // T-181: from now on the recording is copied to the phone every few seconds.
+    recoveryRef.current = { id: newCaptureId(), mime: '', startedAt: startMs, durationMs: 0, transcript: '', oeuvreId: defaultWork, conceptId: conceptRef.current, test: testRef.current, seq: 0 }
+    recoveryTimerRef.current = window.setInterval(() => void flushRecovery(), RECOVERY_FLUSH_MS)
     phaseRef.current = 'recording'
     setPhase('recording')
     if (readLiveWordsPref(!liveWordsOffByDefault)) void startLiveWords(gen)
     tickRef.current = window.setInterval(() => {
       const now = Date.now()
-      setElapsedMs(now - startMs - pausedTotalRef.current - (pauseStartRef.current != null ? now - pauseStartRef.current : 0))
+      elapsedRef.current = now - startMs - pausedTotalRef.current - (pauseStartRef.current != null ? now - pauseStartRef.current : 0)
+      setElapsedMs(elapsedRef.current)
     }, 250)
 
     try {
@@ -627,7 +701,7 @@ export function VoiceNoteSheet({
     } catch {
       /* not granted / not supported */
     }
-  }, [defaultWork, liveWordsOffByDefault, revokeAudioUrl, startLiveWords, stopDictation, stopLiveWords])
+  }, [defaultWork, flushRecovery, liveWordsOffByDefault, revokeAudioUrl, startLiveWords, stopDictation, stopLiveWords])
 
   const pauseRecording = useCallback(() => {
     const session = sessionRef.current
@@ -685,6 +759,44 @@ export function VoiceNoteSheet({
     await upload(false)
   }, [importDay, importDurMs, importFile, revokeAudioUrl, t, upload])
 
+  // T-181 — the recording left on the phone: replay it, send it as a note (its own day and time), or throw it away.
+  const [recoveredUrl, setRecoveredUrl] = useState<string | null>(null)
+  const [confirmDropRecovered, setConfirmDropRecovered] = useState(false)
+  useEffect(() => {
+    if (!recovered) return setRecoveredUrl(null)
+    const url = URL.createObjectURL(recovered.blob)
+    setRecoveredUrl(url)
+    setConfirmDropRecovered(false)
+    return () => URL.revokeObjectURL(url)
+  }, [recovered])
+
+  const saveRecovered = useCallback(async () => {
+    if (!recovered) return
+    const m = recovered.meta
+    recoveryRef.current = m
+    const fresh = emptyDetails(m.oeuvreId)
+    detailsRef.current = fresh
+    setDetails(fresh)
+    setBaseline(fresh)
+    testRef.current = m.test
+    setTest(m.test)
+    setStopReason('user')
+    // Same one-time id as the original recording: a resend after a lost answer never makes a second note.
+    pendingRef.current = { blob: recovered.blob, mime: m.mime, durationMs: m.durationMs, recordedAt: new Date(m.startedAt), transcript: m.transcript, clientId: m.id, conceptId: m.conceptId }
+    setHasPending(true)
+    revokeAudioUrl()
+    setAudioUrl(URL.createObjectURL(recovered.blob))
+    setRecovered(null)
+    await upload(false)
+  }, [recovered, revokeAudioUrl, upload])
+
+  const discardRecovered = useCallback(() => {
+    if (!recovered) return
+    void clearRecovery(recovered.meta.id).catch(() => {})
+    setRecovered(null)
+    void startRecording()
+  }, [recovered, startRecording])
+
   const toggleLiveWords = useCallback(() => {
     const next = !liveWordsOn
     setLiveWordsOn(next)
@@ -724,8 +836,9 @@ export function VoiceNoteSheet({
     if (session) void session.stop().catch(() => {})
     pendingRef.current = null
     setHasPending(false)
+    dropRecovery()
     onClose()
-  }, [onClose, stopLiveWords, teardownMeters])
+  }, [dropRecovery, onClose, stopLiveWords, teardownMeters])
 
   // ── Open / close lifecycle ───────────────────────────────────────────────────
 
@@ -734,7 +847,20 @@ export function VoiceNoteSheet({
     setDictationAvailability(getLiveDictationAvailability())
     setLiveWordsOn(readLiveWordsPref(!liveWordsOffByDefault))
     if (importFile) return void setPhase('import')
-    void startRecording()
+    // T-181: an unfinished recording left on the phone (crash, dead battery) is offered first; none → record at once.
+    let cancelled = false
+    void findRecoverable({ skipId: pendingRef.current?.clientId ?? recoveryRef.current?.id, minBytes: MIN_AUDIO_BYTES })
+      .catch(() => null)
+      .then((found) => {
+        if (cancelled) return
+        if (found) {
+          setRecovered(found)
+          setPhase('recover')
+        } else void startRecording()
+      })
+    return () => {
+      cancelled = true
+    }
     // startRecording reads defaultWork; reopening is what should restart, not prop churn.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
@@ -880,6 +1006,7 @@ export function VoiceNoteSheet({
     sessionRef.current = null
     teardownMeters()
     if (session) void session.stop().catch(() => {})
+    dropRecovery()
     let d = emptyDetails(defaultWork)
     try {
       const raw = window.localStorage.getItem(DRAFT_KEY)
@@ -900,7 +1027,7 @@ export function VoiceNoteSheet({
     setBaseline(emptyDetails(defaultWork))
     setDetails(d)
     setPhase('text')
-  }, [defaultWork, stopLiveWords, teardownMeters])
+  }, [defaultWork, dropRecovery, stopLiveWords, teardownMeters])
 
   const guard = useUnsavedActionGuard({
     isDirty: dirty,
@@ -1099,6 +1226,38 @@ export function VoiceNoteSheet({
             </div>
           ) : null}
 
+          {phase === 'recover' && recovered ? (
+            <div data-testid="voice-recover" role="alert" style={{ border: '2px solid var(--rust)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ fontSize: 18, fontWeight: 700 }}>{t('vc_recover_title')}</div>
+              <div style={{ fontSize: 14, lineHeight: 1.45 }}>
+                {t('vc_recover_body_fmt')
+                  .replace('{when}', new Date(recovered.meta.startedAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
+                  .replace('{d}', formatVoiceDuration(recovered.meta.durationMs))}
+              </div>
+              {recoveredUrl ? <audio controls src={recoveredUrl} style={{ width: '100%' }} /> : null}
+              {confirmDropRecovered ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>{t('vc_recover_discard_confirm')}</div>
+                  <button type="button" className="btn" data-testid="voice-recover-discard-yes" style={{ minHeight: 44, borderColor: 'var(--rust)', color: 'var(--rust)' }} onClick={discardRecovered}>
+                    {t('vc_recover_discard_yes')}
+                  </button>
+                  <button type="button" className="btn ghost" style={{ minHeight: 44 }} onClick={() => setConfirmDropRecovered(false)}>
+                    {t('cancel')}
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" className="btn ghost" data-testid="voice-recover-discard" style={footBtn(1)} onClick={() => setConfirmDropRecovered(true)}>
+                    {t('vc_recover_discard')}
+                  </button>
+                  <button ref={primaryRef} type="button" className="btn primary" data-testid="voice-recover-save" style={footBtn(1.4)} onClick={() => void saveRecovered()}>
+                    {t('vc_recover_save')}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {phase === 'saving' ? (
             <div role="status" aria-live="polite" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: '24px 0' }}>
               <div className="vc-spin" aria-hidden style={{ width: 56, height: 56, borderRadius: '50%', border: '4px solid var(--bd)', borderTopColor: 'var(--rust)' }} />
@@ -1120,7 +1279,7 @@ export function VoiceNoteSheet({
               {confirmLose ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ fontSize: 14, fontWeight: 600 }}>{t('vc_close_lose_confirm')}</div>
-                  <button type="button" className="btn" style={{ minHeight: 44, borderColor: 'var(--rust)', color: 'var(--rust)' }} onClick={() => { pendingRef.current = null; setHasPending(false); onClose() }}>
+                  <button type="button" className="btn" style={{ minHeight: 44, borderColor: 'var(--rust)', color: 'var(--rust)' }} onClick={() => { pendingRef.current = null; setHasPending(false); dropRecovery(); onClose() }}>
                     {t('vc_close_anyway')}
                   </button>
                   <button type="button" className="btn ghost" style={{ minHeight: 44 }} onClick={() => setConfirmLose(false)}>
@@ -1179,7 +1338,7 @@ export function VoiceNoteSheet({
           ) : null}
         </div>
 
-        {!recording && phase !== 'starting' && phase !== 'saving' && !confirmLose ? (
+        {!recording && phase !== 'starting' && phase !== 'saving' && phase !== 'recover' && !confirmLose ? (
           <div
             style={{
               position: 'sticky',

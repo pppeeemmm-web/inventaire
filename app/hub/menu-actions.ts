@@ -77,8 +77,18 @@ export async function searchMenuWorks(q: string): Promise<MenuWork[]> {
     if (pattern) query = query.ilike('Titre', pattern)
   }
   const { data } = await query.order('OeuvreID', { ascending: false }).limit(300)
-  return (data ?? [])
+  const exact = (data ?? [])
     .filter((w) => matchesAllTokens(w.Titre, tokens))
     .slice(0, 8)
     .map((w) => ({ id: w.OeuvreID, title: w.Titre, thumb: w.txtImageNameLink }))
+  if (exact.length >= 8 || term.length < 3) return exact
+  // A misspelling (« tracandi ») finds nothing above: similar titles after the exact ones (T-180, fuzzy_search.sql —
+  // the reader's own Oeuvres rules apply). Until that SQL is live the door errors and only the exact hits are shown.
+  const { data: similar, error } = await supabase.rpc('search_works_fuzzy' as never, { p_q: term, p_limit: 8 } as never)
+  if (error) return exact
+  const seen = new Set(exact.map((w) => w.id))
+  const more = ((similar ?? []) as unknown as Array<{ OeuvreID: number; Titre: string | null; txtImageNameLink: string | null }>)
+    .filter((w) => !seen.has(w.OeuvreID))
+    .map((w) => ({ id: w.OeuvreID, title: w.Titre, thumb: w.txtImageNameLink }))
+  return [...exact, ...more].slice(0, 8)
 }

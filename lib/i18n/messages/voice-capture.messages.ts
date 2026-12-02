@@ -51,6 +51,15 @@ export const voiceCaptureMessages = defineMessages({
   vc_saved_fmt: { fr: 'Enregistrée · {d}', en: 'Saved · {d}' },
   vc_saved_text: { fr: 'Note enregistrée', en: 'Note saved' },
   vc_saved_where_fmt: { fr: '{when} · dans Notes', en: '{when} · in Notes' },
+  vc_recover_title: { fr: 'Un enregistrement n’a pas été terminé', en: 'A recording was not finished' },
+  vc_recover_body_fmt: {
+    fr: 'Commencé le {when}, {d} gardées sur le téléphone (le téléphone s’est éteint ou l’app s’est fermée en plein enregistrement). Écoutez-les, puis enregistrez-les comme note ou jetez-les.',
+    en: 'Started {when}, {d} kept on the phone (the phone switched off or the app closed mid-recording). Listen, then save it as a note or throw it away.',
+  },
+  vc_recover_save: { fr: 'Enregistrer comme note', en: 'Save as a note' },
+  vc_recover_discard: { fr: 'Jeter', en: 'Throw away' },
+  vc_recover_discard_confirm: { fr: 'Jeter cet enregistrement ? Il ne pourra pas être retrouvé.', en: 'Throw this recording away? It cannot be brought back.' },
+  vc_recover_discard_yes: { fr: 'Jeter quand même', en: 'Throw away anyway' },
   vc_stopped_hidden: {
     fr: 'Arrêtée quand l’écran s’est éteint ou que l’app est passée en arrière-plan.',
     en: 'Stopped when the screen went off or the app went to the background.',

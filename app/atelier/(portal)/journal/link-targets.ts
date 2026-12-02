@@ -32,6 +32,12 @@ type WorkHit = { OeuvreID: number; Titre: string | null; txtImageNameLink: strin
  * door errors and the old accent-sensitive substring read answers, so the picker never breaks.
  */
 async function searchWorkTitles(supabase: Awaited<ReturnType<typeof createClient>>, term: string): Promise<WorkHit[]> {
+  // T-180: exact words first, then similar titles (a misspelled name still finds the work) — fuzzy_search.sql.
+  // The fuzzy door starts at 3 characters; shorter words keep the exact door.
+  if (term.length >= 3) {
+    const fuzzy = await supabase.rpc('search_works_fuzzy' as never, { p_q: term, p_limit: 5 } as never)
+    if (!fuzzy.error) return (fuzzy.data ?? []) as unknown as WorkHit[]
+  }
   const { data, error } = await supabase.rpc('search_work_titles' as never, { p_q: term, p_limit: 5 } as never)
   if (!error) return (data ?? []) as unknown as WorkHit[]
   const { data: old } = await supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').ilike('Titre', `%${term}%`).is('deleted_at', null).limit(5)

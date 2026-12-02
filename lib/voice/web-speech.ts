@@ -218,6 +218,8 @@ export type MicRecorderOptions = {
   audioBitsPerSecond?: number
   /** Running total of recorded bytes, called as chunks arrive (~4×/s). */
   onBytes?: (total: number) => void
+  /** Each chunk as it arrives (~4×/s) — the voice sheet writes them to the phone every few seconds (lib/voice/recovery-store.ts). */
+  onChunk?: (chunk: Blob) => void
 }
 
 /**
@@ -250,6 +252,7 @@ export async function startMicRecorder(opts: MicRecorderOptions = {}): Promise<R
     if (e.data.size > 0) {
       chunks.push(e.data)
       total += e.data.size
+      opts.onChunk?.(e.data)
       opts.onBytes?.(total)
     }
   }
