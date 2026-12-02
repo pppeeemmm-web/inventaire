@@ -4,6 +4,19 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 — Retour (METHOD §4 step 6) — step 4, the rating (pushed `bd356bf`)
+
+- **Longest (measured):** the copy's spec run, 5.3 min, and it proved nothing about the dots — two specs timed out at
+  sign-in (T-042) and one failed in its own setup on a read rule, so the spec that taps the dots never ran. The proof
+  came from a walk by hand on the copy (375 px, a tap of 4 → a fact at 4 in the graph).
+- **Failed more than once:** my scripted multi-line edits — a raw carriage return written into a comment broke the copy's
+  draft patch («corrupt patch»), and shell escaping mangled the fix twice; a first apply through the API stopped on a
+  read-only token (nothing written).
+- **Waited for, not needed:** the spec run on the copy for a new tap (see above).
+- **Pem said twice:** nothing this batch.
+- **Changed:** until T-042 is fixed, a new tap is proven by a walk on the copy, not by specs that sign themselves in;
+  multi-line file edits go through the file tools (Write / Edit), not shell-escaped scripts.
+
 ## 2026-12-02 — step 4, Pem's rating 0–5 (lead session)
 
 - Scope sheet `design/graph/Rating.scope.md`; `flow-reviewer` (Opus) before the build found 3 blockers (a re-link making a
