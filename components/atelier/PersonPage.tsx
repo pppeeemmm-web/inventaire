@@ -27,6 +27,7 @@ import {
   type PersonWork,
 } from '@/app/atelier/(portal)/contacts/person-page'
 import { archiveContact } from '@/app/atelier/(portal)/contacts/people-actions'
+import { CardFindingsInline, useCardFindings, type TakenAnswer } from '@/components/atelier/CardFindings'
 import { PersonTimeline } from '@/components/atelier/PersonTimeline'
 import { MomentSheet } from '@/components/atelier/MomentSheet'
 import { PersonSpheres } from '@/components/atelier/PersonSpheres'
@@ -58,6 +59,8 @@ type Props = {
   onSpheresChanged?: () => void
   /** The card was archived or recalled (answered ok). */
   onArchivedChanged?: (archived: boolean) => void
+  /** A PC finding was taken (✓): the card's own data (fields + new rows) is merged by the list. */
+  onFindingTaken?: (a: TakenAnswer) => void
 }
 
 type Paged<T> = { items: T[]; count: number; failed: boolean; loading: boolean }
@@ -252,7 +255,9 @@ function telHref(p: ContactPhone): string {
   return num.startsWith('+') || !cc ? num : `${cc.startsWith('+') ? cc : `+${cc}`}${num.replace(/^0/, '')}`
 }
 
-export function PersonPage({ contact, emails, phones, addresses, websites, socials, isAdmin, narrow, onEdit, onBack, onDelete, onSpheresChanged, onArchivedChanged }: Props) {
+const noop = () => undefined
+
+export function PersonPage({ contact, emails, phones, addresses, websites, socials, isAdmin, narrow, onEdit, onBack, onDelete, onSpheresChanged, onArchivedChanged, onFindingTaken }: Props) {
   const { t, lang } = useI18n()
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
   const id = contact.ContactID
@@ -264,8 +269,13 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
     void readPersonLocked(id).then((l) => { if (live) setLockedPapers(l) })
     return () => { live = false }
   }, [id])
-  const [momentOpen, setMomentOpen] = useState(false)
+  // The PC's findings (T-175), read when the card opens, admin only; a ✓ merges its answer into this card's data only.
   const [timelineKey, setTimelineKey] = useState(0)
+  const findings = useCardFindings(id, isAdmin, (a) => {
+    if (a.contact) setTimelineKey((k) => k + 1) // born / died come from the card: the timeline re-reads
+    ;(onFindingTaken ?? noop)(a)
+  })
+  const [momentOpen, setMomentOpen] = useState(false)
   const [folded, setFolded] = useState(false)
   const [confirmArchive, setConfirmArchive] = useState(false)
   const [archiveBusy, setArchiveBusy] = useState(false)
@@ -440,6 +450,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
         </div>
       ) : null}
       <PersonSpheres contactId={id} narrow={narrow} onChanged={onSpheresChanged ? () => onSpheresChanged() : undefined} />
+      {isAdmin ? <CardFindingsInline f={findings} narrow={narrow} /> : null}
       {narrow ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 10 }}>
           {phone ? <a className="btn sm" href={`tel:${telHref(phone)}`} style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('pp_call')}</a> : <button type="button" className="btn sm" disabled style={{ minHeight: 44 }}>{t('pp_call')}</button>}

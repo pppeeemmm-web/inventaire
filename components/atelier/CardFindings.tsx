@@ -211,6 +211,48 @@ function FindingLine({ f, hook, narrow }: { f: CardFinding; hook: Hook; narrow: 
   )
 }
 
+/** The same findings, in the flow of the read-only person view (no overlay): folds with its title, open by default. */
+export function CardFindingsInline({ f, narrow }: { f: Hook; narrow: boolean }) {
+  const { t } = useI18n()
+  const [folded, setFolded] = useState(false)
+  const n = f.openFindings.length
+  if (n === 0) return <CardFindingsQuiet f={f} />
+  return (
+    <div data-testid="card-findings-inline" style={{ marginTop: 10, border: '1px solid var(--ac)', borderRadius: 4, padding: narrow ? '0 10px' : '0 12px', minWidth: 0 }}>
+      <button
+        type="button"
+        aria-expanded={!folded}
+        onClick={() => setFolded((v) => !v)}
+        style={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: 'var(--tx)', cursor: 'pointer', padding: 0, textAlign: 'left' }}
+      >
+        <span style={{ fontSize: 10, color: 'var(--tx3)' }}>{folded ? '▸' : '▾'}</span>
+        <span style={{ fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--tx3)' }}>{t('cf_title')}</span>
+        <span className="t-mono-sm" style={{ fontSize: 10, color: 'var(--ac)' }}>{n}</span>
+      </button>
+      {folded ? null : (
+        <>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {f.openFindings.map((x) => (
+              <FindingLine key={x.key} f={x} hook={f} narrow={narrow} />
+            ))}
+          </ul>
+          <div style={{ padding: '8px 0' }}>
+            <button
+              type="button"
+              className="btn ghost sm"
+              disabled={f.busy.has('*')}
+              onClick={() => void f.answer('*', false)}
+              style={{ minHeight: narrow ? 44 : 28, width: narrow ? '100%' : undefined, color: 'var(--rust)' }}
+            >
+              {t('cf_refuse_all')}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 /** The panel over the card (absolute inside the editor root, which is positioned). Closes with ✕ or Escape. */
 export function CardFindingsOverlay({ f, narrow }: { f: Hook; narrow: boolean }) {
   const { t } = useI18n()

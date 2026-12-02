@@ -40,6 +40,7 @@ import {
 } from '@/components/atelier/ContactEditorPanel'
 import { PHONE_SLIDE_UP_CLASS, PhoneSlideUpStyle } from '@/components/shared/phone/PhoneSlideUp'
 import { PersonPage } from '@/components/atelier/PersonPage'
+import type { TakenAnswer } from '@/components/atelier/CardFindings'
 import {
   readContactIdsWithSphere,
   readSphereCounts,
@@ -555,6 +556,20 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     if (activeId == null) return
     const stamp = archived ? new Date().toISOString() : null
     setContacts((prev) => prev.map((c) => (c.ContactID === activeId ? ({ ...c, archived_at: stamp } as ContactRow) : c)))
+  }, [activeId])
+
+  // A PC finding taken (✓) on the person view: only this card's own data is merged (fields + the rows of its family).
+  const handleFindingTaken = useCallback((a: TakenAnswer) => {
+    if (activeId == null) return
+    const cid = activeId
+    if (a.contact) {
+      const c = a.contact
+      setContacts((prev) => prev.map((x) => (x.ContactID === cid ? ({ ...x, ...c } as ContactRow) : x)))
+      setExtra((prev) => (prev[cid] ? { ...prev, [cid]: { ...prev[cid], ...c } as ContactRow } : prev))
+    }
+    if (a.rows.emails) setEmails((prev) => ({ ...prev, [cid]: a.rows.emails as unknown as ContactEmail[] }))
+    if (a.rows.phones) setPhones((prev) => ({ ...prev, [cid]: a.rows.phones as unknown as ContactPhone[] }))
+    if (a.rows.websites) setWebsites((prev) => ({ ...prev, [cid]: a.rows.websites as unknown as ContactWebsite[] }))
   }, [activeId])
 
   const handleCreated = useCallback((c: ContactRow, addrs: ContactAddress[], e: ContactEmail[], p: ContactPhone[], w: ContactWebsite[], s: ContactSocial[]) => {
@@ -1331,6 +1346,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         <div className={narrow && showEditor ? PHONE_SLIDE_UP_CLASS : undefined} style={narrow ? { display: 'flex', flexDirection: 'column', flex: showEditor ? 1 : undefined, minHeight: 0, minWidth: 0 } : { display: 'contents' }}>
         {showPage && editorContactResolved ? (
           <PersonPage
+            key={activeId}
             contact={editorContactResolved}
             emails={emails[activeId!] ?? []}
             phones={phones[activeId!] ?? []}
@@ -1344,6 +1360,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             onDelete={requestDeleteActive}
             onSpheresChanged={refreshSpheres}
             onArchivedChanged={handleArchivedChanged}
+            onFindingTaken={handleFindingTaken}
           />
         ) : showEditor && (isCreating || (activeId != null && editorContactResolved)) ? (
           <ContactEditorPanel
