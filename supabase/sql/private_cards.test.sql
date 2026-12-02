@@ -35,9 +35,9 @@ begin
    where coalesce(is_team_member, false) and not coalesce(is_admin, false) and auth_user_id is not null limit 1;
   -- A private card imported with everything inline (unstamped).
   insert into public."Contact" ("Nom", "Prénom", is_private, "Email", "IndicatifPays1", "Téléphone1", "Téléphone2",
-                                "Adresse", "CodePostal", "Ville", "Pays", "Notes", "Website", "Instagram", "Role")
+                                "Adresse", "CodePostal", "Ville", "Pays", "Notes", "Website", "Instagram", "Role", born_on, born_precision)
   values ('Privatez', 'Marc', true, 'marc@example.test', '+33', '06 11 22 33 44', '0611223344',
-          '3 rue Test', '13001', 'Marseille', 'France', 'Ami de longue date.', 'https://marc.example.test', 'marc_ig', 'Ami')
+          '3 rue Test', '13001', 'Marseille', 'France', 'Ami de longue date.', 'https://marc.example.test', 'marc_ig', 'Ami', '1950-01-01', 'year')
   returning "ContactID" into c;
   insert into t_ids values ('c', c::text);
   -- An ordinary card.
@@ -59,6 +59,9 @@ select pg_temp.check((select count(*) from public.contact_place k join public.pl
 select pg_temp.check((select count(*) from public.moment m join public.moment_person mp on mp.moment_id = m.id
                        where mp.contact_id = pg_temp.id('c') and m.is_private and m.summary = 'Ami de longue date.') = 1, '1 notes → private line');
 select pg_temp.check((select private_stamped_at is null from public."Contact" where "ContactID" = pg_temp.id('c')), '1 import unstamped');
+select pg_temp.check((select born_on is null and born_precision is null from public."Contact" where "ContactID" = pg_temp.id('c')), '1 born date emptied');
+select pg_temp.check((select count(*) from public.moment m join public.moment_person mp on mp.moment_id = m.id
+                       where mp.contact_id = pg_temp.id('c') and m.is_private and m.summary like 'Naissance : 1950-01-01%') = 1, '1 born date → private line');
 
 -- ── 2. The team reads the name only; Pem reads everything ────────────────────────────────────────────────────────
 select pg_temp.who('team');
@@ -79,6 +82,7 @@ select pg_temp.check(pg_temp.try(format('update public."Contact" set is_private 
 select pg_temp.check(pg_temp.try(format('insert into public.contact_emails (contact_id, email) values (%s, %L)', pg_temp.id('c'), 'sneak@example.test')) like 'ERR%', '3 team cannot add an e-mail to a private card');
 -- ── 4. Business: the team is refused on a private card ───────────────────────────────────────────────────────────
 select pg_temp.check(pg_temp.try(format('insert into public.expense (date, montant_ttc, contact_id) values (current_date, 1, %s)', pg_temp.id('c'))) like 'ERR not_found%', '4 team business row refused');
+select pg_temp.check(pg_temp.try('insert into public."Contact" ("Nom", is_private) values (''Sneak'', true)') like 'ERR not_found%', '4 team cannot create a private card');
 reset role;
 select pg_temp.check((select is_private from public."Contact" where "ContactID" = pg_temp.id('c')), '4 still private');
 
@@ -92,6 +96,13 @@ select pg_temp.check((select private_stamped_at is not null and "Email" is null 
 select pg_temp.check(pg_temp.try(format('insert into public.expense (date, montant_ttc, contact_id) values (current_date, 1, %s)', pg_temp.id('o'))) = 'ok', '5 Pem business row on the stamped card');
 select pg_temp.check((select is_private from public."Contact" where "ContactID" = pg_temp.id('o')), '5 stamped card stays private');
 select pg_temp.check(pg_temp.try(format('insert into public.expense (date, montant_ttc, contact_id) values (current_date, 1, %s)', pg_temp.id('c'))) = 'ok', '5 Pem business row on the imported card');
+-- A card Pem creates « Privé » by hand is stamped; the same through the import header is not.
+select pg_temp.check(pg_temp.try('insert into public."Contact" ("Nom", is_private) values (''HandMade'', true)') = 'ok', '5 Pem creates a private card');
+select pg_temp.check((select private_stamped_at is not null from public."Contact" where "Nom" = 'HandMade'), '5 hand-made private card stamped');
+select set_config('request.headers', '{"x-pem-private-import":"1"}', true);
+select pg_temp.check(pg_temp.try('insert into public."Contact" ("Nom", is_private) values (''Imported'', true)') = 'ok', '5 Pem imports a private card');
+select set_config('request.headers', '', true);
+select pg_temp.check((select private_stamped_at is null from public."Contact" where "Nom" = 'Imported'), '5 imported private card unstamped');
 reset role;
 select pg_temp.check((select not is_private and private_stamped_at is null from public."Contact" where "ContactID" = pg_temp.id('c')), '5 imported card is ordinary');
 select pg_temp.check((select "Email" = 'marc@example.test' and "Téléphone1" is not null and "Ville" = 'Marseille'

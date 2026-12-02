@@ -162,6 +162,25 @@ declare
   from_browser boolean := current_user in ('authenticated', 'anon');
   own boolean;
 begin
+  if tg_op = 'INSERT' then
+    -- A team member never creates a card already « Privé » (the door refuses it too; this holds for direct writes).
+    if from_browser and not public.is_admin()
+       and (coalesce(new.is_private, false) or new.private_stamped_at is not null or new.private_stamped_by is not null) then
+      raise exception 'not_found' using errcode = 'P0002';
+    end if;
+    -- A card Pem creates « Privé » by hand is stamped; an import (header x-pem-private-import: 1, sent by
+    -- importGoogleContacts only) and anything not made by the admin stay unstamped — their first business touch clears them.
+    if coalesce(new.is_private, false) and public.is_admin()
+       and coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-pem-private-import', '') <> '1' then
+      new.private_stamped_at := now();
+      new.private_stamped_by := (select auth.uid());
+    else
+      new.private_stamped_at := null;
+      new.private_stamped_by := null;
+    end if;
+    return new;
+  end if;
+
   if tg_op = 'DELETE' then
     if from_browser and coalesce(old.is_private, false) and not public.is_admin() then
       raise exception 'not_found' using errcode = 'P0002';
@@ -197,7 +216,7 @@ $$;
 
 drop trigger if exists contact_private_guard on public."Contact";
 create trigger contact_private_guard
-  before update or delete on public."Contact"
+  before insert or update or delete on public."Contact"
   for each row execute function public.contact_private_guard();
 
 -- ── 5. Business ends « Privé » ───────────────────────────────────────────────────────────────────────────────────
@@ -367,14 +386,30 @@ begin
     rest := nullif(substr(rest, 4001), '');
   end loop;
 
+  -- Born / died: the team sees name and role only — the dates go to Pem's private line (as text; not put back inline
+  -- if the card turns ordinary).
+  if new.born_on is not null or new.died_on is not null then
+    insert into public.moment (happened_on, precision, kind, summary, is_private, source)
+    values (current_date, 'day', 'other',
+            concat_ws(' · ',
+              case when new.born_on is not null then 'Naissance : ' || case when new.born_circa then 'vers ' else '' end
+                   || new.born_on::text || coalesce(' (' || new.born_precision || ')', '') end,
+              case when new.died_on is not null then 'Décès : ' || case when new.died_circa then 'vers ' else '' end
+                   || new.died_on::text || coalesce(' (' || new.died_precision || ')', '') end),
+            true, 'contact_dates')
+    returning id into m;
+    insert into public.moment_person (moment_id, contact_id, role) values (m, cid, null);
+  end if;
+
   -- Empty the inline mirror; the meaning search forgets the old text until it re-reads the card.
   if coalesce(new."Email", new."IndicatifPays1", new."Téléphone1", new."IndicatifPays2", new."Téléphone2", new."Adresse",
               new."CodePostal", new."Ville", new."Pays", new."Notes", new."Website", new."Instagram", new."Facebook",
-              new."LinkedIn", new."Twitter") is not null then
+              new."LinkedIn", new."Twitter", new.born_on::text, new.died_on::text) is not null then
     update public."Contact" set
       "Email" = null, "IndicatifPays1" = null, "Téléphone1" = null, "IndicatifPays2" = null, "Téléphone2" = null,
       "Adresse" = null, "CodePostal" = null, "Ville" = null, "Pays" = null, "Notes" = null,
-      "Website" = null, "Instagram" = null, "Facebook" = null, "LinkedIn" = null, "Twitter" = null
+      "Website" = null, "Instagram" = null, "Facebook" = null, "LinkedIn" = null, "Twitter" = null,
+      born_on = null, born_precision = null, born_circa = false, died_on = null, died_precision = null, died_circa = false
      where "ContactID" = cid;
     update public.nodes set embedding = null, embedding_status = 'pending', embedding_dirty_at = now()
      where node_type = 'contact' and source_pk = cid::text;
