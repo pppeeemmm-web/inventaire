@@ -177,6 +177,7 @@ Speed and code health
 - [ ] [T-117] 19. Fewer silent catches (lint warns) · one combined badge action on tab switch.
 
 ## 5. Parked — no GO
+- [ ] [T-194] Public site, a « day of light » view (Pem 02/12, comment on the R8 report): the work as hung, window light sliding across the wall like a 3 fps 8 mm loop — colour temperature from dawn through noon and dusk to dark; made from a real time-lapse of the wall, not a filter on the picture (colours stay true). With T-086.
 
 - [ ] [T-182] « Near me this week » from Pem's own network: the PC looks up what the galleries / curators / people on his cards are showing and proposes it on the map, like the first look at a card (T-175); survey first (Arthur's « Near Me », what listing a show there brings an artist) — Pem may run a deep research elsewhere; the map already shows works at their custodian's address, not exhibitions.
 - [ ] [T-184] The app as a product for other artists, in slices by need (Pem 02/12: « the node system, a basic inventory, much more… ramp up the price »): survey first — what artist / gallery inventory tools charge and for what (with sources); the big change is not the slices but giving each artist their own data (today the database is Pem's alone); the graph stays in every slice → research prompt [Day 1](./design/surveys/DeepResearch.prompts.md).
