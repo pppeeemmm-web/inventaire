@@ -136,7 +136,7 @@
 // '3.35' (2026-12-02): Pem rates a suggestion 0–5 with five dots instead of ✓ / ✕ (PLAN step 4).
 // '3.36' (2026-12-02): search finds a name typed without accents or in part (« traqua »); the PC's first look at a new person card (T-175).
 // '3.37' (2026-12-02): the PC's proposals show on the person page, not only in « Modifier ».
-export const WHATS_NEW_RELEASE = '3.39'
+export const WHATS_NEW_RELEASE = '3.40'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -163,6 +163,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'open_on_top', day: '2026-12-02' },
   { id: 'search_misspelled', day: '2026-12-02' },
   { id: 'voice_note_recovery', day: '2026-12-02', spot: 'journal', phone: true },
   { id: 'private_cards', day: '2026-12-02', spot: 'contacts' },

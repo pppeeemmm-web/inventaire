@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.37 (2026-12-02) — the PC's proposals on the person page itself.
+  wn_open_on_top_t: {
+    fr: 'Une œuvre ou une personne s’ouvre par-dessus la page',
+    en: 'A work or a person opens on top of the page',
+  },
+  wn_open_on_top_d: {
+    fr: 'Partout où une œuvre est nommée (Journal, Bureau IA, téléphone…), un clic ouvre sa fiche par-dessus la page, sans la quitter : à droite sur l’ordinateur, la page reste utilisable à côté ; en feuille depuis le bas sur le téléphone. La fiche se déplace par son en-tête, se replie sur le bord (Alt + ↓, Alt + ↑ pour la rouvrir) et se ferme par ×, Échap, un clic à côté ou le bouton Retour du téléphone. Une personne ouverte depuis une œuvre se pose par-dessus. Ctrl + clic ouvre toujours la vraie page dans un onglet.',
+    en: 'Wherever a work is named (Journal, AI desk, phone…), a click opens its card on top of the page, without leaving it: on the right on the computer, with the page still usable beside it; as a sheet from the bottom on the phone. The card moves by its header, folds to the edge (Alt + ↓, Alt + ↑ to bring it back) and closes with ×, Esc, a click beside it or the phone’s Back button. A person opened from a work sits on top of it. Ctrl + click still opens the real page in a tab.',
+  },
   wn_search_misspelled_t: {
     fr: 'La recherche retrouve une œuvre même mal orthographiée',
     en: 'Search finds a work even when its name is misspelled',
