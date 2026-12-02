@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import type { Pin } from './WorldMapTab'
 import { thumbUrl, imageUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
@@ -19,6 +20,9 @@ interface Props {
 
 export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvreById }: Props) {
   const { t } = useI18n()
+  // F6 A6b: a work in a popup opens on top through the shared opener (the popup is an HTML string: no React click).
+  const onTop = useOpenOnTop()
+  const openWorkOnTop = onTop?.openWork ?? null
   const divRef   = useRef<HTMLDivElement>(null)
   const mapRef   = useRef<any>(null)
   const layerRef = useRef<any>(null)
@@ -33,7 +37,9 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
   useEffect(() => {
     ;(window as any).__pemOpenContact = onOpenContact ?? null
     // Kaizen #57: a work's thumbnail opens its card over the map (the link stays for a new tab / no handler).
-    ;(window as any).__pemOpenWork = onOpenOeuvreById ?? null
+    ;(window as any).__pemOpenWork = openWorkOnTop
+    // No shared opener around (standalone map): « Œuvres » pins still open their loaded work over the map.
+    ;(window as any).__pemOpenWorkLoaded = onOpenOeuvreById ?? null
     // Fallback for broken thumbnails in Leaflet popups
     ;(window as any).__pemHandleThumbError = (el: HTMLImageElement, path: string) => {
       const full = imageUrl(path)
@@ -42,9 +48,10 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
     return () => { 
       ;(window as any).__pemOpenContact = null
       ;(window as any).__pemOpenWork = null
+      ;(window as any).__pemOpenWorkLoaded = null
       ;(window as any).__pemHandleThumbError = null
     }
-  }, [onOpenContact, onOpenOeuvreById])
+  }, [onOpenContact, onOpenOeuvreById, openWorkOnTop])
 
   // ── Leaflet CSS ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -149,14 +156,13 @@ export function WorldMapInner({ pins, route, mapKey, onOpenContact, onOpenOeuvre
                        onerror="window.__pemHandleThumbError(this, '${p}')"
                        style="object-fit:cover;border:1px solid #2a2a2a;flex-shrink:0;display:block" />`
                  // Each thumbnail opens its work (it may be outside the loaded batch): its card over the map when
-                 // the Carte can open it, else the Inventory link.
+                 // a shared opener is around (F6), else the Inventory link.
                  const id = pin.thumbIds?.[i]
                  const cap = esc(pin.thumbTitles?.[i] ?? `#${id}`)
-                 const inPlace = pin.openInPlace
-                   ? ` onclick="var fn=window.__pemOpenWork;if(fn&&!(event.ctrlKey||event.metaKey)){event.preventDefault();fn(${id});}"`
-                   : ''
+                 // A plain click only: Ctrl / Cmd / Shift / Alt / middle click keep the real link (same test as `onTopClick`).
+                 const inPlace = ` onclick="var fn=window.__pemOpenWork${pin.openInPlace ? '||window.__pemOpenWorkLoaded' : ''};if(fn&&event.button===0&&!(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)){event.preventDefault();fn(${id});}"`
                  return id != null
-                   ? `<a href="/atelier/inventory?work=${id}" title="${cap}" aria-label="${esc(t('map_popup_open_work'))} ${cap}"${inPlace}>${img}</a>`
+                   ? `<a href="${workHref(id)}" data-testid="map-popup-work-${id}" title="${cap}" aria-label="${esc(t('map_popup_open_work'))} ${cap}"${inPlace}>${img}</a>`
                    : img
                }).join('')}
              </div>`

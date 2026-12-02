@@ -7,6 +7,7 @@
 // is open); every save is one field patch and updates the row in place — no list re-fetch after a save or a click.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useI18n } from '@/lib/i18n/context'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { emitCatalogueListsChanged } from '@/lib/atelier/catalogue-lists-bus'
@@ -159,11 +160,14 @@ export function EventsTab({ oeuvres, contacts, themes, tM, statusLabelMap, selec
     setEvents((l) => l?.map((e) => (e.id === id ? { ...e, ...patch } : e)) ?? l)
   }, [])
 
+  const onTop = useOpenOnTop()
   const openWork = useCallback((id: number) => {
     const o = oeuvres.find((w) => w.OeuvreID === id)
     if (o) groupsCtx.onOpen(o)
-    else window.location.assign(`/atelier?work=${id}`)
-  }, [oeuvres, groupsCtx])
+    // Outside the loaded batch: the shared opener fetches it and opens it on top (F6 A8 / A10), no reload.
+    else if (onTop) onTop.openWork(id)
+    else window.location.assign(workHref(id))
+  }, [oeuvres, groupsCtx, onTop])
 
   const handlers: EventHandlers | null = useMemo(() => {
     if (!event) return null

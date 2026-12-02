@@ -6,6 +6,7 @@
 // folded, sticky « Modifier » bar. Every block reads for itself, paged, counts from the database.
 
 import Link from 'next/link'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -111,6 +112,7 @@ function WorkStrip({
   reader: (offset: number) => Promise<{ ok: true; count: number; items: PersonWork[] } | { error: string }>
 }) {
   const { t } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const { items: raw, count, failed, loading, more } = usePaged<PersonWork>(reader, `${contactId}-${rel}`)
   // « Vu » counts showings: the same work sent twice shows one thumb.
   const items = raw.filter((w, i) => raw.findIndex((x) => x.id === w.id) === i)
@@ -139,7 +141,7 @@ function WorkStrip({
             return (
               <Link
                 key={w.id}
-                href={`/atelier/inventory?work=${w.id}`}
+                {...onTopLinks.work(w.id)}
                 aria-label={t('pp_work_open_fmt').replace('{id}', String(w.id))}
                 title={`#${w.id}${w.title ? ` ${w.title}` : ''}`}
                 style={{

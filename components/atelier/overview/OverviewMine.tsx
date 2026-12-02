@@ -8,6 +8,7 @@
 // Pem's reason (« sans raison » when none) — RLS `pending_changes_select` lets the author read their own.
 
 import Link from 'next/link'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
@@ -29,6 +30,7 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
   fit?: boolean
 }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const [lines, setLines] = useState<MyNoteLine[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -104,7 +106,7 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
             if (!l) return null
             const where =
               l.kind === 'work' && l.work ? (
-                <Link href={`/atelier/inventory?work=${l.work.id}`} style={{ color: 'var(--tx2)', ...ELLIPSIS }}>
+                <Link {...onTopLinks.work(l.work.id)} style={{ color: 'var(--tx2)', ...ELLIPSIS }}>
                   {t('my_kind_work').replace('{id}', String(l.work.id))}
                   {l.work.title ? ` · ${l.work.title}` : ''}
                 </Link>
@@ -182,12 +184,13 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
 /** One work card proposal: where, when, and what Pem did with it (a rejection shows its reason). */
 function ProposalRow({ p, narrow, date }: { p: MyProposal; narrow: boolean; date: (iso: string) => string }) {
   const { t } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const label =
     p.kind === 'create'
       ? `${t('my_prop_create')}${p.title ? ` · ${p.title}` : ''}`
       : `${t(p.kind === 'image_add' ? 'my_prop_image' : 'my_prop_edit').replace('{id}', String(p.work?.id ?? '—'))}${p.work?.title ? ` · ${p.work.title}` : ''}`
   const where = p.work ? (
-    <Link href={`/atelier/inventory?work=${p.work.id}`} style={{ color: 'var(--tx2)', ...ELLIPSIS }}>{label}</Link>
+    <Link {...onTopLinks.work(p.work.id)} style={{ color: 'var(--tx2)', ...ELLIPSIS }}>{label}</Link>
   ) : (
     <span style={ELLIPSIS}>{label}</span>
   )

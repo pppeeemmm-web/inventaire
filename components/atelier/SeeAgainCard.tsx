@@ -5,6 +5,7 @@
 // all day. Shown at the top of the Journal today page and in Overview.
 
 import Link from 'next/link'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useState, useTransition, type CSSProperties } from 'react'
 import { dismissSeeAgain, getSeeAgain, linkSeeAgainPair, type SeeAgainSlots, type SeeAgainWork } from '@/app/atelier/see-again/actions'
 import { thumbUrl } from '@/lib/data'
@@ -19,7 +20,6 @@ import { PHONE_WRITE_EVENT } from '@/lib/phone-write-event'
 /** Journal page listens for this to open its entry form with the text prefilled. */
 export const JOURNAL_COMPOSE_EVENT = 'pem:journal-compose'
 
-const workHref = (id: number) => `/atelier/inventory?work=${id}`
 const btn: CSSProperties = { minHeight: 44, fontSize: 11, letterSpacing: 0.5 }
 
 export function SeeAgainCard({
@@ -34,6 +34,7 @@ export function SeeAgainCard({
   oneAtATime?: boolean
 }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const [slots, setSlots] = useState<SeeAgainSlots | null>(initialSlots ?? null)
   const [step, setStep] = useState(0)
   const [pending, startTransition] = useTransition()
@@ -127,7 +128,7 @@ export function SeeAgainCard({
         <Slot label={t('sa_alone')}>
           <WorkLine w={slots.alone} untitled={t('sa_untitled')} />
           <Actions>
-            <Link href={workHref(slots.alone.id)} className="btn ghost sm" style={{ ...btn, display: 'inline-flex', alignItems: 'center' }}>
+            <Link {...onTopLinks.work(slots.alone.id)} className="btn ghost sm" style={{ ...btn, display: 'inline-flex', alignItems: 'center' }}>
               {t('sa_open_work')}
             </Link>
             <button type="button" className="btn ghost sm" style={btn} onClick={() => write(`#${slots.alone!.id} `)}>

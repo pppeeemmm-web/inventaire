@@ -7,6 +7,7 @@
 // The account sits at the bottom.
 // Its own chunk (PhoneMenu.tsx loads it): nothing here weighs on the first screen of /hub.
 import Link from 'next/link'
+import { WORK_HREF_RE, onTopClick, useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import { usePathname, useRouter } from 'next/navigation'
 import { aideChapterForPath } from '@/lib/aide/screen-map'
@@ -31,8 +32,6 @@ const tabKeyOf = (href: string) => (href.startsWith('/atelier/') ? href.slice('/
 /** Counts survive closing and reopening the sheet on the same page for a minute. */
 let cache: { data: PhoneMenuData; fil: number | null; at: number } | null = null
 const CACHE_MS = 60_000
-
-const workHref = (id: number) => `/atelier/inventory?work=${id}`
 
 type Tile = { key: string; icon: string; label: DictKey; href: string; sub: (d: PhoneMenuData | null, fil: number | null) => { text: string; n: number | null } }
 
@@ -89,6 +88,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
   const { t, lang, setLang } = useI18n()
   const pathname = usePathname() || ''
   const router = useRouter()
+  // F6 (FT-14): a work typed as « #number » or picked in the results opens on top of the screen under the menu.
+  const onTop = useOpenOnTop()
   const fresh = cache && Date.now() - cache.at < CACHE_MS ? cache : null
   const [data, setData] = useState<PhoneMenuData | null>(fresh?.data ?? null)
   const [fil, setFil] = useState<number | null>(fresh?.fil ?? null)
@@ -171,6 +172,12 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
   }, [q])
 
   function go(href: string, e?: MouseEvent) {
+    const work = WORK_HREF_RE.exec(href)
+    if (e && work && onTop) {
+      // Plain tap: on top, the menu goes. A hold (the picture) or Ctrl / middle click: the link as it is.
+      if (onTopClick(e, () => onTop.openWork(Number(work[1])))) onClose()
+      return
+    }
     if (onNavigate) {
       e?.preventDefault()
       onClose()
@@ -244,7 +251,8 @@ export function PhoneMenuSheet({ onClose, onNavigate, onReview }: { onClose: () 
     if (!/^\d+$/.test(term)) return
     const href = workHref(Number(term))
     onClose()
-    if (onNavigate) onNavigate(href)
+    if (onTop) onTop.openWork(Number(term))
+    else if (onNavigate) onNavigate(href)
     else router.push(href)
   }
 

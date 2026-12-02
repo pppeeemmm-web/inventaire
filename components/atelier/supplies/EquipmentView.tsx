@@ -1,6 +1,7 @@
 'use client'
 
 import DatedInput from '@/components/shared/DatedInput'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { asPrecision, formatDated, EMPTY_DATED, type Dated } from '@/lib/dated'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
@@ -89,6 +90,7 @@ function download(content: string, mime: string, filename: string, base64: boole
  */
 export function EquipmentView() {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const [dictLang] = useDictationLang(lang)
   const params = useSearchParams()
   const [places, setPlaces] = useState<StudioPlace[]>([])
@@ -559,7 +561,7 @@ export function EquipmentView() {
           {works.rows.length ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 6 }}>
               {works.rows.map((w) => (
-                <a key={w.id} href={`/atelier/inventory?work=${w.id}`} style={{ display: 'block', textDecoration: 'none', color: 'var(--tx3)' }} title={w.title ?? ''}>
+                <a key={w.id} {...onTopLinks.work(w.id)} style={{ display: 'block', textDecoration: 'none', color: 'var(--tx3)' }} title={w.title ?? ''}>
                   <div style={{ aspectRatio: '1', borderRadius: 6, overflow: 'hidden', background: 'var(--bg1)', border: '1px solid var(--bd)' }}>
                     {w.image ? (
                       // eslint-disable-next-line @next/next/no-img-element -- R2 thumb in a grid; no optimizer by design (see thumbUrl)
@@ -584,7 +586,7 @@ export function EquipmentView() {
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {worksOut.rows.map((w) => (
               <li key={w.id} style={{ borderTop: '1px solid var(--bd)' }}>
-                <a href={`/atelier/inventory?work=${w.id}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '4px 0', color: 'var(--tx)', textDecoration: 'none', minWidth: 0 }}>
+                <a {...onTopLinks.work(w.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '4px 0', color: 'var(--tx)', textDecoration: 'none', minWidth: 0 }}>
                   <span className="t-mono-sm" style={{ flexShrink: 0 }}>#{w.id}{deep && w.homeId !== here ? ` · ${byId.get(w.homeId)?.code ?? ''}` : ''}</span>
                   <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.title ?? ''}</span>
                   {w.now ? <span className="t-mono-sm" style={{ color: 'var(--tx3)', flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('eq_works_out_now').replace('{place}', w.now)}</span> : null}

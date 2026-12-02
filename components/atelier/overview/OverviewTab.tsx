@@ -10,6 +10,7 @@
 // Counts are unchanged (`lib/atelier/overview-counts.ts`, `getOverviewBusiness`, the bootstrap); « À faire » reads `todo_list` (2026-11-30).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useRouter } from 'next/navigation'
 import { openReadOr, primeOverviewOpen } from '@/lib/atelier/open-reads'
 import { OVERVIEW_REMINDER_LIMIT, overviewOpenKey } from '@/lib/atelier/open-read-keys'
@@ -614,8 +615,9 @@ export function OverviewTab({
   const [now, setNow] = useState<Date | null>(null)
   useEffect(() => { setNow(new Date()) }, [])
 
+  const onTopLinks = useOnTopLinks()
   const thumb = (o: Oeuvre) => (
-    <Link key={o.OeuvreID} href={`/atelier/inventory?work=${o.OeuvreID}`} aria-label={`#${o.OeuvreID} ${o.Titre ?? ''}`.trim()}
+    <Link key={o.OeuvreID} {...onTopLinks.work(o.OeuvreID)} aria-label={`#${o.OeuvreID} ${o.Titre ?? ''}`.trim()}
       style={{ display: 'block', aspectRatio: '1', alignSelf: 'start', background: 'var(--bg2)', position: 'relative', overflow: 'hidden', color: 'inherit', textDecoration: 'none' }}>
       {o.txtImageNameLink ? (
         <ImageLoupe file={o.txtImageNameLink} alt={o.Titre ?? `#${o.OeuvreID}`} style={{ width: '100%', height: '100%' }}>

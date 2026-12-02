@@ -32,6 +32,10 @@ export function useOpenOnTop(): OpenOnTop | null {
 /** The work link every shared piece makes; only this exact form opens on top (a day, an order… keep their href). */
 export const WORK_HREF_RE = /^\/atelier\/inventory\?work=(\d+)$/
 
+/** The real page of a work / a person: the `href` every link keeps (new tab, middle click, no provider). */
+export const workHref = (id: number) => `/atelier/inventory?work=${id}`
+export const contactHref = (id: number) => `/atelier/contacts?contact=${id}`
+
 /** A plain left click (no modifier, not the middle button): the only click that opens on top. */
 export function isPlainClick(e: MouseEvent): boolean {
   return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey
@@ -57,6 +61,30 @@ export function useWorkLinkOpener(id: number, href: string): (() => void) | null
   const m = WORK_HREF_RE.exec(href)
   if (!ctx || !m || Number(m[1]) !== id) return null
   return () => ctx.openWork(id)
+}
+
+export type OnTopLinkProps = { href: string; onClick: (e: MouseEvent) => void }
+
+/**
+ * For a plain `<Link>` / `<a>` that is not a `WorkRef` / `WorkChip` (a tile, a button-like link): spread
+ * `{...links.work(id)}` / `{...links.contact(id)}` — the real `href` plus the shared click (plain click → on top;
+ * a hold swallowed by an `ImageLoupe` inside, Ctrl / middle click and « no provider » keep the link). `then` runs
+ * after an on-top open (e.g. close the sheet the link sits in).
+ */
+export function useOnTopLinks(): { work: (id: number, then?: () => void) => OnTopLinkProps; contact: (id: number, then?: () => void) => OnTopLinkProps } {
+  const ctx = useOpenOnTop()
+  return useMemo(() => {
+    const make = (href: string, open: (() => void) | null, then?: () => void): OnTopLinkProps => ({
+      href,
+      onClick: (e) => {
+        if (onTopClick(e, open)) then?.()
+      },
+    })
+    return {
+      work: (id, then) => make(workHref(id), ctx ? () => ctx.openWork(id) : null, then),
+      contact: (id, then) => make(contactHref(id), ctx ? () => ctx.openContact(id) : null, then),
+    }
+  }, [ctx])
 }
 
 /**

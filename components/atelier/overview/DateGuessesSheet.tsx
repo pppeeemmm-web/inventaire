@@ -5,42 +5,58 @@
 // date, untick « c. » (the record's own door saves it).
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { isPlainClick, useOnTopLinks, type OnTopLinkProps } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { PemModalOverlay } from '@/components/shared/PemModalOverlay'
 import { formatDated } from '@/lib/dated'
 import { listDateGuesses, type DateGuess } from '@/app/atelier/date-guesses-actions'
 
-/** Where a row opens its record (existing deep links). A Journal day page shows only the moments held to that day:
- * a moment held to a month / year / decade opens on its person's page (whose timeline shows it), else its work's card. */
-function hrefOf(r: DateGuess): string {
+/** The work / the person a row is corrected on (opened on top, F6 A6b), else null: the row goes to its page. */
+function recordOf(r: DateGuess): { work: number } | { contact: number } | null {
   switch (r.home) {
     case 'work':
     case 'creation_step':
     case 'condition':
-      return `/atelier/inventory?work=${r.workId ?? r.recordId}`
+      return { work: r.workId ?? Number(r.recordId) }
     case 'person':
-      return `/atelier/contacts?contact=${r.recordId}`
+      return { contact: Number(r.recordId) }
     case 'moment':
       // A provenance step is corrected on its work's card (its « Provenance » box); another moment held to less than a
       // day on its person, else its work.
-      if (r.personId != null) return `/atelier/contacts?contact=${r.personId}`
-      if (r.workId != null) return `/atelier/inventory?work=${r.workId}`
-      return `/atelier/journal?day=${r.on.slice(0, 10)}`
-    case 'journal':
-      return `/atelier/journal?day=${r.on.slice(0, 10)}`
+      if (r.personId != null) return { contact: r.personId }
+      if (r.workId != null) return { work: r.workId }
+      return null
+    default:
+      return null
+  }
+}
+
+/** Where the other rows go (existing deep links). A Journal day page shows only the moments held to that day:
+ * a moment held to a month / year / decade opens on its person, else its work (`recordOf`). */
+function hrefOf(r: DateGuess): string {
+  switch (r.home) {
     case 'stock':
       return '/atelier/stock?view=equipment'
     case 'paper':
       // A book's read date is changed on its book page (the Vault edits no book).
       return r.field === 'read_on' ? `/atelier/library?book=${r.recordId}` : '/atelier/vault'
+    default:
+      return `/atelier/journal?day=${r.on.slice(0, 10)}`
   }
 }
 
 export function DateGuessesSheet({ onClose }: { onClose: () => void }) {
   const { t, lang } = useI18n()
-  const router = useRouter()
+  const onTopLinks = useOnTopLinks()
+  // The sheet closes either way: the card comes on top of the Overview, or the row's page opens.
+  const rowLink = (r: DateGuess): OnTopLinkProps => {
+    const rec = recordOf(r)
+    if (rec && 'work' in rec) return onTopLinks.work(rec.work, onClose)
+    if (rec) return onTopLinks.contact(rec.contact, onClose)
+    return { href: hrefOf(r), onClick: (e) => { if (isPlainClick(e)) onClose() } }
+  }
   const locale = lang === 'en' ? 'en-GB' : 'fr-FR'
   const [rows, setRows] = useState<DateGuess[] | null>(null)
   const [more, setMore] = useState(false)
@@ -84,16 +100,12 @@ export function DateGuessesSheet({ onClose }: { onClose: () => void }) {
                     {t(`dt_home_${head}` as DictKey)}
                   </div>
                 ) : null}
-                <button
-                  type="button"
+                <Link
+                  {...rowLink(r)}
                   data-testid={`date-guess-${r.home}-${r.recordId}`}
-                  onClick={() => {
-                    onClose()
-                    router.push(hrefOf(r))
-                  }}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: '6px 0', textAlign: 'left',
-                    background: 'none', border: 'none', borderBottom: '1px solid var(--bd)', color: 'var(--tx)', font: 'inherit', cursor: 'pointer', minWidth: 0,
+                    boxSizing: 'border-box', borderBottom: '1px solid var(--bd)', color: 'var(--tx)', textDecoration: 'none', minWidth: 0,
                   }}
                 >
                   <span style={{ flex: '0 0 auto', fontStyle: r.circa ? 'italic' : undefined, minWidth: 96 }}>{formatDated(r.on, r.precision, r.circa, locale)}</span>
@@ -102,7 +114,7 @@ export function DateGuessesSheet({ onClose }: { onClose: () => void }) {
                     {r.label ?? ''}
                   </span>
                   <span style={{ flex: '0 0 auto', fontSize: 11, color: 'var(--tx3)' }}>{t(`dt_field_${r.field}` as DictKey)}</span>
-                </button>
+                </Link>
               </li>
             )
           })}

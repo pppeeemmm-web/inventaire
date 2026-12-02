@@ -5,6 +5,7 @@
 // opt-in dated reminder. Link, never copy: the note stays a Journal entry. Owner or admin (routeVoiceNote).
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { WORK_HREF_RE, useOnTopLinks, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import Link from 'next/link'
 import { WorkChip } from '@/components/atelier/WorkChip'
 import { IdeaCombobox, IDEA_NEW as NEW, type IdeaOption } from '@/components/journal/IdeaCombobox'
@@ -87,11 +88,17 @@ export function VoiceNoteLinkPanel({
   const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
   const field: React.CSSProperties = { fontSize: 16, flex: '1 1 160px', minWidth: 0, maxWidth: 360, minHeight: 44 }
   const btn: React.CSSProperties = { minHeight: 44 }
+  // « Ouvrir »: the work comes on top (F6 A6b); the link stays the real page.
+  const onTopLinks = useOnTopLinks()
+  const openProps = (href: string) => {
+    const m = WORK_HREF_RE.exec(href)
+    return m ? onTopLinks.work(Number(m[1])) : { href }
+  }
   const linked = (label: ReactNode, href: string | null, onUnlink: () => void) => (
     <div style={{ ...row, fontSize: 13 }}>
       <span style={{ overflowWrap: 'anywhere' }}>{label}</span>
       {href ? (
-        <Link href={href} className="btn ghost sm" style={btn}>
+        <Link {...openProps(href)} className="btn ghost sm" style={btn}>
           {t('notes_triage_open')}
         </Link>
       ) : null}
@@ -114,7 +121,7 @@ export function VoiceNoteLinkPanel({
       <div>
         <div className="t-label" style={{ marginBottom: 6 }}>{t('notes_triage_work')}</div>
         {links.oeuvre_id != null ? (
-          linked(<WorkChip id={links.oeuvre_id} size="chip" />, `/atelier/inventory?work=${links.oeuvre_id}`, () => void run({ oeuvre_id: null }))
+          linked(<WorkChip id={links.oeuvre_id} size="chip" />, workHref(links.oeuvre_id), () => void run({ oeuvre_id: null }))
         ) : (
           <div style={row}>
             <input
@@ -231,7 +238,7 @@ export function VoiceNoteLinkPanel({
             t('notes_triage_constat_linked_fmt')
               .replace('{id}', String(links.condition_report_id))
               .replace('{work}', String(links.oeuvre_id ?? '—')),
-            links.oeuvre_id != null ? `/atelier/inventory?work=${links.oeuvre_id}` : null,
+            links.oeuvre_id != null ? workHref(links.oeuvre_id) : null,
             () => void run({ condition_report_id: null }),
           )
         ) : links.oeuvre_id != null ? (

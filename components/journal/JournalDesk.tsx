@@ -10,6 +10,7 @@
 // and 🎤 — the phone's recorder with the PC microphone, live words off unless this PC turned them on.
 
 import { linkErrorText } from '@/lib/journal/link-error-text'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
@@ -47,6 +48,7 @@ function Pic({ file, size }: { file: string | null; size: number }) {
 /** One work in the rail: its picture, title, and the other days that mention it (clickable). */
 function RailWork({ id, day, onJump }: { id: number; day: string; onJump: (day: string) => void }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const [data, setData] = useState<JournalWorkMentions | null>(null)
   useEffect(() => {
@@ -64,11 +66,11 @@ function RailWork({ id, day, onJump }: { id: number; day: string; onJump: (day: 
   const short = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: d.slice(0, 4) === day.slice(0, 4) ? undefined : 'numeric' })
   return (
     <div data-testid={`js-rail-work-${id}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderBottom: '1px solid var(--bd)' }}>
-      <a href={`/atelier/inventory?work=${id}`} style={{ flex: 'none' }}>
+      <a {...onTopLinks.work(id)} style={{ flex: 'none' }}>
         <Pic file={data?.thumb ?? null} size={48} />
       </a>
       <div style={{ minWidth: 0, fontSize: 13 }}>
-        <a href={`/atelier/inventory?work=${id}`} style={{ color: 'var(--tx)', textDecoration: 'none' }}>
+        <a {...onTopLinks.work(id)} style={{ color: 'var(--tx)', textDecoration: 'none' }}>
           {data?.title ?? `#${id}`} <span style={{ color: 'var(--tx3)' }}>#{id}</span>
         </a>
         <div style={{ color: 'var(--tx3)', fontSize: 12, marginTop: 2 }}>

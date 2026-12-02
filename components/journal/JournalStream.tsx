@@ -8,6 +8,7 @@
 // main action — the thing it needs now — and the rest under « ⋯ » (§7 of the design).
 
 import { linkErrorText } from '@/lib/journal/link-error-text'
+import { useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { AuthorBadges } from '@/components/shared/AuthorBadge'
@@ -77,8 +78,6 @@ export type JournalSelection = {
   proposals: JournalDayEntry['proposals']
 }
 type Act = () => Promise<{ ok: true } | { error: string }>
-
-const workHref = (id: number) => `/atelier/inventory?work=${id}`
 
 function thumbOf(file: string | null): string | null {
   return thumbUrl(file) ?? null
@@ -724,8 +723,10 @@ function PhotoCard({
   const addedOn = calendarDayInParisFromIso(p.created_at)
   const [asking, setAsking] = useState(false)
   const src = imageUrl(p.image_key)
+  // F6 A8: « open the work » comes on top (desk and /hub); no provider → the real page.
+  const onTop = useOpenOnTop()
   const menu: MenuItem[] = []
-  if (p.oeuvre_id != null) menu.push({ key: 'work', label: t('js_menu_open_work'), on: () => window.location.assign(workHref(p.oeuvre_id as number)) })
+  if (p.oeuvre_id != null) menu.push({ key: 'work', label: t('js_menu_open_work'), on: () => (onTop ? onTop.openWork(p.oeuvre_id as number) : window.location.assign(workHref(p.oeuvre_id as number))) })
   // The Test stamp sits on the photo's entry (its text); a photo saved with no text has no entry to stamp.
   const stamp = p.testLabelId != null ? { id: p.testLabelId } : null
   if (p.entryId != null && !p.hidden) {

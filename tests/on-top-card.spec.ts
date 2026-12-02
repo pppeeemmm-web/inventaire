@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 /**
  * F6 « open on top, never away », part 1 (scope sheet docs/design/2026-12-02/OpenOnTopSlice1.scope.md).
  * Reads only: nothing is saved — every edit is closed with « Quitter sans enregistrer ». Needs the dev server and
- * the dev auto-login (ATELIER_E2E=1), like the other atelier specs. FT-2, FT-8, FT-11, FT-13, FT-14: parts 2 / 3.
+ * the dev auto-login (ATELIER_E2E=1), like the other atelier specs. FT-3 (part 2) below; FT-2, FT-8, FT-11, FT-13, FT-14: by hand / part 3.
  */
 test.describe('On-top card (F6 part 1)', () => {
   test.skip(!process.env.ATELIER_E2E, 'Set ATELIER_E2E=1 with a logged-in app session to run atelier E2E.')
@@ -275,5 +275,28 @@ test.describe('On-top card (F6 part 1)', () => {
       await expect(page.getByTestId('work-drawer-overlay')).toHaveCount(0)
       expect(new URL(page.url()).pathname).toBe('/hub')
     })
+  })
+
+  // F6 part 2 (A6b): the plain links of these screens are taken over by the shared click; Ctrl stays the browser's.
+  test.describe('part 2 — FT-3 plain links per screen', () => {
+    test.use({ viewport: { width: 1400, height: 860 } })
+    for (const path of ['/atelier', '/atelier/journal', '/hub/fil']) {
+      test(`FT-3 ${path}: every visible work link opens on top, Ctrl-click left alone`, async ({ page }) => {
+        await page.goto(path)
+        await firstWorkLink(page)
+        const hrefs = await page.$$eval(WORK_LINK, (as) =>
+          [...new Set(as.filter((a) => (a as HTMLElement).offsetParent !== null).map((a) => a.getAttribute('href') ?? ''))]
+            .filter((h) => /^\/atelier\/inventory\?work=\d+$/.test(h))
+            .slice(0, 6),
+        )
+        expect(hrefs.length).toBeGreaterThan(0)
+        for (const h of hrefs) {
+          expect(await clickTakenOver(page, h, { ctrlKey: true }), `${h} ctrl`).toBe(false)
+          expect(await clickTakenOver(page, h, {}), `${h} plain`).toBe(true)
+          await page.keyboard.press('Escape')
+        }
+        expect(new URL(page.url()).pathname).toBe(path)
+      })
+    }
   })
 })

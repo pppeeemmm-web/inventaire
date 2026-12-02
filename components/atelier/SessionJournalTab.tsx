@@ -1,6 +1,7 @@
 'use client'
 
 import { WorkRef } from '@/components/atelier/WorkRef'
+import { useOnTopLinks, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useState, useTransition } from 'react'
@@ -86,13 +87,6 @@ function itemTitle(item: WorkSessionJournalItem, fallback: string): string {
   return item.title_hint?.trim() || fallback
 }
 
-function atelierInventoryWorkHref(oeuvreId: number): string {
-  // /atelier is the Overview route — deep links must target the Inventory route
-  // so the user lands in the catalogue with the work drawer open (?work= is
-  // handled globally in TeamPortalClient).
-  return `/atelier/inventory?work=${oeuvreId}`
-}
-
 function JournalInventoryIdLink({
   oeuvreId,
   stopPropagation,
@@ -104,7 +98,7 @@ function JournalInventoryIdLink({
   return (
     <WorkRef
       id={oeuvreId}
-      href={atelierInventoryWorkHref(oeuvreId)}
+      href={workHref(oeuvreId)}
       className="t-mono-sm"
       testId={`journal-inventory-link-${oeuvreId}`}
       stopPropagation={stopPropagation}
@@ -236,6 +230,7 @@ function JournalPaintingEntry({
   onChanged: () => void
 }) {
   const { t } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const [showDetails, setShowDetails] = useState(false)
   const [compare, setCompare] = useState<WorkSessionVersionCompare | null>(null)
   const [compareError, setCompareError] = useState<string | null>(null)
@@ -322,7 +317,7 @@ function JournalPaintingEntry({
           <h3 className="serif" style={{ fontSize: 17, margin: 0, lineHeight: 1.25, fontWeight: 500 }}>
             {item.oeuvre_id ? (
               <Link
-                href={atelierInventoryWorkHref(item.oeuvre_id)}
+                {...onTopLinks.work(item.oeuvre_id)}
                 data-testid={`journal-painting-title-link-${item.oeuvre_id}`}
                 style={{ color: 'inherit', textDecoration: 'none' }}
               >

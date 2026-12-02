@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useOpenOnTop, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ExhibitionsTabSkeleton } from '@/components/atelier/ExhibitionsTabSkeleton'
 import { useI18n } from '@/lib/i18n/context'
@@ -182,6 +183,7 @@ export function SegmentRoutePanel({
   onInventoryFocusRequestDone,
 }: SegmentRoutePanelProps) {
   const { t } = useI18n()
+  const onTop = useOpenOnTop()
   switch (tab) {
     case 'overview':
       return (
@@ -377,7 +379,9 @@ export function SegmentRoutePanel({
           openWork={(id) => {
             const o = oeuvres.find((w) => w.OeuvreID === id)
             if (o) onOpen(o)
-            else window.location.assign(`/atelier?work=${id}`)
+            // Outside the loaded batch: opened on top by the shared opener (F6 A8), no reload.
+            else if (onTop) onTop.openWork(id)
+            else window.location.assign(workHref(id))
           }}
         />
       )

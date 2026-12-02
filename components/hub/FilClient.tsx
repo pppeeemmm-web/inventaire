@@ -5,6 +5,7 @@
 // for the open tab: left = discard (Retirer / Refuser), right = keep (Garder / Valider), 6 s « Annuler ».
 // Items left alone more than 14 days fold into « Refroidies » (read only, never lost).
 import Link from 'next/link'
+import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
@@ -31,7 +32,6 @@ const TAB_LABEL = { creation: 'fil_tab_creation', fiches: 'fil_tab_fiches', kaiz
 const CHECKBOX_KEYS = new Set<string>(PENDING_CHECKBOX_KEYS)
 const BODY_MAX = 600
 
-const workHref = (id: number) => `/atelier/inventory?work=${id}`
 const muted: CSSProperties = { fontSize: 13, color: 'var(--tx3)', margin: 0 }
 
 function Thumb({ file, size }: { file: string | null; size: number }) {
@@ -228,6 +228,7 @@ export function FilClient() {
 /** One Fil item: who, where it was written, the text. */
 function FilCard({ item, compact = false, onRate }: { item: FilItem; compact?: boolean; onRate?: (item: FilItem, n: number) => void }) {
   const { t, lang } = useI18n()
+  const onTopLinks = useOnTopLinks()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const date = new Date(item.at).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })
 
@@ -254,7 +255,7 @@ function FilCard({ item, compact = false, onRate }: { item: FilItem; compact?: b
       </p>
 
       {item.work ? (
-        <Link href={workHref(item.work.id)} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, color: 'var(--tx)', textDecoration: 'none' }}>
+        <Link {...onTopLinks.work(item.work.id)} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, color: 'var(--tx)', textDecoration: 'none' }}>
           <Thumb file={item.work.thumb} size={44} />
           <span style={{ fontSize: 13, lineHeight: 1.3, minWidth: 0 }}>
             <span style={{ color: 'var(--tx3)' }}>#{item.work.id} · </span>
