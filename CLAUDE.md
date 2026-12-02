@@ -42,6 +42,7 @@ Repo guide. Conflict → ask owner before edit. Area rules live next to their co
 
 ## Spirit (owner 2026-12-02 — read with the principles)
 - The aim: a powerful tool with a beautiful, fluid interface and a bit of intelligence; the PC watches what comes in and suggests.
+- Sprezzatura: a monster underneath, effortless on top — the power does not show at first and is found as you use it; no Frankenstein machine. Much work so it looks like one easy stroke; elegance is choice: show little, choose well.
 - Fewer doors: every step between Pem and the thing is friction; the box comes to him (F6), shortcuts and hotkeys cut the in-between.
 - Screens are containers on one grid: liquid (squeeze, reflow), layered on the z axis, movable.
 - Never read the whole phone book: indexes, search as you type, approximate matching where a little precision can be given up for speed; a whole-list read for a few lines is a warning.
