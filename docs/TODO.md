@@ -6,6 +6,7 @@ Every open line carries a stamp `[T-nnn]`, never reused (`npm run todo:stamp` gi
 
 ## Now — being worked on
 
+- [ ] [T-176] **Key rotation, stopped half way (02/12 night):** backup token → GitHub `R2_BACKUP_ACCESS_KEY` / `_SECRET_KEY` changed, `R2_BACKUP_ACCOUNT_ID` restored; both backups now fail with « Access Denied » on write — the backup token must be **Object Read & Write** on `art-db-backups` and `R2_BACKUP_BUCKET` must be `art-db-backups`; then re-run Daily + Weekly backups. App keys: Vercel redeploy failed on a Google Fonts hiccup, so the site still runs the old R2 / Supabase keys — redeploy, check images + Vault, only then delete old tokens. Procedure in the conversation of 02/12; Supabase keys not started.
 The lead keeps this current; nothing here is landed until it moves to DONE.
 
 - [T-001] **The order of work** → [PLAN](./PLAN.md): docs cleanup (A–E) → restore drill → method tools → step 3 the Journal joins the graph (#83) → step 4 rating 0–5 and the faster tap → the test week, which starts when those are in. No other new feature before the test week; exceptions on Pem's word: the inputs review → [InputsChecklist](./design/inputs/InputsChecklist.md).
