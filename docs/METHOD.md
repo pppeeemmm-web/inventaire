@@ -94,6 +94,27 @@ A stamp is a claim, so one check keeps it honest: `npm run todo:check` lists sta
    not need · what Pem had to say twice · **one thing we change** because of it (or « nothing to change », said). The
    monthly check reads the reviews together.
 
+7. **Hand over to a fresh lead — the lead decides, Pem never has to check** (Pem 03/12: « why do I need to every time
+   check everything's okay? »). A long session drifts: rules known at the start slip after a compaction. The lead
+   watches for it itself and hands over when **any one** of these happens:
+   - the session was compacted once;
+   - its context is at 70 % or more (`get_usage`);
+   - a batch is pushed and the next one would start.
+
+   Hand-over, same order every time:
+   1. Archive every idle session whose work is landed or empty, without asking.
+   2. Write the Retour (step 6).
+   3. Write a hand-over entry at the top of `docs/agent/LOG.md`, holding:
+      - Pem's open asks, in order;
+      - the side sessions still running, with id, model, brief and state;
+      - the commits made locally and not pushed;
+      - the OKs Pem still owes;
+      - the next task on the list.
+   4. Commit it locally.
+   5. Put the fresh lead session to Pem as a one-click card, with the brief « read the hand-over entry first ».
+
+   The new lead adopts the running side sessions; the old one goes quiet and is archived once Pem has opened the new one.
+
 **Push or pull request?** Both stay (`CLAUDE.md`). A direct push to `main` (live in about a minute) for small desk work
 Pem watches. A pull request when Pem wants to **try before it is live** — anything he must feel in the hand, such as
 the five rating dots or a new section on a card — and for any work he does not watch: it gives a preview link for the
