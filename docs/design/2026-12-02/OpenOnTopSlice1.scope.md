@@ -107,6 +107,18 @@ Tests named `FT-n` are listed in « Tests » below. Phone = 375 px (and no break
 
 `WorkRef` (26 files) → A3 / A6 / A7 · `WorkChip` (16) → A4 / A6 / A7 · `WorkPreviewChip` (`TodayClient`) → A5 · `openWorkOverlay` (`TeamPortalClient`) → A1 / A2 · `ContactQuickModal` (AiDesk, DrawerContent, itself, account.messages) → B1 / B2 / B9 · `PersonLinks` (ContactEditorPanel, PersonLinks, PersonPage, people-actions) → B7 / B8 · `person-timeline` (2) → B10 · `window.location.assign` (`reload-after-batch.ts` = reload after a batch, not an open → no change; `AccountActions.tsx:48` = sign-out → no change; `WorkDrawerPipelineSection.tsx` 272, 407, 463 and `PipelineProcessDrawer.tsx:44` = **orders / processes** → slice 2; `SeeAgainCard` → A9; `EventsTab`, `segment-panel`, `JournalStream:728` → A8) · `scripts/check-shared-pieces.mjs` → F-6 (gets Rule E1).
 
+### G. The card itself — « the box comes to you » (Pem 02/12: « a lovely card that takes into account all the principles; nothing covers anything »)
+
+Design first: a whole-screen mock (desk + 375 px) shown to Pem **before** A1–A11 are built (step 0, with the phone spike).
+- [ ] **G1** One card frame for both records (`OnTopCard`, wraps the work drawer content and `ContactQuickModal` content) — today: two looks (full overlay / centred modal) → must: one frame, one header (what it is: « Œuvre #123 · title » / « Personne · name », F3), the record's own content inside at full specs, the close × always in reach → test: mock agreed by Pem; FT-1, FT-2.
+- [ ] **G2** **Nothing covers what you need** — desk: the card opens as a side card (right, ~45 % wide, the page left of it stays visible and scrollable, not dimmed); phone: a sheet from the bottom at ~85 % height, the page's top line still visible → test: FT-3 (scroll the page under an open card on desk).
+- [ ] **G3** **Move it away, keep both** (Pem: « click and hold just moves the card away, then you can do two things at the same time ») — desk: drag the card's header to move it, or one tap on « ⇲ » folds it to a slim strip at the edge (title only), tap the strip to bring it back; phone: drag the sheet down to a peek strip (~64 px, title only), drag up to restore; the strip never closes the card or loses typing → test: FT-15.
+- [ ] **G4** Closing: × , Esc, tap outside the card (desk: on the page area; phone: on the visible top), phone Back swipe (C5) — each closes **only** the top card and runs its unsaved guard → test: FT-4, FT-6.
+- [ ] **G5** Hover preview first, then click (Pem: « hover to see what it is, move out, done; hover then click opens ») — the loupe / caption preview on hover stays as today and disappears when the pointer leaves; a click while the preview shows opens the card and hides the preview at once (no preview left floating over the card) → test: FT-3, FT-9.
+- [ ] **G6** Two cards deep: the second card sits on top of the first, slightly offset so the first one's header stays visible (you see where you came from); closing the top one shows the first again (lead's call 02/12: two deep — the third replaces the top one) → test: FT-10.
+
+- **FT-15** desk: open a work from the Journal, fold it to the strip, type a Journal line, bring the card back — both intact; phone: drag the sheet to the peek strip, read the Hub day, drag it back.
+
 ## Out of slice 1 (TODO lines, one each)
 
 - Orders (sale / gift / stock; inventory 28–35, highest friction: the work drawer's `window.location.assign` to an order reloads the page and loses the drawer) — slice 2.
@@ -115,7 +127,11 @@ Tests named `FT-n` are listed in « Tests » below. Phone = 375 px (and no break
 - Events / pipeline process / place / theme peeks (43–50) — slice 3. Rows marked **GO** in the inventory (27, 45, 48, 49, 50, scan) stay real links by design.
 - Third-level stacking and a « recent cards » tray — not asked.
 
-## Open questions for Pem
+## Pem's answers (02/12)
+
+Vault → a book: go. Burning idea on the Overview: on top. Triage results: lead's call (person: card on top; work: no link). Card scan → new person: card on top. 1: explained; build step 0 tries the real card loaded on tap. 2 tap opens / hold previews: yes. 3 Back swipe closes the card, tap outside too: yes. 5 two deep: lead's call, yes. 6 name updates on next load: fine. 7 map popup and ☰ search on top: lead's call, yes. 8 build order: OK.
+
+## Open questions for Pem (asked 02/12)
 
 1. **Phone work card on `/hub`.** The full work card needs a lot of data the phone's home does not load. Do you want (A) the real work card on top, loaded only when you tap (a first test tells me if it feels fast enough), (B) people on top but works still take you to the Inventory tab until a later slice, or (C) a small read-only work card with « open in tab »? My pick: A, B as the fallback if A is slow on your iPhone SE.
 2. **Does every tap on a `#number` open the card?** Today a hold shows the big picture and a tap goes to the work. Proposal: tap opens the card; hold keeps the big picture. OK?
