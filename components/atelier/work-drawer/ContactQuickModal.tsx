@@ -7,7 +7,9 @@
 // opens here too, pre-filled exactly as the Contacts tab does it (`aiJobId`), and a name lookup opens a NEW card
 // (`contactId` null). Every write is the editor's own Save; the reading is decided only after it (decideAiJob).
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { OnTopCard } from '@/components/atelier/on-top/OnTopCard'
+import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { createClient } from '@/lib/supabase/client'
 import { ContactEditorPanel, type ContactEditorPanelHandle } from '@/components/atelier/ContactEditorPanel'
 import { ADDRESS_LINE_COLS } from '@/components/atelier/contact-editor-types'
@@ -48,6 +50,7 @@ export function ContactQuickModal({
   onClose,
   onSaved,
   onAiDecided,
+  guardRef,
 }: {
   /** null = a new card (Bureau IA « Accepter » on a name the PC looked up). */
   contactId: number | null
@@ -60,6 +63,8 @@ export function ContactQuickModal({
   onSaved: (c: ContactRow) => void
   /** After the reading's decision is stored (by the editor, after a successful Save). */
   onAiDecided?: () => void
+  /** F6: the opener replaces this card only through its Save / Discard / Cancel. */
+  guardRef?: MutableRefObject<((fn: () => void) => void) | null>
 }) {
   const { t } = useI18n()
   const [data, setData] = useState<Loaded | null>(null)
@@ -164,38 +169,47 @@ export function ContactQuickModal({
     void load()
   }, [load])
 
+  // F6 (G4): ×, Esc, a tap outside and phone Back close through the editor's own Save / Discard / Cancel; the
+  // opener replacing this card goes through the same guard (`guardRef`).
+  const pendingAfter = useRef<(() => void) | null>(null)
+  const { attemptAction, unsavedDialog } = useUnsavedActionGuard({
+    isDirty: false,
+    getIsDirty: () => editorRef.current?.getDirty() ?? false,
+    onProceed: () => {
+      const fn = pendingAfter.current
+      pendingAfter.current = null
+      fn?.()
+    },
+    performSave: async () => (await editorRef.current?.save()) ?? true,
+  })
+  const attemptRef = useRef<(fn: () => void) => void>(() => {})
+  attemptRef.current = (fn) => {
+    pendingAfter.current = fn
+    attemptAction()
+  }
+  const attemptClose = useCallback(() => attemptRef.current(() => onCloseRef.current()), [])
+  useEffect(() => {
+    if (!guardRef) return
+    guardRef.current = (fn) => attemptRef.current(fn)
+    return () => {
+      guardRef.current = null
+    }
+  }, [guardRef])
+
+  const name = data?.contact ? contactListLabel(data.contact, { institution: 'prefer', fallback: '' }) : ''
+  const titleText = data ? name || (contactId != null ? `#${contactId}` : t('contactEditorNew')) : t('cq_loading')
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('cq_title')}
-      data-testid="contact-quick-modal"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 210,
-        background: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: narrow ? 'stretch' : 'center',
-        padding: narrow ? 0 : 24,
-      }}
+    <OnTopCard
+      kind="person"
+      title={titleText}
+      titleText={titleText}
+      tabHref={contactId != null ? `/atelier/contacts?contact=${contactId}` : undefined}
+      onCloseAttempt={attemptClose}
+      testId="contact-quick-modal"
+      body="fill"
     >
-      <div
-        style={{
-          background: 'var(--bg0)',
-          border: narrow ? 'none' : '1px solid var(--bd)',
-          width: '100%',
-          maxWidth: narrow ? undefined : 760,
-          height: narrow ? '100dvh' : 'min(88vh, 900px)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          paddingTop: narrow ? 'env(safe-area-inset-top, 0px)' : 0,
-          paddingBottom: narrow ? 'max(8px, env(safe-area-inset-bottom, 0px))' : 0,
-          boxSizing: 'border-box',
-        }}
-      >
+      {unsavedDialog}
         {data && data.contact?.is_private && !data.isAdmin ? (
           // A « Privé » card: the team sees the name and the role only (details are Pem's; the database hides them).
           <div data-testid="contact-quick-private" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -245,6 +259,7 @@ export function ContactQuickModal({
               onClose()
             }}
             onDismissEditor={onClose}
+            hideHeaderClose
             baselineEpoch={epoch}
             fill
           />
@@ -253,7 +268,6 @@ export function ContactQuickModal({
             {t('cq_loading')}
           </div>
         )}
-      </div>
-    </div>
+    </OnTopCard>
   )
 }

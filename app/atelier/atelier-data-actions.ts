@@ -210,8 +210,11 @@ export type AtelierShellPostPaintPayload = {
  */
 export async function fetchAtelierShellPostPaint(
   client?: SupabaseClient<Database>,
+  /** `withAddresses: false` (phone work card, F6): skip the address list — the slow read (spike 02/12, ~1.5 s). */
+  opts?: { withAddresses?: boolean },
 ): Promise<AtelierShellPostPaintPayload> {
   const supabase = client ?? (await createClient())
+  const withAddresses = opts?.withAddresses !== false
   const queryLabels = [
     'Contact',
     'contact_place_lines',
@@ -240,10 +243,12 @@ export async function fetchAtelierShellPostPaint(
   ] = await Promise.all([
     // is_private: pickers hide « Privé » contacts from the team (pickableContacts); names still resolve from the full list.
     supabase.from('Contact').select('ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, is_team_member, archived_at').order('ContactID'),
-    supabase
-      .from('contact_place_lines')
-      .select(ADDRESS_LINE_COLS)
-      .order('position'),
+    withAddresses
+      ? supabase
+          .from('contact_place_lines')
+          .select(ADDRESS_LINE_COLS)
+          .order('position')
+      : Promise.resolve({ data: [] as ContactAddress[], error: null }),
     supabase.from('Technique').select('TechniqueID, Technique').order('TechniqueID'),
     supabase.from('Support').select('SupportID, Support').order('SupportID'),
     supabase.from('Format').select('FormatID, Format').order('FormatID'),

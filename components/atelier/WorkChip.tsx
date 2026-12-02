@@ -2,7 +2,9 @@
 
 // R4 preview rule (Pem 2026-11-17): « a work number never travels alone ». A work named by its number shows
 // its thumbnail and its title (« Sans titre · 2024 · huile » when it has none); holding it (phone) or hovering
-// it (desktop) shows the picture large with its caption. A tap / click still goes where the place sent it.
+// it (desktop) shows the picture large with its caption. A tap / click still goes where the place sent it —
+// except the plain work link inside a shell with `OpenOnTopProvider` (F6): a plain click opens the card on top
+// (the hold is swallowed first by `ImageLoupe`'s capture handler; Ctrl / middle click keep the real page).
 // Two shapes here — `row` (40 px thumbnail, 44 px tall on the phone) and `chip` (24 px, dense places);
 // inside a sentence use `WorkRef` (16 px thumbnail).
 
@@ -13,6 +15,7 @@ import { thumbUrl } from '@/lib/data'
 import { useI18n } from '@/lib/i18n/context'
 import { loadWorkPreview, previewYear, untitledLine } from '@/lib/work-preview-cache'
 import type { WorkPreview } from '@/app/atelier/works/preview-actions'
+import { onTopClick, useWorkLinkOpener } from '@/components/atelier/on-top/OpenOnTopProvider'
 
 /**
  * The loupe's caption: `#id` title, then year · technique · size · status. Mounted only while the loupe is
@@ -73,6 +76,7 @@ export function WorkChip({
   style?: CSSProperties
 }) {
   const { t, lang } = useI18n()
+  const openOnTop = useWorkLinkOpener(id, href)
   // Known title + image: nothing to fetch until the loupe opens. Untitled works still fetch (one batched
   // call) for « Sans titre · year · technique ».
   const known = title !== undefined && image !== undefined && !!title?.trim()
@@ -101,7 +105,10 @@ export function WorkChip({
     <Link
       href={href}
       data-testid={testId}
-      onClick={stopPropagation ? (e) => e.stopPropagation() : undefined}
+      onClick={(e) => {
+        if (stopPropagation) e.stopPropagation()
+        onTopClick(e, openOnTop)
+      }}
       style={{
         display: size === 'chip' ? 'inline-flex' : 'flex',
         alignItems: 'center',

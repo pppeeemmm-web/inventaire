@@ -41,5 +41,33 @@
     "components/atelier/session/SessionNewClient.tsx": "the session's day is the exact day the work session happened (work_session), not a record date with precision; work years print with formatAnnee",
     "components/atelier/supplies/EquipmentView.tsx": "a studio's in-use dates (place valid_from / valid_to) are exact days the studio sets, like a period; the acquired date uses DatedInput",
     "components/atelier/work-drawer/ConditionReportsSection.tsx": "examined_on is the exact day the report is written; the event date (destroyed / lost) uses DatedInput"
+  },
+  "E1": {
+    "app/atelier/(portal)/ai/_components/AiDesk.tsx": "F6 part 3 — Bureau IA person links (B1, B2); its own openCardClick opens the card on top already",
+    "app/atelier/scan/page.tsx": "scanning a QR goes to the work: a real jump on purpose (F6 A11)",
+    "app/atelier/works/[id]/edit/page.tsx": "server redirect to the deep link `?work=` (F6 A11, FT-7)",
+    "components/atelier/complete/CompletePassClient.tsx": "the pass is the work flow: a real link on purpose (F6 A11)",
+    "components/atelier/concepts/IdeaDesk.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a)",
+    "components/atelier/events/EventsTab.tsx": "F6 part 2 — reload site location.assign('/atelier?work=') (A8, A10)",
+    "components/atelier/journal/JournalDayExtras.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a); the person links 521 / 654 are F6 part 3 — a link to a person, edited to onTopClick in part 3 (B)",
+    "components/atelier/journal/JournalDayMoments.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (25, 69); person 60 is F6 part 3 — a link to a person, edited to onTopClick in part 3 (B)",
+    "components/atelier/journal/VoiceNoteLinkPanel.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (the `linked(...)` button, 117 / 234: a plain Link, not the chip)",
+    "components/atelier/library/AuthorField.tsx": "F6 part 3 — a link to a person, edited to onTopClick in part 3 (B) (B5, book author)",
+    "components/atelier/overview/DateGuessesSheet.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (work and contact hrefs, A6b)",
+    "components/atelier/overview/OverviewFil.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a)",
+    "components/atelier/overview/OverviewMine.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b)",
+    "components/atelier/overview/OverviewTab.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b)",
+    "components/atelier/PersonPage.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b, 142)",
+    "components/atelier/SeeAgainCard.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b, 130)",
+    "components/atelier/SessionJournalTab.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a) (107); the title link 325 is F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10)",
+    "components/atelier/supplies/EquipmentView.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b)",
+    "components/atelier/team-portal-segment-panel.tsx": "F6 part 2 — reload site location.assign('/atelier?work=') (A8)",
+    "components/atelier/TriageDeckClient.tsx": "F6 part 3 — a link to a person, edited to onTopClick in part 3 (B) (B5, kit enquiry)",
+    "components/atelier/WorldMapInner.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b: Leaflet popup HTML string, FT-11)",
+    "components/hub/FilClient.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b, phone /hub/fil 257)",
+    "components/hub/TodayClient.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a) (WorkPreviewChip, A5); the person links 378 / 524 are F6 part 3 — a link to a person, edited to onTopClick in part 3 (B) (B4)",
+    "components/journal/JournalDesk.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b)",
+    "components/journal/JournalStream.tsx": "uses WorkRef / WorkChip with the plain work link (a helper names it): opens on top through the shared piece (F6 A6a); the photo menu location.assign 728 is F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A8); the person chip 274 is F6 part 3 — a link to a person, edited to onTopClick in part 3 (B) (B3)",
+    "components/shared/PhoneMenuSheet.tsx": "F6 part 2 — a plain link / jump to a work, edited to onTopClick in part 2 (A6b, A8–A10) (A6b, ☰ « #number » and search results, FT-14)"
   }
 }

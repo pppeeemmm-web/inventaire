@@ -17,11 +17,14 @@ import type { Oeuvre } from '@/lib/types/database'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import type { ContactAddress } from '@/components/atelier/contact-editor-types'
 import { DrawerContent } from './work-drawer/DrawerContent'
+import { OnTopCard } from '@/components/atelier/on-top/OnTopCard'
+import { thumbUrl } from '@/lib/data'
 
 /* ──────────────────────────────────────────────────────────────────
    WorkDrawer — unified detail panel.
    mode='panel'   → inline flex panel (Inventory Aperçu)
-   mode='overlay'  → fixed right-rail overlay (TeamPortalClient)
+   mode='overlay'  → on top of the screen in the shared `OnTopCard` frame (F6: desk side card,
+                     phone sheet; TeamPortalClient and the phone /hub)
    ────────────────────────────────────────────────────────────────── */
 
 interface Props {
@@ -48,6 +51,8 @@ interface Props {
   themes:         { id:          number; name:      string }[]
   contacts:       { ContactID: number; NomInstitution: string | null; Nom: string | null; Prénom: string | null; Role: string | null; Ville?: string | null; Pays?: string | null }[]
   addresses?:     ContactAddress[]
+  /** Phone /hub (F6): no address list given; the card reads the holder's addresses itself after paint. */
+  lazyAddresses?:  boolean
   groups:         { id: string; name: string }[]
   presentations:  { PresentationID: number; Nom: string | null }[]
   mode?:          'panel' | 'overlay'
@@ -82,7 +87,7 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
   o, tM, sM, cM, pM, fM, locMap, statusLabelMap, selection, setSelection, toggleInSel, onClose, onEdit,
   thM, oeuvreThemeMap, oeuvreGroupMap, groupNameMap,
   techniques: initialTechniques, supports: initialSupports, formats: initialFormats,
-  themes: initialThemes, contacts: initialContacts, addresses: initialAddresses = [], groups: initialGroups,
+  themes: initialThemes, contacts: initialContacts, addresses: initialAddresses = [], lazyAddresses = false, groups: initialGroups,
   presentations: initialPresentations,
   mode = 'overlay', expanded: expandedProp = false, setExpanded: setExpandedProp,
   guardApiRef: guardApiRefProp,
@@ -272,41 +277,18 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
     )
   }
 
+  const titleText = `#${o.OeuvreID}${o.Titre ? ` ${o.Titre}` : ''}`
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch', background: 'rgba(0,0,0,0.35)' }}>
-      <div
-        role="presentation"
-        aria-hidden
-        data-testid="work-drawer-dismiss-backdrop"
-        onClick={() => closeAttemptRef.current?.()}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          alignSelf: 'stretch',
-          cursor: 'default',
-        }}
-      />
-      <div
-        data-testid="work-drawer-overlay"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: narrow ? '100vw' : overlayWide ? 820 : 460,
-          maxWidth: narrow ? '100vw' : overlayWide ? '92vw' : '50vw',
-          maxHeight: '100dvh',
-          height: '100dvh',
-          minHeight: 0,
-          background: 'var(--bg1)',
-          border: '1px solid var(--bd)',
-          borderRadius: narrow ? 0 : '16px 0 0 16px',
-          padding: 0,
-          overflow: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '-10px 0 50px rgba(0,0,0,0.4)',
-          margin: 0,
-        }}
-      >
-        <div style={{ padding: narrow ? 'env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left))' : '0 18px' }}>
+    <OnTopCard
+      kind="work"
+      title={titleText}
+      titleText={titleText}
+      thumb={o.txtImageNameLink ? thumbUrl(o.txtImageNameLink) : null}
+      tabHref={`/atelier/inventory?work=${o.OeuvreID}`}
+      onCloseAttempt={() => closeAttemptRef.current?.()}
+      wide={overlayWide}
+      testId="work-drawer-overlay"
+    >
           <DrawerContent
             o={o} tM={tM} sM={sM} cM={cM} pM={pM} fM={fM} locMap={locMap}
             statusLabelMap={statusLabelMap} selection={selection} setSelection={setSelection}
@@ -317,6 +299,7 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
             initialFormats={initialFormats} initialThemes={initialThemes}
             initialContacts={initialContacts} initialAddresses={initialAddresses} initialGroups={initialGroups}
             initialPresentations={initialPresentations}
+            lazyAddresses={lazyAddresses}
             mode="overlay" isExpanded={overlayWide} setExpanded={setOverlayWide} wide={overlayWide}
             imgZoom={imgZoom} setImgZoom={setImgZoom}
             imgPan={imgPan} setImgPan={setImgPan}
@@ -334,9 +317,7 @@ export const WorkDrawer = forwardRef<WorkDrawerGuardHandle, Props>(function Work
             onWorkSaved={onWorkSaved}
             onOeuvreRemoved={onOeuvreRemoved}
           />
-        </div>
-      </div>
-    </div>
+    </OnTopCard>
   )
 })
 

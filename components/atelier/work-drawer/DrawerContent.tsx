@@ -5,6 +5,7 @@ import { whereOf, wherePlaceName, whereText } from '@/lib/places/work-where'
 import { imageUrl, thumbUrl, PEM_CONTACT_ID } from '@/lib/data'
 import { deleteWork, purgeWorkPermanently, restoreSoftDeletedWorks, revertWorkSnapshot, loadOeuvreLongText, type WorkRevertSnapshot } from '@/app/atelier/works/actions'
 import { createClient } from '@/lib/supabase/client'
+import { ADDRESS_LINE_COLS } from '@/components/atelier/contact-editor-types'
 
 import { saveContact, type ContactCard } from '@/app/atelier/(portal)/contacts/save-contact'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
@@ -139,7 +140,7 @@ export function DrawerContent({
   fM: _fM,
   locMap: _locMap,
   initialTechniques, initialSupports, initialFormats, initialThemes,
-  initialContacts, initialAddresses = [], initialGroups, initialPresentations,
+  initialContacts, initialAddresses: givenAddresses = [], lazyAddresses = false, initialGroups, initialPresentations,
   mode, isExpanded: _isExpanded, setExpanded, wide = false,
   imgZoom,
   setImgZoom,
@@ -804,6 +805,31 @@ export function DrawerContent({
   useEffect(() => {
     setLocalContacts((prev) => mergeCardContacts(prev, initialContacts as DrawerContactRow[]))
   }, [initialContacts])
+
+  // Phone /hub (F6): the card opened without the address list (the slow read, spike 02/12); the holder's own
+  // addresses are read once the card is up, straight from the browser (never queued behind the card's server reads).
+  const [holderAddresses, setHolderAddresses] = useState<NonNullable<typeof givenAddresses>>([])
+  useEffect(() => {
+    if (!lazyAddresses || !contactId) return
+    let alive = true
+    void createClient()
+      .from('contact_place_lines')
+      .select(ADDRESS_LINE_COLS)
+      .eq('contact_id', Number(contactId))
+      .order('position')
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) {
+          console.warn('[work card] holder addresses:', error.message)
+          return
+        }
+        setHolderAddresses((data ?? []) as unknown as NonNullable<typeof givenAddresses>)
+      })
+    return () => {
+      alive = false
+    }
+  }, [lazyAddresses, contactId])
+  const initialAddresses = lazyAddresses ? holderAddresses : givenAddresses
 
   /** Addresses belonging to the contact that currently holds the work. */
   const locationAddresses = useMemo(
@@ -1768,7 +1794,10 @@ export function DrawerContent({
             {wide ? '⤡' : '⤢'}
           </button>
         ) : null}
-        <button type="button" onClick={attemptClose} aria-label={t('close')} title={t('close')} style={{ ...hdrBtn, fontSize: 24 }}>×</button>
+        {/* On top (F6), the card frame carries the one × (G1); the Inventory side panel keeps its own. */}
+        {mode !== 'overlay' ? (
+          <button type="button" onClick={attemptClose} aria-label={t('close')} title={t('close')} style={{ ...hdrBtn, fontSize: 24 }}>×</button>
+        ) : null}
       </div>
 
       {/* ═══ TOP BLOCK ═══ */}

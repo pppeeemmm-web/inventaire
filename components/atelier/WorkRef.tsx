@@ -3,7 +3,9 @@
 // `#1234` work link (owner 2026-11-12). R4 (Pem 2026-11-17): a work number never travels alone — a 16 px
 // thumbnail before the number, and hover ~300 ms (desktop) / hold ~450 ms (phone) shows the picture large
 // with its caption (`#id` title · year · technique · size · status): one gesture, the same as on a thumbnail
-// (`ImageLoupe`); the small card is gone. A click / tap still goes where each place sent it before (`href`).
+// (`ImageLoupe`); the small card is gone. A click / tap goes where each place sent it (`href`) — except the plain
+// work link inside a shell with `OpenOnTopProvider` (F6): a plain click opens the card on top, the preview closes
+// at once (G5), Ctrl / middle click still open the real page in a tab.
 // Previews come from the session cache, one batched call per render burst (`lib/work-preview-cache.ts`).
 
 import Link from 'next/link'
@@ -12,6 +14,7 @@ import { createPortal } from 'react-dom'
 import { LoupeView, type LoupeOpen } from '@/components/atelier/ImageLoupe'
 import { WorkCaption, useWorkPreview } from '@/components/atelier/WorkChip'
 import { thumbUrl } from '@/lib/data'
+import { onTopClick, useWorkLinkOpener } from '@/components/atelier/on-top/OpenOnTopProvider'
 
 const HOVER_MS = 300
 const HOLD_MS = 450
@@ -47,6 +50,7 @@ export function WorkRef({
   const start = useRef<{ x: number; y: number } | null>(null)
   const swallowClick = useRef(false)
   const anchor = useRef<HTMLAnchorElement | null>(null)
+  const openOnTop = useWorkLinkOpener(id, href)
 
   const clear = () => {
     if (timer.current != null) window.clearTimeout(timer.current)
@@ -123,11 +127,16 @@ export function WorkRef({
           if (open?.mode === 'hold' || swallowClick.current) e.preventDefault()
         }}
         onClick={(e) => {
-          if (stopPropagation) e.stopPropagation()
+          // Order (scope sheet F-2): the hold's swallowed click first, then the row, then on top.
           if (swallowClick.current) {
             e.preventDefault()
             swallowClick.current = false
+            if (stopPropagation) e.stopPropagation()
+            return
           }
+          if (stopPropagation) e.stopPropagation()
+          clear()
+          if (onTopClick(e, openOnTop)) setOpen(null)
         }}
       >
         {src ? (

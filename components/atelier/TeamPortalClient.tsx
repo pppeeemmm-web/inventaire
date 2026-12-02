@@ -52,6 +52,7 @@ import { getSidebarCounts, type SidebarCounts } from '@/app/atelier/sidebar-coun
 import { aiDeskBadgeCount } from '@/app/atelier/(portal)/ai/actions'
 import { kaizenUnseenCounts } from '@/app/atelier/(portal)/kaizen/actions'
 import { StudioPlacesProvider } from '@/lib/places/studio-places-context'
+import { OpenOnTopProvider } from '@/components/atelier/on-top/OpenOnTopProvider'
 import type { StudioPlace } from '@/lib/places/work-where'
 import { fetchAtelierShellPostPaint, fetchAtelierJunctionHydrationForOeuvreIds, fetchThemesAndGroups } from '@/app/atelier/atelier-data-actions'
 import type { AtelierJunctionDerived } from '@/lib/atelier/atelier-junction-bootstrap'
@@ -776,6 +777,28 @@ export function TeamPortalClient({
     if (!handled && oid != null) openWorkOverlay(oid)
   }, [inventoryFocusRequest, openWorkOverlay])
 
+  /**
+   * F6 (A2): the ONE way to open a work in the portal — the `?work=` deep link below and every on-top link
+   * (`OpenOnTopProvider`). Desk Inventory: its side panel shows it (it can decline → overlay); elsewhere the
+   * overlay card. The work whose card is already open: nothing happens (A6c).
+   */
+  const inspectedIdRef = useRef<number | null>(null)
+  inspectedIdRef.current = inspected?.OeuvreID ?? null
+  /** Set where `activeTab` is computed, further down. */
+  const activeTabRef = useRef<string | null>(null)
+  const openWorkAnywhere = useCallback((oid: number) => {
+    if (inspectedIdRef.current === oid) {
+      stripWorkFromUrl()
+      return
+    }
+    if (activeTabRef.current === 'inventory' && !window.matchMedia('(max-width: 767px)').matches) {
+      stripWorkFromUrl()
+      setInventoryFocusRequest(oid)
+      return
+    }
+    openWorkOverlay(oid)
+  }, [openWorkOverlay, stripWorkFromUrl])
+
   useLayoutEffect(() => {
     if (typeof window === 'undefined') return
     // The portal lives in the (portal) layout, so an in-portal navigation (e.g.
@@ -788,12 +811,7 @@ export function TeamPortalClient({
     if (!wid) return
     const oid = parseInt(wid, 10)
     if (Number.isNaN(oid)) return
-    if (activeTab === 'inventory' && !window.matchMedia('(max-width: 767px)').matches) {
-      stripWorkFromUrl()
-      setInventoryFocusRequest(oid)
-      return
-    }
-    openWorkOverlay(oid)
+    openWorkAnywhere(oid)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oeuvres, searchParams])
 
@@ -1294,6 +1312,7 @@ export function TeamPortalClient({
   ]
 
   const activeTab = effectiveRouteTab ?? tab
+  activeTabRef.current = activeTab
   const showDock = selection.size > 0 && activeTab !== 'constellation'
 
   /** Partial-catalogue strip — Inventaire only; total count stays in header. */
@@ -1320,6 +1339,8 @@ export function TeamPortalClient({
 
   return (
     <StudioPlacesProvider places={studioPlaces}>
+    {/* F6: a work or a person opened from anywhere in the portal comes on top (OpenOnTopProvider). */}
+    <OpenOnTopProvider openWork={openWorkAnywhere}>
       {drawerLeaveDialog}
       {/* "www.thepemworkshop.com 3.0" (owner 2026-11-03); Kaizen shows the same list in place. */}
       <WhatsNewDialog isAdmin={isAdmin} suppressed={activeTab === 'kaizen' || activeTab === 'kaizen-ops'} />
@@ -1685,6 +1706,7 @@ export function TeamPortalClient({
 
     </div>
   </div>
+    </OpenOnTopProvider>
     </StudioPlacesProvider>
   )
 }

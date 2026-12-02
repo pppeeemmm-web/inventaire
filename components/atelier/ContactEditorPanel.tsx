@@ -253,6 +253,8 @@ export type ContactEditorPanelProps = {
     outcome?: 'saved' | 'unchanged' | 'stale',
   ) => void
   onDismissEditor: () => void
+  /** The header ✕ is left out: the editor sits in an on-top card whose frame carries the close (F6, G1). */
+  hideHeaderClose?: boolean
   onDeleteContact?: () => void
   /** After invite / team flag change from server actions */
   onTeamAccessUpdated?: (patch: Pick<ContactRow, 'ContactID' | 'is_team_member' | 'auth_user_id' | 'Email'>) => void
@@ -293,6 +295,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       onCreated,
       onUpdated,
       onDismissEditor,
+      hideHeaderClose = false,
       onDeleteContact,
       onTeamAccessUpdated,
       baselineEpoch,
@@ -1101,9 +1104,11 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                     {t('delete')}
                   </button>
                 )}
-                <button type="button" className="btn ghost sm" onClick={attemptClose} disabled={busy} aria-label={t('close')} style={{ minHeight: 44, minWidth: 44 }}>
-                  ✕
-                </button>
+                {hideHeaderClose ? null : (
+                  <button type="button" className="btn ghost sm" onClick={attemptClose} disabled={busy} aria-label={t('close')} style={{ minHeight: 44, minWidth: 44 }}>
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
 

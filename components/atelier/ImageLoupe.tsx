@@ -126,7 +126,12 @@ export function ImageLoupe({
           e.stopPropagation()
           clear()
           setOpen({ mode: 'hold' })
+          return
         }
+        // F6 G5: a click while the hover preview shows goes through (it may open the card on top) and the
+        // preview goes at once — never left floating over what the click opened.
+        clear()
+        setOpen((o) => (o?.mode === 'hover' ? null : o))
       }}
       onDoubleClick={(e) => e.stopPropagation()}
     >

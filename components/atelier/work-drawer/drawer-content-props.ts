@@ -50,6 +50,8 @@ export type DrawerContentProps = {
   initialContacts: DrawerContactRow[]
   /** Every live person ↔ place link (`contact_place_lines`, shell post-paint) — used to pin WHICH place holds the work. */
   initialAddresses?: ContactAddress[]
+  /** Phone /hub (F6, spike decision A): no address list was loaded; the holder's addresses are read after paint. */
+  lazyAddresses?: boolean
   initialGroups: { id: string; name: string }[]
   initialPresentations: { PresentationID: number; Nom: string | null }[]
   mode: 'panel' | 'overlay'

@@ -10,7 +10,7 @@ test.describe('Work drawer unsaved guard', () => {
     await page.addInitScript(() => {
       localStorage.setItem('pem_team_tab', 'inventory')
     })
-    await page.goto('/atelier')
+    await page.goto('/atelier/inventory')
     await expect(page.getByTestId('inventory-virtual-scroll')).toBeVisible({ timeout: 45_000 })
 
     const dataRows = page.locator('tbody tr').filter({ has: page.locator('button', { hasText: '✎' }) })
@@ -32,7 +32,7 @@ test.describe('Work drawer unsaved guard', () => {
     await page.addInitScript(() => {
       localStorage.setItem('pem_team_tab', 'inventory')
     })
-    await page.goto('/atelier')
+    await page.goto('/atelier/inventory')
     await expect(page.getByTestId('inventory-virtual-scroll')).toBeVisible({ timeout: 45_000 })
 
     const dataRows = page.locator('tbody tr').filter({ has: page.locator('button', { hasText: '✎' }) })
@@ -56,7 +56,8 @@ test.describe('Work drawer unsaved guard', () => {
     await pickOther.click()
     await expect(pickOther).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByTestId('work-drawer-dismiss-backdrop').click({ position: { x: 4, y: 4 } })
+    // F6: the on-top card's × (the dimmed backdrop is gone; Esc / a press on the page close too).
+    await page.getByTestId('work-drawer-overlay').getByTestId('ontop-close').click()
     await expect(page.getByText(/Modifications non enregistrées|Unsaved changes/)).toBeVisible()
     await page.getByRole('button', { name: /Quitter sans enregistrer|Close without saving/ }).click()
     await expect(page.getByTestId('work-drawer-overlay')).toBeHidden()
@@ -72,7 +73,7 @@ test.describe('Work drawer unsaved guard', () => {
     await page.addInitScript(() => {
       localStorage.setItem('pem_team_tab', 'inventory')
     })
-    await page.goto('/atelier')
+    await page.goto('/atelier/inventory')
     await expect(page.getByTestId('inventory-virtual-scroll')).toBeVisible({ timeout: 45_000 })
 
     const dataRows = page.locator('tbody tr').filter({ has: page.locator('button', { hasText: '✎' }) })
