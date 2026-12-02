@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { compareContactsByName, contactListLabel, contactSearchText, pickableContacts } from '@/lib/contacts/contact-display'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { fuzzyMatchesAllTokens, matchesAllTokens, searchTokens } from '@/lib/search/fold'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import type { Oeuvre } from '@/lib/types/database'
 import { WorkThumbLabel } from '@/components/atelier/WorkThumbLabel'
@@ -177,13 +178,17 @@ export function CommandPalette({
         }
         setSemanticLoading(false)
       })
-    }, 350)
+    // Late on purpose: Next runs one client's server actions one at a time, and this one can take seconds (the PC
+    // embeds the query). Fired at 350 ms it queued the title, note and scan lookups behind it — the person and the work
+    // then showed late or not at all (Pem 02/12, « traqua »). The quick lookups above go out at 200–250 ms and are done.
+    }, 1000)
     return () => clearTimeout(timer)
   }, [q, open])
 
   const items: Item[] = useMemo(() => {
     const result: Item[] = []
     const qLow = q.toLowerCase()
+    const tokens = searchTokens(q)
 
     if (numHit) {
       const w = numHit
@@ -234,24 +239,34 @@ export function CommandPalette({
         if (++wCount >= 6) break
       }
     } else if (q.length >= 2) {
+      // Words in any order, accents ignored; a spelling slip is forgiven only when nothing matched exactly.
       let wCount = 0
-      for (const o of oeuvres) {
-        if (o.OeuvreID !== numHit?.id && (o.Titre ?? '').toLowerCase().includes(qLow)) {
-          result.push({ id: `work:${o.OeuvreID}`, label: o.Titre ?? `#${o.OeuvreID}`, work: { id: o.OeuvreID, title: o.Titre, image: o.txtImageNameLink ?? null }, group: t('cmd_palette_group_works'), action: () => { onGoWork(o.OeuvreID); onClose() } })
-          if (++wCount >= 6) break
+      const pushWorks = (match: (title: string | null) => boolean) => {
+        for (const o of oeuvres) {
+          if (o.OeuvreID !== numHit?.id && match(o.Titre)) {
+            result.push({ id: `work:${o.OeuvreID}`, label: o.Titre ?? `#${o.OeuvreID}`, work: { id: o.OeuvreID, title: o.Titre, image: o.txtImageNameLink ?? null }, group: t('cmd_palette_group_works'), action: () => { onGoWork(o.OeuvreID); onClose() } })
+            if (++wCount >= 6) break
+          }
         }
       }
+      pushWorks((title) => matchesAllTokens(title, tokens))
+      if (wCount === 0) pushWorks((title) => fuzzyMatchesAllTokens(title, tokens))
     }
 
-    // Contacts (search by name, min 2 chars)
+    // Contacts (search by name, min 2 chars): same matching as the works.
     if (q.length >= 2) {
       let cCount = 0
-      for (const c of [...pickableContacts(contacts, { isAdmin, includeArchived: true })].sort(compareContactsByName(lang))) {
-        if (contactSearchText(c).includes(qLow)) {
-          result.push({ id: `contact:${c.ContactID}`, label: contactListLabel(c), group: t('cmd_palette_group_contacts'), action: () => { onGoTab('contacts'); onClose() } })
-          if (++cCount >= 4) break
+      const sorted = [...pickableContacts(contacts, { isAdmin, includeArchived: true })].sort(compareContactsByName(lang))
+      const pushContacts = (match: (text: string) => boolean) => {
+        for (const c of sorted) {
+          if (match(contactSearchText(c))) {
+            result.push({ id: `contact:${c.ContactID}`, label: contactListLabel(c), group: t('cmd_palette_group_contacts'), action: () => { onGoTab('contacts'); onClose() } })
+            if (++cCount >= 4) break
+          }
         }
       }
+      pushContacts((text) => matchesAllTokens(text, tokens))
+      if (cCount === 0) pushContacts((text) => fuzzyMatchesAllTokens(text, tokens))
     }
 
     for (const h of inspHits) {

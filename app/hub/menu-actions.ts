@@ -6,6 +6,7 @@
 // whole Fil (admin only), so the other tiles never wait on it.
 
 import { createClient } from '@/lib/supabase/server'
+import { accentTolerantPattern, matchesAllTokens, searchTokens } from '@/lib/search/fold'
 import { getSidebarCounts, type SidebarCounts } from '@/app/atelier/sidebar-counts-actions'
 import { countFil } from '@/app/atelier/fil/actions'
 import { getSessionUserDisplay } from '@/lib/session-user'
@@ -62,8 +63,22 @@ export async function searchMenuWorks(q: string): Promise<MenuWork[]> {
   const supabase = await createClient()
   const { data: isTeam } = await supabase.rpc('is_team')
   if (!isTeam) return []
-  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').is('deleted_at', null).limit(8)
-  query = /^\d+$/.test(term) ? query.eq('OeuvreID', Number(term)) : query.ilike('Titre', `%${term.replace(/[%_]/g, '')}%`)
-  const { data } = await query.order('OeuvreID', { ascending: false })
-  return (data ?? []).map((w) => ({ id: w.OeuvreID, title: w.Titre, thumb: w.txtImageNameLink }))
+  if (/^\d+$/.test(term)) {
+    const { data } = await supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').is('deleted_at', null).eq('OeuvreID', Number(term)).limit(8)
+    return (data ?? []).map((w) => ({ id: w.OeuvreID, title: w.Titre, thumb: w.txtImageNameLink }))
+  }
+  // Words, not one raw string: every word typed must be in the title, in any order, accents ignored
+  // (« gerard tra » finds « Traquandi Gérard »). The database narrows with a wider pattern, the check below is exact.
+  const tokens = searchTokens(term.slice(0, 80)).slice(0, 6)
+  if (!tokens.length) return []
+  let query = supabase.from('Oeuvres').select('OeuvreID, Titre, txtImageNameLink').is('deleted_at', null)
+  for (const t of tokens) {
+    const pattern = accentTolerantPattern(t)
+    if (pattern) query = query.ilike('Titre', pattern)
+  }
+  const { data } = await query.order('OeuvreID', { ascending: false }).limit(300)
+  return (data ?? [])
+    .filter((w) => matchesAllTokens(w.Titre, tokens))
+    .slice(0, 8)
+    .map((w) => ({ id: w.OeuvreID, title: w.Titre, thumb: w.txtImageNameLink }))
 }
