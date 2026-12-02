@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { fetchSuggestionPreview, type SuggestionPreviewData, type SuggestionKind } from '@/app/atelier/(portal)/journal/suggestion-preview-actions'
 import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl } from '@/lib/data'
+import { ImageLoupe } from '@/components/atelier/ImageLoupe'
 
 export type SuggestionRef = { workId?: number | null; conceptId?: string | null; contactId?: number | null }
 
@@ -168,9 +169,11 @@ export function SuggestionPreview({ target, testId, style, disabled, children }:
               ) : (
                 <>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    {img ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 4, flex: 'none', background: 'var(--bg3)' }} />
+                    {img && d.image ? (
+                      <ImageLoupe file={d.image} alt={d.title ?? ''} style={{ flex: 'none' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 4, display: 'block', background: 'var(--bg3)' }} />
+                      </ImageLoupe>
                     ) : null}
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{d.title ?? '—'}</div>

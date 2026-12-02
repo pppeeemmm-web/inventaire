@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.41 (2026-12-02) — F6 part 2; the cut voice note offered on opening.
+  wn_suggestion_preview_t: {
+    fr: 'Une suggestion ✦ montre ce qu’elle est avant de l’ouvrir',
+    en: 'A ✦ suggestion shows what it is before you open it',
+  },
+  wn_suggestion_preview_d: {
+    fr: 'Dans le Journal et Aujourd’hui (téléphone), survolez le nom d’une suggestion ✦ (ou touchez-le une fois sur le téléphone) : une petite carte dit si c’est une idée, une œuvre ou une personne, avec son titre, ses premières lignes ou son image, et pourquoi le PC la propose. Un clic (ou une seconde touche) l’ouvre par-dessus.',
+    en: 'In the Journal and Today (phone), hover the name of a ✦ suggestion (or tap it once on the phone): a small card says whether it is an idea, a work or a person, with its title, first lines or picture, and why the PC suggests it. A click (or a second tap) opens it on top.',
+  },
   wn_person_on_top_t: {
     fr: 'Un nom de personne ouvre sa fiche par-dessus la page',
     en: 'A person’s name opens their card on top of the page',
