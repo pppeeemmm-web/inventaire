@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { getSessionUserDisplay } from '@/lib/session-user'
 import { LoggedInBar } from '@/components/shared/LoggedInBar'
 import { PhoneReviewFab } from '@/components/shared/PhoneReviewFab'
+import { VoiceRecoveryOffer } from '@/components/shared/VoiceRecoveryOffer'
 
 /**
  * Protected internal shell — floating signed-in hint only.
@@ -18,6 +19,8 @@ export function InternalSessionChrome({ children }: { children: React.ReactNode 
       {children}
       {/* « ⚑ » on every phone screen: a bug or an idea without leaving the screen (ReviewTool.md step 5). */}
       <PhoneReviewFab />
+      {/* A voice note cut mid-recording is offered as soon as the app opens again (T-192). */}
+      <VoiceRecoveryOffer />
     </>
   )
 }

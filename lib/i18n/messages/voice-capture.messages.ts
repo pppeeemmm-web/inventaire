@@ -33,6 +33,11 @@ export const voiceCaptureMessages = defineMessages({
   vc_stop_save: { fr: 'Arrêter et enregistrer', en: 'Stop and save' },
   vc_level_aria: { fr: 'Niveau du micro', en: 'Microphone level' },
   vc_bytes_fmt: { fr: '{kb} Ko reçus du micro', en: '{kb} KB received from the mic' },
+  vc_kept_fmt: { fr: 'Gardé sur le téléphone : {d}', en: 'Kept on the phone: {d}' },
+  vc_kept_failed: {
+    fr: 'Le téléphone refuse de garder une copie : si l’app se ferme maintenant, la note est perdue.',
+    en: 'The phone will not keep a copy: if the app closes now, the note is lost.',
+  },
   vc_no_data: {
     fr: 'Rien ne vient du micro pour l’instant…',
     en: 'Nothing coming from the microphone yet…',

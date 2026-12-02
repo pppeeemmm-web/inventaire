@@ -7,7 +7,7 @@ import { useUnsavedActionGuard } from '@/hooks/useUnsavedActionGuard'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { createVoiceNote, updateVoiceNoteDetails } from '@/app/atelier/(portal)/notes/actions'
-import { RECOVERY_FLUSH_MS, clearRecovery, findRecoverable, writeRecoveryFlush, type Recoverable, type RecoveryMeta } from '@/lib/voice/recovery-store'
+import { MIN_AUDIO_BYTES, RECOVERY_FLUSH_MS, clearRecovery, findRecoverable, holdRecordingLock, writeRecoveryFlush, type Recoverable, type RecoveryMeta } from '@/lib/voice/recovery-store'
 import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, startMicRecorder, type RecorderSession } from '@/lib/voice/web-speech'
 import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
@@ -51,8 +51,6 @@ const NEXT_ACTIONS: NextActionKey[] = ['today', 'tomorrow', 'week', 'waiting', '
 const AUDIO_BITS_PER_SECOND = 32_000
 /** A Server Action body is capped at 4.5 MB on Vercel; stop and save before that. */
 const MAX_UPLOAD_BYTES = 4_200_000
-/** Below this the recorder caught no sound (20/11: 5 bytes saved as a note). Same floor on the server (createVoiceNote). */
-const MIN_AUDIO_BYTES = 1024
 const LEVEL_BARS = 24
 /** Per-device switch for live words (on by default); the audio is kept either way. */
 const LIVE_WORDS_KEY = 'pem.voice-note.live-words.v1'
@@ -197,6 +195,9 @@ export type VoiceNoteSheetProps = {
   /** « Importer un enregistrement »: the sheet opens on this file (no recording), asks its day, then saves it like a
    *  recording (RecorderPause.md, Pem 2026-11-27: « on the day » it was recorded). */
   importFile?: File | null
+  /** Opened by the app itself to offer a recording left on the phone (`VoiceRecoveryOffer`): never starts the
+   *  microphone on its own — nothing left, or the leftover thrown away, closes the sheet. */
+  recoverOnly?: boolean
 }
 
 export function VoiceNoteSheet({
@@ -208,6 +209,7 @@ export function VoiceNoteSheet({
   onSaved,
   liveWordsOffByDefault = false,
   importFile = null,
+  recoverOnly = false,
 }: VoiceNoteSheetProps) {
   const conceptRef = useRef<string | null>(conceptId)
   conceptRef.current = conceptId
@@ -289,8 +291,24 @@ export function VoiceNoteSheet({
   const recoveryBufRef = useRef<Blob[]>([])
   const recoveryTimerRef = useRef<number | null>(null)
   const recoveryChainRef = useRef<Promise<void>>(Promise.resolve())
+  /** The « being recorded by this page » marks, by note id (freed when the note is saved, kept in the outbox or thrown away). */
+  const recoveryLocksRef = useRef(new Map<string, () => void>())
+  const freeRecoveryLock = useCallback((id?: string | null) => {
+    if (!id) return
+    recoveryLocksRef.current.get(id)?.()
+    recoveryLocksRef.current.delete(id)
+  }, [])
+  // How much of the recording is safe on the phone so far (shown under the timer); `keepFailed`: a write was refused.
+  const [keptMs, setKeptMs] = useState<number | null>(null)
+  const [keepFailed, setKeepFailed] = useState(false)
   const elapsedRef = useRef(0)
   const [recovered, setRecovered] = useState<Recoverable | null>(null)
+  /** The leftover on offer in THIS sheet: marked like a recording in progress, so a second sheet or tab does not offer it too. */
+  const offeredIdRef = useRef<string | null>(null)
+  const endOffer = useCallback(() => {
+    freeRecoveryLock(offeredIdRef.current)
+    offeredIdRef.current = null
+  }, [freeRecoveryLock])
   const stopAndSaveRef = useRef<(reason: StopReason) => void>(() => {})
   const dictStopRef = useRef<(() => void) | null>(null)
   const interimRef = useRef('')
@@ -334,8 +352,13 @@ export function VoiceNoteSheet({
           },
           blobs,
         )
-        if (recoveryRef.current?.id === next.id) recoveryRef.current = next
+        if (recoveryRef.current?.id === next.id) {
+          recoveryRef.current = next
+          if (next.seq > 0) setKeptMs(next.durationMs)
+          setKeepFailed(false)
+        }
       } catch {
+        setKeepFailed(true)
         // Not written (storage full / private mode): put the chunks back for the next try; the recording itself goes on.
         recoveryBufRef.current = [...blobs, ...recoveryBufRef.current]
       }
@@ -346,6 +369,7 @@ export function VoiceNoteSheet({
   /** The note is saved, kept in the outbox or thrown away: its copy on the phone is no longer needed. */
   const dropRecovery = useCallback((noteId?: string) => {
     const id = noteId ?? recoveryRef.current?.id
+    freeRecoveryLock(id)
     // Only the row of THIS note: a new recording started meanwhile (sheet reopened during a background save) keeps its own.
     if (id && recoveryRef.current && recoveryRef.current.id !== id) {
       recoveryChainRef.current = recoveryChainRef.current.then(() => clearRecovery(id).catch(() => {}))
@@ -358,7 +382,7 @@ export function VoiceNoteSheet({
     if (!id) return
     // After any write in flight, so a late flush cannot bring the row back.
     recoveryChainRef.current = recoveryChainRef.current.then(() => clearRecovery(id).catch(() => {}))
-  }, [])
+  }, [freeRecoveryLock])
 
   const teardownMeters = useCallback(() => {
     if (tickRef.current != null) window.clearInterval(tickRef.current)
@@ -553,6 +577,9 @@ export function VoiceNoteSheet({
       setStopReason(reason)
       setConfirmDiscard(false)
       if (reason !== 'closed') setPhase('saving')
+      // What the recorder gave since the last write goes to the phone NOW: when the app is being closed, the phone may
+      // freeze the page before the recorder answers the stop below.
+      void flushRecovery()
       let blob: Blob
       let mime: string
       try {
@@ -560,6 +587,8 @@ export function VoiceNoteSheet({
         // The recorder's last chunks are in: write them too, so the copy on the phone is the whole note until it is sent.
         await flushRecovery()
       } catch {
+        // Nothing is held in memory here: what was written to the phone is all there is, so it may be offered again.
+        freeRecoveryLock(recoveryRef.current?.id)
         if (reason !== 'closed') {
           setFailKey('vc_err_recorder')
           setPhase('failed')
@@ -611,9 +640,13 @@ export function VoiceNoteSheet({
     sizeStopRef.current = false
     if (recoveryTimerRef.current != null) window.clearInterval(recoveryTimerRef.current)
     recoveryTimerRef.current = null
+    // A note still held from before (not sent, « record again ») stays on the phone and is offered at the next opening.
+    freeRecoveryLock(recoveryRef.current?.id)
     recoveryRef.current = null
     recoveryBufRef.current = []
     elapsedRef.current = 0
+    setKeptMs(null)
+    setKeepFailed(false)
     setRecovered(null)
     const fresh = emptyDetails(defaultWork)
     setDetails(fresh)
@@ -657,7 +690,9 @@ export function VoiceNoteSheet({
     const startMs = Date.now()
     startedAtRef.current = { ms: startMs, at: new Date(startMs) }
     // T-181: from now on the recording is copied to the phone every few seconds.
-    recoveryRef.current = { id: newCaptureId(), mime: '', startedAt: startMs, durationMs: 0, transcript: '', oeuvreId: defaultWork, conceptId: conceptRef.current, test: testRef.current, seq: 0 }
+    const noteId = newCaptureId()
+    recoveryLocksRef.current.set(noteId, holdRecordingLock(noteId))
+    recoveryRef.current = { id: noteId, mime: '', startedAt: startMs, durationMs: 0, transcript: '', oeuvreId: defaultWork, conceptId: conceptRef.current, test: testRef.current, seq: 0 }
     recoveryTimerRef.current = window.setInterval(() => void flushRecovery(), RECOVERY_FLUSH_MS)
     phaseRef.current = 'recording'
     setPhase('recording')
@@ -701,7 +736,7 @@ export function VoiceNoteSheet({
     } catch {
       /* not granted / not supported */
     }
-  }, [defaultWork, flushRecovery, liveWordsOffByDefault, revokeAudioUrl, startLiveWords, stopDictation, stopLiveWords])
+  }, [defaultWork, flushRecovery, freeRecoveryLock, liveWordsOffByDefault, revokeAudioUrl, startLiveWords, stopDictation, stopLiveWords])
 
   const pauseRecording = useCallback(() => {
     const session = sessionRef.current
@@ -774,6 +809,7 @@ export function VoiceNoteSheet({
     if (!recovered) return
     const m = recovered.meta
     recoveryRef.current = m
+    offeredIdRef.current = null // from here the mark is the note's own: freed when it is sent, kept or dropped
     const fresh = emptyDetails(m.oeuvreId)
     detailsRef.current = fresh
     setDetails(fresh)
@@ -793,9 +829,11 @@ export function VoiceNoteSheet({
   const discardRecovered = useCallback(() => {
     if (!recovered) return
     void clearRecovery(recovered.meta.id).catch(() => {})
+    endOffer()
     setRecovered(null)
-    void startRecording()
-  }, [recovered, startRecording])
+    if (recoverOnly) onClose()
+    else void startRecording()
+  }, [onClose, recoverOnly, recovered, startRecording])
 
   const toggleLiveWords = useCallback(() => {
     const next = !liveWordsOn
@@ -854,9 +892,12 @@ export function VoiceNoteSheet({
       .then((found) => {
         if (cancelled) return
         if (found) {
+          offeredIdRef.current = found.meta.id
+          recoveryLocksRef.current.set(found.meta.id, holdRecordingLock(found.meta.id))
           setRecovered(found)
           setPhase('recover')
-        } else void startRecording()
+        } else if (recoverOnly) onClose()
+        else void startRecording()
       })
     return () => {
       cancelled = true
@@ -876,6 +917,7 @@ export function VoiceNoteSheet({
       genRef.current++
       teardownMeters()
     }
+    endOffer()
     revokeAudioUrl()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
@@ -883,12 +925,13 @@ export function VoiceNoteSheet({
   // Unmounted mid-recording (route change, back gesture): stop and save, report by toast.
   useEffect(
     () => () => {
+      endOffer()
       if (sessionRef.current) {
         genRef.current++
         stopAndSaveRef.current('closed')
       } else teardownMeters()
     },
-    [teardownMeters],
+    [endOffer, teardownMeters],
   )
 
   // Phone goes to the background → iOS freezes the page and the recorder with it: stop and save now.
@@ -1201,6 +1244,8 @@ export function VoiceNoteSheet({
                   : null
               }
               paused={paused}
+              keptMs={keptMs}
+              keepFailed={keepFailed}
               onPause={pauseRecording}
               onResume={resumeRecording}
             />
@@ -1451,6 +1496,8 @@ function RecordingPanel({
   stopRef,
   live,
   paused,
+  keptMs,
+  keepFailed,
   onPause,
   onResume,
 }: {
@@ -1470,6 +1517,9 @@ function RecordingPanel({
   live: { on: boolean; failed: boolean; text: string; onToggle: () => void } | null
   /** Pause / resume the same note (the screen stays on, wake lock held). */
   paused: boolean
+  /** Length already written to the phone (null: nothing yet); `keepFailed`: the phone refused the last write. */
+  keptMs: number | null
+  keepFailed: boolean
   onPause: () => void
   onResume: () => void
 }) {
@@ -1555,6 +1605,11 @@ function RecordingPanel({
       <div className="t-mono-sm" style={{ fontSize: 12, color: noData ? 'var(--rust)' : 'var(--tx2)', minHeight: 16 }}>
         {noData ? t('vc_no_data') : recording ? t('vc_bytes_fmt').replace('{kb}', String(Math.round(bytes / 1024))) : ''}
       </div>
+      {recording && (keepFailed || keptMs != null) ? (
+        <div className="t-mono-sm" data-testid="voice-kept" data-kept-ms={keptMs ?? 0} style={{ fontSize: 12, color: keepFailed ? 'var(--rust)' : 'var(--tx2)', textAlign: 'center' }}>
+          {keepFailed ? t('vc_kept_failed') : t('vc_kept_fmt').replace('{d}', formatVoiceDuration(keptMs ?? 0))}
+        </div>
+      ) : null}
       {permHint ? (
         <div style={{ fontSize: 14, lineHeight: 1.5, textAlign: 'center', padding: '0 8px', fontWeight: 600 }}>{t('vc_perm_hint')}</div>
       ) : null}
