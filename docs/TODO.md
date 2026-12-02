@@ -173,6 +173,7 @@ Speed and code health
 ## 5. Parked — no GO
 
 - [ ] [T-182] « Near me this week » from Pem's own network: the PC looks up what the galleries / curators / people on his cards are showing and proposes it on the map, like the first look at a card (T-175); survey first (Arthur's « Near Me », what listing a show there brings an artist) — Pem may run a deep research elsewhere; the map already shows works at their custodian's address, not exhibitions.
+- [ ] [T-184] The app as a product for other artists, in slices by need (Pem 02/12: « the node system, a basic inventory, much more… ramp up the price »): survey first — what artist / gallery inventory tools charge and for what (with sources); the big change is not the slices but giving each artist their own data (today the database is Pem's alone); the graph stays in every slice.
 
 - [ ] [T-170] Ideas and themes in the space of the flow: scale, a z-axis (Pem, during the idea ↔ theme build) → [scope sheet](./design/inputs/IdeaThemeLink.scope.md).
 - [ ] [T-167] « Not for sale » (NFS) stamp on a work — like archive, almost a veto (Pem, from Kaizen #31 on #2166) → [KaizenAppOnly](./design/inputs/KaizenAppOnly.md).
