@@ -6,6 +6,23 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.41 (2026-12-02) — F6 part 2; the cut voice note offered on opening.
+  wn_open_on_top_more_t: {
+    fr: 'Encore plus de liens ouvrent l’œuvre par-dessus la page',
+    en: 'More links now open the work on top of the page',
+  },
+  wn_open_on_top_more_d: {
+    fr: 'Les vignettes de l’Aperçu, du Fil du téléphone, de la Carte, des Événements et ventes, de l’Équipement, des moments du Journal et le « #numéro » tapé dans ☰ ouvrent maintenant la fiche par-dessus, sans recharger ni quitter l’écran. Ctrl + clic ouvre toujours la vraie page dans un onglet.',
+    en: 'The thumbnails in the Overview, the phone Fil, the Map, Events and sales, Equipment, the Journal moments and a “#number” typed in ☰ now open the card on top, without reloading or leaving the screen. Ctrl + click still opens the real page in a tab.',
+  },
+  wn_voice_note_offer_on_open_t: {
+    fr: 'Une note vocale coupée est proposée dès que l’app se rouvre',
+    en: 'A cut voice note is offered as soon as the app opens again',
+  },
+  wn_voice_note_offer_on_open_d: {
+    fr: 'Si l’app se ferme pendant une note vocale, la note est proposée dès la réouverture, sur n’importe quel écran (avant, il fallait retoucher le bouton micro). Pendant l’enregistrement, une ligne « Gardé sur le téléphone » montre ce qui est déjà en sécurité ; si elle devient rouge, le téléphone refuse de garder la copie.',
+    en: 'If the app closes during a voice note, the note is offered as soon as it opens again, on any screen (before, you had to tap the mic button again). While recording, a “Kept on the phone” line shows what is already safe; if it turns red, the phone is refusing to keep the copy.',
+  },
   // 3.37 (2026-12-02) — the PC's proposals on the person page itself.
   wn_open_on_top_t: {
     fr: 'Une œuvre ou une personne s’ouvre par-dessus la page',
