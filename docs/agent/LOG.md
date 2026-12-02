@@ -4,6 +4,12 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 afternoon — Retour (METHOD §4 step 6) — the new lead's first hours, T-175
+
+- **Failed:** the lead mixed Pem's asks — a side incident (search bar « traqua ») and a hook question took the turns, Pem's « Why? » went unanswered, and the lead took « nothing is happening » for a go to build. Pem: « like a headless chicken ».
+- **Pem said twice:** answer my question first; I need you to respond quickly to my prompt, never leave me hanging because something is running.
+- **Changed:** (1) **FIFO** — Pem's asks are handled in the order they arrive, unless two are related; (2) every reply opens with the open asks and their state; (3) a go is Pem's word « go », never inferred from answers or frustration; (4) an incident goes to its own Sonnet session at once and never stalls the main task; (5) the lead replies to every message at once — builders and side sessions run in the background, so nothing running is a reason to wait. Memory `feedback-incidents-never-stall-main`.
+
 ## 2026-12-02 night — Retour (METHOD §4 step 6) — the whole night: step 3, ⚑ dictation, idea ↔ theme, private reminders, fast test copy, step 4
 
 - **Longest:** the test copy in development mode (a spec timed out at 4 min compiling the overview); now a finished build, ready in ~1 min (52 s build), reused while the code is unchanged. Second: two build sessions queued for one copy.
@@ -25,6 +31,12 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - **Pem said twice:** nothing this batch.
 - **Changed:** until T-042 is fixed, a new tap is proven by a walk on the copy, not by specs that sign themselves in;
   multi-line file edits go through the file tools (Write / Edit), not shell-escaped scripts.
+- **Later the same afternoon (Pem):** « in a restaurant … no customers from 2 to 2:30 … you keep your arms crossed?
+  We always have something to do » — while a review or a builder runs, the lead does the work that touches nothing
+  under review (follow-up TODO lines, docs, LOG, commit message, checks against live, SQL fixes in its own files).
+  The final review of T-175 found 3 blockers (the Journal line could reach an outside search engine; the hourly pass
+  with no lock would fail a running job; the code needs the SQL live first) — fixed the same hour, builder on the code
+  and the lead on the SQL in parallel. Pem: « almost a symbiosis when everything is running smoothly ».
 
 ## 2026-12-02 — step 4, Pem's rating 0–5 (lead session)
 

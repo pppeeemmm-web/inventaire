@@ -106,6 +106,7 @@ import { teamInputsMessages } from './team-inputs.messages'
 import { datedMessages } from './dated.messages'
 import { provenanceMessages } from './provenance.messages'
 import { dictationMessages } from './dictation.messages'
+import { cardFindingsMessages } from './card-findings.messages'
 
 export const featureMessages = {
   ...atelierMessages,
@@ -216,6 +217,7 @@ export const featureMessages = {
   ...datedMessages,
   ...provenanceMessages,
   ...dictationMessages,
+  ...cardFindingsMessages,
   ...ratingMessages,
 } as const
 

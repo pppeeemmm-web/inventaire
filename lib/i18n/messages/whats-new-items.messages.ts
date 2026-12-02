@@ -6,6 +6,23 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.36 (2026-12-02) — search by part of a name; the PC's first look at a new person card.
+  wn_card_first_look_t: {
+    fr: 'Une nouvelle fiche personne : l’ordinateur propose ce qu’il a trouvé',
+    en: 'A new person card: the computer proposes what it found',
+  },
+  wn_card_first_look_d: {
+    fr: 'Quand vous créez une fiche avec un nom tapé vite (« JamesTurrell »), l’ordinateur de l’atelier cherche cette personne sur internet, dans l’heure. Sur la fiche, dans Contacts, une pastille « PC · 3 » (le nombre de propositions) apparaît à côté du numéro : touchez-la. Vous voyez ce qu’il propose — la bonne orthographe du prénom et du nom, les dates de naissance et de mort, une ligne qui dit qui c’est, le site, d’autres noms, un e-mail ou un téléphone — chacun avec la page d’où il vient. ✓ = c’est juste, la fiche est remplie tout de suite ; ✕ = non, on ne vous le reproposera plus. Le nom tapé reste dans « Autres noms ». Si rien n’est trouvé, la fiche le dit en une ligne.',
+    en: 'When you create a card from a name typed in a hurry (“JamesTurrell”), the studio computer looks the person up on the internet within the hour. On the card, in Contacts, a “PC · 3” pill (the number of proposals) appears next to its number: tap it. You see what it proposes — the right spelling of first and last name, birth and death dates, one line on who they are, their website, other names, an e-mail or a phone — each with the page it comes from. ✓ = right, the card is filled in at once; ✕ = no, it will not be proposed again. The typed name stays in “Other names”. If nothing is found, the card says so in one line.',
+  },
+  wn_search_part_name_t: {
+    fr: 'La recherche trouve un nom tapé en partie, sans accents',
+    en: 'Search finds a name typed in part, without accents',
+  },
+  wn_search_part_name_d: {
+    fr: 'Dans la recherche en haut de l’Atelier et dans le menu du téléphone, taper le début d’un nom suffit, en minuscules et sans accents : « traqua » trouve Gérard Traquandi — la fiche et les œuvres. Les œuvres s’affichent aussitôt, sans attendre la recherche par le sens.',
+    en: 'In the search at the top of the Atelier and in the phone menu, typing the start of a name is enough, lower case and without accents: “traqua” finds Gérard Traquandi — the card and the works. Works show at once, without waiting for the search by meaning.',
+  },
   // 3.35 (2026-12-02) — the five dots.
   wn_rating_dots_t: {
     fr: 'Noter une suggestion de 0 à 5, d’un seul geste',

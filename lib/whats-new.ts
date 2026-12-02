@@ -134,7 +134,8 @@
 // '3.33' (2026-12-02): an idea links to a theme; a team member's theme on someone else's idea is a proposal.
 // '3.34' (2026-12-02): a reminder is private by default; « Partager avec l'équipe » shares it.
 // '3.35' (2026-12-02): Pem rates a suggestion 0–5 with five dots instead of ✓ / ✕ (PLAN step 4).
-export const WHATS_NEW_RELEASE = '3.35'
+// '3.36' (2026-12-02): search finds a name typed without accents or in part (« traqua »); the PC's first look at a new person card (T-175).
+export const WHATS_NEW_RELEASE = '3.36'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -161,6 +162,8 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'card_first_look', day: '2026-12-02', spot: 'contacts', admin: true },
+  { id: 'search_part_name', day: '2026-12-02' },
   { id: 'rating_dots', day: '2026-12-02', spot: 'journal' },
   { id: 'private_reminders', day: '2026-12-02', spot: 'overview' },
   { id: 'idea_theme_link', day: '2026-12-02', spot: 'concepts' },

@@ -41,6 +41,12 @@ word of a transcribed note a **phonetic key** — algorithms made for names, Fre
 French encoders Phonex, Sonnex, FONEM — and pairs names whose keys meet, as a guess. Variants Pem adds by hand on a
 card (« Autres noms ») are exact names. Plan: Q1.
 
+A card made from a name typed in a hurry (« JamesTurrell ») gets the **PC's first look** (T-175): the PC searches the
+name only (nothing else from the Journal leaves the PC) and proposes the right spelling, dates, a line, other names —
+each a guess with its source, until Pem takes it (✓, `card_look_take`). Taken, it is a fact on the card; the typed form
+stays in « Autres noms », so the Journal's name pass still finds the old spelling; the node's text follows the card.
+A ✕ is remembered: the PC never proposes that value again.
+
 ## When the screens read
 
 On demand only: a card's section unfolded, a search, a tap on a name, the Constellation, a recall the assistant offers.

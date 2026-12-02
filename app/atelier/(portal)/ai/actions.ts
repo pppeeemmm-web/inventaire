@@ -20,6 +20,9 @@ const DESCRIBE_ENGINE = 'ollama gemma3:4b'
 const DESCRIBE_PROMPT = 'labelled+echoes-v1'
 const PAGE = 1000
 
+/** A person card's web look (T-175): findings answered on the card itself; `open` = findings not yet answered. */
+export type CardLook = { jobId: number; contactId: number; name: string; open: number }
+
 export type AiDeskData = {
   /** Where this server runs: the live site (Vercel) or the app started on a PC. */
   server: 'live' | 'pc'
@@ -40,7 +43,7 @@ export type AiDeskData = {
     scans: number | null
     /** `@name` lookups and contacts' sites re-read (kind 'web', ai_job_web.sql): waiting, and the names read to decide.
      *  A site re-read to decide shows in `cards.review` (same list: changes to an existing contact). */
-    web: { waiting: number; names: NameReview[] } | null
+    web: { waiting: number; names: NameReview[]; cardLooks: CardLook[] } | null
   }
   /** The PC agent (`npm run ai:agent`): last check-in and the models it found; null = never seen. */
   agent: { id: string; seenAt: string; models: { name: string; present: boolean }[] } | null
@@ -263,7 +266,7 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
     supabase.from('ai_job').select('id', { count: 'exact', head: true }).eq('kind', 'web').in('status', ['waiting', 'running']),
     supabase
       .from('ai_job')
-      .select('id, target_id, payload, result, status, error, done_at')
+      .select('id, target_id, payload, result, status, error, done_at, decisions' as unknown as 'id, target_id, payload, result, status, error, done_at')
       .eq('kind', 'web')
       .in('status', ['done', 'failed'])
       .is('decision', null)
@@ -275,12 +278,22 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
     return { web: null, sites: [] }
   }
   const names: NameReview[] = []
+  const cardLooks: CardLook[] = []
   const siteRows: Array<{ id: number; contactId: number; web: WebResult; doneAt: string | null; why: CardReview['why'] }> = []
-  for (const j of read.data ?? []) {
+  for (const j0 of read.data ?? []) {
+    const j = j0 as typeof j0 & { decisions?: unknown }
     const pl = (j.payload ?? {}) as { mode?: unknown; name?: unknown; context?: unknown; why?: unknown; contact_id?: unknown }
     const web = webResultOf(j.result)
-    // A site re-read, or a NEW card's name searched (« + Personne », Kaizen #92 a: mode 'card', the card in the payload):
-    // both are « Ouvrir et vérifier » on that card.
+    // A person card's look (T-175, mode 'card'): findings answered on the card itself, listed apart.
+    if (pl.mode === 'card' && j.status === 'done') {
+      const cid = Number(pl.contact_id)
+      const proposals = Array.isArray((j.result as { proposals?: unknown } | null)?.proposals) ? ((j.result as { proposals: Array<{ key?: unknown }> }).proposals) : []
+      const answered = new Set(j.decisions && typeof j.decisions === 'object' ? Object.keys(j.decisions as Record<string, unknown>) : [])
+      const open = proposals.filter((p) => typeof p?.key === 'string' && !answered.has(p.key)).length
+      if (cid > 0 && open > 0) cardLooks.push({ jobId: j.id, contactId: cid, name: typeof pl.name === 'string' ? pl.name : `#${cid}`, open })
+      continue
+    }
+    // A site re-read: « Ouvrir et vérifier » on that card. A failed card look stays in the names (Pem closes it).
     if (pl.mode === 'site' || pl.mode === 'card') {
       const cid = pl.mode === 'card' ? Number(pl.contact_id) : Number(j.target_id)
       if (j.status === 'done' && web?.contact && cid > 0) siteRows.push({ id: j.id, contactId: cid, web, doneAt: j.done_at, why: pl.mode === 'card' ? 'asked' : pl.why === 'follow-up' ? 'follow-up' : pl.why === 'first' ? 'first' : pl.why === 'yearly' ? 'yearly' : 'asked' })
@@ -366,7 +379,7 @@ async function webQueue(supabase: Sb): Promise<{ web: AiDeskData['queues']['web'
       console.error('[ai-desk] site contacts', e instanceof Error ? e.message : e)
     }
   }
-  return { web: { waiting: waiting.count ?? 0, names }, sites }
+  return { web: { waiting: waiting.count ?? 0, names, cardLooks }, sites }
 }
 
 async function adminClient() {
@@ -517,11 +530,8 @@ export async function getCardSuggestion(
     if (!web?.contact) return { error: 'gone' }
     // The one-line description (French or English, web.mjs) goes into the card's empty Notes (Kaizen #56c).
     if (web.mode === 'site') return Number(data.target_id) > 0 ? { ok: true, contactId: Number(data.target_id), contact: web.contact, from: 'web', summary: web.summary } : { error: 'gone' }
-    // A new card's name searched (Kaizen #92 a): the card is in the payload.
-    if (web.mode === 'card') {
-      const cid = Number((data.payload as { contact_id?: unknown } | null)?.contact_id)
-      return cid > 0 ? { ok: true, contactId: cid, contact: web.contact, from: 'web', summary: web.summary } : { error: 'gone' }
-    }
+    // A person card's look (T-175) is answered on the card, finding by finding: no pre-fill.
+    if (web.mode === 'card') return { error: 'gone' }
     // Its record deleted since: no new card (its link would be refused, the card left behind).
     const entryId = Number((data.payload as { entry_id?: unknown } | null)?.entry_id)
     const { data: entry } = await supabase.from('journal_entry').select('id').eq('id', entryId).maybeSingle()

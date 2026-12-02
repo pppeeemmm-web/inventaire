@@ -38,11 +38,15 @@ if ($Unregister) {
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $vbs = Join-Path $repo "scripts\ai-agent\start-hidden.vbs"
 $action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`"" -WorkingDirectory $repo
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+# At sign-in, and every hour while the PC is on (T-175, Pem 02/12 « a schedule or a trigger »): a pass with nothing
+# waiting stops in seconds; never two at once: the agent's own lock (scripts/ai-agent/index.mjs) stops a second pass
+# (the vbs returns at once, so the task's MultipleInstances IgnoreNew cannot see a running pass).
+$hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Hours 1)
+$trigger = @((New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME), $hourly)
 # One pass, then it stops: no restarts. Two hours is far above any pass (Whisper on a long backlog included).
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Hidden
-Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Description "One pass of the AI jobs queued on Bureau IA, on this PC, at sign-in" -Force | Out-Null
-Write-Host "$name registered: one pass at sign-in, from $repo"
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Hidden -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Description "One pass of the AI jobs queued on Bureau IA, on this PC, at sign-in and every hour" -Force | Out-Null
+Write-Host "$name registered: one pass at sign-in and every hour, from $repo"
 
 # The pem-ai: link (same way as pem-embed:, scripts/register-embed-protocol.ps1). The URL itself is not passed on.
 New-Item -Path $protocolKey -Force | Out-Null

@@ -32,7 +32,7 @@
  * Uses the service key from .env.local (never leaves the PC). Nothing is sent to any other AI service.
  */
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { supabaseAdmin } from '../embed-worker/supabase-admin.mjs'
@@ -338,6 +338,48 @@ async function main() {
     console.log(`${r.model}: ${r.pages.length} page(s), ${r.text.length} characters → ${file}`)
     return
   }
+  // One agent at a time (T-175: the hourly task may start while a long pass runs; start-hidden.vbs returns at once, so
+  // the task's IgnoreNew cannot see it). Before the reset below, which would fail the running pass's jobs.
+  const lockFile = path.join(os.tmpdir(), 'pem-ai-agent.lock')
+  const alive = (pid) => {
+    try {
+      process.kill(pid, 0)
+      return true
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- the answer is the return value: ESRCH = gone, EPERM = alive
+    } catch (e) {
+      return e?.code === 'EPERM'
+    }
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      writeFileSync(lockFile, String(process.pid), { flag: 'wx' })
+      break
+    } catch (e) {
+      if (e?.code !== 'EEXIST' || attempt > 3) throw e
+      let other = NaN
+      try {
+        other = parseInt(readFileSync(lockFile, 'utf8'), 10)
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- the lock vanished or is unreadable: treated as stale, retried below
+      } catch {}
+      if (Number.isInteger(other) && other !== process.pid && alive(other)) {
+        console.log(`another pass is running (pid ${other}), stopping`)
+        process.exit(0)
+      }
+      try {
+        unlinkSync(lockFile)
+      // eslint-disable-next-line pem-i18n/no-silent-catch -- another pass removed it first: the next attempt decides
+      } catch {}
+    }
+  }
+  const dropLock = () => {
+    try {
+      if (readFileSync(lockFile, 'utf8').trim() === String(process.pid)) unlinkSync(lockFile)
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- at exit: nothing more to do if the lock is already gone
+    } catch {}
+  }
+  process.on('exit', dropLock)
+  process.on('SIGINT', () => process.exit(130))
+  process.on('SIGTERM', () => process.exit(143))
   // A job left « running » belongs to a previous agent that was stopped: mark it failed so it can be queued again.
   const { error } = await sb
     .from('ai_job')

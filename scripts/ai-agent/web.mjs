@@ -39,6 +39,7 @@ import { fileURLToPath } from 'node:url'
 import '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
 import { summaryAboutPage, summaryOk } from './summary-lang.mjs'
+import { buildProposals, refusedFrom, splitGlued } from './card-proposals.mjs'
 
 export const WEB_MODEL = process.env.AI_WEB_MODEL?.trim() || 'gemma3:4b'
 const MOJEEK_KEY = process.env.MOJEEK_API_KEY?.trim() || null
@@ -173,7 +174,7 @@ async function searchWikidata(name, context, log) {
   if (!ids.length) return null
   await new Promise((r) => setTimeout(r, 400))
   const ents = await getJson(
-    `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|descriptions|claims|sitelinks&languages=fr|en&ids=${ids.join('|')}`,
+    `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|descriptions|aliases|claims|sitelinks&languages=fr|en&ids=${ids.join('|')}`,
   )
   // Score: words of the context found in the label / description (« Thyssen » + « Madrid », « museum »).
   const words = [...new Set(String(context ?? '').toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 2))]
@@ -214,7 +215,9 @@ async function searchWikidata(name, context, log) {
   // chair (P488), founder (P112) — Pem 2026-11-30 « can we get the person in charge? ».
   const chargeOf = [['P1037', 'direction'], ['P488', 'présidence'], ['P112', 'fondation']]
   const peopleIds = chargeOf.flatMap(([p]) => claimIds(e, p)).slice(0, 6)
-  const placeIds = [...claimIds(e, 'P131'), ...claimIds(e, 'P159'), ...claimIds(e, 'P17'), ...peopleIds].slice(0, 12)
+  // Given / family name items (P735 / P734) ride the same call: the card's Prénom / Nom (T-175).
+  const nameIds = [...claimIds(e, 'P735').slice(0, 1), ...claimIds(e, 'P734').slice(0, 1)]
+  const placeIds = [...claimIds(e, 'P131'), ...claimIds(e, 'P159'), ...claimIds(e, 'P17'), ...peopleIds, ...nameIds].slice(0, 14)
   let placeLabels = {}
   if (placeIds.length) {
     await new Promise((r) => setTimeout(r, 400))
@@ -245,6 +248,22 @@ async function searchWikidata(name, context, log) {
     .filter(Boolean)
     .map((x) => ({ ...x, source: wdUrl }))
   const people = chargeOf.flatMap(([p, role]) => claimIds(e, p).map((id) => ({ name: placeLabels[id] ?? null, role, source: wdUrl }))).filter((x) => x.name)
+  /** A Wikidata time with its precision (11 day, 10 month, 9 year, 8 decade) → { date, precision }; null before year 1. */
+  const datePrecise = (v) => {
+    const m = /^([+-])(\d{1,4})-(\d{2})-(\d{2})/.exec(String(v?.time ?? ''))
+    if (!m || m[1] === '-') return null
+    const year = Number(m[2])
+    const pad = (n) => String(n).padStart(4, '0')
+    if (year < 1) return null
+    switch (v.precision) {
+      case 11: return { date: `${pad(year)}-${m[3] === '00' ? '01' : m[3]}-${m[4] === '00' ? '01' : m[4]}`, precision: 'day' }
+      case 10: return { date: `${pad(year)}-${m[3] === '00' ? '01' : m[3]}-01`, precision: 'month' }
+      case 9: return { date: `${pad(year)}-01-01`, precision: 'year' }
+      case 8: return year >= 10 ? { date: `${pad(Math.floor(year / 10) * 10)}-01-01`, precision: 'decade' } : null
+      default: return null
+    }
+  }
+  const aliases = [...new Set(['fr', 'en'].flatMap((l) => (e?.aliases?.[l] ?? []).map((a) => str(a?.value, 120))).filter(Boolean))].slice(0, 6)
   /** « +1518-00-00T00:00:00Z » → « 1518 », or the full day when Wikidata knows it. */
   const dateOf = (t) => {
     const m = /^([+-]?\d{1,4})-(\d{2})-(\d{2})/.exec(String(t ?? ''))
@@ -263,6 +282,11 @@ async function searchWikidata(name, context, log) {
       human,
       born: dateOf(birth),
       died: death ? dateOf(death) ?? 'oui' : null,
+      bornAt: datePrecise(claim(e, 'P569')),
+      diedAt: datePrecise(claim(e, 'P570')),
+      aliases,
+      given: nameIds.length ? placeLabels[claimIds(e, 'P735')[0]] ?? null : null,
+      family: nameIds.length ? placeLabels[claimIds(e, 'P734')[0]] ?? null : null,
       city: [...claimIds(e, 'P131'), ...claimIds(e, 'P159')].map((id) => placeLabels[id]).find(Boolean) ?? null,
       country: claimIds(e, 'P17').map((id) => placeLabels[id]).find(Boolean) ?? null,
     },
@@ -368,9 +392,26 @@ async function searchMojeek(query, log) {
 }
 
 /** The search chain: Wikidata, then OpenStreetMap (both may add to one card), then Mojeek when nothing was found. */
-async function search(name, query, log) {
+async function search(name, query, log, mode = 'name') {
   const steps = []
-  const wd = await searchWikidata(name, query, log).catch((e) => (log?.(`wikidata failed: ${e instanceof Error ? e.message : e}`), null))
+  let wd = await searchWikidata(name, query, log).catch((e) => (log?.(`wikidata failed: ${e instanceof Error ? e.message : e}`), null))
+  // Mode 'card' (T-175): a misspelt name finds nothing — Wikipedia's own spelling suggestion is asked once (only the
+  // name leaves, never the words around it), then Wikidata again with the suggested name.
+  if (!wd && mode === 'card') {
+    try {
+      const j = await getJson(`https://fr.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srinfo=suggestion&srsearch=${encodeURIComponent(name)}`)
+      const suggested = str(j?.query?.searchinfo?.suggestion, 120) ?? str(j?.query?.search?.[0]?.title, 120)
+      if (suggested && suggested.toLowerCase() !== name.toLowerCase()) {
+        log?.(`wikipedia: spelling « ${suggested} » for « ${name} »`)
+        await wait(400)
+        wd = await searchWikidata(suggested, query, log)
+        if (wd) wd.spelled = { name: suggested, url: `https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(name)}` }
+      }
+    // eslint-disable-next-line pem-i18n/no-silent-catch -- logged to the job's output; the card is looked up without the spelling
+    } catch (e) {
+      log?.(`wikipedia spelling failed: ${e instanceof Error ? e.message : e}`)
+    }
+  }
   if (wd) steps.push('wikidata')
   // A person who died: nothing more to look for.
   if (wd?.facts?.human && wd.facts.died) return { ...wd, engine: steps.join('+') }
@@ -411,6 +452,7 @@ async function search(name, query, log) {
     people: wd?.people ?? [],
     profiles: wd?.profiles ?? [],
     guessed,
+    spelled: wd?.spelled ?? null,
     facts: wd?.facts || osm?.facts ? { ...(osm?.facts ?? {}), ...(wd?.facts ?? {}), city: wd?.facts?.city ?? osm?.facts?.city ?? null, country: wd?.facts?.country ?? osm?.facts?.country ?? null } : null,
     pages: [...new Set([...(guessed ? [guessed] : []), ...(wd?.pages ?? []), ...(osm?.pages ?? []), ...(web?.pages ?? [])])],
     sources: [...(wd?.sources ?? []), ...(osm?.sources ?? [])],
@@ -733,10 +775,10 @@ function asPrinted(j, pages, facts, siteUrls) {
 // ── The two modes ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** An `@name` looked up. Returns the `result` the desk reads (lib/ai-web-suggestion.ts). */
-export async function lookUpName(name, context, log) {
+export async function lookUpName(name, context, log, mode = 'name') {
   const query = String(context || name).replace(/\s+/g, ' ').trim().slice(0, 200)
   await requireModel()
-  const found = await search(name, query, log)
+  const found = await search(name, query, log, mode)
   const base = { mode: 'name', query, engine: found?.engine ?? (MOJEEK_KEY ? 'wikidata+openstreetmap+mojeek' : 'wikidata+openstreetmap'), model: WEB_MODEL }
   if (!found) return { ...base, verdict: 'nothing', kind: null, summary: null, contact: null, sources: [] }
   // A person with a date of death is nobody to write to (Pem 28/11: « artiste historique », no card).
@@ -751,6 +793,8 @@ export async function lookUpName(name, context, log) {
       died: found.facts.died === 'oui' ? null : found.facts.died,
       contact: null,
       sources: found.sources,
+      // Mode 'card' still builds proposals from a historical person (name, dates, who they are, other names).
+      ...(mode === 'card' ? { facts: found.facts, spelled: found.spelled } : {}),
     }
   }
   const pages = [...(found.extraPages ?? []), ...(await readPages(found.pages, log))]
@@ -781,7 +825,7 @@ export async function lookUpName(name, context, log) {
   // Artfacts / Artsy profile links (from Wikidata), kept as web addresses labelled with their site.
   for (const pr of found.profiles ?? []) if (!contact.websites.some((w) => w.url === pr.url)) contact.websites.push(pr)
   const verdict = contact.prenom || contact.nom || contact.institution || contact.emails.length || contact.phones.length ? 'contact' : 'nothing'
-  return { ...base, verdict, kind, summary: await summaryFrEn(str(j?.summary, 400), log), contact: verdict === 'contact' ? contact : null, sources }
+  return { ...base, verdict, kind, summary: await summaryFrEn(str(j?.summary, 400), log), contact: verdict === 'contact' ? contact : null, sources, ...(mode === 'card' ? { facts: found.facts, spelled: found.spelled } : {}) }
 }
 
 /** A contact's own web addresses re-read. */
@@ -931,10 +975,35 @@ export async function runWebJob(sb, job, log) {
       const id = Number(p.contact_id)
       const name = str(p.name, 80)
       if (!Number.isInteger(id) || id <= 0 || !name) return { code: 1, out: 'refused: no contact or no name' }
-      const r = await lookUpName(name, str(p.context, 300), log)
-      const fresh = r.contact ? await newForContact(sb, id, r.contact) : 0
-      if (!fresh) return { code: 0, out: `nothing found for the card — closed by the PC (${r.sources.length} source(s))`, result: { ...r, mode: 'card', verdict: 'nothing', contact: null }, decision: 'rejected' }
-      return { code: 0, out: `${fresh} value(s) for the card (${r.sources.length} source(s))`, result: { ...r, mode: 'card' } }
+      // The card as it is now, and what Pem refused on earlier looks at it (never proposed again). The `decisions`
+      // column may not exist yet: its error reads as « none ».
+      const [{ data: c, error: ce }, w, em, ph, prev] = await Promise.all([
+        sb.from('Contact').select('"Prénom", Nom, NomInstitution, born_on, died_on, Notes, other_names').eq('ContactID', id).maybeSingle(),
+        sb.from('contact_websites').select('url').eq('contact_id', id),
+        sb.from('contact_emails').select('email').eq('contact_id', id),
+        sb.from('contact_phones').select('phone').eq('contact_id', id),
+        sb.from('ai_job').select('decisions').eq('kind', 'web').eq('target_id', `card:${id}`),
+      ])
+      if (ce) return { code: 1, out: `card read: ${ce.message}` }
+      const card = {
+        prenom: c?.Prénom ?? null,
+        nom: c?.Nom ?? null,
+        institution: c?.NomInstitution ?? null,
+        born_on: c?.born_on ?? null,
+        died_on: c?.died_on ?? null,
+        notes: c?.Notes ?? null,
+        other_names: c?.other_names ?? [],
+        websites: (w.data ?? []).map((r) => r.url),
+        emails: (em.data ?? []).map((r) => r.email),
+        phones: (ph.data ?? []).map((r) => r.phone),
+      }
+      const refused = refusedFrom(prev.error ? [] : (prev.data ?? []).map((r) => r.decisions))
+      // Only the name is searched (a glued « JamesTurrell » split first); the words around it stay on this PC.
+      // No context passed: the outside query (Wikidata, Wikipedia, OSM, Mojeek) is the name alone — only the name leaves the PC (T-175, Pem 02/12).
+      const r = await lookUpName(splitGlued(name), '', log, 'card')
+      const proposals = buildProposals(card, r, refused)
+      if (!proposals.length) return { code: 0, out: `nothing found for the card — closed by the PC (${r.sources.length} source(s))`, result: { ...r, mode: 'card', verdict: 'nothing', contact: null, proposals }, decision: 'rejected' }
+      return { code: 0, out: `${proposals.length} proposal(s) for the card`, result: { ...r, mode: 'card', proposals } }
     }
     return { code: 1, out: `refused: unknown mode ${String(p.mode)}` }
   // eslint-disable-next-line pem-i18n/no-silent-catch -- the job is marked failed with this message (Bureau IA shows it)

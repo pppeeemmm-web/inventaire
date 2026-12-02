@@ -40,6 +40,7 @@ import { ContactKitsSection } from '@/components/atelier/kits/ContactKitsSection
 import { ContactJournalSection } from '@/components/atelier/ContactJournalSection'
 import { PersonSpheres } from '@/components/atelier/PersonSpheres'
 import { PersonLinks } from '@/components/atelier/PersonLinks'
+import { CardFindingsBadge, CardFindingsOverlay, CardFindingsQuiet, useCardFindings, type TakenAnswer } from '@/components/atelier/CardFindings'
 
 import { decideAiJob } from '@/app/atelier/(portal)/ai/actions'
 import { sameAddress, sameEmail, samePhone, sameUrl, type CardSuggestion } from '@/lib/ai-card-suggestion'
@@ -399,6 +400,15 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     const splitPhoneCode = (i: number) => splitPhoneCodes(i)
     const [webList, setWebList] = useState<ContactWebsite[]>(initialWebsites)
     const [socialList, setSocialList] = useState<ContactSocial[]>(initialSocials)
+    // What the PC's findings (✓) wrote into the stored card since this panel read it: the save's « as read » copy
+    // (stale check) includes it, else the next Save would be refused as changed elsewhere. Resets with the remount after a save.
+    const [readExtra, setReadExtra] = useState<{
+      contact: Partial<ContactRow> | null
+      emails: ContactEmail[]
+      phones: ContactPhone[]
+      websites: ContactWebsite[]
+    }>({ contact: null, emails: [], phones: [], websites: [] })
+    const readContact = useMemo<ContactRow | null>(() => (contact ? { ...contact, ...(readExtra.contact ?? {}) } : null), [contact, readExtra.contact])
 
     // AI desk phase 3: pre-fill once per card job; the form turns dirty, nothing is written until Save.
     const aiAppliedJob = useRef<number | null>(null)
@@ -612,7 +622,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
           Nom: form.Nom,
           Prénom: form.Prénom,
           // « Autres noms »: sent only when it differs from the card as read (a loader that omits the column never wipes it).
-          ...(JSON.stringify(splitOtherNames(form.otherNames)) !== JSON.stringify(splitOtherNames((contactOtherNames(contact) ?? []).join(', ')))
+          ...(JSON.stringify(splitOtherNames(form.otherNames)) !== JSON.stringify(splitOtherNames((contactOtherNames(readContact) ?? []).join(', ')))
             ? { other_names: splitOtherNames(form.otherNames) }
             : {}),
           Genre: form.Genre,
@@ -640,28 +650,28 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         const read: ContactFields | null = isNew
           ? null
           : {
-              NomInstitution: contact!.NomInstitution ?? null,
-              Nom: contact!.Nom ?? null,
-              Prénom: contact!.Prénom ?? null,
-              ...(contactOtherNames(contact) ? { other_names: contactOtherNames(contact) } : {}),
-              Genre: contact!.Genre ?? null,
-              Role: contact!.Role ?? null,
-              IndicatifPays1: contact!.IndicatifPays1 ?? null,
-              Téléphone1: contact!.Téléphone1 ?? null,
-              IndicatifPays2: contact!.IndicatifPays2 ?? null,
-              Téléphone2: contact!.Téléphone2 ?? null,
-              PersonneResponsable: contact!.PersonneResponsable ?? null,
-              RoleResponsable: contact!.RoleResponsable ?? null,
-              Notes: contact!.Notes ?? null,
-              born_on: contact!.born_on ?? null,
-              born_precision: contact!.born_precision ?? null,
-              died_on: contact!.died_on ?? null,
-              died_precision: contact!.died_precision ?? null,
-              born_circa: contact!.born_circa ?? false,
-              died_circa: contact!.died_circa ?? false,
-              Actif: contact!.Actif ?? null,
-              Email: contact!.Email ?? null,
-              is_private: contact!.is_private ?? null,
+              NomInstitution: readContact!.NomInstitution ?? null,
+              Nom: readContact!.Nom ?? null,
+              Prénom: readContact!.Prénom ?? null,
+              ...(contactOtherNames(readContact) ? { other_names: contactOtherNames(readContact) } : {}),
+              Genre: readContact!.Genre ?? null,
+              Role: readContact!.Role ?? null,
+              IndicatifPays1: readContact!.IndicatifPays1 ?? null,
+              Téléphone1: readContact!.Téléphone1 ?? null,
+              IndicatifPays2: readContact!.IndicatifPays2 ?? null,
+              Téléphone2: readContact!.Téléphone2 ?? null,
+              PersonneResponsable: readContact!.PersonneResponsable ?? null,
+              RoleResponsable: readContact!.RoleResponsable ?? null,
+              Notes: readContact!.Notes ?? null,
+              born_on: readContact!.born_on ?? null,
+              born_precision: readContact!.born_precision ?? null,
+              died_on: readContact!.died_on ?? null,
+              died_precision: readContact!.died_precision ?? null,
+              born_circa: readContact!.born_circa ?? false,
+              died_circa: readContact!.died_circa ?? false,
+              Actif: readContact!.Actif ?? null,
+              Email: readContact!.Email ?? null,
+              is_private: readContact!.is_private ?? null,
             }
 
         // A new card with the same email or name as one already there: warn first (not a refusal).
@@ -700,9 +710,9 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
             ? null
             : {
                 addresses: initialAddresses,
-                emails: initialEmails,
-                phones: initialPhones,
-                websites: initialWebsites,
+                emails: [...initialEmails, ...readExtra.emails],
+                phones: [...initialPhones, ...readExtra.phones],
+                websites: [...initialWebsites, ...readExtra.websites],
                 socials: initialSocials,
               },
         })
@@ -769,6 +779,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
     }, [
       addrList,
       contact,
+      readContact,
+      readExtra,
       emailList,
       form,
       isAdminUser,
@@ -881,6 +893,96 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       onDirtyChange?.(isDirty)
     }, [isDirty, onDirtyChange])
 
+    // A finding of the PC taken (✓): the door already wrote it. Merge the stored values into the form AND the baseline
+    // (a field the user has not touched follows; one being edited keeps the typed text), so Save never writes the old
+    // values back and the card is not « dirty ». Taken rows (e-mail / phone / site) come back with their ids and join
+    // the list and the baseline the same way; the stale check's « as read » copy follows (readExtra).
+    const baselineRef = useRef<string | null>(null)
+    baselineRef.current = baselinePayload
+    const onFindingTaken = useCallback(
+      (a: TakenAnswer) => {
+        type Base = { form: FormState; emailList: ContactEmail[]; phoneList: ContactPhone[]; webList: ContactWebsite[] } & Record<string, unknown>
+        let base: Base | null = null
+        try {
+          base = baselineRef.current ? (JSON.parse(baselineRef.current) as Base) : null
+        // eslint-disable-next-line pem-i18n/no-silent-catch -- no baseline to patch: the form still follows
+        } catch {
+          base = null
+        }
+        const c = a.contact
+        const patch: Partial<FormState> = c
+          ? {
+              Prénom: c.Prénom ?? '',
+              Nom: c.Nom ?? '',
+              Notes: c.Notes ?? '',
+              otherNames: (c.other_names ?? []).join(', '),
+              born_on: c.born_on ?? '',
+              born_precision: c.born_precision ?? 'year',
+              born_circa: !!c.born_circa,
+              died_on: c.died_on ?? '',
+              died_precision: c.died_precision ?? 'year',
+              died_circa: !!c.died_circa,
+            }
+          : {}
+        const before = base?.form
+        setForm((p) => {
+          const next: FormState = { ...p }
+          for (const k of Object.keys(patch) as (keyof FormState)[]) {
+            if (!before || p[k] === before[k]) (next as Record<string, unknown>)[k] = patch[k]
+          }
+          // Notes / other names being edited keep the typed text AND gain what the door just added (a taken summary
+          // must not vanish when Save writes the typed Notes).
+          if (before && c) {
+            if (p.Notes !== before.Notes) {
+              const added = c.Notes ?? ''
+              const old = before.Notes ?? ''
+              const tail = (added.startsWith(old) ? added.slice(old.length) : added).trim()
+              if (tail && !(p.Notes ?? '').includes(tail)) next.Notes = `${(p.Notes ?? '').trimEnd()}\n\n${tail}`
+            }
+            if (p.otherNames !== before.otherNames) {
+              const typed = p.otherNames.split(',').map((s) => s.trim()).filter(Boolean)
+              const missing = (c.other_names ?? []).filter((n) => !typed.some((x) => x.toLowerCase() === n.toLowerCase()))
+              if (missing.length) next.otherNames = [...typed, ...missing].join(', ')
+            }
+          }
+          return next
+        })
+        const fresh = <R extends { id: number }>(have: R[] | undefined, rows: R[] | undefined) => (rows ?? []).filter((r) => !(have ?? []).some((x) => x.id === r.id))
+        const addEmails = fresh(base?.emailList as (ContactEmail & { id: number })[] | undefined, a.rows.emails)
+        const addPhones = fresh(base?.phoneList as (ContactPhone & { id: number })[] | undefined, a.rows.phones)
+        const addWebs = fresh(base?.webList as (ContactWebsite & { id: number })[] | undefined, a.rows.websites)
+        const append = <R extends { id?: number }>(list: R[], add: R[]) => [...list, ...add.filter((r) => !list.some((x) => x.id === r.id))]
+        if (addEmails.length) setEmailList((l) => append(l, addEmails))
+        if (addPhones.length) setPhoneList((l) => append(l, addPhones))
+        if (addWebs.length) setWebList((l) => append(l, addWebs))
+        if (base) {
+          setBaselinePayload(
+            JSON.stringify({
+              ...base,
+              form: { ...base.form, ...patch },
+              emailList: [...base.emailList, ...addEmails],
+              phoneList: [...base.phoneList, ...addPhones],
+              webList: [...base.webList, ...addWebs],
+            }),
+          )
+        }
+        setReadExtra((p) => {
+          const extra = <R extends { id?: number }>(have: R[], initial: R[], rows: R[] | undefined) => [
+            ...have,
+            ...(rows ?? []).filter((r) => !initial.some((x) => x.id === r.id) && !have.some((x) => x.id === r.id)),
+          ]
+          return {
+            contact: c ? { ...(p.contact ?? {}), ...c } : p.contact,
+            emails: extra(p.emails, initialEmails, a.rows.emails),
+            phones: extra(p.phones, initialPhones, a.rows.phones),
+            websites: extra(p.websites, initialWebsites, a.rows.websites),
+          }
+        })
+      },
+      [initialEmails, initialPhones, initialWebsites],
+    )
+    const findings = useCardFindings(contact?.ContactID ?? null, isAdminUser && !isNew, onFindingTaken)
+
     const isDirtyRef = useRef(isDirty)
     useEffect(() => {
       isDirtyRef.current = isDirty
@@ -967,6 +1069,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
             height: '100%',
             minHeight: 0,
             minWidth: 0,
+            position: 'relative',
             flex: fill ? '1 1 auto' : narrow ? 'none' : '0 0 min(420px, 42vw)',
             width: narrow ? '100%' : undefined,
             maxWidth: narrow ? '100%' : undefined,
@@ -984,6 +1087,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, gap: 8 }}>
               <div style={{ fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--tx3)', flex: 1 }}>
                 {isNew ? t('contactEditorNew') : `${t('contactEditorEdit')} #${contact!.ContactID}`}
+                <CardFindingsBadge f={findings} narrow={narrow} />
               </div>
               <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                 {!isNew && onDeleteContact && (
@@ -1002,6 +1106,8 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
                 </button>
               </div>
             </div>
+
+            <CardFindingsQuiet f={findings} />
 
             {aiSuggestion && (!isNew || aiSuggestion.from === 'web') ? (
               <div
@@ -1698,6 +1804,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
               {busy ? '…' : isNew ? t('contactEditorCreate') : t('save')}
             </button>
           </div>
+          <CardFindingsOverlay f={findings} narrow={narrow} />
         </div>
       </>
     )

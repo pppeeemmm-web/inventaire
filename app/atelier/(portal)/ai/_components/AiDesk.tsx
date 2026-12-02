@@ -20,6 +20,7 @@ import {
   type CardReview,
   type ExistingCard,
   type NameReview,
+  type CardLook,
 } from '../actions'
 import type { WebContact, WebPerson, WebSocial, WebSource } from '@/lib/ai-web-suggestion'
 import StickyBar from '@/components/shared/StickyBar'
@@ -537,6 +538,26 @@ function NameReviews({ items, onDone }: { items: NameReview[]; onDone: () => voi
   )
 }
 
+/** Person cards the PC looked up (T-175): each line opens the card, where the findings are answered one by one. */
+function CardLooks({ items }: { items: CardLook[] }) {
+  const { t } = useI18n()
+  return (
+    <div data-testid="ai-desk-card-looks" style={{ marginTop: 20 }}>
+      <div className="t-eyebrow" style={{ color: 'var(--tx3)' }}>{t('ai_card_looks').replace('{n}', String(items.length))}</div>
+      {items.map((c) => (
+        <a
+          key={c.jobId}
+          href={`/atelier/contacts?contact=${c.contactId}`}
+          data-testid="ai-desk-card-look"
+          style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '6px 0', borderBottom: '1px solid var(--bd)', color: 'var(--ac)', textDecoration: 'none', overflowWrap: 'anywhere' }}
+        >
+          {t('ai_card_look_line').replace('{name}', c.name).replace('{n}', String(c.open))}
+        </a>
+      ))}
+    </div>
+  )
+}
+
 /** « Relire son site » for one contact (on demand only; which contacts and how often stays Pem's call). */
 function SiteReread({ jobs, onDone, onPc }: { jobs: AiDeskData['jobs']; onDone: () => void; onPc: boolean }) {
   const { t } = useI18n()
@@ -707,7 +728,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
     m === 'openai' ? t('ai_engine_openai') : m === 'ollama' ? (ollamaOk ? t('ai_engine_ollama_ok') : t('ai_engine_ollama_out')) : t('ai_engine_none')
   const date = (d: string) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR')
   const q = data?.queues
-  const toCheck = (q?.web?.names.length ?? 0) + (q?.cards?.review.length ?? 0)
+  const toCheck = (q?.web?.names.length ?? 0) + (q?.cards?.review.length ?? 0) + (q?.web?.cardLooks.length ?? 0)
 
   return (
     <OpenCard.Provider value={openCard}>
@@ -754,6 +775,7 @@ export function AiDesk({ isAdmin }: { isAdmin: boolean }) {
         {toCheck > 0 ? (
           <section data-testid="ai-desk-to-check" style={{ marginBottom: 28 }}>
             <div className="t-eyebrow" style={{ color: 'var(--ac)' }}>{t('ai_review_group_fmt').replace('{n}', String(toCheck))}</div>
+            {q?.web && q.web.cardLooks.length > 0 ? <CardLooks items={q.web.cardLooks} /> : null}
             {q?.web && q.web.names.length > 0 ? <NameReviews items={q.web.names} onDone={() => void refresh()} /> : null}
             {q?.cards && q.cards.review.length > 0 ? <CardReviews items={q.cards.review} onDone={() => void refresh()} /> : null}
           </section>

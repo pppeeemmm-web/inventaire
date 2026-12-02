@@ -166,6 +166,8 @@ export const aiDeskMessages = defineMessages({
     fr: 'Un @nom écrit sans fiche : le PC le cherche avec les mots autour (Wikidata, OpenStreetMap), lit les pages officielles et propose une fiche. Seuls le nom et ces mots quittent le PC ; la lecture reste sur le PC.',
     en: 'An @name written with no card: the PC looks it up with the words around it (Wikidata, OpenStreetMap), reads the official pages and proposes a card. Only the name and those words leave the PC; the reading stays on the PC.',
   },
+  ai_card_looks: { fr: 'Fiches regardées par le PC, à décider sur la fiche ({n})', en: 'Cards looked up by the PC, to decide on the card ({n})' },
+  ai_card_look_line: { fr: '{name} — {n} propositions', en: '{name} — {n} findings' },
   ai_web_names: { fr: 'Noms cherchés par le PC, à décider ({n})', en: 'Names looked up by the PC, to decide ({n})' },
   ai_web_context: { fr: 'Écrit dans : « {text} »', en: 'Written in: "{text}"' },
   ai_web_query: { fr: 'Recherché : {q}', en: 'Searched: {q}' },
