@@ -44,7 +44,7 @@ import { nameEquipmentLines } from './equipment.mjs'
 import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
-import { runWebJob, scheduleSiteRereads } from './web.mjs'
+import { requeueCardLooks, runWebJob, scheduleSiteRereads } from './web.mjs'
 import { runStreamJob, scheduleStreamGuesses } from './stream.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
@@ -387,6 +387,8 @@ async function main() {
     .eq('status', 'running')
     .in('kind', KINDS)
   if (error) log('reset failed:', error.message)
+  // A card look that failed on an outside refusal (429…) goes back in the queue, spaced and at most 3 times (T-175).
+  await requeueCardLooks(sb, log).catch((e) => log('card looks to retry failed:', e instanceof Error ? e.message : String(e)))
 
   await heartbeat()
   if (!WATCH) {

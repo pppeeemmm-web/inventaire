@@ -856,6 +856,37 @@ const DAY_MS = 24 * 3600_000
 let lastScheduleAt = 0
 const YEAR_MS = 365 * 24 * 3600_000
 const FOLLOW_UP_MS = 30 * 24 * 3600_000
+/** The mark of a card look that failed on an outside refusal (429, time-out): queued again by requeueCardLooks. */
+export const CARD_RETRY_MARK = 'outside source busy — will try again'
+
+/**
+ * A card look that failed on an outside refusal is queued again on a later pass (T-175: Wikipedia's 429 on « Henri
+ * Ward », 02/12): at most 3 tries, at least 45 minutes apart (the hourly pass spaces them). Service role, start of a pass.
+ */
+export async function requeueCardLooks(sb, log) {
+  const before = new Date(Date.now() - 45 * 60 * 1000).toISOString()
+  const { data, error } = await sb
+    .from('ai_job')
+    .select('id, payload, result')
+    .eq('kind', 'web')
+    .eq('status', 'failed')
+    .is('decision', null)
+    .lt('done_at', before)
+    .eq('payload->>mode', 'card')
+    .limit(20)
+  if (error) return log?.(`card looks to retry: read failed: ${error.message}`)
+  for (const j of data ?? []) {
+    const tries = Number(j.payload?.tries ?? 0)
+    if (!String(j.result?.log ?? '').startsWith(CARD_RETRY_MARK) || tries >= 3) continue
+    const { error: e } = await sb
+      .from('ai_job')
+      .update({ status: 'waiting', error: null, done_at: null, payload: { ...j.payload, tries: tries + 1 } })
+      .eq('id', j.id)
+      .eq('status', 'failed')
+    log?.(e ? `card look ${j.id}: queue again failed: ${e.message}` : `card look ${j.id}: queued again (try ${tries + 2})`)
+  }
+}
+
 export async function scheduleSiteRereads(sb, log, { daily = false } = {}) {
   if (daily && Date.now() - lastScheduleAt < DAY_MS) return 0
   lastScheduleAt = Date.now()
@@ -1000,8 +1031,16 @@ export async function runWebJob(sb, job, log) {
       const refused = refusedFrom(prev.error ? [] : (prev.data ?? []).map((r) => r.decisions))
       // Only the name is searched (a glued « JamesTurrell » split first); the words around it stay on this PC.
       // No context passed: the outside query (Wikidata, Wikipedia, OSM, Mojeek) is the name alone — only the name leaves the PC (T-175, Pem 02/12).
-      const r = await lookUpName(splitGlued(name), '', log, 'card')
+      // An outside source that refused or failed (« wikipedia spelling failed: … 429 ») is not « nothing found »: with no
+      // proposal the look fails « will try again », and index.mjs (requeueCardLooks) queues it on a later pass.
+      const troubles = []
+      const tlog = (m, ...rest) => {
+        if (typeof m === 'string' && / failed: /.test(m)) troubles.push(m)
+        return log?.(m, ...rest)
+      }
+      const r = await lookUpName(splitGlued(name), '', tlog, 'card')
       const proposals = buildProposals(card, r, refused)
+      if (!proposals.length && troubles.length) return { code: 1, out: `${CARD_RETRY_MARK}: ${troubles.join(' · ').slice(0, 300)}` }
       if (!proposals.length) return { code: 0, out: `nothing found for the card — closed by the PC (${r.sources.length} source(s))`, result: { ...r, mode: 'card', verdict: 'nothing', contact: null, proposals }, decision: 'rejected' }
       return { code: 0, out: `${proposals.length} proposal(s) for the card`, result: { ...r, mode: 'card', proposals } }
     }

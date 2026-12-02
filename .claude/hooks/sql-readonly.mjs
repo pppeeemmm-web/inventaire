@@ -54,13 +54,18 @@ const READ_FN_RE = /^(pg_get_\w+|has_\w+_privilege|\w+_description)$/
 export function readOnly(sql) {
   // One left-to-right pass: strings, quoted identifiers, dollar-quoted bodies and comments, whichever starts first,
   // so a « -- » inside a string cannot hide what follows. Words inside them do not count.
-  let s = sql
+  const s = sql
     .replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|\$([A-Za-z_]*)\$[\s\S]*?\$\1\$|--[^\n]*|\/\*[\s\S]*?\*\//g, (m) =>
       m[0] === '"' ? ' ident ' : m[0] === "'" || m[0] === '$' ? " '' " : ' ')
     .trim()
   if (/['"]|\$\$|\/\*/.test(s.replace(/''/g, ''))) return false // an unclosed quote or comment: not provable
-  s = s.replace(/;\s*$/, '')
-  if (!s || s.includes(';')) return false // one statement only
+  // Several statements (Pem 2026-12-02: « every one of them is a plain read »): each one is checked on its own and a
+  // single one that fails → ask. Strings and comments are blanked above, so a « ; » left here separates statements.
+  const parts = s.split(';').map((x) => x.trim()).filter(Boolean)
+  return parts.length > 0 && parts.every(oneReads)
+}
+
+function oneReads(s) {
   if (!/^(select|with|explain|values|table|show)\b/i.test(s)) return false
   if (/^explain\b/i.test(s) && /\banaly[sz]e\b/i.test(s)) return false // EXPLAIN ANALYZE runs the statement
   if (WRITE.test(s)) return false
