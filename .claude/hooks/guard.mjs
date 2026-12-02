@@ -82,8 +82,7 @@ function run(input) {
     }
     const branch = git('branch', '--show-current')
     if (!branch) block('Push blocked: could not determine the current branch. Inspect git branch state before pushing.')
-    const cloud = !!process.env.CCR_AGENT_PROXY_ENABLED
-    if (branch !== 'main' && !(cloud && branch.startsWith('claude/'))) {
+       if (branch !== 'main' && !branch.startsWith('claude/')) {
       block(`Push blocked: current branch is '${branch}', not 'main'. origin/main is release truth; a cloud session pushes only its own claude/… branch.`)
     }
     // `git commit … && git push` in one command: this runs before the commit, so the tree cannot be judged yet.
