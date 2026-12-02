@@ -72,4 +72,6 @@ const { data: c969 } = await sb
   .select('ContactID, Email, auth_user_id, is_team_member')
   .eq('ContactID', 969)
   .maybeSingle()
-console.log('\nContact #969:', c969 ?? 'not found')
+// A « Privé » card keeps its e-mail in contact_emails only (inline Email empty).
+const { data: c969Emails } = await sb.from('contact_emails').select('email, is_primary').eq('contact_id', 969)
+console.log('\nContact #969:', c969 ? { ...c969, emails: (c969Emails ?? []).map((e) => e.email) } : 'not found')

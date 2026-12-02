@@ -19,6 +19,7 @@ import type {
   ContactSocial,
   ContactWebsite,
 } from '@/components/atelier/contact-editor-types'
+import { contactListLabel } from '@/lib/contacts/contact-display'
 import type { Oeuvre } from '@/lib/types/database'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
@@ -195,7 +196,21 @@ export function ContactQuickModal({
           boxSizing: 'border-box',
         }}
       >
-        {data ? (
+        {data && data.contact?.is_private && !data.isAdmin ? (
+          // A « Privé » card: the team sees the name and the role only (details are Pem's; the database hides them).
+          <div data-testid="contact-quick-private" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="t-mono-sm" style={{ color: 'var(--tx)', fontSize: 16 }}>
+              {contactListLabel(data.contact, { institution: 'prefer', fallback: '' })}
+            </div>
+            {data.contact.Role ? <div className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{data.contact.Role}</div> : null}
+            <div className="t-mono-sm" style={{ color: 'var(--tx3)' }}>{t('contact_private_details_reserved')}</div>
+            <div>
+              <button type="button" className="btn" onClick={onClose} style={{ minHeight: 44 }}>
+                {t('close')}
+              </button>
+            </div>
+          </div>
+        ) : data ? (
           <ContactEditorPanel
             key={`${contactId}-${epoch}`}
             ref={editorRef}

@@ -8,6 +8,7 @@ import {
   useLayoutEffect,
 } from 'react'
 import Link from 'next/link'
+import { loadChildRows, withContactDetails } from '@/lib/contacts/contact-details'
 import { createClient } from '@/lib/supabase/client'
 import { atelierTabHref } from '@/lib/atelier/tab-routes'
 import { useI18n } from '@/lib/i18n/context'
@@ -188,9 +189,12 @@ export function SupplierHub({ contacts }: Props) {
         )
         .in('ContactID', ids)
       if (cancelled || error) return
+      // A private supplier keeps its details in the child rows (admin only): same rule everywhere.
+      const children = await loadChildRows(sb, ids)
+      if (cancelled) return
       const map: Record<number, StockContactLike> = {}
       for (const row of (data ?? []) as StockContactLike[]) {
-        map[row.ContactID] = row
+        map[row.ContactID] = withContactDetails(row, children.get(row.ContactID))
       }
       setSupplierDetails(map)
     })()

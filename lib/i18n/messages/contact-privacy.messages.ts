@@ -6,6 +6,10 @@ export const contactPrivacyMessages = defineMessages({
     fr: 'Contact privé',
     en: 'Private contact',
   },
+  contact_private_details_reserved: {
+    fr: 'Coordonnées réservées à Pem.',
+    en: 'Contact details reserved for Pem.',
+  },
   contact_delete_blocked_title: {
     fr: 'Rien n’a été supprimé :',
     en: 'Nothing was deleted:',

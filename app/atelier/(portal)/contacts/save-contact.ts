@@ -200,8 +200,9 @@ async function normalizePhones(
   }
 }
 
-export async function saveContact(input: SaveContactInput): Promise<SaveContactResult> {
-  const supabase = await createClient()
+export async function saveContact(input: SaveContactInput, opts?: { privateImport?: boolean }): Promise<SaveContactResult> {
+  // The import is told to the database by a request header (the SQL guard then leaves a private card unstamped).
+  const supabase = await createClient(opts?.privateImport ? { headers: { 'x-pem-private-import': '1' } } : undefined)
   const {
     data: { user },
   } = await supabase.auth.getUser()

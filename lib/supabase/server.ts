@@ -4,13 +4,14 @@ import { cookies } from 'next/headers'
 import { createClient as createSupabaseJsClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/types/supabase.generated'
 
-export async function createClient() {
+export async function createClient(opts?: { headers?: Record<string, string> }) {
   const cookieStore = await cookies()
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
     {
+      ...(opts?.headers ? { global: { headers: opts.headers } } : {}),
       cookies: {
         getAll() { return cookieStore.getAll() },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {

@@ -49,6 +49,7 @@ import {
 } from '@/app/atelier/(portal)/contacts/people-actions'
 import { ADDRESS_LINE_COLS } from '@/components/atelier/contact-editor-types'
 import { phoneMatches, phoneQueryDigits } from '@/lib/contacts/phone-search'
+import { contactDetails } from '@/lib/contacts/contact-details'
 import type {
   ContactAddress,
   ContactEmail,
@@ -101,9 +102,7 @@ function primaryListEmail(
   extra: Record<number, ContactRow>,
   byContact: Record<number, ContactEmail[]>,
 ): string {
-  const list = byContact[id] ?? []
-  const prim = list.find((e) => e.is_primary)
-  return plainEmail(prim?.email ?? list[0]?.email ?? extra[id]?.Email ?? '')
+  return plainEmail(contactDetails(extra[id], { emails: byContact[id] ?? [] }).email ?? '')
 }
 
 /** Imported rows sometimes hold pasted HTML (`<a href=…>`): show the text, never the markup. */
@@ -120,11 +119,7 @@ function primaryListPhone(
   extra: Record<number, ContactRow>,
   byContact: Record<number, ContactPhone[]>,
 ): string {
-  const list = byContact[id] ?? []
-  const prim = list.find((p) => p.is_primary)
-  const row = prim ?? list[0]
-  if (row) return fmtPhone(row.country_code, row.phone) ?? row.phone
-  return fmtPhone(extra[id]?.IndicatifPays1, extra[id]?.Téléphone1) ?? ''
+  return contactDetails(extra[id], { phones: byContact[id] ?? [] }).phoneFull ?? ''
 }
 
 // ── Component ────────────────────────────────────────────────────────

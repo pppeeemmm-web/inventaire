@@ -5,6 +5,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { nonBusinessOnlyContactIds } from '@/lib/contacts/non-business-read'
+import { loadChildRows, withContactDetails } from '@/lib/contacts/contact-details'
 
 export type ReportContactRow = {
   ContactID: number
@@ -34,8 +35,13 @@ export async function listReportContacts(): Promise<{ rows: ReportContactRow[] }
   if (error) return { error: error.message }
   // « Auteur »-only cards are not business contacts (lib/contacts/non-business-spheres.ts).
   const authorsOnly = await nonBusinessOnlyContactIds(supabase)
+  // A « Privé » card keeps its details in the child rows only (admin / own login read them; the team gets none).
+  const all = (data ?? []) as (ReportContactRow & { is_private?: boolean | null })[]
+  const children = await loadChildRows(supabase, all.filter((c) => c.is_private).map((c) => c.ContactID))
   return {
-    rows: ((data ?? []) as ReportContactRow[]).filter((c) => !authorsOnly.has(c.ContactID)).map((c) => ({
+    rows: all.filter((c) => !authorsOnly.has(c.ContactID)).map((raw) => {
+      const c = children.has(raw.ContactID) ? withContactDetails(raw, children.get(raw.ContactID)) : raw
+      return {
       ContactID: c.ContactID,
       Nom: c.Nom,
       Prénom: c.Prénom,
@@ -50,6 +56,7 @@ export async function listReportContacts(): Promise<{ rows: ReportContactRow[] }
       Actif: c.Actif,
       is_team_member: c.is_team_member,
       PropriétaireOeuvre: c.PropriétaireOeuvre,
-    })),
+      }
+    }),
   }
 }

@@ -1,5 +1,6 @@
 'use server'
 
+import { fillPrimaryEmails } from '@/lib/contacts/contact-details'
 import { isOutOfProduction, stageUnfinished } from '@/lib/production-scope'
 import { listJournalSourceDays, type JournalSourceDay } from '@/app/atelier/(portal)/journal/entry-actions'
 import crypto from 'crypto'
@@ -2599,10 +2600,10 @@ async function enrichWorkSessionQueueRows(
   if (userIds.length > 0) {
     const { data: contacts } = await supabase
       .from('Contact')
-      .select('auth_user_id, Email')
+      .select('ContactID, auth_user_id, Email')
       .in('auth_user_id', userIds)
     emailMap = new Map(
-      (contacts ?? []).map((c: { auth_user_id: string | null; Email: string | null }) => [
+      (await fillPrimaryEmails(supabase, (contacts ?? []) as { ContactID: number; auth_user_id: string | null; Email: string | null }[])).map((c: { auth_user_id: string | null; Email: string | null }) => [
         c.auth_user_id ?? '',
         c.Email,
       ]),

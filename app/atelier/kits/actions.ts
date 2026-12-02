@@ -5,6 +5,7 @@
 // A kit = one Contact + a frozen list of public works (answer 8) + a private link /c/<token> + a PDF in the Vault.
 // The app sends nothing: the team copies / shares the link through their own channel.
 
+import { loadChildRows, withContactDetails } from '@/lib/contacts/contact-details'
 import { formatAnnee } from '@/lib/dated'
 import { createHash } from 'crypto'
 import { nanoid } from 'nanoid'
@@ -131,10 +132,13 @@ export async function searchKitContacts(q: string): Promise<KitContactHit[]> {
   const term = q.trim().replace(/[%,()]/g, ' ').trim()
   if (term.length < 2) return []
   const like = `%${term}%`
+  // The e-mail also lives in `contact_emails` (the only place for a « Privé » card, which the admin finds here).
+  const { data: mailHits } = await g.supabase.from('contact_emails').select('contact_id').ilike('email', like).limit(30)
+  const mailIds = [...new Set((mailHits ?? []).map((m) => m.contact_id).filter((n): n is number => typeof n === 'number'))]
   let query = g.supabase
     .from('Contact')
     .select('ContactID, "Prénom", Nom, NomInstitution, Email, Ville')
-    .or(`Nom.ilike.${like},"Prénom".ilike.${like},NomInstitution.ilike.${like},Email.ilike.${like}`)
+    .or(`Nom.ilike.${like},"Prénom".ilike.${like},NomInstitution.ilike.${like},Email.ilike.${like}${mailIds.length ? `,ContactID.in.(${mailIds.join(',')})` : ''}`)
     .is('archived_at', null)
   // « Privé » contacts are not searchable by the team (Pem 2026-11-19); an admin finds them.
   const { data: isAdmin } = await g.supabase.rpc('is_admin')
@@ -144,22 +148,27 @@ export async function searchKitContacts(q: string): Promise<KitContactHit[]> {
   const authorsOnly = await nonBusinessOnlyContactIds(g.supabase)
   const data = (found ?? []).filter((c) => !authorsOnly.has(c.ContactID)).slice(0, 12)
   // Picker: `DUPONT Marie` (institution in the hint), sorted by family name.
+  const kids = await loadChildRows(g.supabase, data.map((c) => c.ContactID))
   return [...(data ?? [])]
     .sort(compareContactsByName())
-    .map((c) => ({
+    .map((c0) => {
+      const c = withContactDetails(c0, kids.get(c0.ContactID))
+      return {
       contactId: c.ContactID,
       name: contactListLabel(c, { institution: 'none', fallback: '' }) || c.Email || `#${c.ContactID}`,
       hint: [c.NomInstitution && kitContactName({ ...c, NomInstitution: null }) ? c.NomInstitution : null, c.Ville]
         .filter(Boolean).join(' · ') || null,
-    }))
+      }
+    })
 }
 
 export async function getKitContact(contactId: number): Promise<KitContactHit | null> {
   const g = await guardTeam()
   if ('error' in g) return null
-  const { data: c } = await g.supabase
+  const { data: c0 } = await g.supabase
     .from('Contact').select('ContactID, "Prénom", Nom, NomInstitution, Email, Ville').eq('ContactID', contactId).maybeSingle()
-  if (!c) return null
+  if (!c0) return null
+  const c = withContactDetails(c0, (await loadChildRows(g.supabase, [contactId])).get(contactId))
   return { contactId: c.ContactID, name: contactListLabel(c, { institution: 'none', fallback: '' }) || c.Email || `#${c.ContactID}`, hint: c.Ville ?? null }
 }
 
@@ -250,9 +259,10 @@ export async function createCollectorKit(input: CreateKitInput): Promise<CreateK
   const expiresAt = endOfDayIso(input.validUntil)
   if (!expiresAt || new Date(expiresAt).getTime() <= Date.now()) return { error: 'bad_date' }
 
-  const { data: contact } = await supabase
+  const { data: contact0 } = await supabase
     .from('Contact').select('ContactID, "Prénom", Nom, NomInstitution, Email').eq('ContactID', input.contactId).maybeSingle()
-  if (!contact) return { error: 'no_contact' }
+  if (!contact0) return { error: 'no_contact' }
+  const contact = withContactDetails(contact0, (await loadChildRows(supabase, [input.contactId])).get(input.contactId))
   const contactName = kitContactName(contact) || contact.Email || `#${contact.ContactID}`
 
   // Keep order, drop duplicates, re-read the works: only public ones may go in (Pem answer 8).

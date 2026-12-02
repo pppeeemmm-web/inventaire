@@ -42,8 +42,9 @@ export async function sendKitEnquiry(input: {
 
   let contactEmail = ''
   if (link.contact_id != null) {
-    const { data: c }: { data: { Email: string | null } | null } = await sb.from('Contact').select('Email').eq('ContactID', link.contact_id).maybeSingle()
-    contactEmail = c?.Email?.trim() ?? ''
+    const { data: c }: { data: { Email: string | null; is_private: boolean | null } | null } = await sb.from('Contact').select('Email, is_private').eq('ContactID', link.contact_id).maybeSingle()
+    // A « Privé » card's e-mail never goes into the enquiry (the team reads Triage).
+    contactEmail = c?.is_private ? '' : c?.Email?.trim() ?? ''
   }
   const replyIsEmail = EMAIL_RE.test(reply)
   const extra: string[] = []

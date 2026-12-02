@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { fillPrimaryEmails } from '@/lib/contacts/contact-details'
 
 export type ContactNameRow = {
   NomInstitution: string | null
@@ -71,7 +72,7 @@ export async function getSessionUserDisplay(): Promise<{
     supabase.rpc('is_team'),
     supabase
       .from('Contact')
-      .select('NomInstitution, Nom, "Prénom", Email, is_team_member')
+      .select('ContactID, NomInstitution, Nom, "Prénom", Email, is_team_member')
       .eq('auth_user_id', user.id)
       .maybeSingle(),
   ])
@@ -79,7 +80,9 @@ export async function getSessionUserDisplay(): Promise<{
   const useAcronym = Boolean(isTeam) || Boolean(contact?.is_team_member)
 
   if (contact) {
-    const row = contact as ContactNameRow
+    let row = contact as ContactNameRow & { ContactID: number }
+    // A « Privé » login card has no inline e-mail: the name pill falls back to contact_emails (own card, own login).
+    if (!contactDisplayName(row)) [row] = await fillPrimaryEmails(supabase, [row])
     const full = contactDisplayName(row)
     if (full) {
       return {

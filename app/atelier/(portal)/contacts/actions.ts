@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { isSupabaseMissingTableError } from '@/lib/supabase/missing-table'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { foldIdeaText } from '@/lib/ideas/match'
 import type { ImportedContact } from '@/lib/contact-import-types'
@@ -102,7 +101,7 @@ export async function importGoogleContacts(contacts: ImportedContact[]): Promise
           is_primary: i === 0, position: i,
         })),
       },
-    })
+    }, { privateImport: true })
     // A refusal or an error writes nothing: counted as « not saved » (never as imported, never as a duplicate).
     if (!('ok' in res)) {
       await logError('Contact import: not saved', 'error' in res ? res.error : `refused: ${'refused' in res ? res.refused : 'unchanged'}`, {
@@ -426,39 +425,6 @@ export async function saveContactWithConflictCheck(
   const addr = { adresse: opt('adresse'), code_postal: opt('code_postal'), ville: opt('ville'), pays: opt('pays') }
   const hasAddr = !!(addr.adresse || addr.code_postal || addr.ville || addr.pays)
 
-  // 2. SECRET CHECK (Bypass RLS to find collisions)
-  const serviceClient = createServiceClient()
-  let conflictWithId: number | null = null
-
-  if (nom || prenom || email) {
-    let query = serviceClient.from('Contact').select('ContactID, is_private')
-    
-    if (email) {
-      query = query.eq('Email', email)
-    } else {
-      query = query.ilike('Nom', nom || '').ilike('Prénom', prenom || '')
-    }
-
-    const { data: found } = await query
-    const matches: { ContactID: number; is_private: boolean | null }[] = [...(found ?? [])]
-    if (!email) {
-      // A card whose « Autres noms » holds this full name counts too (ignored until the column is live).
-      const { data: withVariants, error: vErr } = await serviceClient.from('Contact').select('ContactID, is_private, other_names').neq('other_names', '{}').limit(1000)
-      if (!vErr) {
-        const keys = nameKeys(nom, prenom, inst)
-        for (const r of withVariants ?? []) {
-          if (!matches.some((m) => m.ContactID === r.ContactID) && (r.other_names ?? []).some((n: string) => keys.has(foldName(n)))) matches.push({ ContactID: r.ContactID, is_private: r.is_private })
-        }
-      }
-    }
-
-    // We found a match that the current user might not see
-    const privateMatch = matches.find((m: { ContactID: number; is_private: boolean | null }) => m.is_private)
-    if (privateMatch) {
-      conflictWithId = privateMatch.ContactID
-    }
-  }
-
   // 3. Create the card through the one door (PRINCIPLES 2): the Contact row, its primary email / phone and
   // the address (a place linked to the card, through save_contact_places) in one transaction — all or nothing.
   const res = await saveContact({
@@ -482,22 +448,12 @@ export async function saveContactWithConflictCheck(
   // `addressId` = the place the new card is linked to (what a work or an order points at).
   const addressId = hasAddr ? (res.card.addresses[0]?.place_id ?? null) : null
 
-  // 4. Record Conflict if detected
-  if (conflictWithId && !is_private) {
-    const { error: ccInsErr } = await serviceClient.from('contact_conflicts').insert({
-      public_contact_id: contactId,
-      private_contact_id: conflictWithId
-    })
-    if (ccInsErr && !isSupabaseMissingTableError(ccInsErr)) {
-      return { error: `contact_conflicts: ${ccInsErr.message}` }
-    }
-  }
-
   revalidatePath('/atelier')
   return { ok: true, id: contactId, addressId }
 }
 
-export type SimilarContact = { id: number; label: string; by: 'email' | 'name' }
+/** `hidden`: a card the asker may not see (« Privé ») holds this e-mail — said without its name (id 0, no label). */
+export type SimilarContact = { id: number; label: string; by: 'email' | 'name'; hidden?: true }
 
 const foldName = foldIdeaText
 
@@ -557,6 +513,27 @@ export async function findSimilarContacts(input: {
       const { data, error } = await supabase.from('Contact').select(cols).in('ContactID', ids)
       if (error) return { error: error.message }
       add(data as Hit[], 'email')
+    }
+  }
+
+  // A « Privé » card's e-mail is invisible to the team (RLS): ask the database as the service role and answer
+  // only « one exists » — never the name or the id (PrivateCards S15).
+  if (email && !byId.size) {
+    const { data: adm } = await supabase.rpc('is_admin')
+    if (!adm) {
+      const svc = createServiceClient()
+      const e = ilikeExact(email)
+      const [main, extra] = await Promise.all([
+        svc.from('Contact').select('ContactID').eq('is_private', true).ilike('Email', e).limit(1),
+        svc.from('contact_emails').select('contact_id').ilike('email', e).limit(20),
+      ])
+      let hit = (main.data?.length ?? 0) > 0
+      const ids = [...new Set((extra.data ?? []).map((r: { contact_id: number }) => r.contact_id))]
+      if (!hit && ids.length) {
+        const { data: priv } = await svc.from('Contact').select('ContactID').eq('is_private', true).in('ContactID', ids).limit(1)
+        hit = (priv?.length ?? 0) > 0
+      }
+      if (hit) byId.set(0, { id: 0, label: '', by: 'email', hidden: true })
     }
   }
 

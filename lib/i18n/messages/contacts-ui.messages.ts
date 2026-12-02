@@ -134,6 +134,7 @@ export const contactsUiMessages = defineMessages({
     en: 'A similar contact already exists:\n{list}\n\nCreate a new contact anyway?',
   },
   contact_similar_by_email: { fr: 'même e-mail', en: 'same email' },
+  contact_similar_hidden_email: { fr: 'une fiche existe déjà avec cet e-mail', en: 'a card already exists with this e-mail' },
   contact_similar_by_name: { fr: 'même nom', en: 'same name' },
   contacts_import_failed_fmt: {
     fr: '✕ {n} non enregistré(s) : refusé(s) par l’enregistrement (rien n’a été écrit pour eux)',

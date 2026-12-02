@@ -1,5 +1,6 @@
 'use server'
 
+import { fillPrimaryEmails } from '@/lib/contacts/contact-details'
 import { revalidatePath } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { appOrigin } from '@/lib/calendar/app-origin'
@@ -83,7 +84,9 @@ export async function getContactTeamAccessState(
   if (error) return { error: error.message }
   if (!row) return { error: 'Contact not found' }
 
-  const storedEmail = row.Email?.trim() ?? null
+  // A « Privé » card keeps its e-mail in contact_emails only (the inline column is empty).
+  const [rowFull] = await fillPrimaryEmails(svc, [row])
+  const storedEmail = rowFull.Email?.trim() ?? null
   let authUserIdForEmail: string | null = null
   if (storedEmail) {
     authUserIdForEmail = await findAuthUserIdByEmail(svc, storedEmail)

@@ -1,5 +1,6 @@
 'use server'
 
+import { fillPrimaryEmails } from '@/lib/contacts/contact-details'
 import { createClient } from '@/lib/supabase/server'
 import { logError } from '@/lib/error-reporter/server'
 
@@ -65,10 +66,11 @@ export async function fetchSystemLogs(limit = 100): Promise<AuditLogEntry[]> {
   if (userIds.length > 0) {
     const { data: contacts, error: cErr } = await supabase
       .from('Contact')
-      .select('auth_user_id, Email')
+      .select('ContactID, auth_user_id, Email')
       .in('auth_user_id', userIds)
     if (cErr) console.error('Audit contact email enrich:', cErr.message)
-    for (const row of contacts ?? []) {
+    // A « Privé » login card has no inline e-mail: its own login / the admin read the primary one from contact_emails.
+    for (const row of await fillPrimaryEmails(supabase, (contacts ?? []) as { ContactID: number; auth_user_id: string | null; Email: string | null }[])) {
       const r = row as { auth_user_id?: string | null; Email?: string | null }
       if (r.auth_user_id && r.Email?.trim()) emailMap.set(r.auth_user_id, r.Email.trim())
     }

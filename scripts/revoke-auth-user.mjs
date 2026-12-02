@@ -40,6 +40,11 @@ const { createClient } = await import('@supabase/supabase-js')
 const sb = createClient(url, key)
 
 const { data: contacts } = await sb.from('Contact').select('ContactID,Email,auth_user_id').eq('auth_user_id', uid)
+// A « Privé » card keeps its e-mail in contact_emails only (inline Email empty).
+for (const c of contacts ?? []) {
+  const { data: em } = await sb.from('contact_emails').select('email').eq('contact_id', c.ContactID)
+  c.emails = (em ?? []).map((e) => e.email)
+}
 console.log('Contacts linked to this uid:', contacts ?? [])
 
 const { data: userRes, error: getErr } = await sb.auth.admin.getUserById(uid)
