@@ -2,14 +2,15 @@
 
 // « À décider » (design 2026-11-29 TeamInputs.md §4): what the team added waits for Pem — Accepter / Plus tard / Refuser,
 // and the links they suggested, ✓ / ✗. The same list on the phone and the desk (the Fil: `/hub/fil`, the Overview column), the same doors:
-// `decideTeamInput`, `decideJournalLink`, and a team member's stream colour (`decideStreamMark`, StreamDecide.md §4).
+// `decideTeamInput`, `rateJournalLink`, and a team member's stream colour (`decideStreamMark`, StreamDecide.md §4).
 // Each answer is taken from the door; the page is read again after it.
 
 import { useState, useTransition, type CSSProperties } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { imageUrl, thumbUrl } from '@/lib/data'
-import { decideJournalLink, decideTeamInput } from '@/app/atelier/(portal)/journal/entry-actions'
+import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
+import { rateJournalLink, decideTeamInput } from '@/app/atelier/(portal)/journal/entry-actions'
 import { decideStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
 import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
 import { OpenScanButton } from '@/components/journal/ScanPages'
@@ -83,23 +84,18 @@ function useDay() {
   return (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })
 }
 
-function LinkRow({ link, busy, onDecide }: { link: WaitingLink; busy: boolean; onDecide: (l: WaitingLink, ok: boolean) => void }) {
+function LinkRow({ link, busy, onDecide }: { link: WaitingLink; busy: boolean; onDecide: (l: WaitingLink, rating: number) => void }) {
   const { t } = useI18n()
   const title = link.title ?? t('ti_link_untitled')
   const icon = link.kind === 'oeuvre' ? '🖼' : link.kind === 'contact' ? '👤' : link.kind === 'document' ? '📖' : '✦'
   return (
-    <div data-testid={`ti-link-${link.linkId}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
+    <div data-testid={`ti-link-${link.linkId}`} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 14 }}>
       <span aria-hidden="true">{icon}</span>
       <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
         {link.kind === 'oeuvre' ? `#${link.targetId} ` : ''}
         {title}
       </span>
-      <button type="button" className="btn sm" disabled={busy} aria-label={t('ti_link_ok_aria').replace('{title}', title)} data-testid={`ti-link-ok-${link.linkId}`} onClick={() => onDecide(link, true)} style={{ minWidth: 44, minHeight: 44 }}>
-        ✓
-      </button>
-      <button type="button" className="btn ghost sm" disabled={busy} aria-label={t('ti_link_no_aria').replace('{title}', title)} data-testid={`ti-link-no-${link.linkId}`} onClick={() => onDecide(link, false)} style={{ minWidth: 44, minHeight: 44 }}>
-        ✗
-      </button>
+      <RatingDots key={`ti-rate-${link.linkId}`} testId={`ti-rate-${link.linkId}`} disabled={busy} onRate={(n) => onDecide(link, n)} />
     </div>
   )
 }
@@ -197,11 +193,14 @@ export function TeamInputsDecide({ list, onChanged }: { list: WaitingList; onCha
       setBusy(false)
     }
   }
-  const onLink = async (l: WaitingLink, ok: boolean) => {
+  const onLink = async (l: WaitingLink, rating: number) => {
     setBusy(true)
     try {
-      const res = await decideJournalLink(l.linkId, ok)
-      if ('error' in res) toast.error(t('ti_err').replace('{why}', res.error))
+      const res = await rateJournalLink(l.linkId, rating)
+      if ('error' in res) {
+        const k = ratingErrorKey(res.error)
+        toast.error(k ? t(k) : t('rating_err_other').replace('{msg}', res.error))
+      }
       else start(reread)
     } finally {
       setBusy(false)
@@ -242,7 +241,7 @@ export function TeamInputsDecide({ list, onChanged }: { list: WaitingList; onCha
                   <span>{t('ti_by_on').replace('{name}', l.author).replace('{day}', day(l.day))}</span>
                 </div>
                 <div style={{ fontSize: 14, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>{l.snippet}</div>
-                <LinkRow link={l} busy={disabled} onDecide={(x, ok) => void onLink(x, ok)} />
+                <LinkRow link={l} busy={disabled} onDecide={(x, n) => void onLink(x, n)} />
               </div>
             ))}
           </div>

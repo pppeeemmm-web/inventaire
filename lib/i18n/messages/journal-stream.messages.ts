@@ -29,7 +29,6 @@ export const journalStreamMessages = defineMessages({
   js_waiting: { fr: 'Transcription en attente (le PC la fera).', en: 'Transcript pending (the PC will do it).' },
   js_link_to: { fr: 'Relier à {title}', en: 'Link to {title}' },
   js_link_untitled: { fr: 'cette œuvre', en: 'this work' },
-  js_reject: { fr: 'Refuser la suggestion', en: 'Reject the suggestion' },
   js_more: { fr: 'Plus d’actions', en: 'More actions' },
   js_more_suggestions: { fr: '+{n} suggestion(s)', en: '+{n} suggestion(s)' },
   js_menu_fix: { fr: 'Vérifier · corriger', en: 'Check · correct' },

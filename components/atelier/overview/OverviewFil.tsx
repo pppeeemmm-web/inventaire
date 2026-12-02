@@ -18,6 +18,7 @@ import { thumbUrl } from '@/lib/data'
 import { dismissToast, toast } from '@/lib/ui/toast'
 import { PENDING_CHECKBOX_KEYS } from '@/lib/work-pending-keys'
 import { orderBody } from '@/lib/orders/fil-order-text'
+import { RatingDots } from '@/components/shared/RatingDots'
 import { FitList } from '@/components/atelier/overview/FitList'
 import { decideFil, listFil, type FilDecision, type FilItem, type FilSection } from '@/app/atelier/fil/actions'
 
@@ -27,7 +28,7 @@ const SECTION_LABEL = { creation: 'fil_tab_creation', fiches: 'fil_tab_fiches', 
 const CHECKBOX_KEYS = new Set<string>(PENDING_CHECKBOX_KEYS)
 const workHref = (id: number) => `/atelier/inventory?work=${id}`
 
-type Pending = { item: FilItem; decision: FilDecision; timer: number; toastId: string }
+type Pending = { item: FilItem; decision: FilDecision; rating?: number; timer: number; toastId: string }
 
 const ELLIPSIS: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 const HEAD: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--tx2)' }
@@ -87,7 +88,7 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
   useEffect(() => () => onCount?.(null), [onCount])
 
   const send = useCallback((p: Pending) => {
-    void decideFil(p.item.kind, p.item.id, p.decision).then((res) => {
+    void (p.rating === undefined ? decideFil(p.item.kind, p.item.id, p.decision) : decideFil(p.item.kind, p.item.id, p.decision, p.rating)).then((res) => {
       if ('error' in res) {
         toast.error(res.error)
         setGone((g) => {
@@ -124,7 +125,7 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
   }, [flush])
 
   const decide = useCallback(
-    (item: FilItem, decision: FilDecision) => {
+    (item: FilItem, decision: FilDecision, rating?: number) => {
       const idx = ordered.findIndex((i) => i.key === item.key)
       const nextSel = (idx + 1 < shownCount ? ordered[idx + 1] : undefined) ?? ordered[idx - 1] ?? ordered[idx + 1] ?? null
       setGone((g) => new Set(g).add(item.key))
@@ -151,6 +152,7 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
       const p: Pending = {
         item,
         decision,
+        rating,
         toastId,
         timer: window.setTimeout(() => {
           if (pending.current === p) {
@@ -263,6 +265,11 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
               }}
             >
               {(item.order ? orderBody(item.order, t) : item.body).trim()}
+            </div>
+          ) : null}
+          {item.kind === 'idea_theme' && !readOnly ? (
+            <div onClick={(e) => e.stopPropagation()}>
+              <RatingDots key={`fil-rate-${item.id}`} testId={`fil-rate-${item.id}`} onRate={(n) => decide(item, n === 0 ? 'discard' : 'keep', n)} />
             </div>
           ) : null}
           {item.changes?.length ? (

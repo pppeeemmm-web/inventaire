@@ -36,6 +36,7 @@ import { formatVoiceDuration } from '@/lib/voice-note-domain'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
 import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
 import DictationLangToggle from '@/components/shared/DictationLangToggle'
+import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
 import { useI18n } from '@/lib/i18n/context'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -46,7 +47,7 @@ import { FoldText, ScanHead } from '@/components/journal/EntryFold'
 import { LinkedTextField, useLinkPicker } from '@/components/journal/LinkedTextField'
 import {
   createJournalEntry,
-  decideJournalLink,
+  rateJournalLink,
   fetchConceptPreview,
   getJournalDayExtras,
   setJournalEntryHidden,
@@ -237,14 +238,16 @@ export function JournalDayExtras({
     if (composeSignal > 0) openComposer()
   }, [composeSignal])
 
-  function decide(linkId: number, accept: boolean) {
+  function rate(linkId: number, n: number) {
     startTransition(async () => {
-      const res = await decideJournalLink(linkId, accept)
+      const res = await rateJournalLink(linkId, n)
       if ('error' in res) {
-        toast.error(t('je_err_fmt').replace('{msg}', res.error))
+        const k = ratingErrorKey(res.error)
+        toast.error(k ? t(k) : t('rating_err_other').replace('{msg}', res.error))
         return
       }
-      await load()
+      // Rated: the proposal leaves its row here, no day re-read.
+      setData((d) => (d ? { ...d, entries: d.entries.map((en) => ({ ...en, proposals: en.proposals.filter((p) => p.linkId !== linkId) })) } : d))
     })
   }
 
@@ -656,14 +659,7 @@ export function JournalDayExtras({
                           <ConceptPreviewToggle conceptId={p.conceptId} title={p.title} />
                         )}
                         {data?.isAdmin ? (
-                          <span style={{ display: 'flex', gap: 6 }}>
-                            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => decide(p.linkId, true)} style={{ minHeight: 44 }}>
-                              {t('je_ai_accept')}
-                            </button>
-                            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => decide(p.linkId, false)} style={{ minHeight: 44 }}>
-                              {t('je_ai_reject')}
-                            </button>
-                          </span>
+                          <RatingDots key={`jd-rate-${p.linkId}`} testId={`jd-rate-${p.linkId}`} disabled={pending} onRate={(n) => rate(p.linkId, n)} />
                         ) : null}
                       </div>
                     ))}

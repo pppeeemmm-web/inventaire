@@ -100,8 +100,6 @@ export const journalEntryMessages = defineMessages({
   je_concept_preview_empty: { fr: 'Pas encore de texte pour cette idée.', en: 'No text for this idea yet.' },
   je_concept_open_ideas: { fr: 'Ouvrir dans Idées →', en: 'Open in Ideas →' },
   je_ai_proposals: { fr: '✦ Suggestions IA (à valider)', en: '✦ AI suggestions (to confirm)' },
-  je_ai_accept: { fr: 'Valider', en: 'Confirm' },
-  je_ai_reject: { fr: 'Rejeter', en: 'Reject' },
   je_quick_write: { fr: 'Écrire', en: 'Write' },
   je_quick_dictate: { fr: 'Dicter', en: 'Dictate' },
   je_quick_voice: { fr: 'Note vocale', en: 'Voice note' },

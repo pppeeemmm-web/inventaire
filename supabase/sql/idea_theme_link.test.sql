@@ -1,7 +1,8 @@
 -- Test for idea_theme_link.sql — the throwaway Docker copy only, NEVER live.
 -- Run from the repository root, in one transaction that rolls back (the copy keeps its state). The copy's functions
 -- belong to supabase_admin (restore gap, RUNBOOK): run as supabase_admin there.
---   (echo 'begin;'; sed '/^begin;$/d;/^commit;$/d' supabase/sql/idea_theme_link.sql; cat supabase/sql/idea_theme_link.test.sql; echo 'rollback;') \
+-- Since rating.sql (step 4, 02/12) a proposal is decided by idea_theme_rate (0 = refuse); apply both files first:
+--   (echo 'begin;'; for f in idea_theme_link rating; do tr -d '\r' < supabase/sql/$f.sql | sed '/^begin;$/d;/^commit;$/d'; done; tr -d '\r' < supabase/sql/idea_theme_link.test.sql; echo 'rollback;') \
 --     | MSYS_NO_PATHCONV=1 docker exec -i supabase_db_stress psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -qtA
 -- Accounts: Pem (admin), the team member, the outsider (signed in, not team); plus a visitor (anon).
 -- Prints « idea_theme_link: all pass » or stops at the first failed check. Test names = the scope sheet's (T1–T9).
@@ -22,7 +23,7 @@ create or replace function pg_temp.check(ok boolean, what text) returns void lan
 begin
   if ok is not true then raise exception 'FAIL %', what; end if;
 end $$;
--- The doors' answers, or the refusal's message.
+-- The doors' answers, or the refusal's message. « refuse » = the owner's rating 0 (idea_theme_rate, rating.sql).
 create or replace function pg_temp.door(p_concept text, p_theme text, p_on boolean) returns text language plpgsql as $$
 begin
   return (public.idea_theme_link(p_concept::uuid, p_theme::integer, p_on))->>'changed';
@@ -31,7 +32,7 @@ exception when others then
 end $$;
 create or replace function pg_temp.refuse(p_concept text, p_theme text) returns text language plpgsql as $$
 begin
-  return (public.idea_theme_refuse(p_concept::uuid, p_theme::integer))->>'changed';
+  return (public.idea_theme_rate(p_concept::uuid, p_theme::integer, 0::smallint))->>'changed';
 exception when others then
   return 'ERR ' || sqlerrm;
 end $$;
@@ -121,14 +122,14 @@ begin
   perform pg_temp.check(v_ok, 'T2 idea_theme without the kind refused');
   -- The team cannot delete or re-type Pem's row by hand either (nothing touched).
   delete from public.tblrelations where relation_type = 'idea_theme';
-  update public.tblrelations set strength = 5 where relation_type = 'idea_theme';
+  update public.tblrelations set strength = 1 where relation_type = 'idea_theme';
 end $$;
 reset role;
 select pg_temp.nobody();
 do $$
 declare v_ok boolean := false;
 begin
-  perform pg_temp.check((select count(*) from public.tblrelations where relation_type = 'idea_theme' and strength is distinct from 5) = 1, 'T2 hand delete / update touched nothing');
+  perform pg_temp.check((select count(*) from public.tblrelations where relation_type = 'idea_theme' and strength is distinct from 1) = 1, 'T2 hand delete / update touched nothing');
   begin
     insert into public.tblrelations (source_uid, target_uid, relation_type, source_kind, made_by, source_id)
     select (select node_id from public.nodes where node_type = 'concept' and source_pk = pg_temp.id('i_a')),

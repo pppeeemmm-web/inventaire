@@ -13,6 +13,7 @@ import type { DictKey } from '@/lib/i18n/dictionary'
 import { orderBody } from '@/lib/orders/fil-order-text'
 import { thumbUrl } from '@/lib/data'
 import { PENDING_CHECKBOX_KEYS } from '@/lib/work-pending-keys'
+import { RatingDots } from '@/components/shared/RatingDots'
 import { PhoneInputBar } from '@/components/shared/PhoneInputBar'
 import { FilDecideSection } from '@/components/atelier/overview/FilDecideSection'
 import { PhoneHomeChip, PhoneMenuButton } from '@/components/shared/PhoneMenu'
@@ -88,6 +89,25 @@ export function FilClient() {
     return res
   }, [t])
 
+  // A dot tap on an idea's theme proposal (0–5): sent at once, the card leaves locally (no revalidate); a refusal brings it back.
+  const [rated, setRated] = useState<Set<string>>(() => new Set())
+  const onRate = useCallback((item: FilItem, n: number) => {
+    setRated((g) => new Set(g).add(item.key))
+    void decideFil(item.kind, item.id, n === 0 ? 'discard' : 'keep', n)
+      .then((res) => {
+        if ('error' in res) throw new Error(res.error)
+        setItems((prev) => (prev ? prev.filter((i) => i.key !== item.key) : prev))
+      })
+      .catch((e: unknown) => {
+        toast.error(e instanceof Error ? e.message : t('fil_load_error'))
+        setRated((g) => {
+          const next = new Set(g)
+          next.delete(item.key)
+          return next
+        })
+      })
+  }, [t])
+
   const fiches = active === 'fiches'
 
   return (
@@ -151,9 +171,9 @@ export function FilClient() {
                   {fiches && live.some((i) => i.kind === 'contact_change') && !live.some((i) => i.section === 'fiches' && i.kind !== 'contact_change') ? null : <SwipeDeck<FilItem>
                     key={active}
                     testId="hub-fil-deck"
-                    items={live.filter((i) => i.section === active && i.kind !== 'contact_change')}
+                    items={live.filter((i) => i.section === active && i.kind !== 'contact_change' && !rated.has(i.key))}
                     getKey={(i) => i.key}
-                    renderCard={(i) => <FilCard item={i} />}
+                    renderCard={(i) => <FilCard item={i} onRate={onRate} />}
                     onDecide={onDecide}
                     keepLabel={t(fiches ? 'fil_approve' : 'fil_keep')}
                     discardLabel={t(fiches ? 'fil_reject' : 'fil_discard')}
@@ -206,7 +226,7 @@ export function FilClient() {
 }
 
 /** One Fil item: who, where it was written, the text. */
-function FilCard({ item, compact = false }: { item: FilItem; compact?: boolean }) {
+function FilCard({ item, compact = false, onRate }: { item: FilItem; compact?: boolean; onRate?: (item: FilItem, n: number) => void }) {
   const { t, lang } = useI18n()
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const date = new Date(item.at).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })
@@ -264,6 +284,8 @@ function FilCard({ item, compact = false }: { item: FilItem; compact?: boolean }
       ) : null}
 
       {item.contact?.lists ? <p style={{ ...muted, fontSize: 13 }}>{t('fil_c_lists').replace('{lists}', item.contact.lists)}</p> : null}
+
+      {item.kind === 'idea_theme' && onRate ? <RatingDots key={`fil-rate-${item.id}`} testId={`fil-rate-${item.id}`} onRate={(n) => onRate(item, n)} style={{ maxWidth: '100%' }} /> : null}
 
       {item.changes?.length ? (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 4, fontSize: 13 }}>

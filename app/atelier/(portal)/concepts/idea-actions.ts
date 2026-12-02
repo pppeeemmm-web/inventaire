@@ -160,15 +160,20 @@ export async function ideaThemeLink(conceptId: string, themeId: number, on: bool
   return themeAnswer(data, themeId)
 }
 
-/** The idea's owner refuses a waiting proposal: kept as refused, never proposed again (G4). Others: not_allowed. */
-export async function ideaThemeRefuse(conceptId: string, themeId: number): Promise<IdeaThemeAnswer | Err> {
+/**
+ * The idea's owner rates a waiting theme proposal, 0–5, one tap (PLAN step 4; supabase/sql/rating.sql): 0 = refused
+ * (kept, never proposed again, G4), 1–5 = a link at that weight; the proposer stays its maker (G2). Others: not_allowed.
+ * `changed: false` = nothing was waiting (withdrawn or decided meanwhile).
+ */
+export async function ideaThemeRate(conceptId: string, themeId: number, rating: number): Promise<IdeaThemeAnswer | Err> {
   if (!UUID_RE.test(conceptId) || !Number.isInteger(themeId) || themeId <= 0) return { error: 'not_found' }
+  if (!Number.isInteger(rating) || rating < 0 || rating > 5) return { error: 'rating' }
   const { supabase, user } = await signedIn()
   if (!user) return { error: 'auth' }
-  const { data, error } = await supabase.rpc('idea_theme_refuse' as never, { p_concept: conceptId, p_theme: themeId } as never)
+  const { data, error } = await supabase.rpc('idea_theme_rate' as never, { p_concept: conceptId, p_theme: themeId, p_rating: rating } as never)
   if (error) {
     const c = code(error)
-    if (c === 'failed') await logError('idea_theme_refuse failed', error, { source: 'ideas.ideaThemeRefuse', metadata: { conceptId, themeId } })
+    if (c === 'failed') await logError('idea_theme_rate failed', error, { source: 'ideas.ideaThemeRate', metadata: { conceptId, themeId, rating } })
     return { error: c }
   }
   return themeAnswer(data, themeId)

@@ -1,3 +1,4 @@
+-- NOTE (02/12): _graph_journal_link_upsert below is REPLACED by rating.sql (step 4: it also writes the weight).
 -- journal_graph.sql — PLAN step 3: the Journal joins the graph (scope sheet docs/design/graph/JournalJoinsGraph.scope.md).
 --
 -- a. Mirror: every row of journal_entry_link has one connection in tblrelations, written by the database in the same

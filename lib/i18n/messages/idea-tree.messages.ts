@@ -117,8 +117,6 @@ export const ideaTreeMessages = defineMessages({
   it_theme_refused: { fr: 'Proposition refusée', en: 'Proposal refused' },
   it_theme_proposed_tag: { fr: 'proposé', en: 'proposed' },
   it_theme_proposed_by: { fr: 'Proposé par {who}', en: 'Proposed by {who}' },
-  it_theme_accept: { fr: 'Accepter le thème {name}', en: 'Accept the theme {name}' },
-  it_theme_refuse: { fr: 'Refuser le thème {name}', en: 'Refuse the theme {name}' },
   it_theme_withdraw: { fr: 'Retirer ma proposition {name}', en: 'Withdraw my proposal {name}' },
 
   it_err_idea_loop: { fr: 'Refusé : une idée ne peut pas être greffée sur sa propre branche.', en: 'Refused: an idea cannot be grafted onto its own branch.' },

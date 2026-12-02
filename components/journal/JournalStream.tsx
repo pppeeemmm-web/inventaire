@@ -40,6 +40,7 @@ import { CaptureQueueFlusher, OutboxBar, QueuedCaptureCards } from '@/components
 import { JOURNAL_DAYS_CHANGED_EVENT, JOURNAL_ENTRY_SAVED_EVENT } from '@/lib/journal/entry-saved-event'
 import { addJournalLabel, addJournalSuite, moveJournalEntry, removeJournalLabel } from '@/app/atelier/(portal)/journal/step-b-actions'
 import { JOURNAL_CHIP_LABELS, TEST_LABEL, testLabelOf } from '@/lib/journal/labels'
+import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
 import { ConfirmRow } from '@/components/journal/ConfirmRow'
 import { TEST_CARD_STYLE, TestBadge, toggleTestStamp } from '@/components/journal/TestSwitch'
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
@@ -49,7 +50,7 @@ import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ReminderChip, ReminderPanel } from '@/components/atelier/todo/ReminderPanel'
 import { FoldText, ScanHead } from '@/components/journal/EntryFold'
 import {
-  decideJournalLink,
+  rateJournalLink,
   setJournalEntryHidden,
   type JournalDayEntry,
   type JournalDayVoice,
@@ -374,23 +375,32 @@ export function EntryCard({
   } else if (proposal) {
     main = (
       <>
-        <button
-          type="button"
-          className="btn primary sm"
-          disabled={pending}
-          data-testid={`js-accept-${proposal.linkId}`}
-          onClick={() => run(() => decideJournalLink(proposal.linkId, true))}
+        <span
+          data-testid={`js-proposal-${proposal.linkId}`}
           // Kaizen #77: a work with no picture showed a black square and hover said nothing — the work's number
           // now sits in the label and the full name on hover (the label may be cut).
           title={t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}
-          style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', ...MAIN_ACTION_STYLE }}
+          style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', color: 'var(--ac)', fontSize: 13 }}
         >
-          ✓ {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
+          {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}</span>
-        </button>
-        <button type="button" aria-label={t('js_reject')} title={t('js_reject')} disabled={pending} data-testid={`js-reject-${proposal.linkId}`} onClick={() => run(() => decideJournalLink(proposal.linkId, false))} style={{ ...quietBtn, fontSize: 15 }}>
-          ✕
-        </button>
+        </span>
+        <RatingDots
+          // A new key per suggestion: the next one starts with empty dots.
+          key={proposal.linkId}
+          testId={`js-rate-${proposal.linkId}`}
+          disabled={pending}
+          onRate={(n) =>
+            run(async () => {
+              const r = await rateJournalLink(proposal.linkId, n)
+              if ('error' in r) {
+                const k = ratingErrorKey(r.error)
+                toast.error(k ? t(k) : t('rating_err_other').replace('{msg}', r.error))
+              }
+              return { ok: true }
+            })
+          }
+        />
         {e.proposals.length > 1 ? <span style={{ fontSize: 12, color: 'var(--ac)' }}>{t('js_more_suggestions').replace('{n}', String(e.proposals.length - 1))}</span> : null}
         {/* An idea guess says what the idea is about, so it can be judged without opening it (#68). */}
         {proposal.workId == null && proposal.glimpse ? (

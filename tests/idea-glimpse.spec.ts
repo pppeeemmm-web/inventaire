@@ -81,7 +81,7 @@ test.describe('Idea glimpse @writes', () => {
     await expect(glimpse).toHaveCount(0)
 
     // The ✦ guess says what its idea is about (its notes: no description).
-    await expect(card.getByTestId(`js-accept-${guess}`)).toContainText(`Pierres ${stamp}`)
+    await expect(card.getByTestId(`js-proposal-${guess}`)).toContainText(`Pierres ${stamp}`)
     await expect(card.getByTestId(`js-accept-glimpse-${guess}`)).toHaveText('Le grand livre des pierres et de leur lumière')
 
     // The side panel: the card selected, its ideas and suggestions with their glimpse.

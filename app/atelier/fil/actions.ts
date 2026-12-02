@@ -26,7 +26,7 @@ import { approvePendingChange, rejectPendingChange } from '@/app/atelier/(portal
 import { cancelWorkOrder } from '@/app/atelier/(portal)/sales/orders-actions'
 import { saveContact, type ContactFields } from '@/app/atelier/(portal)/contacts/save-contact'
 import { archiveContact, savePersonLink, setContactSpheres, type LinkInput } from '@/app/atelier/(portal)/contacts/people-actions'
-import { ideaThemeLink, ideaThemeRefuse } from '@/app/atelier/(portal)/concepts/idea-actions'
+import { ideaThemeRate } from '@/app/atelier/(portal)/concepts/idea-actions'
 
 export type FilKind = 'note_line' | 'idea' | 'kaizen_item' | 'pending_change' | 'work_order' | 'contact_change' | 'idea_theme'
 export type ContactChangeAction = 'changed' | 'spheres' | 'link_add' | 'link_remove' | 'archived' | 'recalled'
@@ -454,22 +454,26 @@ async function setState(supabase: Supa, userId: string, kind: FilKind, id: strin
   return error ? { error: error.message } : null
 }
 
-/** Right = keep (seen / approve), left = discard (hide the line / reject), from the swipe deck. */
-export async function decideFil(kind: FilKind, id: string, decision: FilDecision): Promise<Ok | Err> {
+/**
+ * Right = keep (seen / approve), left = discard (hide the line / reject), from the swipe deck. `rating` (0–5): a theme
+ * proposed on an idea is rated (PLAN step 4) — the dots give it; « Garder » without a dot = 3, « Retirer » = 0 (Pem 02/12).
+ */
+export async function decideFil(kind: FilKind, id: string, decision: FilDecision, rating?: number): Promise<Ok | Err> {
   const g = await gate()
   if (!g.ok) return { error: g.error }
   const { supabase, user } = g
   const now = new Date().toISOString()
 
-  // A theme proposed on an idea: « Garder » accepts it (the link), « Retirer » refuses it (kept, never proposed again).
+  // A theme proposed on an idea: rated by its owner — 1–5 a link at that weight, 0 refused (kept, never proposed again).
   if (kind === 'idea_theme') {
     const m = /^([0-9a-f-]{36}):(\d+)$/i.exec(id)
     if (!m) return { error: 'not_found' }
-    const res = decision === 'keep' ? await ideaThemeLink(m[1], Number(m[2]), true) : await ideaThemeRefuse(m[1], Number(m[2]))
+    const value = decision === 'discard' ? 0 : rating ?? 3
+    const res = await ideaThemeRate(m[1], Number(m[2]), value)
     if ('error' in res) return { error: res.error }
-    // Nothing moved (withdrawn or decided meanwhile): said in words, never « ok » (principle 3).
-    if (!res.changed && !(decision === 'keep' && res.state === 'fact')) return { error: resolveMessage('fr', 'fil_idea_theme_gone') }
-    revalidatePath('/hub/fil')
+    // Nothing was waiting (withdrawn or decided meanwhile): said in words, never « ok » (principle 3). The screen drops
+    // the item itself: no page is fetched again (principle 6).
+    if (!res.changed) return { error: resolveMessage('fr', 'fil_idea_theme_gone') }
     return { ok: true }
   }
 

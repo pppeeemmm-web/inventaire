@@ -6,6 +6,15 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.35 (2026-12-02) — the five dots.
+  wn_rating_dots_t: {
+    fr: 'Noter une suggestion de 0 à 5, d’un seul geste',
+    en: 'Rate a suggestion from 0 to 5, in one tap',
+  },
+  wn_rating_dots_d: {
+    fr: 'Quand l’application vous suggère un lien — une œuvre, une personne ou une idée à relier à une note du Journal, ou un thème ajouté par quelqu’un à votre idée — vous ne cochez plus ✓ ou ✕ : vous touchez une note. ✕ = non, on ne vous le proposera plus ; 1 à 5 = oui, et à quel point le lien compte (5 = exactement). Cette note sert ensuite à classer ce que l’application vous rappelle et vous propose.',
+    en: 'When the app suggests a link — a work, a person or an idea to tie to a Journal note, or a theme someone added to your idea — you no longer tick ✓ or ✕: you tap a score. ✕ = no, it will not be suggested again; 1 to 5 = yes, and how much the link matters (5 = exactly). That score then ranks what the app recalls and suggests to you.',
+  },
   // 3.1.127 (2026-11-29) — a document scan is an input (stream card, PC reading, Journal entry).
   // 3.1.129 (2026-11-29) — stream colours and the three switches.
   // 3.1.136 (2026-11-29) — one # / @ box and one link display everywhere; every work thumbnail opens its preview.

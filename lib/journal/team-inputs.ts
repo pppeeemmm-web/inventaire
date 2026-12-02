@@ -33,7 +33,7 @@ export type WaitingColour = {
 
 export type WaitingLink = {
   linkId: number
-  /** `document`: a Bibliothèque book (« 📖 title »); the link is decided like the others (decideJournalLink). */
+  /** `document`: a Bibliothèque book (« 📖 title »); the link is rated like the others (rateJournalLink). */
   kind: 'oeuvre' | 'concept' | 'contact' | 'document'
   targetId: string
   title: string | null

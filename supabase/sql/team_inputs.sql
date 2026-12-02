@@ -1,3 +1,4 @@
+-- NOTE (02/12): journal_entry_link_submit below is REPLACED by rating.sql (step 4: it also clears a rating).
 -- Team inputs (design docs/archive/design/2026-11-29/TeamInputs.md). LIVE 2026-11-29 on Pem's OK of these exact statements
 -- (« Yes, go »), proven first on the throwaway Docker copy; applied without the begin / commit lines (the migration
 -- tool wraps them). Rebuilt functions start from their LIVE body (md5 checked 29/11):

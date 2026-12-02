@@ -25,6 +25,7 @@ import { vaultUiMessages } from './vault-ui.messages'
 import { worldMapUiMessages } from './world-map-ui.messages'
 import { chronologieMessages } from './chronologie.messages'
 import { reportsPivotAtlasMessages } from './reports-pivot-atlas.messages'
+import { ratingMessages } from './rating.messages'
 import { searchMessages } from './search.messages'
 import { loginMessages } from './login.messages'
 import { contactsUiMessages } from './contacts-ui.messages'
@@ -215,6 +216,7 @@ export const featureMessages = {
   ...datedMessages,
   ...provenanceMessages,
   ...dictationMessages,
+  ...ratingMessages,
 } as const
 
 export type MessageKey = keyof typeof featureMessages

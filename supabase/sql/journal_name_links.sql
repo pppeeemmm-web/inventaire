@@ -1,3 +1,4 @@
+-- NOTE (02/12): journal_accept_proposed_link and decide_web_job below are REPLACED by rating.sql (step 4: a pick rates 5).
 -- Names in a Journal text become PROPOSED links (Kaizen #69; docs/archive/design/2026-11-30/NamesAsLinks.scope.md, agreed with
 -- Pem 2026-12-01: « go » to the four proposals of its §3).
 --

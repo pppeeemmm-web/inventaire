@@ -448,38 +448,32 @@ export async function fetchConceptPreview(id: string): Promise<ConceptPreview | 
   return data as ConceptPreview
 }
 
-export async function decideJournalLink(linkId: number, accept: boolean): Promise<{ ok: true } | Err> {
+export type RatedLink = { ok: true; id: number; rating: number; state: 'fact' | 'refused' }
+
+/**
+ * Pem rates a proposal of the PC (✦) or of the team, 0–5, one tap (PLAN step 4, PRINCIPLES G3; supabase/sql/rating.sql):
+ * 0 = no (refused, kept, never shown again), 1–5 = a link at that weight. One door in the database
+ * (`journal_link_rate`): admin only, never a link on a note still waiting for review (a 0 is allowed there), never his
+ * own typed link. Answers the one link that changed — the screen moves it, no page is fetched again (principle 6) — or
+ * the refusal in words: 'admin_only' | 'not_found' | 'own_link' | 'entry_waiting' | 'unchanged' | 'rating'.
+ */
+export async function rateJournalLink(linkId: number, rating: number): Promise<RatedLink | Err> {
+  if (!Number.isInteger(linkId) || linkId <= 0) return { error: 'not_found' }
+  if (!Number.isInteger(rating) || rating < 0 || rating > 5) return { error: 'rating' }
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { error: 'auth' }
-  const now = new Date().toISOString()
-  // A link on a team input still waiting for Pem (team_inputs.sql) is confirmed only once the input is accepted: a link
-  // confirmed on an input Pem then refuses would show on the work's, idea's and person's pages.
-  if (accept) {
-    const loose = supabase as unknown as { from: (t: string) => any }
-    const { data: owner } = await loose
-      .from('journal_entry_link')
-      .select('journal_entry!journal_entry_link_entry_id_fkey(review)')
-      .eq('id', linkId)
-      .maybeSingle()
-    if ((owner as { journal_entry?: { review?: string | null } | null } | null)?.journal_entry?.review) return { error: 'entry_waiting' }
+  // Not in the generated types until `gen:types` runs after the SQL is live.
+  const { data, error } = await supabase.rpc('journal_link_rate' as never, { p_link: linkId, p_rating: rating } as never)
+  if (error) {
+    await logError('journal_link_rate failed', error, { source: 'journal.rateJournalLink', metadata: { linkId, rating } })
+    return { error: error.message }
   }
-  // `rejected_at` / `rejected_by` come from journal_entry_nodes.sql (cast: generated types may predate it).
-  const patch = (accept ? { validated_at: now } : { rejected_at: now, rejected_by: user.id }) as { validated_at?: string }
-  const { data, error } = await supabase
-    .from('journal_entry_link')
-    .update(patch)
-    .eq('id', linkId)
-    // The PC's suggestions (✦) and a team member's suggested links (team_inputs.sql).
-    .in('proposed_by', ['ai', 'team'])
-    .is('validated_at', null)
-    .select('id')
-  if (error) return { error: error.message }
-  if (!data?.length) return { error: 'admin_only' }
-  revalidatePath('/atelier/journal')
-  return { ok: true }
+  const res = data as { refused?: string; id?: number; rating?: number; state?: string } | null
+  if (!res || res.refused) return { error: res?.refused ?? 'not_found' }
+  return { ok: true, id: Number(res.id), rating: Number(res.rating), state: res.state === 'refused' ? 'refused' : 'fact' }
 }
 
 /**
@@ -860,10 +854,16 @@ export async function correctJournalEntry(
   // `#12` is read from its text (picked # / @ links below still are).
   const scanText = (root as { document_id?: string | null }).document_id != null && root.provenance === 'ai'
   const named = scanText ? [] : await worksMentioned(supabase, body)
-  const toValidate = named.map((w) => byWork.get(w)).filter((l) => l && !l.validated_at && !l.rejected_at).map((l) => l!.id)
-  if (toValidate.length) {
-    const { error: vErr } = await supabase.from('journal_entry_link').update({ validated_at: now }).in('id', toValidate)
-    if (vErr) await logError('journal correction: validate proposals failed', vErr, { source: 'journal.correctJournalEntry', metadata: { id: root.id } })
+  // Pem naming it is his pick of the proposal: rated 5, « exactly » (rating.sql, Pem 02/12), through the database's door.
+  const toValidate = named.filter((w) => {
+    const l = byWork.get(w)
+    return l && !l.validated_at && !l.rejected_at
+  })
+  for (const oeuvreId of toValidate) {
+    const { data: picked, error: vErr } = await supabase.rpc('journal_accept_proposed_link', { p_entry: root.id, p_oeuvre: oeuvreId })
+    const refused = (picked as { refused?: string } | null)?.refused
+    // A note still waiting for review (a team input): the proposal stays open, as before — not an error.
+    if (vErr || (refused && refused !== 'entry_waiting')) await logError('journal correction: validate proposals failed', vErr ?? new Error(refused), { source: 'journal.correctJournalEntry', metadata: { id: root.id, oeuvreId } })
   }
   const newWorks = named.filter((w) => !byWork.has(w))
   if (newWorks.length) {

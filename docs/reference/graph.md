@@ -30,7 +30,7 @@ Journal joins the graph, step 4 the rating, Q1 the rest). This page holds the wo
 | **Sounds like** | « Rodco » in a transcribed voice note → Rothko | a guess, lower than an exact name | PC |
 | **Themes** | Terina's themes, the Greek words — an outside reading, valuable because it is not Pem's | from the theme links | already there |
 | **Meaning** | « this note is close to this work » | the closeness, kept only above a threshold, best few per node | PC |
-| **Pem's rating** | 0–5 on a proposal | turns a guess into a link at that weight; 0 = never shown again | the app's doors |
+| **Pem's rating** | 0–5 on a proposal (five dots, one tap) | turns a guess into a link at that weight (`tblrelations.strength`, `rated_by`, `rated_at`); 0 = refused, never shown again; a link Pem types weighs 5, an unrated one 3 | the doors `journal_link_rate`, `idea_theme_rate` ([`rating.sql`](../../supabase/sql/rating.sql), PLAN step 4) |
 
 A guess is computed from facts and texts only, never from another guess (G2).
 

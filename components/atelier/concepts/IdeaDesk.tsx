@@ -23,7 +23,7 @@ import { LabPanel } from '@/components/atelier/concepts/LabPanel'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ideaErrorText, STAGES, stageOffer, type Stage } from '@/components/atelier/concepts/idea-ui'
 import StageIcon from '@/components/atelier/concepts/StageIcon'
-import { deleteIdea, ideaThemeLink, ideaThemeRefuse, saveIdeaText, setIdeaParent, setIdeaStage, writeInIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
+import { deleteIdea, ideaThemeLink, ideaThemeRate, saveIdeaText, setIdeaParent, setIdeaStage, writeInIdea } from '@/app/atelier/(portal)/concepts/idea-actions'
 import { searchThemeTargets, type ThemeTarget } from '@/app/atelier/(portal)/journal/link-targets'
 import Link from 'next/link'
 import { promoteConcept } from '@/app/atelier/(portal)/concepts/actions'
@@ -35,6 +35,7 @@ import { imageFileOf, useImageToDay } from '@/components/journal/DeskImageCaptur
 import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import type { IdeaDesk as Desk, IdeaHistory, IdeaListRow } from '@/lib/ideas/read'
 import { formatDated } from '@/lib/dated'
+import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
 
 type Seg = 'fil' | 'texte' | 'docs' | 'oeuvres' | 'branches'
 
@@ -606,12 +607,12 @@ function ThemeLinks({
     }
   }, [q, open])
 
-  /** `link` / `unlink` through idea_theme_link, `refuse` through idea_theme_refuse. */
-  async function change(themeId: number, what: 'link' | 'unlink' | 'refuse') {
+  /** `link` / `unlink` through idea_theme_link, `rate` (0–5, the owner's answer to a proposal) through idea_theme_rate. */
+  async function change(themeId: number, what: 'link' | 'unlink' | 'rate', rating = 0) {
     setBusy(true)
     let res: Awaited<ReturnType<typeof ideaThemeLink>>
     try {
-      res = what === 'refuse' ? await ideaThemeRefuse(ideaId, themeId) : await ideaThemeLink(ideaId, themeId, what === 'link')
+      res = what === 'rate' ? await ideaThemeRate(ideaId, themeId, rating) : await ideaThemeLink(ideaId, themeId, what === 'link')
     } catch (e) {
       // Network or server-action failure: said once (toast + error log), the buttons come back.
       surfaceError(t('it_err_failed'), e, { source: 'IdeaDesk.ThemeLinks' })
@@ -620,18 +621,19 @@ function ThemeLinks({
       setBusy(false)
     }
     if ('error' in res) {
-      toast.error(ideaErrorText(res.error, t))
+      const rk = what === 'rate' ? ratingErrorKey(res.error) : null
+      toast.error(rk ? t(rk) : ideaErrorText(res.error, t))
       return
     }
     const said: DictKey = !res.changed
       ? res.state === 'refused'
         ? 'it_theme_was_refused'
-        : what === 'link'
+        : what === 'link' || what === 'rate'
           ? res.state === 'proposed'
             ? 'it_theme_already_proposed'
             : 'it_theme_already'
           : 'it_theme_not_linked'
-      : what === 'refuse'
+      : what === 'rate' && res.state === 'refused'
         ? 'it_theme_refused'
         : what === 'unlink'
           ? res.state === null && !owns
@@ -686,12 +688,7 @@ function ThemeLinks({
             </Link>
             {owns && canEdit ? (
               <>
-                <button type="button" aria-label={t('it_theme_accept').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'link')} style={{ ...iconBtn, color: 'var(--ac)' }}>
-                  ✓
-                </button>
-                <button type="button" aria-label={t('it_theme_refuse').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'refuse')} style={iconBtn}>
-                  ×
-                </button>
+                <RatingDots key={`it-rate-${p.id}`} testId={`it-rate-${p.id}`} disabled={busy} onRate={(n) => void change(p.id, 'rate', n)} />
               </>
             ) : p.mine && canEdit ? (
               <button type="button" aria-label={t('it_theme_withdraw').replace('{name}', p.name)} disabled={busy} onClick={() => void change(p.id, 'unlink')} style={iconBtn}>

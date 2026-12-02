@@ -32,8 +32,6 @@ export const teamInputsMessages = defineMessages({
   ti_links_with: { fr: 'Vient avec « Accepter »', en: 'Comes with « Accept »' },
   ti_new_idea: { fr: 'Nouvelle idée : {title}', en: 'New idea: {title}' },
   ti_links_after: { fr: 'Liens proposés — à confirmer après « Accepter »', en: 'Suggested links — confirmed after « Accept »' },
-  ti_link_ok_aria: { fr: 'Accepter le lien vers {title}', en: 'Accept the link to {title}' },
-  ti_link_no_aria: { fr: 'Refuser le lien vers {title}', en: 'Refuse the link to {title}' },
   ti_link_untitled: { fr: 'sans titre', en: 'untitled' },
   ti_fold_parked: { fr: 'Plus tard ({n})', en: 'Later ({n})' },
   ti_fold_refused: { fr: 'Refusés ({n})', en: 'Refused ({n})' },

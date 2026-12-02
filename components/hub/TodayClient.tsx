@@ -18,7 +18,7 @@ import { PhoneMenuButton } from '@/components/shared/PhoneMenu'
 import type { FieldPulseMetric, FieldPulseMetricKey } from '@/app/atelier/field-inbox/data'
 import type { SeeAgainSlots, SeeAgainWork } from '@/app/atelier/see-again/actions'
 import {
-  decideJournalLink,
+  rateJournalLink,
   getJournalDayFolds,
   type JournalDayChange,
   type JournalDayCreation,
@@ -29,6 +29,7 @@ import type { InspirationPhoto } from '@/lib/inspiration-photo'
 import { toast } from '@/lib/ui/toast'
 import { bumpTabUse } from '@/app/atelier/tab-use-actions'
 import { imageUrl, thumbUrl } from '@/lib/data'
+import { RatingDots, ratingErrorKey } from '@/components/shared/RatingDots'
 import { useI18n } from '@/lib/i18n/context'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
@@ -486,7 +487,7 @@ export function TodaySession({ sessionId, day, notes, isAdmin }: { sessionId: st
 
 type Suggestion = JournalDayEntry['proposals'][number]
 
-/** ✦ AI link suggestions of the day: thumbnail + `#id` + title; ✓ / ✕ (admin) = the Journal's `decideJournalLink`. */
+/** ✦ AI link suggestions of the day: thumbnail + `#id` + title; under the chip, Pem's 0–5 rating (admin) = the Journal's `rateJournalLink`. */
 export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canDecide: boolean }) {
   const { t } = useI18n()
   const [done, setDone] = useState<Set<number>>(() => new Set())
@@ -494,24 +495,25 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
   const open = rows.filter((r) => !done.has(r.linkId))
   if (!open.length) return null
 
-  function decide(linkId: number, accept: boolean) {
+  function rate(linkId: number, n: number) {
     startTransition(async () => {
-      const res = await decideJournalLink(linkId, accept)
+      const res = await rateJournalLink(linkId, n)
       if ('error' in res) {
-        toast.error(t('je_err_fmt').replace('{msg}', res.error))
+        const k = ratingErrorKey(res.error)
+        toast.error(k ? t(k) : t('rating_err_other').replace('{msg}', res.error))
         return
       }
       setDone((prev) => new Set(prev).add(linkId))
     })
   }
 
-  const btn: CSSProperties = { minWidth: 44, minHeight: 44, borderRadius: 8, border: '1px solid var(--bd)', background: 'var(--bg1)', color: 'var(--tx)', fontSize: 16, cursor: 'pointer', flex: 'none' }
   return (
     <section data-testid="hub-today-suggestions" style={section}>
       <h2 style={heading}>{t('je_ai_proposals')}</h2>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {open.map((p) => (
-          <li key={p.linkId} data-testid={`hub-today-suggestion-${p.linkId}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <li key={p.linkId} data-testid={`hub-today-suggestion-${p.linkId}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
             {p.workId != null ? (
               <div style={{ flex: 1, minWidth: 0 }}>
                 <WorkPreviewChip id={p.workId} href={workHref(p.workId)} title={p.title ?? null} image={p.thumb ?? null} sub="✦" style={{ fontSize: 14 }} />
@@ -542,15 +544,11 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
                 </span>
               </Link>
             )}
+            </div>
             {canDecide ? (
-              <>
-                <button type="button" style={btn} disabled={pending} aria-label={t('je_ai_accept')} data-testid={`hub-today-suggestion-accept-${p.linkId}`} onClick={() => decide(p.linkId, true)}>
-                  ✓
-                </button>
-                <button type="button" style={btn} disabled={pending} aria-label={t('je_ai_reject')} data-testid={`hub-today-suggestion-reject-${p.linkId}`} onClick={() => decide(p.linkId, false)}>
-                  ✕
-                </button>
-              </>
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <RatingDots key={`hub-today-rate-${p.linkId}`} testId={`hub-today-rate-${p.linkId}`} disabled={pending} onRate={(n) => rate(p.linkId, n)} />
+              </div>
             ) : null}
           </li>
         ))}

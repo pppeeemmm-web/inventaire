@@ -59,7 +59,7 @@ test.describe('Names in a line, proposed as links @writes', () => {
     const page = await signIn(browser, TEAM, { width: 375, height: 812 })
     await page.goto('/atelier/journal')
     await expect(page.getByTestId(`js-entry-${entry}`)).toBeVisible({ timeout: 45_000 })
-    await expect(page.getByTestId(`js-accept-${link}`)).toHaveCount(0)
+    await expect(page.getByTestId(`js-proposal-${link}`)).toHaveCount(0)
     const res = await page.request.get('/api/journal/stream?days=3')
     expect(res.ok()).toBe(true)
     const body = await res.text()
@@ -68,20 +68,20 @@ test.describe('Names in a line, proposed as links @writes', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
 
-  test('Pem, desk: « Relier à @… », the side panel, ✓ makes the person chip', async ({ browser }) => {
+  test('Pem, desk: « Relier à @… », the side panel, a rating of 4 makes the person chip', async ({ browser }) => {
     test.setTimeout(180_000)
     const page = await signIn(browser, ADMIN, { width: 1440, height: 900 })
     await page.goto('/atelier/journal')
     const line = page.getByTestId(`js-entry-${entry}`)
     await expect(line).toBeVisible({ timeout: 45_000 })
-    const pill = line.getByTestId(`js-accept-${link}`)
+    const pill = line.getByTestId(`js-proposal-${link}`)
     await expect(pill).toContainText('@')
     await expect(pill).toContainText(new RegExp(family, 'i'))
     await line.getByText(`pour le portrait ${stamp}`).click()
     await expect(page.getByTestId(`js-rail-suggestion-${link}`)).toContainText(new RegExp(family, 'i'))
-    await pill.click()
+    await line.getByTestId(`js-rate-${link}-4`).click()
     await expect(line.getByTestId(`js-person-${card}`)).toBeVisible({ timeout: 20_000 })
-    expect(psql(`select validated_at is not null from public.journal_entry_link where id = ${link};`)).toBe('t')
+    expect(psql(`select validated_at is not null and rating = 4 from public.journal_entry_link where id = ${link};`)).toBe('t')
   })
 
   test('Pem, 375: the pill fits, nothing sideways', async ({ browser }) => {
@@ -92,7 +92,7 @@ test.describe('Names in a line, proposed as links @writes', () => {
       const l2 = psql(`insert into public.journal_entry_link (entry_id, contact_id, relation, proposed_by) values (${entry}, ${second}, 'about', 'ai') returning id;`)
       const page = await signIn(browser, ADMIN, { width: 375, height: 812 })
       await page.goto('/atelier/journal')
-      const pill = page.getByTestId(`js-accept-${l2}`)
+      const pill = page.getByTestId(`js-proposal-${l2}`)
       await expect(pill).toBeVisible({ timeout: 45_000 })
       expect((await pill.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)

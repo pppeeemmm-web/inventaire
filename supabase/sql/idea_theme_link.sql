@@ -1,3 +1,5 @@
+-- NOTE (02/12): idea_theme_link and idea_theme_refuse below are REPLACED by rating.sql (step 4: idea_theme_rate, weight 5);
+-- re-running this file would undo that — its own guards stop it on live.
 -- idea_theme_link.sql — an idea links to a theme (scope sheet docs/design/inputs/IdeaThemeLink.scope.md).
 --
 -- An idea ↔ theme link is a connection: one row of tblrelations (G1), written directly by one door
