@@ -4,6 +4,12 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-02 — the day, in short
+
+- Live: private cards; search that finds misspelled names; F6 « open on top » parts 1–3 (works and people); a voice note cut mid-recording offered again on opening; iPhone import of Voice Memos (7d95f11).
+- Spirit section added to CLAUDE.md (Pem); R8 public-site comments → `docs/design/public-site/R8_PemComments.md`.
+- Kaizen #98 (corrected transcript first) → TODO next to T-166; #99 (⚑ kinds name / idea / bug) is T-166, on the way.
+
 ## 2026-12-02 evening — Retour (METHOD §4 step 6) — iPhone voice import, F6 part 3
 
 - **Dangerous advice (Pem, angry, rightly):** for a recording too big to import, the lead told Pem to use Voice Memos' « Trim » — which deletes the cut part for good — without the « Dupliquer » step first. Pem could have lost the recording. The app's own refusal message (`vc_import_too_big`) also told him to cut the file.
