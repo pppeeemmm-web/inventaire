@@ -7,6 +7,7 @@
 // Build step 1 (owner GO 2026-11-12, docs/archive/JOURNAL_PROPOSAL.md). Rules are in the DB
 // (supabase/sql/journal_entry.sql): append only, never deleted, hide = admin.
 
+import { SuggestionPreview } from '@/components/journal/SuggestionPreview'
 import { linkErrorText } from '@/lib/journal/link-error-text'
 import { formatDated } from '@/lib/dated'
 import { ReviewMark, reviewCardStyle } from '@/components/journal/ReviewMark'
@@ -649,9 +650,11 @@ export function JournalDayExtras({
                           <WorkChip id={p.workId} href={workHref(p.workId)} title={p.title} sub={t('je_ai_proposals')} style={{ flex: '1 1 160px' }} />
                         ) : p.contactId != null ? (
                           // A person the PC found by name (Kaizen #69): their card.
-                          <a {...onTop.contact(p.contactId)} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, flex: '1 1 160px', color: 'var(--tx)' }}>
-                            @{p.title ?? '—'}
-                          </a>
+                          <SuggestionPreview target={{ contactId: p.contactId }} disabled={!data?.isAdmin} style={{ flex: '1 1 160px' }}>
+                            <a {...onTop.contact(p.contactId)} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, minWidth: 0, color: 'var(--tx)' }}>
+                              @{p.title ?? '—'}
+                            </a>
+                          </SuggestionPreview>
                         ) : (
                           // A concept: unfold its text here (Pem 2026-11-18: « preview rather than leave the journal »).
                           <ConceptPreviewToggle conceptId={p.conceptId} title={p.title} />

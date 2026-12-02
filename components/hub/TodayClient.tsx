@@ -39,6 +39,7 @@ import { CaptureQueueFlusher, OutboxBar } from '@/components/journal/CaptureQueu
 import { SeeAgainCard } from '@/components/atelier/SeeAgainCard'
 import { WorkChip as WorkPreviewChip } from '@/components/atelier/WorkChip'
 import { IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
+import { SuggestionPreview } from '@/components/journal/SuggestionPreview'
 import { isNothingHeard, isWaitingTranscript } from '@/lib/journal/nothing-heard'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 import { InspirationText } from '@/components/atelier/journal/InspirationText'
@@ -521,16 +522,19 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
               </div>
             ) : p.contactId != null ? (
               // A person the PC found by name (Kaizen #69): their card.
-              <Link
-                {...onTopLinks.contact(p.contactId)}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, flex: 1, minWidth: 0, color: 'var(--tx)', textDecoration: 'none' }}
-              >
-                <span style={{ fontSize: 14, lineHeight: 1.3, minWidth: 0, overflowWrap: 'anywhere' }}>
-                  <span style={{ color: 'var(--tx3)' }}>✦ @</span>
-                  {p.title || t('wr_untitled')}
-                </span>
-              </Link>
+              <SuggestionPreview target={{ contactId: p.contactId }} disabled={!canDecide} style={{ flex: 1 }}>
+                <Link
+                  {...onTopLinks.contact(p.contactId)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, flex: 1, minWidth: 0, color: 'var(--tx)', textDecoration: 'none' }}
+                >
+                  <span style={{ fontSize: 14, lineHeight: 1.3, minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <span style={{ color: 'var(--tx3)' }}>✦ @</span>
+                    {p.title || t('wr_untitled')}
+                  </span>
+                </Link>
+              </SuggestionPreview>
             ) : (
+              <SuggestionPreview target={{ conceptId: p.conceptId }} disabled={!canDecide} style={{ flex: 1 }}>
               <Link
                 href={p.conceptId ? `/atelier/concepts?concept=${p.conceptId}` : '/atelier/concepts'}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, flex: 1, minWidth: 0, color: 'var(--tx)', textDecoration: 'none' }}
@@ -544,6 +548,7 @@ export function TodaySuggestions({ rows, canDecide }: { rows: Suggestion[]; canD
                   <IdeaGlimpseLine glimpse={p.glimpse} testId={`hub-today-suggestion-glimpse-${p.linkId}`} />
                 </span>
               </Link>
+              </SuggestionPreview>
             )}
             </div>
             {canDecide ? (

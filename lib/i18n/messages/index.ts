@@ -52,6 +52,7 @@ import { workCardMessages } from './work-card.messages'
 import { reversePricingMessages } from './reverse-pricing.messages'
 import { workRecordMessages } from './work-record.messages'
 import { journalStreamMessages } from './journal-stream.messages'
+import { suggestionPreviewMessages } from './suggestion-preview.messages'
 import { streamMarksMessages } from './stream-marks.messages'
 import { streamPrivateMessages } from './stream-private.messages'
 import { phoneOutboxMessages } from './phone-outbox.messages'
@@ -162,6 +163,7 @@ export const featureMessages = {
   ...reversePricingMessages,
   ...workRecordMessages,
   ...journalStreamMessages,
+  ...suggestionPreviewMessages,
   ...streamMarksMessages,
   ...streamPrivateMessages,
   ...phoneOutboxMessages,

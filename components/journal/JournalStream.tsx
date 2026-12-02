@@ -47,6 +47,7 @@ import { TEST_CARD_STYLE, TestBadge, toggleTestStamp } from '@/components/journa
 import { IdeaSessionCard, ideaSessions } from '@/components/journal/JournalIdeaCards'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { LineBookPanel } from '@/components/journal/LineBookPanel'
+import { SuggestionPreview } from '@/components/journal/SuggestionPreview'
 import { PlantIdeaSheet } from '@/components/atelier/concepts/PlantIdeaSheet'
 import { ReminderChip, ReminderPanel } from '@/components/atelier/todo/ReminderPanel'
 import { FoldText, ScanHead } from '@/components/journal/EntryFold'
@@ -316,6 +317,7 @@ export function EntryCard({
   onMoved?: (id: number, day: string) => void
 }) {
   const { t, time, shortDay, locale } = useFormat()
+  const onTopLinks = useOnTopLinks()
   const [linkOpen, setLinkOpen] = useState(false)
   const [fixOpen, setFixOpen] = useState(false)
   const [asking, setAsking] = useState(false)
@@ -375,16 +377,22 @@ export function EntryCard({
   } else if (proposal) {
     main = (
       <>
-        <span
-          data-testid={`js-proposal-${proposal.linkId}`}
-          // Kaizen #77: a work with no picture showed a black square and hover said nothing — the work's number
-          // now sits in the label and the full name on hover (the label may be cut).
-          title={t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}
-          style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', color: 'var(--ac)', fontSize: 13 }}
-        >
-          {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}</span>
-        </span>
+        <SuggestionPreview target={{ workId: proposal.workId, conceptId: proposal.conceptId, contactId: proposal.contactId }} testId={`js-proposal-${proposal.linkId}`}>
+          <a
+            {...(proposal.workId != null
+              ? onTopLinks.work(proposal.workId)
+              : proposal.contactId != null
+                ? onTopLinks.contact(proposal.contactId)
+                : { href: proposal.conceptId ? `/atelier/concepts?concept=${proposal.conceptId}` : '/atelier/concepts' })}
+            // Kaizen #77: a work with no picture showed a black square and hover said nothing — the work's number
+            // now sits in the label and the full name on hover (the label may be cut).
+            title={t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}
+            style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', color: 'var(--ac)', fontSize: 13, textDecoration: 'none', minWidth: 0 }}
+          >
+            {proposal.thumb ? <Thumb file={proposal.thumb} size={20} /> : null}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('js_link_to').replace('{title}', proposalLabel(proposal, t('js_link_untitled')))}</span>
+          </a>
+        </SuggestionPreview>
         <RatingDots
           // A new key per suggestion: the next one starts with empty dots.
           key={proposal.linkId}
