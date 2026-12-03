@@ -6,6 +6,15 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.46 (2026-12-03) — T-188 slice 1.
+  wn_card_opens_faster_t: {
+    fr: 'La fiche d’une œuvre s’ouvre bien plus vite',
+    en: 'A work’s card opens much faster',
+  },
+  wn_card_opens_faster_d: {
+    fr: 'Quand vous ouvrez une œuvre (depuis l’Inventaire ou un lien), sa fiche ne fait plus la queue derrière le reste de la page : elle commence à se remplir en 3 à 5 secondes au lieu de 13, et tout est là en une dizaine de secondes au lieu de 20 à 40, sur l’ordinateur comme sur le téléphone. Les autres écrans suivront.',
+    en: 'When you open a work (from the Inventory or a link), its card no longer waits behind the rest of the page: it starts filling in 3 to 5 seconds instead of 13, and everything is there in about ten seconds instead of 20 to 40, on the computer and the phone alike. Other screens will follow.',
+  },
   // 3.45 (2026-12-03) — the input dock (T-187); « Kaizen #n » links its Kaizen item (Kaizen #100).
   wn_input_dock_t: {
     fr: 'Journal : toutes les façons d’ajouter au même endroit',

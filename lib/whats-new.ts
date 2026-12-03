@@ -136,9 +136,10 @@
 // '3.35' (2026-12-02): Pem rates a suggestion 0–5 with five dots instead of ✓ / ✕ (PLAN step 4).
 // '3.36' (2026-12-02): search finds a name typed without accents or in part (« traqua »); the PC's first look at a new person card (T-175).
 // '3.37' (2026-12-02): the PC's proposals show on the person page, not only in « Modifier ».
+// '3.46' (2026-12-03): the work card opens in about a third of the time (T-188 slice 1).
 // '3.45' (2026-12-03): one input dock in the Journal (T-187); « Kaizen #n » opens its Kaizen item (Kaizen #100).
 // '3.41' (2026-12-02): more links open the work on top (Overview, Fil, map, Events…); a cut voice note is offered as soon as the app opens.
-export const WHATS_NEW_RELEASE = '3.45'
+export const WHATS_NEW_RELEASE = '3.46'
 /** Popup on Atelier open — off for now (Pem 2026-11-14: "remove the pop up what's new for now"). The list stays in Kaizen → What's new. */
 export const WHATS_NEW_POPUP = false
 
@@ -165,6 +166,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'card_opens_faster', day: '2026-12-03' },
   { id: 'input_dock', day: '2026-12-03', spot: 'journal' },
   { id: 'kaizen_ref', day: '2026-12-03', spot: 'journal' },
   { id: 'voice_import_long', day: '2026-12-02', phone: true },
