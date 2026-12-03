@@ -72,6 +72,10 @@ if ($dirty -and $m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^By:\s*(
 if ($dirty -and $m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^Pillars:\s*(untouched|T-\d+)') {
   throw "Refusing: feat/fix message without a 'Pillars:' line. Add 'Pillars: untouched' (no new table / door / trigger / read rule / link type) or the S1 design it belongs to ('Pillars: T-188')."
 }
+# Case · cause · check (Pem 2026-12-03): a fix names the cause it fixed everywhere and the check that says if it comes back.
+if ($dirty -and $m -match '^fix(\(|:|!)' -and ($m -notmatch '(?mi)^Cause:\s*\S' -or $m -notmatch '(?mi)^Check:\s*\S')) {
+  throw "Refusing: fix message without 'Cause:' (the cause, fixed everywhere — not only the case seen) and 'Check:' (the check that says if it comes back: a spec, a live check, a PC-pass line) lines."
+}
 
 # Stamps (METHOD §3): `Closes: T-nnn` must name a line open in TODO; the line moves to DONE right after the commit.
 if ($dirty -and $m -match '(?mi)^Closes:') {

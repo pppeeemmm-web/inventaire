@@ -47,6 +47,10 @@ if (G -C $wt status --porcelain) {
   if ($m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^Pillars:\s*(untouched|T-\d+)') {
     throw "Refusing: feat/fix message without a 'Pillars:' line. Add 'Pillars: untouched' (no new table / door / trigger / read rule / link type) or the S1 design it belongs to ('Pillars: T-188')."
   }
+  # Case · cause · check (Pem 2026-12-03), as in ship.ps1.
+  if ($m -match '^fix(\(|:|!)' -and ($m -notmatch '(?mi)^Cause:\s*\S' -or $m -notmatch '(?mi)^Check:\s*\S')) {
+    throw "Refusing: fix message without 'Cause:' (the cause, fixed everywhere — not only the case seen) and 'Check:' (the check that says if it comes back: a spec, a live check, a PC-pass line) lines."
+  }
   if ($m -match '(?mi)^Closes:') {
     $env:TODO_CLOSES_MSG = $m  # through the environment: PowerShell before 7.3 mangles quotes in native arguments
     & node scripts/todo-stamp.mjs --check-closes
