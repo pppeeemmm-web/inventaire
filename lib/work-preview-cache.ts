@@ -1,7 +1,8 @@
 // Work previews for `WorkRef` / `WorkChip`, cached for the session. Numbers asked for in the same moment
 // (one render of a list) go to the server in one call (R4, Pem 2026-11-17).
 
-import { fetchWorkPreviews, type WorkPreview } from '@/app/atelier/works/preview-actions'
+import type { WorkPreview } from '@/app/atelier/works/preview-actions'
+import { fetchWorkPreviewsOpen } from '@/lib/atelier/open-reads'
 import { formatAnnee } from '@/lib/dated'
 
 const cache = new Map<number, Promise<WorkPreview | null>>()
@@ -13,7 +14,7 @@ function flush() {
   const batch = pending
   pending = []
   const ids = batch.map((b) => b.id)
-  fetchWorkPreviews(ids).then(
+  fetchWorkPreviewsOpen(ids).then(
     (rows) => {
       const byId = new Map(rows.map((r) => [r.id, r]))
       for (const b of batch) b.resolve(byId.get(b.id) ?? null)

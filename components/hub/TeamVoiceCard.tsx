@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { imageUrl } from '@/lib/data'
 import { WHATS_NEW_ITEMS } from '@/lib/whats-new'
-import { getTeamVoiceCard, type TeamVoiceCard as Card } from '@/app/atelier/team-voice-actions'
-import { sharedOpenRead } from '@/lib/atelier/open-reads'
+import type { TeamVoiceCard as Card } from '@/app/atelier/team-voice-actions'
+import { fetchTeamVoiceCardOpen, sharedOpenRead } from '@/lib/atelier/open-reads'
 import { LinkedText } from '@/components/journal/LinkedText'
 import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 
@@ -32,7 +32,7 @@ export default function TeamVoiceCard() {
   useEffect(() => {
     let alive = true
     // One request even when StrictMode runs this effect twice (T-188 slice 6).
-    void sharedOpenRead('team-voice-card-open', () => getTeamVoiceCard())
+    void sharedOpenRead('team-voice-card-open', () => fetchTeamVoiceCardOpen())
       .then((c) => {
         if (!alive || !c || seenId() === c.id) return
         setCard(c)

@@ -13,6 +13,8 @@
 
 import { afterForeground } from '@/lib/atelier/foreground-gate'
 import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import { getTeamVoiceCard, type TeamVoiceCard } from '@/app/atelier/team-voice-actions'
+import { fetchWorkPreviews, type WorkPreview } from '@/app/atelier/works/preview-actions'
 import { loadHubWorkCard, type HubWorkCardPayload } from '@/app/hub/work-card-actions'
 import type { Oeuvre } from '@/lib/types/database'
 import {
@@ -170,6 +172,30 @@ export async function fetchHubWorkCardOpen(oeuvreId: number, withLookups: boolea
   // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
   } catch {
     return loadHubWorkCard(oeuvreId, withLookups)
+  }
+}
+
+/** /hub's team voice card as a GET (T-212). Any failure or refusal: the Server Action, which answers null itself. */
+export async function fetchTeamVoiceCardOpen(): Promise<TeamVoiceCard | null> {
+  try {
+    const res = await fetch('/api/open/teamvoice', { cache: 'no-store', credentials: 'same-origin' })
+    if (!res.ok) throw new Error(`open read teamvoice: HTTP ${res.status}`)
+    return ((await res.json()) as { card: TeamVoiceCard | null }).card
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
+  } catch {
+    return getTeamVoiceCard()
+  }
+}
+
+/** The work chips' previews as a GET (T-212). Any failure or refusal (400 for a list over 500): the Server Action. */
+export async function fetchWorkPreviewsOpen(ids: number[]): Promise<WorkPreview[]> {
+  try {
+    const res = await fetch(`/api/open/workpreviews?${new URLSearchParams({ ids: ids.join(',') })}`, { cache: 'no-store', credentials: 'same-origin' })
+    if (!res.ok) throw new Error(`open read workpreviews: HTTP ${res.status}`)
+    return ((await res.json()) as { rows: WorkPreview[] }).rows
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
+  } catch {
+    return fetchWorkPreviews(ids)
   }
 }
 
