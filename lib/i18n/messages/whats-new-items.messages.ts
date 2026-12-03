@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_voice_text_whole_t: {
+    fr: 'Bureau IA et « À décider » : le texte entier d’une note vocale',
+    en: 'Bureau IA and « To decide »: a voice note’s whole text',
+  },
+  wn_voice_text_whole_d: {
+    fr: 'Dans Bureau IA (« À vérifier ») et dans le Fil (« À décider »), une note vocale n’est plus coupée à 120 caractères : deux lignes, puis « plus » pour lire tout le texte, corrigé en premier.',
+    en: 'In Bureau IA (« To check ») and the Fil (« To decide »), a voice note is no longer cut at 120 characters: two lines, then « more » to read the whole text, the corrected one first.',
+  },
   wn_phone_journal_once_t: {
     fr: 'Téléphone : le Journal mène au Hub sans lecture perdue',
     en: 'Phone: the Journal leads to the Hub without a wasted read',

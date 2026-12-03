@@ -167,6 +167,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'voice_text_whole', day: '2026-12-03' },
   { id: 'phone_journal_once', day: '2026-12-03' },
   { id: 'contacts_tab_faster', day: '2026-12-03' },
   { id: 'refuse_all_asks', day: '2026-12-03', admin: true },
