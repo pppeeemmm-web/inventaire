@@ -81,6 +81,22 @@ export function hasOpenRead(key: string): boolean {
   return live(key) != null
 }
 
+const sharedReads = new Map<string, { p: Promise<unknown>; at: number }>()
+
+/**
+ * One request for a screen's open read even when its mount effect runs twice (React StrictMode, T-188 slice 6: the
+ * Journal stream and the phone Journal each went out twice): a second call for `key` within 2 s gets the first
+ * call's answer. Initial loads only — a reload after an edit or a retry calls its fetch directly.
+ */
+export function sharedOpenRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const now = Date.now()
+  const hit = sharedReads.get(key)
+  if (hit && now - hit.at < AFTER_TAKE_MS) return hit.p as Promise<T>
+  const p = load()
+  sharedReads.set(key, { p, at: now })
+  return p
+}
+
 /**
  * Start one combined read for `keys`. No-op when every key already waits untaken (StrictMode runs
  * layout effects twice on mount); otherwise replaces those keys with a fresh read.

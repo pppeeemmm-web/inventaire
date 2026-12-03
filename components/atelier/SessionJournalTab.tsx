@@ -4,7 +4,7 @@ import { WorkRef } from '@/components/atelier/WorkRef'
 import { useOnTopLinks, workHref } from '@/components/atelier/on-top/OpenOnTopProvider'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Suspense, useCallback, useEffect, useMemo, useState, useTransition } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { versionFieldLabel } from '@/lib/oeuvre-version-fields'
 import type { DictKey } from '@/lib/i18n/dictionary'
@@ -30,6 +30,7 @@ import { JournalDayExtras } from '@/components/atelier/journal/JournalDayExtras'
 import { SessionNewClient } from '@/components/atelier/session/SessionNewClient'
 import type { JournalSourceDay } from '@/app/atelier/(portal)/journal/entry-actions'
 import { foregroundSettled } from '@/lib/atelier/foreground-gate'
+import { sharedOpenRead } from '@/lib/atelier/open-reads'
 import {
   calendarDayInParisFromIso,
   sessionAtIsoForCalendarDay,
@@ -744,8 +745,12 @@ function SessionJournalDayTab() {
   const todayDay = todayCalendarDayInParis()
   // Phone: the Journal is the list of days; a requested day opens in the day screen instead.
   const [phoneRedirect] = useState<string | null>(() => phoneDayRedirectFromUrl())
+  // Once: StrictMode runs this effect twice and each `replace` rendered `/hub` (its stream read) again (T-188 slice 6).
+  const redirected = useRef(false)
   useEffect(() => {
-    if (phoneRedirect) router.replace(phoneRedirect)
+    if (!phoneRedirect || redirected.current) return
+    redirected.current = true
+    router.replace(phoneRedirect)
   }, [phoneRedirect, router])
   const [sessionRows, setSessionRows] = useState<WorkSessionJournalRow[]>([])
   const [sourceDays, setSourceDays] = useState<JournalSourceDay[]>([])
@@ -776,11 +781,15 @@ function SessionJournalDayTab() {
   // A GET (`/api/open/journal`), not a Server Action: Next runs a page's Server Actions one at a time, so the read
   // queued behind the frame's loads and saves and the screen sat on its progress bar (Kaizen #101). A failure or a
   // 30 s silence says so and offers a retry (PRINCIPLES 3).
-  const reload = useCallback(() => {
+  // On open the read is shared (`sharedOpenRead`: one request even when the mount effect runs twice); a retry or a
+  // reload after an edit asks again.
+  const load = useCallback((open: boolean) => {
     setLoading(true)
     setLoadFailed(false)
-    void fetch('/api/open/journal', { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(30_000) })
-      .then((r) => (r.ok ? (r.json() as Promise<Awaited<ReturnType<typeof loadJournalBootstrap>>>) : Promise.reject(new Error(`HTTP ${r.status}`))))
+    const read = () =>
+      fetch('/api/open/journal', { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(30_000) })
+        .then((r) => (r.ok ? (r.json() as Promise<Awaited<ReturnType<typeof loadJournalBootstrap>>>) : Promise.reject(new Error(`HTTP ${r.status}`))))
+    void (open ? sharedOpenRead('journal-days-open', read) : read())
       .then((b) => {
         setSessionRows(b.rows)
         setSourceDays(b.days)
@@ -796,6 +805,7 @@ function SessionJournalDayTab() {
       })
       .finally(() => foregroundSettled())
   }, [])
+  const reload = useCallback(() => load(false), [load])
 
   // One row per day: field-session days, plus days with only entries / Création items / voice notes / inspiration photos,
   // plus today (so anyone can write today). Newest first.
@@ -855,9 +865,11 @@ function SessionJournalDayTab() {
   }
   const oldestDay = rows.length ? rowDay(rows[rows.length - 1]) : todayDay
 
+  // A phone on its way to `/hub` reads nothing here (the page it goes to reads its own); the frame's background
+  // reads keep waiting (`afterForeground`, 6 s at most) so they do not compete with `/hub`'s render.
   useEffect(() => {
-    reload()
-  }, [reload])
+    if (!phoneRedirect) load(true)
+  }, [load, phoneRedirect])
 
   useEffect(() => {
     setCheckedIds((prev) => {

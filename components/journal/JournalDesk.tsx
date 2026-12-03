@@ -27,6 +27,7 @@ import { IdeaGlimpseLine } from '@/components/atelier/IdeaRef'
 import type { JournalStreamPage, JournalWorkMentions } from '@/lib/journal/stream'
 import { useDeskImageCapture } from '@/components/journal/DeskImageCapture'
 import { DayTray, TrayPane, usePcTray } from '@/components/journal/PcTray'
+import { sharedOpenRead } from '@/lib/atelier/open-reads'
 
 const VoiceNoteSheet = dynamic(() => import('@/components/shared/VoiceNoteSheet').then((m) => m.VoiceNoteSheet), { ssr: false })
 
@@ -241,8 +242,10 @@ export function JournalDesk() {
 
   useEffect(() => {
     let alive = true
-    void fetch('/api/journal/stream?days=5', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    // One request on open, even when the effect runs twice (StrictMode, T-188 slice 6); still a GET, never behind a save.
+    void sharedOpenRead('journal-stream-open', () =>
+      fetch('/api/journal/stream?days=5', { cache: 'no-store' }).then((r) => (r.ok ? (r.json() as Promise<JournalStreamPage>) : Promise.reject(r.status))),
+    )
       .then((p: JournalStreamPage) => {
         if (!alive) return
         setPage(p)
