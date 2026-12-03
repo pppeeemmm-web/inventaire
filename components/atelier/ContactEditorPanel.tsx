@@ -231,6 +231,8 @@ export type ContactEditorPanelProps = {
   isAdminUser: boolean
   narrow: boolean
   oeuvres: Oeuvre[]
+  /** A finding taken with ✓ in the editor changed the card (name, dates…): the list beside it shows it at once (T-178). */
+  onCardChanged?: (c: NonNullable<TakenAnswer['contact']>) => void
   onDirtyChange?: (dirty: boolean) => void
   /** After the person's spheres were saved (Identité or Relations tab), so list counts refresh. */
   onSpheresChanged?: () => void
@@ -293,6 +295,7 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
       isAdminUser,
       narrow,
       oeuvres,
+      onCardChanged,
       onDirtyChange,
       onSpheresChanged,
       onCreated,
@@ -996,8 +999,9 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
             websites: extra(p.websites, initialWebsites, a.rows.websites),
           }
         })
+        if (c) onCardChanged?.(c)
       },
-      [initialEmails, initialPhones, initialWebsites],
+      [initialEmails, initialPhones, initialWebsites, onCardChanged],
     )
     const findings = useCardFindings(contact?.ContactID ?? null, isAdminUser && !isNew, onFindingTaken)
 

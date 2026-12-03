@@ -11,6 +11,7 @@ writing by Pem) also become a moment in the Hub. Nothing in this file authorises
 - Open for Pem: T-213 ✋ (keep or retire the Séances day screen, Kaizen #102); T-134 ✋; the T-188 pillar plan (door + blocking rule + debt n/108); « + n sections vides » wording; « timeline type groups start folded »; T-134 into T-184.
 - Side session « T-188 slice 5 — Contacts tab, one read » (local_60b2f3ea) waits on Pem for a live-SQL permission prompt; its work is uncommitted in its worktree — the next lead reads its report and diff, then lands it with `land.ps1`.
 - Docker stress copy may still be running: `npx -y supabase@3 stop --workdir scripts/stress`.
+- **Remind Pem on return:** he widened permissions for the away run (this lead session in Auto mode, any rights he granted for the PR) — set them back. No hook was changed. Small fixes added on the branch after the first note: « Tout refuser » asks first, the Journal stream never cached on the phone, a typed-then-taken website saved once (T-178 / T-212).
 
 ## 2026-12-03 — Hand-over to a fresh lead (METHOD §4 step 7: batch pushed)
 

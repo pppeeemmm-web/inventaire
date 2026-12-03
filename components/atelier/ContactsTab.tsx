@@ -1380,6 +1380,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             isAdminUser={isAdmin}
             narrow={narrow}
             oeuvres={oeuvres}
+            onCardChanged={(c) => handleFindingTaken({ contact: c, rows: {} } as TakenAnswer)}
             onDirtyChange={setEditorDirty}
             onSpheresChanged={refreshSpheres}
             onCreated={handleCreated}
