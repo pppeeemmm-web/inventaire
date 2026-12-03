@@ -110,7 +110,6 @@ Checks
 - [ ] [T-052] S3·P2 **iCloud + Lightroom cloud:** tidy them once your downloads are proven complete (counts, originals, two copies), then lower the plans — a reminder is set for 01/12 morning; nothing is deleted for you.
 - [ ] [T-056] S3·P2 **Your look (desk):** R4 (Chronologie — the name stays —, map « Création », thumbnails), R6 (Studio → Expositions: enter one past show).
 - [ ] [T-057] S3·P2 **Site module:** fill email, phone and Instagram.
-- [ ] [T-063] S3·P2 ✋ **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`.
 - [ ] [T-065] S3·P2 **Desk check (at the desk):** a theme or group created, renamed, deleted or copied in Thèmes, an exhibition selection or the Constellation shows at once in the Inventory filters, the card pickers and the works' chips, with no reload (one shared refresh, PR #11).
 - [ ] [T-067] S3·P2 **Triple tap → the review sheet:** on your iPhone it opens Apple's « Loupe » (Réglages › Accessibilité › Toucher › Toucher le dos › Toucher trois fois). A Shortcut on `https://www.thepemworkshop.com/hub?review=1` opens the sheet on the hub's home, never on the screen you were on; the floating ⚑ opens it over the current screen. You are checking whether ⚑ is enough; if not, three taps on the glass open it over the current screen (to build).
 - [ ] [T-068] S3·P2 **Scan to text, the end of the real try:** « Mettre dans le Journal » on the Ganesh scan, and the entry linked to an idea.

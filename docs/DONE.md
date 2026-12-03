@@ -3,6 +3,7 @@
 _Closed items moved out of [`TODO.md`](./TODO.md) on 2026-11-13, newest first, text unchanged. Older history → [`archive/`](./archive/) + git._
 
 ## 2026-12-03 — closed by commits
+- [T-063] S3·P2 ✋ **R2 access key rotation (O2):** rotate, and note the date in `CLAUDE.md`. — closed by `40d5c51`
 - [T-187] **Journal: one place for every input** (Pem 02/12, screenshot): today the ways in are scattered and unlike each other — « + » write, « Note vocale », « Importer un enregistrement », « Sur ce PC · 0 », the « Test » switch, « Scanner un document », « … », and the « Coller une image (Ctrl+V) » hint in small grey type — different sizes, shapes and places; redesign the whole top of the Journal (desk and phone) as one input dock of the same family (same size, one row or group, the paste / drop hint large and plain), the filters (Création / Affaires / Opérations, Tous / Moi / names) apart from the inputs; whole-screen mock first, then build. After F6 step 0 (same card family). — closed by `1c7db5e`
 
 ## 2026-12-02 — closed by commits
