@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>À faire — la maison (maquette 03/12)</title>
+<style>
+  :root { --bg:#f6f4f0; --bg1:#fff; --bg2:#efebe4; --tx:#1d1b18; --tx2:#57524a; --tx3:#8a857c; --bd:#e4dfd6; --ac:#b8860b; --ko:#b23b2a; --ok:#4f7a4a;
+    --cre:#7b5cc4; --biz:#2f7fb8; --priv:#c2577a; --maison:#c98a1d; --sante:#3f9a6a; --ops:#6b6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+  button, input { font: inherit; color: inherit; }
+  .note { font-size:12px; color:var(--tx3); max-width:1180px; margin:0 auto; padding:10px 16px 0; }
+  .pick { display:flex; gap:6px; justify-content:center; padding:10px; }
+  .pick button { min-height:36px; padding:0 14px; border-radius:18px; border:1px dashed var(--tx3); background:none; color:var(--tx3); cursor:pointer; }
+  .pick button[aria-pressed="true"] { border-style:solid; color:var(--tx); border-color:var(--tx); }
+  [hidden] { display:none !important; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex:none; }
+  .cre{background:var(--cre)} .biz{background:var(--biz)} .priv{background:var(--priv)} .maison{background:var(--maison)} .sante{background:var(--sante)} .ops{background:var(--ops)}
+
+  /* desk: the home = a tab of its own; list left (largest), the day's stream right */
+  .desk { max-width:1180px; margin:0 auto; padding:0 16px 40px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:16px; }
+  .nav { max-width:1180px; margin:0 auto; padding:0 16px 8px; display:flex; gap:4px; flex-wrap:wrap; }
+  .nav span { padding:4px 10px; border-radius:6px; color:var(--tx2); font-size:13px; }
+  .nav span.on { background:var(--tx); color:var(--bg); font-weight:600; }
+  .card { background:var(--bg1); border:1px solid var(--bd); border-radius:8px; overflow:hidden; }
+  .head { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--bd); }
+  .head h1 { margin:0; font-size:18px; flex:1; }
+  .head .n { font-size:12px; color:var(--tx3); }
+  .head .ko { color:var(--ko); font-size:12px; }
+  .areas { display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--bd); flex-wrap:wrap; }
+  .areas button { display:flex; align-items:center; gap:6px; border:1px solid var(--bd); background:none; border-radius:14px; padding:3px 10px; font-size:12px; cursor:pointer; min-height:30px; }
+  .areas button[aria-pressed="true"] { border-color:var(--tx); background:var(--bg2); }
+  .add { display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--bd); }
+  .add input { flex:1; min-width:0; border:1px solid var(--bd); border-radius:6px; padding:8px; background:var(--bg); }
+  .add .hint { font-size:11px; color:var(--tx3); align-self:center; white-space:nowrap; }
+  .grp { padding:4px 12px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx2); background:var(--bg2); border-top:1px solid var(--bd); border-bottom:1px solid var(--bd); display:flex; gap:8px; }
+  .grp.ko { color:var(--ko); } .grp.pc { color:var(--ac); }
+  .row { display:grid; grid-template-columns:22px 12px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:36px; padding:2px 12px; border-bottom:1px solid var(--bg2); }
+  .row .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .t small { color:var(--tx3); }
+  .row .s { font-size:11px; color:var(--tx3); white-space:nowrap; }
+  .row .s.ko { color:var(--ko); }
+  .tick { width:20px; height:20px; border-radius:50%; border:1.5px solid var(--tx3); background:none; padding:0; cursor:pointer; }
+  .proj .bar { height:5px; background:var(--bg2); border-radius:3px; width:90px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:6px; }
+  .proj .bar i { display:block; height:100%; background:var(--maison); }
+  .sub { padding-left:42px; }
+  .pcrow { grid-template-columns:22px 12px minmax(0,1fr) auto; background:#fff8e6; }
+  .pcrow .act { display:flex; gap:6px; align-items:center; }
+  .pcrow input[type=date] { border:1px solid var(--bd); border-radius:6px; padding:3px 4px; background:var(--bg1); font-size:12px; }
+  .btn { border:0; background:var(--ac); color:#fff; border-radius:6px; padding:0 10px; min-height:30px; font-weight:600; cursor:pointer; }
+  .x { border:1px solid var(--bd); background:none; border-radius:6px; min-height:30px; min-width:30px; cursor:pointer; color:var(--tx2); }
+  .fold { padding:8px 12px; font-size:12px; color:var(--tx3); }
+  .lock { font-size:11px; }
+  .side .row { grid-template-columns:12px minmax(0,1fr) auto; }
+  .side h2 { margin:0; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx2); padding:8px 12px; border-bottom:1px solid var(--bd); background:var(--bg2); }
+  .done { color:var(--tx3); text-decoration:line-through; }
+
+  /* phone */
+  .phone { width:375px; margin:0 auto 40px; border:1px solid var(--bd); border-radius:24px; overflow:hidden; background:var(--bg1); }
+  .phone .head h1 { font-size:20px; }
+  .phone .row { min-height:44px; }
+  .phone .areas { flex-wrap:nowrap; overflow-x:auto; }
+  .tabbar { display:flex; justify-content:space-around; border-top:1px solid var(--bd); padding:8px 0 max(10px, env(safe-area-inset-bottom)); font-size:11px; color:var(--tx3); }
+  .tabbar b { color:var(--tx); }
+</style>
+</head>
+<body>
+<p class="note">Maquette 03/12 (T-211 + T-214). Exemples inventés : la vraie liste de Pem reste privée, hors du dépôt. Une seule liste pour tout ce qu'il y a à faire — création, affaires, privé, maison, santé, système. 🔒 = privé : l'équipe ne le voit pas, Pem voit tout. Chaque tâche est une ligne du Journal (elle est aussi dans le fil, à son jour) ; une tâche faite y laisse « ✓ Fait ».</p>
+<div class="pick"><button aria-pressed="true" data-v="desk">Ordinateur</button><button aria-pressed="false" data-v="phone">Téléphone</button></div>
+
+<section id="desk">
+  <div class="nav"><span>Journal</span><span class="on">À faire</span><span>Inventaire</span><span>Contacts</span><span>Idées</span><span>Vue d'ensemble</span><span>…</span></div>
+  <div class="desk">
+    <div class="card">
+      <div class="head"><h1>À faire</h1><span class="n">23 ouvertes</span><span class="ko">2 en retard</span></div>
+      <div class="areas">
+        <button aria-pressed="true">Tout</button>
+        <button><span class="dot cre"></span>Création 6</button>
+        <button><span class="dot biz"></span>Affaires 5</button>
+        <button><span class="dot priv"></span>Privé 4</button>
+        <button><span class="dot maison"></span>Maison 5</button>
+        <button><span class="dot sante"></span>Santé 2</button>
+        <button><span class="dot ops"></span>Système 1</button>
+      </div>
+      <div class="add"><input placeholder="Ajouter… « appeler le cadreur vendredi #2357 @Marie »"><span class="hint">date et liens lus en tapant · Entrée</span></div>
+
+      <div class="grp pc">✦ Proposés par le PC, d'après vos notes vocales (2)</div>
+      <div class="row pcrow"><span>🎙</span><span class="dot biz"></span><span class="t">« Rappelle-moi d'appeler la galerie pour l'accrochage » <small>· note vocale de mar. 2 déc., « vendredi »</small></span>
+        <span class="act"><input type="date" value="2026-12-05"><button class="btn">Ajouter</button><button class="x" title="Écarter">✕</button></span></div>
+      <div class="row pcrow"><span>🎙</span><span class="dot cre"></span><span class="t">« Ne pas oublier de vernir les trois petits formats » <small>· hier, sans date dite</small></span>
+        <span class="act"><input type="date" value=""><button class="btn">Ajouter</button><button class="x" title="Écarter">✕</button></span></div>
+
+      <div class="grp ko">En retard (2)</div>
+      <div class="row"><button class="tick"></button><span class="dot priv"></span><span class="t">Renvoyer le dossier mutuelle <span class="lock">🔒</span></span><span class="s ko">lun. 1 déc.</span></div>
+      <div class="row"><button class="tick"></button><span class="dot biz"></span><span class="t">Facture n° 14 — relancer <small>· Atelier Dupont</small></span><span class="s ko">mar. 2 déc.</span></div>
+
+      <div class="grp">Aujourd'hui (3)</div>
+      <div class="row"><button class="tick"></button><span class="dot cre"></span><span class="t">Photographier #2357 avant le vernis</span><span class="s">aujourd'hui</span></div>
+      <div class="row"><button class="tick"></button><span class="dot sante"></span><span class="t">Kiné 18 h <span class="lock">🔒</span></span><span class="s">18:00</span></div>
+      <div class="row proj"><button class="tick" style="visibility:hidden"></button><span class="dot maison"></span><span class="t"><b>▾ Débarras de l'appartement</b> <span class="bar"><i style="width:30%"></i></span> <small>3 / 10</small> <span class="lock">🔒</span></span><span class="s">projet</span></div>
+      <div class="row sub"><button class="tick"></button><span class="dot maison"></span><span class="t">Amener la voiture et le caddie</span><span class="s">aujourd'hui</span></div>
+      <div class="row sub"><button class="tick"></button><span class="dot maison"></span><span class="t">Vider le hall d'entrée</span><span class="s">sans date</span></div>
+      <div class="row sub"><span class="tick" style="border-color:var(--ok);background:var(--ok)"></span><span class="dot maison"></span><span class="t done">Prendre les clés de la cave</span><span class="s">fait hier</span></div>
+
+      <div class="grp">Demain · cette semaine (5)</div>
+      <div class="row"><button class="tick"></button><span class="dot biz"></span><span class="t">Envoyer les visuels au salon <small>· @Marie</small></span><span class="s">jeu. 4 déc.</span></div>
+      <div class="row"><button class="tick"></button><span class="dot cre"></span><span class="t">Commander toile 100 × 81</span><span class="s">ven. 5 déc.</span></div>
+      <div class="row proj"><button class="tick" style="visibility:hidden"></button><span class="dot maison"></span><span class="t"><b>▸ Déménagement</b> <span class="bar"><i style="width:7%"></i></span> <small>1 / 14</small> <span class="lock">🔒</span></span><span class="s">projet</span></div>
+
+      <div class="grp">Plus tard · sans date (11)</div>
+      <div class="fold">▸ 11 tâches pliées — triées : date › argent › une personne › le reste ; une tâche glissée garde sa place</div>
+      <div class="fold">▸ Fait cette semaine (6) — la date « fait » se change d'un tap</div>
+    </div>
+
+    <div class="card side">
+      <h2>Aujourd'hui dans le fil</h2>
+      <div class="row"><span class="dot cre"></span><span class="t">✓ Fait · Ponçage des châssis</span><span class="s">10:12</span></div>
+      <div class="row"><span class="dot biz"></span><span class="t">🎙 « …appeler la galerie… » → proposé</span><span class="s">09:40</span></div>
+      <div class="row"><span class="dot maison"></span><span class="t">✓ Fait · Clés de la cave</span><span class="s">hier</span></div>
+      <h2>Google Agenda</h2>
+      <div class="row"><span class="dot sante"></span><span class="t">Kiné (privé, pas sur l'agenda partagé)</span><span class="s">18:00</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="phone" hidden>
+  <div class="phone">
+    <div class="head"><h1>À faire</h1><span class="ko">2 en retard</span></div>
+    <div class="areas"><button aria-pressed="true">Tout</button><button><span class="dot cre"></span>Création</button><button><span class="dot biz"></span>Affaires</button><button><span class="dot priv"></span>Privé</button><button><span class="dot maison"></span>Maison</button></div>
+    <div class="grp pc">✦ Proposés par le PC (2)</div>
+    <div class="row pcrow"><span>🎙</span><span class="dot biz"></span><span class="t">Appeler la galerie <small>· ven. 5 déc.</small></span><span class="act"><button class="btn">＋</button><button class="x">✕</button></span></div>
+    <div class="grp ko">En retard (2)</div>
+    <div class="row"><button class="tick"></button><span class="dot priv"></span><span class="t">Dossier mutuelle 🔒</span><span class="s ko">1 déc.</span></div>
+    <div class="row"><button class="tick"></button><span class="dot biz"></span><span class="t">Relancer facture n° 14</span><span class="s ko">2 déc.</span></div>
+    <div class="grp">Aujourd'hui (3)</div>
+    <div class="row"><button class="tick"></button><span class="dot cre"></span><span class="t">Photographier #2357</span><span class="s">auj.</span></div>
+    <div class="row proj"><span></span><span class="dot maison"></span><span class="t"><b>▸ Débarras</b> <small>3 / 10</small></span><span class="s">projet</span></div>
+    <div class="fold">▸ Plus tard (16) · ▸ Fait (6)</div>
+    <div class="add"><input placeholder="Ajouter…"><span class="hint">🎙</span></div>
+    <div class="tabbar"><span>Aujourd'hui</span><b>À faire</b><span>Journal</span><span>Fil</span></div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.pick button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+    document.getElementById('desk').hidden = b.dataset.v !== 'desk'
+    document.getElementById('phone').hidden = b.dataset.v !== 'phone'
+  })
+</script>
+</body>
+</html>
