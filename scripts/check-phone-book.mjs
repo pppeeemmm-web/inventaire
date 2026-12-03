@@ -10,9 +10,12 @@
  * Rule B (principle 6, « reading is not saving »): in a 'use client' file, a call inside useEffect / useLayoutEffect
  *   to a function imported from a 'use server' module whose name reads (read / list / fetch / load / get / count /
  *   find / search) — a read in the Server Action line, one after the other, behind saves. Taken through
- *   `openReadOr(…)` (the screen's one GET read, lib/atelier/open-reads.ts) it is not counted. The effect body is
- *   scanned whole, so `.then(() => x())` and `afterForeground().then(() => x())` count too. Not seen: a read inside
- *   a useCallback the effect calls (the callback's body is outside the effect).
+ *   `openReadOr(…)` (the screen's one GET read, lib/atelier/open-reads.ts) it is not counted — only calls inside its real
+ *   argument list are skipped, so a read chained after it (`openReadOr(…).then(() => listX())`) counts. The effect body
+ *   is scanned whole, so `.then(() => x())` and `afterForeground().then(() => x())` count too. Also seen, one level
+ *   deep: a read inside `const NAME = useCallback(…)` when the effect mentions NAME (called, or passed bare like
+ *   `.then(NAME)`) outside an openReadOr argument list (the dependency array is not a use; a same-named callback in another component
+ *   counts only for the effects after its definition, nearest definition wins); reported at the read in the callback, once.
  *
  * Today's cases live in scripts/phone-book-debt.json { wholeTable: {file: n}, mountActions: {file: n} }: a file not
  * listed, or a count that grows, is reported (WARN, or FAIL with --strict); a count that drops gets « shrink the
@@ -143,22 +146,74 @@ async function isServerModule(fromFile, spec) {
   return yes
 }
 
-/** Rule B hits: [{ line, name }]. `serverNames`: the read-named imports from 'use server' modules. */
+/** Spans [from, to) of every `openReadOr(…)` argument list inside src[from..to) (the screen's one GET read). */
+function openReadSpans(src, from, to) {
+  const spans = []
+  for (const m of src.slice(from, to).matchAll(/\bopenReadOr\s*\(/g)) {
+    const open = from + m.index + m[0].length
+    spans.push([open, closeParen(src, open)])
+  }
+  return spans
+}
+
+/** Absolute indexes of the calls in src[from..to) to a name in `names`, outside every `openReadOr(…)` argument list. */
+function callsIn(src, from, to, names) {
+  const spans = openReadSpans(src, from, to)
+  const out = []
+  for (const c of src.slice(from, to).matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
+    if (!names.has(c[1])) continue
+    const at = from + c.index
+    if (spans.some(([a, b]) => at >= a && at < b)) continue
+    out.push({ at, name: c[1] })
+  }
+  return out
+}
+
+/**
+ * Rule B hits: [{ line, name }]. `serverNames`: the read-named imports from 'use server' modules.
+ * Seen: the effect body itself (calls outside openReadOr's argument list, so a read chained AFTER it counts), and one level
+ * of `const|let NAME = useCallback(…)` whose name the effect mentions (called, or passed bare as in `.then(load)`) outside
+ * an openReadOr argument list — the hit is reported at the read inside the callback, once however many effects use it.
+ */
 function mountActionReads(raw, serverNames) {
   if (serverNames.size === 0) return []
   const src = stripComments(raw)
-  const hits = []
+  const callbacks = []
+  for (const m of src.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*useCallback\s*\(/g)) {
+    const open = m.index + m[0].length
+    callbacks.push({ name: m[1], open, close: closeParen(src, open) })
+  }
+  const seen = new Map()
   for (const m of src.matchAll(/\buse(?:Layout)?Effect\s*\(/g)) {
     const open = m.index + m[0].length
-    const body = src.slice(open, closeParen(src, open))
-    for (const c of body.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
-      if (!serverNames.has(c[1])) continue
-      // Taken through the screen's one read: `openReadOr(key, () => readX(…))`.
-      if (/openReadOr\s*\([^;]{0,200}$/.test(body.slice(Math.max(0, c.index - 200), c.index))) continue
-      hits.push({ line: lineOf(src, open + c.index), name: c[1] })
+    // The effect's first argument only (the dependency array after the top-level comma is not a use).
+    const whole = closeParen(src, open)
+    let close = whole
+    for (let i = open, d = 0; i < whole; i++) {
+      const c = src[i]
+      if ('([{'.includes(c)) d++
+      else if (')]}'.includes(c)) d--
+      else if (c === ',' && d === 0) {
+        close = i
+        break
+      }
+    }
+    for (const c of callsIn(src, open, close, serverNames)) seen.set(c.at, c.name)
+    const spans = openReadSpans(src, open, close)
+    for (const cb of callbacks) {
+      // Same name in another component: only the nearest definition before this effect counts.
+      if (callbacks.some((o) => o.name === cb.name && o.open > cb.open && o.open < open)) continue
+      if (cb.open > open) continue
+      const used = [...src.slice(open, close).matchAll(/(?<![.\w$])[A-Za-z_$][\w$]*(?![\w$])/g)].some((r) => {
+        if (r[0] !== cb.name) return false
+        const at = open + r.index
+        return !spans.some(([x, y]) => at >= x && at < y)
+      })
+      if (!used) continue
+      for (const c of callsIn(src, cb.open, cb.close, serverNames)) seen.set(c.at, c.name)
     }
   }
-  return hits
+  return [...seen].sort((x, y) => x[0] - y[0]).map(([at, name]) => ({ line: lineOf(src, at), name }))
 }
 
 async function scanFile(file, raw, allow) {
@@ -186,8 +241,21 @@ if (args.has('--self-test')) {
   const names = new Set(['listThings'])
   const mountFlagged = mountActionReads(`useEffect(() => { void afterForeground().then(() => listThings(1)) }, [])`, names)
   const mountNot = mountActionReads(`useEffect(() => { void openReadOr(k(1), () => listThings(1)).then(set) }, [])`, names)
-  const ok = flagged.length === 1 && notFlagged.length === 0 && mountFlagged.length === 1 && mountNot.length === 0
-  console.log(`phonebook:check self-test — ${ok ? 'OK' : 'FAILED'} (A: ${flagged.length}/1 flagged, ${notFlagged.length}/0 false; B: ${mountFlagged.length}/1 flagged, ${mountNot.length}/0 false)`)
+  const mountChained = mountActionReads(`useEffect(() => { void openReadOr(k(1), () => readA(1)).then(() => listThings(2)) }, [])`, new Set(['listThings', 'readA']))
+  const cb = 'const load = useCallback(() => { void listThings(1) }, [])\n'
+  const cbFlagged = mountActionReads(`${cb}useEffect(() => { load() }, [load])`, names)
+  const cbBare = mountActionReads(`${cb}useEffect(() => { void afterForeground().then(load) }, [load])`, names)
+  const cbNot = mountActionReads(`const load = useCallback(() => { void openReadOr(k(1), () => listThings(1)) }, [])\nuseEffect(() => { load() }, [load])`, names)
+  const cbUnused = mountActionReads(`${cb}useEffect(() => { other() }, [])`, names)
+  const cbDepsOnly = mountActionReads(`${cb}useEffect(() => { other() }, [load])`, names)
+  const cbShadow = mountActionReads(`${cb}useEffect(() => { load() }, [load])\nconst load = useCallback(() => { void listThings(2) }, [])\nuseEffect(() => { other() }, [])`, names)
+  const ok =
+    cbDepsOnly.length === 0 && cbShadow.length === 1 && flagged.length === 1 && notFlagged.length === 0 && mountFlagged.length === 1 && mountNot.length === 0 &&
+    mountChained.length === 1 && mountChained[0].name === 'listThings' && cbFlagged.length === 1 && cbBare.length === 1 &&
+    cbNot.length === 0 && cbUnused.length === 0
+  console.log(
+    `phonebook:check self-test — ${ok ? 'OK' : 'FAILED'} (A: ${flagged.length}/1 flagged, ${notFlagged.length}/0 false; B: ${mountFlagged.length}/1 flagged, ${mountNot.length}/0 false, chained ${mountChained.length}/1, callback ${cbFlagged.length}/1, bare ${cbBare.length}/1, callback via openReadOr ${cbNot.length}/0, unused callback ${cbUnused.length}/0)`,
+  )
   process.exit(ok ? 0 : 1)
 }
 
