@@ -10,7 +10,7 @@
   & .\scripts\ship.ps1 -m "fix(atelier): ..." -NoPush    # checks, commit only (push later with: & .\scripts\ship.ps1)
   & .\scripts\ship.ps1                                     # push the local commits already made
   & .\scripts\ship.ps1 -NoWhatsNew                         # push feat/fix commits that have no team-facing effect
-  feat/fix messages need a 'Flow:' line (readers checked) — refused otherwise.
+  feat/fix messages need a 'Flow:' line (readers checked) and a 'Pillars:' line (untouched | T-nnn) — refused otherwise.
 #>
 param(
   [string]$m = "",
@@ -64,6 +64,13 @@ if ($willPush) {
 # (`By: lead+sonnet`). A count, not a judgement: the tally at push shows Pem how much the cheaper models did.
 if ($dirty -and $m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^By:\s*(lead|sonnet|haiku)') {
   throw "Refusing: feat/fix message without a 'By:' line. Add 'By: lead', 'By: sonnet', 'By: haiku' or a mix ('By: lead+sonnet')."
+}
+
+# Pillars (Pem 2026-12-03, TODO legend): a small fix moves no pillar (no new table, door, trigger, read rule or
+# link type), so the system stays sound and the big designs drop in later. feat/fix messages say so —
+# `Pillars: untouched` — or name the S1 design (`Pillars: T-188`) the change belongs to.
+if ($dirty -and $m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^Pillars:\s*(untouched|T-\d+)') {
+  throw "Refusing: feat/fix message without a 'Pillars:' line. Add 'Pillars: untouched' (no new table / door / trigger / read rule / link type) or the S1 design it belongs to ('Pillars: T-188')."
 }
 
 # Stamps (METHOD §3): `Closes: T-nnn` must name a line open in TODO; the line moves to DONE right after the commit.

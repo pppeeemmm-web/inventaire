@@ -44,6 +44,9 @@ if (G -C $wt status --porcelain) {
   if ($m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^By:\s*(lead|sonnet|haiku)') {
     throw "Refusing: feat/fix message without a 'By:' line. Add 'By: lead', 'By: sonnet', 'By: haiku' or a mix ('By: lead+sonnet')."
   }
+  if ($m -match '^(feat|fix)(\(|:|!)' -and $m -notmatch '(?mi)^Pillars:\s*(untouched|T-\d+)') {
+    throw "Refusing: feat/fix message without a 'Pillars:' line. Add 'Pillars: untouched' (no new table / door / trigger / read rule / link type) or the S1 design it belongs to ('Pillars: T-188')."
+  }
   if ($m -match '(?mi)^Closes:') {
     $env:TODO_CLOSES_MSG = $m  # through the environment: PowerShell before 7.3 mangles quotes in native arguments
     & node scripts/todo-stamp.mjs --check-closes
