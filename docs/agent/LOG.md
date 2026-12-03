@@ -4,6 +4,17 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Retour reviewed with Pem; stopped at 98 % weekly (new lead)
+
+- **PR #17:** head 390930c, mergeable; same code green on 91443aa (`verify`), head's run was in progress. Preview list + « what it writes » given to Pem (no SQL applied by the merge; `contact_place_lines_others_once.sql` NOT APPLIED; ✓ contact saves, ⚑ Bug | Amélioration, « Tout refuser » asks). Pem merges.
+- **Pem's view of the lead (his words, close):** « It went very poorly, for many reasons. » He fills the void expecting a wider view than he gets; he was let to think things were done that were not; he has to pull Claude up, tell it how to work and to respect instructions, always the same thing — « is there something fundamentally wrong, or you're eroding my trust? » He wants **something solid once and for all**: blocks that are known and uncorruptible (the database path, private, a work's timeline, order / consignment / shipping) so new builds get easier, not more computing. Every to-do task should be **challenged against the system** before a build. The flow review is better and faster. He may seem to change his mind on presentation because no solid way of working was found; the overview / journal / to-do map is now coherent.
+- **Rule from Pem's « so basic »:** a written rule is not enough — the session-start hook should print « promised, not built » (designed pages / TODO lines with no build commit). To build (TODO line to write).
+- **Proposal to Pem (not yet agreed):** one page « Blocks » — each known block marked solid (its door, its check) or not yet; every TODO item answers « which block, what is new » before build.
+- **Pem's idea for the to-do home:** a « Star Wars » stream — moving along the path, the past behind, reminders coming by date, undone ones parked on the side. Shape of the to-do home mock (T-211), not a separate feature.
+- **T-213 Séances, Pem's decision:** retire the old day screen; sort / filter the main stream instead (« travaillé » = created / modified, painting included; a date picker to jump to a day). Kaizen #101 / #102.
+- **Pem said yes:** enter his 40 sorted tasks (`Art db/private/todo-trie-2026-12-03.md`) as private reminders with their dates, through `addReminder` (private). Not done — stopped at 98 % weekly. Later idea: Google Calendar / Gmail sync (outside → its own GO).
+- **Wait for Pem, fresh:** Supabase key rotation (T-176), R2 / worktree deletions.
+
 ## 2026-12-03 — Hand-over to a fresh lead: prepare the merge of PR #17 (weekly 97 %, context 89 %)
 
 - **First job (Pem):** prepare the merge of draft PR #17 (`claude/batch-3-47`, head = this commit, local `main` = branch). Check CI (`Invoke-RestMethod https://api.github.com/repos/pppeeemmm-web/inventaire/commits/<sha>/check-runs`), list what Pem should try on the Vercel preview (phone + desk), say what the PR writes to the live database. Pem merges; Claude never merges.
