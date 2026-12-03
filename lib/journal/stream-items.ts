@@ -1,9 +1,10 @@
 import 'server-only'
 // The item a stream colour is about (stream_mark.sql keys: a Journal line, a voice note, a Vault document), named for
-// a list: its first words, its day, a link to that day of the Journal. One reader for « À décider » (a team member's
+// a list: its first words (a voice note: its best text — latest correction › PC text › phone words), its day, a link to that day of the Journal. One reader for « À décider » (a team member's
 // waiting colour) and Bureau IA (the PC's guesses). Read with the caller's client: what they may not read is « gone ».
 import type { createClient } from '@/lib/supabase/server'
 import { isPlaceholderText } from '@/lib/journal/nothing-heard'
+import { bestVoiceText, type VoiceLineRow } from '@/lib/voice-note-text'
 import { RESEARCH_DAY_COLUMNS, researchDay } from '@/lib/journal/research'
 import { calendarDayInParisFromIso } from '@/lib/session-calendar-day'
 import { streamItemKeyId, type StreamItemKey } from '@/lib/journal/streams'
@@ -45,8 +46,9 @@ export async function describeStreamItems(supabase: Supabase, keys: StreamItemKe
     entries.length ? loose.from('journal_entry').select('id, body, event_on').in('id', entries) : Promise.resolve({ data: [] }),
     entries.length ? loose.from('journal_entry').select('corrects_id, body, created_at').in('corrects_id', entries).is('hidden_at', null) : Promise.resolve({ data: [] }),
     voices.length ? loose.from('voice_note').select('id, subject, transcript, created_at').in('id', voices) : Promise.resolve({ data: [] }),
-    // A voice note the caller sees through its line only (another member's): named from that line.
-    voices.length ? loose.from('journal_entry').select('voice_note_id, body, event_on').in('voice_note_id', voices).is('corrects_id', null) : Promise.resolve({ data: [] }),
+    // A voice note the caller sees through its line only (another member's): named from that line. Every visible row of the
+    // note (line, typed fix, PC text) comes in this one read: its best text is the latest correction (Kaizen #98).
+    voices.length ? loose.from('journal_entry').select('id, voice_note_id, corrects_id, body, event_on, created_at, engine, verification').in('voice_note_id', voices).is('hidden_at', null) : Promise.resolve({ data: [] }),
     docs.length ? loose.from('document').select(`id, kind, name, doc_date, ${RESEARCH_DAY_COLUMNS}`).in('id', docs) : Promise.resolve({ data: [] }),
   ])
   const latest = new Map<number, { body: string; at: string }>()
@@ -57,16 +59,20 @@ export async function describeStreamItems(supabase: Supabase, keys: StreamItemKe
   for (const r of (e.data ?? []) as Array<{ id: number; body: string; event_on: string }>) {
     out.set(streamItemKeyId({ entry: r.id }), { kind: 'note', text: firstWords(latest.get(r.id)?.body ?? r.body), day: r.event_on, href: hrefOf(r.event_on) })
   }
-  const lineOf = new Map(((vLines.data ?? []) as Array<{ voice_note_id: string; body: string; event_on: string }>).map((l) => [l.voice_note_id, l]))
+  const rowsOf = new Map<string, Array<VoiceLineRow & { event_on: string }>>()
+  for (const l of (vLines.data ?? []) as Array<VoiceLineRow & { voice_note_id: string; event_on: string }>) rowsOf.set(l.voice_note_id, [...(rowsOf.get(l.voice_note_id) ?? []), l])
+  const rootOf = (id: string) => (rowsOf.get(id) ?? []).find((l) => l.corrects_id == null)
   for (const r of (v.data ?? []) as Array<{ id: string; subject: string | null; transcript: string | null; created_at: string }>) {
-    const line = lineOf.get(r.id)
-    const words = [r.subject, line && !isPlaceholderText(line.body) ? line.body : r.transcript].filter((x) => x && !isPlaceholderText(x)).join(' — ')
+    const line = rootOf(r.id)
+    const words = [r.subject, bestVoiceText(r.transcript, rowsOf.get(r.id) ?? [])?.text].filter((x) => x && !isPlaceholderText(x)).join(' — ')
     const day = line?.event_on ?? calendarDayInParisFromIso(r.created_at)
     out.set(streamItemKeyId({ voice: r.id }), { kind: 'voice', text: firstWords(words), day, href: hrefOf(day) })
   }
-  for (const [id, line] of lineOf) {
+  for (const [id, rows] of rowsOf) {
     const key = streamItemKeyId({ voice: id })
-    if (!out.has(key) && !isPlaceholderText(line.body)) out.set(key, { kind: 'voice', text: firstWords(line.body), day: line.event_on, href: hrefOf(line.event_on) })
+    const best = bestVoiceText(null, rows)
+    const line = rootOf(id)
+    if (!out.has(key) && best && line) out.set(key, { kind: 'voice', text: firstWords(best.text), day: line.event_on, href: hrefOf(line.event_on) })
   }
   for (const r of (d.data ?? []) as Array<{ id: string; kind: string; name: string | null; doc_date: string | null; read_on: string | null; read_on_precision: string | null; read_on_circa: boolean | null; created_at: string }>) {
     const day = r.kind === 'recherche' ? researchDay(r) : calendarDayInParisFromIso(r.created_at)

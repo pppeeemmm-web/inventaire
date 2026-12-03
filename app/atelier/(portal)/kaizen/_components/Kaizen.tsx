@@ -424,6 +424,11 @@ export function Kaizen({ scope = 'creation' }: { scope?: KaizenScope }) {
                       <span className="t-mono-sm" data-testid={`kaizen-num-${it.id}`} style={{ fontSize: 12, fontWeight: 400, color: 'var(--tx3)', marginRight: 8, textDecoration: 'none', display: 'inline-block' }}>
                         #{it.id}
                       </span>
+                      {ctx?.kind ? (
+                        <span className="t-mono-sm" data-testid={`kaizen-kind-${it.id}`} style={{ fontSize: 10, fontWeight: 400, color: 'var(--tx3)', border: '1px solid var(--bd)', padding: '0 5px', marginRight: 8, textDecoration: 'none', display: 'inline-block' }}>
+                          {t(ctx.kind === 'bug' ? 'review_kind_bug' : 'review_kind_improvement')}
+                        </span>
+                      ) : null}
                       {it.title}
                     </div>
                     {it.body ? (

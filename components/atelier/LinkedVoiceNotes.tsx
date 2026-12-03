@@ -12,6 +12,7 @@ import type { LockedMedia } from '@/lib/locked-media'
 import { openReadOr } from '@/lib/atelier/open-reads'
 import { linkedVoiceNotesKey, lockedVoiceNotesKey } from '@/lib/atelier/open-read-keys'
 import { LinkedText } from '@/components/journal/LinkedText'
+import { CorrectedOriginal } from '@/components/atelier/journal/CorrectedOriginal'
 
 export function LinkedVoiceNotes({
   field,
@@ -84,8 +85,10 @@ export function LinkedVoiceNotes({
             {tx ? (
               <span style={{ display: 'block', color: 'var(--tx2)', lineHeight: 1.4, overflowWrap: 'anywhere' }}>
                 <LinkedText line text={tx.length > 140 ? `${tx.slice(0, 140)}…` : tx} />
+                {n.machine ? <span className="t-mono-sm" style={{ fontSize: 10, color: 'var(--rust)' }}> · {t('js_unverified')}</span> : null}
               </span>
             ) : null}
+            <CorrectedOriginal original={n.original ?? null} />
           </div>
         )
       })}

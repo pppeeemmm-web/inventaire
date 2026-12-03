@@ -6,13 +6,19 @@
 // after checking the caller is on the team, and returns only that note's card fields. Read only.
 
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { bestVoiceText } from '@/lib/voice-note-text'
 
 export type TeamVoiceCard = {
   id: string
   at: string
   author: string
   subject: string | null
+  /** The best text: latest correction › PC text › the phone's words (Kaizen #98). */
   transcript: string | null
+  /** The first words when they differ (« voir le texte d'origine »). */
+  original: string | null
+  /** Shown text read by the PC, not checked by a person. */
+  machine: boolean
   audioKey: string
 }
 
@@ -46,13 +52,25 @@ export async function getTeamVoiceCard(): Promise<TeamVoiceCard | null> {
       .eq('auth_user_id', n.user_id)
       .maybeSingle()
     if (!author?.is_admin) continue
+    // One read for the one note chosen: its Journal rows (line, typed fix, PC text) — hidden ones (PC proposals) excluded.
+    const { data: lines } = await svc
+      .from('journal_entry')
+      .select('id, corrects_id, body, created_at, engine, verification')
+      .eq('voice_note_id', n.id)
+      .is('hidden_at', null)
+      // The service key reads past the rules: only what the team may read (not private, not held for Pem's review).
+      .eq('visibility', 'team')
+      .is('review', null)
+    const best = bestVoiceText(n.transcript, lines ?? [])
     const subject = (n.subject ?? '').replace(TAG_RE, '').replace(/\s{2,}/g, ' ').trim()
     return {
       id: n.id,
       at: n.created_at,
       author: [author.Prénom, author.Nom].filter(Boolean).join(' ').trim() || '—',
       subject: subject || null,
-      transcript: n.transcript?.trim() || null,
+      transcript: best?.text.trim() || null,
+      original: best?.original?.trim() || null,
+      machine: !!best?.machine,
       audioKey: n.audio_r2_key,
     }
   }

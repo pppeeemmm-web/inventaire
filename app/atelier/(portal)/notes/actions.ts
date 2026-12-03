@@ -21,6 +21,7 @@ import {
 import type { VoiceNoteRow } from '@/lib/types/database'
 import { stampEntryAsTest, testAsked } from '@/lib/journal/test-stamp'
 import { ideaGlimpse } from '@/lib/ideas/glimpse'
+import { bestVoiceText, type VoiceLineRow } from '@/lib/voice-note-text'
 
 // Voice notes are Journal entries (R1 step 7): nobody picks a kind / project any more. New notes get the
 // old defaults; stored values on older notes are kept, never rewritten.
@@ -59,30 +60,33 @@ async function rpcIsAdmin(supabase: Awaited<ReturnType<typeof createClient>>): P
 export type NotesActionErr = { error: string }
 export type CreateVoiceNoteResult = { ok: true; id: string; followUpOk?: boolean; linkError?: string; testError?: string }
 
-/** PC transcript of an audio note: `scripts/transcribe/voice_batch.py` writes it as a Journal entry
- *  (`journal_entry.voice_note_id`) and leaves `voice_note.transcript` empty (TODO B1). */
-export type MachineTranscript = { body: string; engine: string | null; verification: string }
+/** Best text of an audio note beyond its raw phone words: the latest visible Journal row that carries it — Pem's typed
+ *  fix or the PC's Whisper text (`journal_entry.voice_note_id`; `voice_batch.py` leaves `voice_note.transcript` empty,
+ *  TODO B1). `original` = the first words (the line, else `raw`) when they differ. One read for all the ids. */
+export type MachineTranscript = { body: string; engine: string | null; verification: string; original: string | null }
 
 async function machineTranscripts(
   supabase: Awaited<ReturnType<typeof createClient>>,
   ids: string[],
+  raw?: ReadonlyMap<string, string | null>,
 ): Promise<Map<string, MachineTranscript>> {
   const out = new Map<string, MachineTranscript>()
   if (ids.length === 0) return out
   const { data, error } = await supabase
     .from('journal_entry')
-    .select('voice_note_id, body, engine, verification, created_at')
+    .select('id, voice_note_id, corrects_id, body, engine, verification, created_at')
     .in('voice_note_id', ids)
     .is('hidden_at', null)
-    .order('created_at', { ascending: false })
   if (error) {
     console.error('[machineTranscripts]', error.message)
     return out
   }
-  for (const r of data ?? []) {
-    // « (rien entendu) » / « (transcription à venir) » are placeholders, not transcripts: never shown or copied.
-    if (!r.voice_note_id || out.has(r.voice_note_id) || !r.body?.trim() || isPlaceholderText(r.body)) continue
-    out.set(r.voice_note_id, { body: r.body, engine: r.engine, verification: r.verification })
+  const byNote = new Map<string, VoiceLineRow[]>()
+  for (const r of data ?? []) if (r.voice_note_id) byNote.set(r.voice_note_id, [...(byNote.get(r.voice_note_id) ?? []), r as VoiceLineRow])
+  for (const [id, rows] of byNote) {
+    // « (rien entendu) » / « (transcription à venir) » are placeholders, not transcripts: never shown or copied (helper).
+    const best = bestVoiceText(raw?.get(id) ?? null, rows)
+    if (best && rows.some((r) => r.body === best.text)) out.set(id, { body: best.text, engine: best.engine, verification: rows.find((r) => r.body === best.text)?.verification ?? 'unverified', original: best.original })
   }
   return out
 }
@@ -706,7 +710,7 @@ export async function routeVoiceNote(
     // The new idea carries the note's text: Pem's edited transcript, else the machine transcript (Pem 2026-11-20).
     // Planted through the one door (Idées design 2026-11-23 §2): the note's Journal entry becomes the idea's first
     // moment and stays on its day; a note no entry carries yet gets a moment on today with its text.
-    const tx = r.transcript?.trim() || (await machineTranscripts(supabase, [r.id])).get(r.id)?.body.trim() || null
+    const tx = (await machineTranscripts(supabase, [r.id])).get(r.id)?.body.trim() || r.transcript?.trim() || null
     const { data: carrier } = await supabase.from('journal_entry').select('id').eq('voice_note_id', r.id).is('corrects_id', null).limit(1).maybeSingle()
     const { data: planted, error: cErr } = await supabase.rpc('idea_plant', {
       p_title: newTitle.slice(0, 200),
@@ -740,7 +744,7 @@ export async function routeVoiceNote(
   if (patch.new_condition_report) {
     const workId = (update.oeuvre_id as number | null | undefined) ?? r.oeuvre_id
     if (workId == null) return { error: 'no_work' }
-    const tx = r.transcript?.trim() || (await machineTranscripts(supabase, [r.id])).get(r.id)?.body.trim()
+    const tx = (await machineTranscripts(supabase, [r.id])).get(r.id)?.body.trim() || r.transcript?.trim()
     const notes = [r.subject?.trim(), tx].filter(Boolean).join('\n\n').slice(0, 20_000) || null
     const { data: rep, error: repErr } = await supabase
       .from('condition_report')
@@ -781,7 +785,9 @@ export async function listLockedVoiceNotes(field: 'concept_id' | 'oeuvre_id' | '
   return fetchLockedMedia(supabase, field === 'oeuvre_id' ? { oeuvre: Number(value), kinds: ['voice'] } : { concept: String(value), kinds: ['voice'] })
 }
 
-export type LinkedVoiceNote = Pick<VoiceNoteRow, 'id' | 'created_at' | 'subject' | 'transcript' | 'duration_ms'>
+/** `transcript` = the best text (latest correction › PC text › phone words); `original` = the first words when they differ;
+ *  `machine` = shown text read by the PC, not checked (« à vérifier »). */
+export type LinkedVoiceNote = Pick<VoiceNoteRow, 'id' | 'created_at' | 'subject' | 'transcript' | 'duration_ms'> & { original?: string | null; machine?: boolean }
 
 /** Notes routed to a concept, a work or a pipeline project (RLS: own notes, or all for admin). */
 export async function listLinkedVoiceNotes(
@@ -803,9 +809,9 @@ export async function listLinkedVoiceNotes(
     return []
   }
   const rows = (data ?? []) as LinkedVoiceNote[]
-  const machine = await machineTranscripts(
-    supabase,
-    rows.filter((r) => !r.transcript?.trim()).map((r) => r.id),
-  )
-  return rows.map((r) => (r.transcript?.trim() ? r : { ...r, transcript: machine.get(r.id)?.body ?? r.transcript }))
+  const machine = await machineTranscripts(supabase, rows.map((r) => r.id), new Map(rows.map((r) => [r.id, r.transcript])))
+  return rows.map((r) => {
+    const m = machine.get(r.id)
+    return m ? { ...r, transcript: m.body, original: m.original, machine: m.verification === 'unverified' } : r
+  })
 }

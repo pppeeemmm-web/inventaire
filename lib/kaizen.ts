@@ -33,6 +33,8 @@ export type KaizenContext = {
   build?: string
   device?: string
   pointed?: string
+  /** What the ⚑ window was told: a bug or an improvement. Absent on older items. */
+  kind?: 'bug' | 'improvement'
 }
 
 /** States read from the columns (no state column): proposé → ouvert → à vérifier → confirmé. */
@@ -52,6 +54,8 @@ export function parseKaizenContext(raw: unknown): KaizenContext | null {
     const v = (raw as Record<string, unknown>)[k]
     if (typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 500)
   }
+  const kind = (raw as Record<string, unknown>).kind
+  if (kind === 'bug' || kind === 'improvement') out.kind = kind
   return Object.keys(out).length ? out : null
 }
 

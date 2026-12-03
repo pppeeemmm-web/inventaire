@@ -2,23 +2,21 @@
 
 // Review tool (docs/archive/design/2026-11-28/ReviewTool.md, steps 2–3): « ⚑ Revue » in the Atelier header (or Ctrl+Shift+K)
 // opens a small window that stays on top of Chrome (Document Picture-in-Picture; elsewhere a panel in the page).
-// Bug → a Kaizen item in « App » (createKaizen + addKaizenScreenshot); Idée → a note on today's Journal page
-// (createJournalEntry). Context (page, build, device, pointed element) is filled by itself. No new door.
+// Bug or Amélioration → a Kaizen item in « App » (createKaizen + addKaizenScreenshot), kind in context.kind; nothing goes
+// to the Journal. Context (page, build, device, pointed element) is filled by itself. No new door.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/lib/i18n/context'
 import { addKaizenScreenshot, createKaizen } from '@/app/atelier/(portal)/kaizen/actions'
-import { createJournalEntry } from '@/app/atelier/(portal)/journal/entry-actions'
-import { todayCalendarDayInParis } from '@/lib/session-calendar-day'
 import { getLiveDictationAvailability, startLiveDictation, type LiveDictationSession } from '@/lib/voice/web-speech'
 import { speechTagOf, useDictationLang } from '@/lib/voice/dictation-lang'
 import DictationLangToggle from '@/components/shared/DictationLangToggle'
 import { downscaleImageFileForMobileIfNeeded } from '@/lib/mobile/image-upload-client'
 import { PhoneSheet } from '@/components/shared/phone/PhoneSheet'
 
-type Kind = 'bug' | 'idea'
+type Kind = 'bug' | 'improvement'
 type Pointed = { label: string; rect: DOMRect }
 type Shot = { file: File; url: string }
 type PipWindow = Window & { document: Document }
@@ -175,8 +173,6 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
   const [listening, setListening] = useState(false)
   /** Words heard but not yet final (shown live, kept on stop). */
   const [interim, setInterim] = useState('')
-  /** Words came from dictation: the Journal keeps them « voice, unverified » until checked. */
-  const [dictated, setDictated] = useState(false)
   const [pointing, setPointing] = useState(false)
   const [pointed, setPointed] = useState<Pointed | null>(null)
   const [shots, setShots] = useState<Shot[]>([])
@@ -198,7 +194,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     const s = await startLiveDictation(speechTagOf(dictLang), {
       // Live words show under the box while speaking; the helper hands them over as final on stop (Kaizen #96).
       onInterim: (words) => setInterim(words),
-      onFinal: (chunk) => { setInterim(''); setDictated(true); setText((x) => `${x} ${chunk}`.trim()) },
+      onFinal: (chunk) => { setInterim(''); setText((x) => `${x} ${chunk}`.trim()) },
       onError: (code) => {
         setListening(false)
         setInterim('')
@@ -270,7 +266,6 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
       }
       if (!dt.files.length) return
       e.preventDefault()
-      setKind('bug')
       void attachRef.current(dt.files)
     }
     const onPaste = (e: ClipboardEvent) => take(e.clipboardData, e)
@@ -310,22 +305,13 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     setBusy(true)
     setResult(null)
     const page = `${window.location.pathname}${window.location.search}`
-    if (kind === 'idea') {
-      const r = await createJournalEntry({ day: todayCalendarDayInParis(), kind: 'note', body: `${clean}\n\n${page}`, dictated })
-      setBusy(false)
-      if ('error' in r) { setResult({ ok: false, text: t('review_refused_fmt').replace('{e}', r.error) }); return }
-      setResult({ ok: true, text: t('review_sent_idea') })
-      onSent?.()
-      setText('')
-      setDictated(false)
-      return
-    }
     const [first, ...rest] = clean.split('\n')
     const context = {
       page,
       build: await readBuild(),
       device: `${window.innerWidth}×${window.innerHeight} · ${navigator.userAgent.match(/(Chrome|Firefox|Safari)\/[\d.]+/)?.[0] ?? ''}`,
       pointed: pointed?.label,
+      kind,
     }
     const r = await createKaizen({ title: first ?? clean, body: rest.join('\n'), section: 'app', context })
     if ('error' in r) { setBusy(false); setResult({ ok: false, text: t('review_refused_fmt').replace('{e}', r.error) }); return }
@@ -339,10 +325,9 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
     setBusy(false)
     setResult({
       ok: failedShots === 0,
-      text: t('review_sent_bug_fmt').replace('{id}', String(r.item.id)) + (failedShots ? ` · ${t('review_shots_failed_fmt').replace('{n}', String(failedShots))}` : ''),
+      text: t('review_sent_fmt').replace('{id}', String(r.item.id)) + (failedShots ? ` · ${t('review_shots_failed_fmt').replace('{n}', String(failedShots))}` : ''),
     })
     setText('')
-    setDictated(false)
     setShots([])
     setPointed(null)
   }
@@ -364,7 +349,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
       )}
       <div role="group" style={{ display: 'flex', border: '1px solid var(--bd)' }}>
         {seg('bug', t('review_kind_bug'))}
-        {seg('idea', t('review_kind_idea'))}
+        {seg('improvement', t('review_kind_improvement'))}
       </div>
       <textarea className="input" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('review_text_ph')} aria-label={t('review_text_ph')} data-testid="review-text" style={{ resize: 'vertical', fontSize: phone ? 16 : 14 }} />
       {listening ? <p className="t-mono-sm" data-testid="review-interim" style={{ margin: 0, color: 'var(--tx3)', fontStyle: 'italic', overflowWrap: 'anywhere' }}>{interim || '…'}</p> : null}
@@ -373,13 +358,13 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
           🎙 {listening ? t('review_voice_stop') : t('review_voice')}
         </button>
         <DictationLangToggle disabled={listening} />
-        {kind === 'bug' && phone ? (
+        {phone ? (
           <label className="btn sm" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', opacity: shots.length >= MAX_SHOTS ? 0.5 : 1 }} data-testid="review-attach">
             📷 {t('review_attach_fmt').replace('{n}', String(shots.length)).replace('{max}', String(MAX_SHOTS))}
             <input type="file" accept="image/*" multiple hidden disabled={shots.length >= MAX_SHOTS} onChange={(e) => { void attach(e.target.files); e.target.value = '' }} />
           </label>
         ) : null}
-        {kind === 'bug' && !phone ? (
+        {!phone ? (
           <>
             <button type="button" className="btn sm" aria-pressed={pointing} onClick={() => setPointing((p) => !p)} style={{ minHeight: 40 }} data-testid="review-point">
               🎯 {pointing ? t('review_point_cancel') : t('review_point')}
@@ -390,15 +375,15 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
           </>
         ) : null}
       </div>
-      {kind === 'bug' ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{t(phone ? 'review_paste_hint_phone' : 'review_paste_hint')}</p> : null}
+      <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{t(phone ? 'review_paste_hint_phone' : 'review_paste_hint')}</p>
       {pointing ? <p className="t-mono-sm" style={{ margin: 0, color: 'var(--rust)' }}>{t('review_point_hint')}</p> : null}
-      {kind === 'bug' && pointed ? (
+      {pointed ? (
         <div className="t-mono-sm" style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--tx2)' }}>
           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>🎯 {pointed.label}</span>
           <button type="button" className="btn ghost sm" onClick={() => setPointed(null)} aria-label={t('review_point_clear')}>✕</button>
         </div>
       ) : null}
-      {kind === 'bug' && shots.length ? (
+      {shots.length ? (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {shots.map((s, i) => (
             <button key={s.url} type="button" onClick={() => setShots((all) => all.filter((_, j) => j !== i))} aria-label={t('review_shot_remove')} style={{ padding: 0, border: '1px solid var(--bd)', background: 'none', cursor: 'pointer' }}>
@@ -408,7 +393,7 @@ function ReviewPanel({ onClose, inPip, phone = false, onSent }: { onClose: () =>
           ))}
         </div>
       ) : null}
-      <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{kind === 'bug' ? t('review_bug_hint') : t('review_idea_hint')}</p>
+      <p className="t-mono-sm" style={{ margin: 0, color: 'var(--tx3)' }}>{kind === 'bug' ? t('review_bug_hint') : t('review_improvement_hint')}</p>
       <button type="button" className="btn primary" disabled={busy || !text.trim()} onClick={() => void send()} data-testid="review-send" style={{ minHeight: 44 }}>
         {busy ? t('review_sending') : t('review_send')}
       </button>
