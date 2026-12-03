@@ -4,9 +4,10 @@
 //
 //   node scripts/todo-stamp.mjs                       stamp every open line that has none (a second run changes nothing)
 //   node scripts/todo-stamp.mjs --check-closes ["<msg>"] exit 1 (message from the argument or TODO_CLOSES_MSG) if the message closes a stamp that is not open in TODO
-//   node scripts/todo-stamp.mjs --close <rev>         move the lines the commit <rev> closes from TODO to DONE, with its sha
+//   node scripts/todo-stamp.mjs --close <rev>         move the lines the commit <rev> closes from TODO / TODO_PARKED to DONE, with its sha
+//   node scripts/todo-stamp.mjs --check-dials         exit 1 if an open line's stamp is not followed by its dials ` S[1-3]·P[1-3]` (a `?` after is allowed)
 //
-// Open line = a top-level bullet (`- ` or `- [ ] `) under a `## ` heading of TODO, the « Rules (not tasks) » section
+// Open line = a top-level bullet (`- ` or `- [ ] `) under a `## ` heading of TODO or TODO_PARKED, the « Rules (not tasks) » section
 // left out. The stamp goes right after the bullet and is followed by a space (never `(`: it would read as a link).
 // A line being worked on carries `▶ <session> <day>` (day 2026-12-01 or 01/12) after its stamp; the session-start hook lists those lines.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -16,6 +17,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const TODO = join(root, 'docs/TODO.md')
+const PARKED = join(root, 'docs/TODO_PARKED.md')
+const OPEN_FILES = [TODO, PARKED] // open lines live in both
 const DONE = join(root, 'docs/DONE.md')
 const REFUSED = join(root, 'docs/TODO_REFUSED.md')
 const read = (p) => { try { return readFileSync(p, 'utf8') } catch { return '' } }
@@ -37,7 +40,7 @@ function openLines(lines) {
 /** Stamps used anywhere (TODO, DONE, refused): numbers are never reused. */
 function maxStamp() {
   let max = 0
-  for (const t of [read(TODO), read(DONE), read(REFUSED)]) for (const m of t.matchAll(STAMP)) max = Math.max(max, Number(m[1]))
+  for (const t of [read(TODO), read(PARKED), read(DONE), read(REFUSED)]) for (const m of t.matchAll(STAMP)) max = Math.max(max, Number(m[1]))
   return max
 }
 
@@ -47,25 +50,45 @@ const stampOf = (line) => /\[(T-\d+)\]/.exec(line)?.[1]
 const [cmd, arg] = process.argv.slice(2)
 
 if (!cmd) {
-  const text = read(TODO)
-  const eol = nl(text)
-  const lines = text.split(/\r?\n/)
   let next = maxStamp()
   let n = 0
-  for (const i of openLines(lines)) {
-    if (stampOf(lines[i])) continue
-    const id = `T-${String(++next).padStart(3, '0')}`
-    lines[i] = lines[i].replace(BULLET, (b) => `${b}[${id}] `)
-    n++
+  for (const f of OPEN_FILES) {
+    const text = read(f)
+    if (!text) continue
+    const eol = nl(text)
+    const lines = text.split(/\r?\n/)
+    let k = 0
+    for (const i of openLines(lines)) {
+      if (stampOf(lines[i])) continue
+      const id = `T-${String(++next).padStart(3, '0')}`
+      lines[i] = lines[i].replace(BULLET, (b) => `${b}[${id}] `)
+      k++
+    }
+    if (k) writeFileSync(f, lines.join(eol))
+    n += k
   }
-  if (n) writeFileSync(TODO, lines.join(eol))
   console.log(n ? `Stamped ${n} TODO line(s); last ${`T-${String(next).padStart(3, '0')}`}.` : 'TODO: every open line already has a stamp (0 stamped).')
   process.exit(0)
 }
 
+if (cmd === '--check-dials') {
+  const files = arg ? [arg] : OPEN_FILES // an optional path, for a scratch copy
+  const bad = []
+  for (const f of files) {
+    const lines = read(f).split(/\r?\n/)
+    for (const i of openLines(lines)) {
+      if (!/\[T-\d+\] S[1-3]·P[1-3]\??(?!\d)/.test(lines[i])) bad.push(stampOf(lines[i]) ?? `(no stamp) ${lines[i].slice(0, 60)}`)
+    }
+  }
+  if (bad.length) {
+    console.log(`Refusing: open TODO line(s) without dials S[1-3]·P[1-3] after the stamp: ${bad.join(', ')}.`)
+    process.exit(1)
+  }
+  process.exit(0)
+}
+
 if (cmd === '--check-closes') {
-  const lines = read(TODO).split(/\r?\n/)
-  const open = new Set(openLines(lines).map((i) => stampOf(lines[i])).filter(Boolean))
+  const open = new Set(OPEN_FILES.flatMap((f) => { const lines = read(f).split(/\r?\n/); return openLines(lines).map((i) => stampOf(lines[i])).filter(Boolean) }))
   const bad = closesIn(arg ?? process.env.TODO_CLOSES_MSG ?? '').filter((s) => !open.has(s))
   if (bad.length) {
     const done = read(DONE)
@@ -81,15 +104,16 @@ if (cmd === '--close') {
   const sha = git('rev-parse', '--short', rev)
   const ids = closesIn(git('log', '-1', '--format=%B', rev))
   if (!ids.length) process.exit(0)
-  const tText = read(TODO)
-  const lines = tText.split(/\r?\n/)
+  const docs = OPEN_FILES.map((f) => { const t = read(f); return { f, t, lines: t.split(/\r?\n/), changed: false } })
   const moved = []
   for (const id of ids) {
-    const i = openLines(lines).find((k) => stampOf(lines[k]) === id)
-    if (i === undefined) { console.log(`${id}: not open in TODO (already closed?) — left as it is.`); continue }
-    const text = lines[i].replace(BULLET, '').replace(/\s*▶ \S+ (\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2})/, '')
+    let hit = null
+    for (const d of docs) { const k = openLines(d.lines).find((j) => stampOf(d.lines[j]) === id); if (k !== undefined) { hit = { d, k }; break } }
+    if (!hit) { console.log(`${id}: not open in TODO (already closed?) — left as it is.`); continue }
+    const text = hit.d.lines[hit.k].replace(BULLET, '').replace(/\s*▶ \S+ (\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2})/, '')
     moved.push(`- ${text} — closed by \`${sha}\``)
-    lines.splice(i, 1)
+    hit.d.lines.splice(hit.k, 1)
+    hit.d.changed = true
   }
   if (!moved.length) process.exit(0)
   const dText = read(DONE)
@@ -105,10 +129,10 @@ if (cmd === '--close') {
   }
   d.splice(h + 1, 0, ...moved)
   writeFileSync(DONE, d.join(eol))
-  writeFileSync(TODO, lines.join(nl(tText)))
+  for (const d of docs) if (d.changed) writeFileSync(d.f, d.lines.join(nl(d.t)))
   console.log(`Moved to DONE: ${moved.length} line(s) closed by ${sha} (${ids.join(', ')}).`)
   process.exit(0)
 }
 
-console.log('Usage: node scripts/todo-stamp.mjs [--check-closes "<message>" | --close <rev>]')
+console.log('Usage: node scripts/todo-stamp.mjs [--check-closes "<message>" | --close <rev> | --check-dials]')
 process.exit(1)

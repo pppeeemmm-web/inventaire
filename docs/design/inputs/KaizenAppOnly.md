@@ -99,7 +99,7 @@ A voice note is a way in, not a kind: it lands as a thought; the PC may propose 
     (postcard → print) — child ideas of one parent.
   - #27 Strong's tests, PURINOS, ALPHA Strong → **creative** brainstorming on selections, sitting on the Greek terms:
     link to those themes.
-  - #31 NFS on #2166 → a **« not for sale » stamp** on a work: like archive, « almost a veto ». Pem: a good idea → TODO §5.
+  - #31 NFS on #2166 → a **« not for sale » stamp** on a work: like archive, « almost a veto ». Pem: a good idea → TODO_PARKED §5.
   - #32 « Meet / Zoomo » → a call to organise a meeting: a team reminder; the shared calendars, meeting rooms and team
     tools Pem has in view for the near future.
 

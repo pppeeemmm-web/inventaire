@@ -111,7 +111,7 @@ if ($willPush) {
 if ($willPush) {
   $log = [System.Collections.Generic.List[object]]::new()  # a List: @(…) would unroll a single commit into its 3 strings
   foreach ($c in ((G log --format='%aI%x1f%h %s%x1f%B%x1e' origin/main..HEAD) -split [char]0x1e)) { if ($c.Trim()) { $log.Add([string[]]($c.Trim() -split [char]0x1f)) } }
-  $todo = Get-Content docs/TODO.md -Raw
+  $todo = (Get-Content docs/TODO.md -Raw) + "`n" + (Get-Content docs/TODO_PARKED.md -Raw)  # open lines live in both files
   $stillOpen = @($log | Where-Object { $_.Count -ge 3 } | ForEach-Object { [regex]::Matches($_[2], '(?mi)^Closes:\s*(.+)$') } | ForEach-Object { [regex]::Matches($_.Groups[1].Value, 'T-\d+') } | ForEach-Object { $_.Value } | Where-Object { $todo -match "\[$_\]" })
   if ($stillOpen.Count) { throw "Refusing: closed in a commit but still open in TODO: $($stillOpen -join ', '). Run: node scripts/todo-stamp.mjs --close <that commit>, commit, push again." }
   $tally = [ordered]@{ lead = 0; sonnet = 0; haiku = 0; none = 0 }

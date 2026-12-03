@@ -67,7 +67,7 @@ names of themes) and the old door `createConcept` that still writes it (`concept
 2. History line: yes. 3. The theme panel lists its ideas: yes. 4. The old free-text themes: kept, listed for the tidy.
 5. Close the history read hole in this file: yes. 6. The link on the Journal's day: yes — Pem: « it's also a matter of
    managing the space of the flow … scale and the z-axis … it's okay to put them one after the other, but I'm sure
-   there are better ways » → an idea for the stream's design (lead: TODO §5), not this build.
+   there are better ways » → an idea for the stream's design (lead: TODO_PARKED §5), not this build.
 
 ## Lines added by Pem's answer 1
 

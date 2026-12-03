@@ -111,7 +111,7 @@ Tests made stronger:
 7. **Emails, phones, addresses on an artist's own site:** offered as findings too, same ✓ / ✕ (lead's call; Pem skips what he does not want).
 
 Side notes from Pem (not in this build):
-- People named in papers should be traceable without becoming cards → TODO §5 idea.
+- People named in papers should be traceable without becoming cards → TODO_PARKED §5 idea.
 - The search bar missed something Pem expected; recent searches logged: « whats new », « versel.com », « traqua » → own item, asked to Pem which one.
 
 ## Pem's answers, second round (02/12) — lead's calls where Pem said « whatever is best »
