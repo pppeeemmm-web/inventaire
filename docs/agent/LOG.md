@@ -4,6 +4,13 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Lead of 03/12 afternoon: to-do home + voice reminders (weekly 97 %, draft PR #17)
+
+- **Pushed to `claude/batch-3-47`** (head fd771f0): phone-book rule B sees chained + useCallback reads (f20580c); `/api/open` spec (b64a99a); Bureau IA / « À décider » show a voice note's whole text (e72164b, What's new 80009ba); T-214 design `docs/design/2026-12-03/VoiceReminders.scope.md` (66de5ce) and slice 1, the PC's reminder + date parser into the stream job's result (b1fbab6, 25 node tests; backfill not run); to-do home mock `docs/design/2026-12-03/TodoHome.mock.html` (727ec43). T-210's `@writes` ⚑ spec dropped (⚑ is page-level, d936c0f).
+- **Pem, angry (03/12):** reminders he dictates must come pre-filled by the PC (T-214); his sorted to-do of 03/12 (private file `Art db/private/todo-trie-2026-12-03.md`, 40 lines) was never entered into the app — live has 12 `rappel` rows, none since 02/12; he wants **one home for everything he has to do** (private, business, creative), not the Overview card, « a separate stream if we need to »; and **answer him first, check after** — never go silent while checking. He called the to-do work « half-done »: one mock, then build in one go, no new design rounds.
+- **Waiting on Pem:** yes on the mock (TodoHome) → build the home (T-211 + T-214 slice 2: « Proposés par le PC » on top, through `addReminder`); yes to enter his 40 tasks as private reminders through the door (live data). Sub-tasks under a project need SQL (his OK).
+- **Side sessions:** none running.
+
 ## 2026-12-03 — Hand-over to a fresh lead (context 68 %, weekly 96 %; draft PR #17)
 
 - **Pushed to `claude/batch-3-47`** (head 470d2ab; local `main` = branch, nothing local only): T-188 slice 6 (3bb864f), Atelier frame asks nothing after the phone leaves for /hub (1c388e6), /hub work card by GET (274b5cc), team voice card + work-chip previews by GET (31431ce), bestVoiceText tests (a0d239b), TODO / What's new / LOG lines. None walked in a browser by the lead; no timing gain measured for the GETs (only proven under a save in flight).
