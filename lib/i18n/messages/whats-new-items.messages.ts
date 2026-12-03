@@ -6,6 +6,23 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.45 (2026-12-03) — the input dock (T-187); « Kaizen #n » links its Kaizen item (Kaizen #100).
+  wn_input_dock_t: {
+    fr: 'Journal : toutes les façons d’ajouter au même endroit',
+    en: 'Journal: every way to add something in one place',
+  },
+  wn_input_dock_d: {
+    fr: 'En haut du Journal sur l’ordinateur, une seule rangée de tuiles : « Ajouter » (Écrire, Voix, coller ou déposer une image, Document, Œuvre) et « Outils » (Importer un enregistrement, Test…). Sur le téléphone, la barre du bas a six tuiles (Écrire, Voix, Photo, Document, Œuvre, Plus) : un tap fait le premier choix, glisser vers le haut ouvre les autres. Avant, ces boutons étaient éparpillés et ne se ressemblaient pas.',
+    en: 'At the top of the Journal on the computer, one row of tiles: « Add » (Write, Voice, paste or drop an image, Document, Work) and « Tools » (Import a recording, Test…). On the phone the bottom bar has six tiles (Write, Voice, Photo, Document, Work, More): a tap does the first choice, a swipe up opens the others. Before, these buttons were scattered and unlike each other.',
+  },
+  wn_kaizen_ref_t: {
+    fr: '« Kaizen #32 » dans le Journal ouvre la remarque Kaizen, plus une œuvre',
+    en: '« Kaizen #32 » in the Journal opens the Kaizen item, no longer a work',
+  },
+  wn_kaizen_ref_d: {
+    fr: 'Dans un texte du Journal, « Kaizen #32 » était pris pour l’œuvre n° 32 (« Œuvre introuvable »). C’est maintenant un lien vers la remarque Kaizen 32 ; un « #2313 » seul reste une œuvre.',
+    en: 'In a Journal text, « Kaizen #32 » was read as work no. 32 (« Work not found »). It is now a link to Kaizen item 32; a plain « #2313 » is still a work.',
+  },
   // 3.41 (2026-12-02) — F6 part 2; the cut voice note offered on opening.
   wn_voice_import_long_t: {
     fr: 'Un long enregistrement du Dictaphone s’importe en entier',

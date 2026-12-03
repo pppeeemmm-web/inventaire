@@ -21,7 +21,7 @@ export function KaizenLink({ n, children }: { n: number; children: ReactNode }) 
 
 /** Runs `plain` on every piece that is not a Kaizen reference; a Kaizen reference becomes its link. */
 export function withKaizenRefs(text: string, key: string, plain: (s: string, k: string) => ReactNode[]): ReactNode[] {
-  return splitKaizenRefs(text).flatMap((p, i) =>
+  return splitKaizenRefs(text).flatMap<ReactNode>((p, i) =>
     'kaizen' in p
       ? [<KaizenLink key={`${key}k${i}`} n={p.kaizen}>{p.text}</KaizenLink>]
       : plain(p.text, `${key}s${i}`),
