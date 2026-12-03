@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_contacts_tab_faster_t: {
+    fr: 'L’onglet Contacts s’ouvre plus vite',
+    en: 'The Contacts tab opens faster',
+  },
+  wn_contacts_tab_faster_d: {
+    fr: 'Quand vous ouvrez Contacts, la liste (e-mail, téléphone, ville, nombre d’œuvres) arrive en une seule lecture, sans charger d’abord tout le catalogue. Ouvert sur une fiche par un lien, la fiche passe avant la liste.',
+    en: 'When you open Contacts, the list (e-mail, phone, city, number of works) arrives in one read, without first loading the whole catalogue. Opened on a card from a link, the card comes before the list.',
+  },
   wn_refuse_all_asks_t: {
     fr: 'Fiche d’une personne : « Tout refuser » demande d’abord',
     en: 'A person’s card: « Refuse all » asks first',

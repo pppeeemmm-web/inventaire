@@ -167,6 +167,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'contacts_tab_faster', day: '2026-12-03' },
   { id: 'refuse_all_asks', day: '2026-12-03', admin: true },
   { id: 'seance_day_opens', day: '2026-12-03' },
   { id: 'person_card_faster', day: '2026-12-03' },
