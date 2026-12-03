@@ -8,7 +8,8 @@
  * from the day the PC reads the note. Text and cue are read accent- and case-blind.
  *
  * Rules (kept simple, on purpose):
- *  - The first cue in the text counts; dates are looked for AFTER it only (a date before the cue is another sentence).
+ *  - The first cue in the text counts; a date after it wins, else one said right before it with only a comma or a colon
+ *    between (« Demain, ne pas oublier… »); any other date before the cue is another sentence.
  *  - Among the date words after the cue, the earliest wins (on a tie, the longer one); a word that gives no real date
  *    (« le 31 » in a month of 30 days is moved to the next month that has one; « 31/02 » is dropped) is skipped.
  *  - A weekday is the NEXT one after recordedDay, never the same day; « lundi prochain », « ce lundi », « next monday »
