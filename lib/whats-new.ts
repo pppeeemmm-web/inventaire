@@ -136,7 +136,7 @@
 // '3.35' (2026-12-02): Pem rates a suggestion 0–5 with five dots instead of ✓ / ✕ (PLAN step 4).
 // '3.36' (2026-12-02): search finds a name typed without accents or in part (« traqua »); the PC's first look at a new person card (T-175).
 // '3.37' (2026-12-02): the PC's proposals show on the person page, not only in « Modifier ».
-// '3.47' (2026-12-03): a person's card and the Overview open faster, empty sections folded (T-188 slices 2–3); ⚑ Bug | Amélioration (T-166); a voice note shows its corrected text first (Kaizen #98).
+// '3.47' (2026-12-03): a person's card and the Overview open faster, empty sections folded (T-188 slices 2–3); ⚑ Bug | Amélioration (T-166); a voice note shows its corrected text first (Kaizen #98); the Séances day screen no longer sticks on its progress bar (Kaizen #101).
 // '3.46' (2026-12-03): the work card opens in about a third of the time (T-188 slice 1).
 // '3.45' (2026-12-03): one input dock in the Journal (T-187); « Kaizen #n » opens its Kaizen item (Kaizen #100).
 // '3.41' (2026-12-02): more links open the work on top (Overview, Fil, map, Events…); a cut voice note is offered as soon as the app opens.
@@ -167,6 +167,7 @@ export const WHATS_NEW_DOT_DAYS = 21
 
 /** Newest first. Team-facing features only (admin-only tools are in the admin guide). */
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { id: 'seance_day_opens', day: '2026-12-03' },
   { id: 'person_card_faster', day: '2026-12-03' },
   { id: 'review_improvement', day: '2026-12-03' },
   { id: 'voice_corrected_first', day: '2026-12-03' },

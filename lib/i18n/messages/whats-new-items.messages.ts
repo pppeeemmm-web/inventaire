@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_seance_day_opens_t: {
+    fr: 'Journal › Séances : l’écran des jours ne reste plus bloqué',
+    en: 'Journal › Séances: the days screen no longer gets stuck',
+  },
+  wn_seance_day_opens_d: {
+    fr: 'Quand vous ouvrez Séances (la tuile du Journal ou un lien « Séance → »), la liste des jours arrive par sa propre lecture : elle n’attend plus derrière les enregistrements en cours, et la barre de chargement ne reste plus bloquée. Si la lecture échoue, l’écran le dit et propose « Toucher pour réessayer » ; les jours déjà affichés restent à l’écran.',
+    en: 'When you open Séances (the Journal tile or a « Séance → » link), the list of days arrives by its own read: it no longer waits behind saves in progress, and the loading bar no longer sticks. If the read fails, the screen says so and offers « Tap to retry »; the days already shown stay on screen.',
+  },
   wn_person_card_faster_t: {
     fr: 'La fiche d’une personne et la Vue d’ensemble s’ouvrent plus vite',
     en: 'A person’s card and the Overview open faster',
