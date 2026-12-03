@@ -959,10 +959,20 @@ export const ContactEditorPanel = forwardRef<ContactEditorPanelHandle, ContactEd
         const addEmails = fresh(base?.emailList as (ContactEmail & { id: number })[] | undefined, a.rows.emails)
         const addPhones = fresh(base?.phoneList as (ContactPhone & { id: number })[] | undefined, a.rows.phones)
         const addWebs = fresh(base?.webList as (ContactWebsite & { id: number })[] | undefined, a.rows.websites)
-        const append = <R extends { id?: number }>(list: R[], add: R[]) => [...list, ...add.filter((r) => !list.some((x) => x.id === r.id))]
-        if (addEmails.length) setEmailList((l) => append(l, addEmails))
-        if (addPhones.length) setPhoneList((l) => append(l, addPhones))
-        if (addWebs.length) setWebList((l) => append(l, addWebs))
+        // A row typed but not saved yet (no id) that says the same thing as a taken row gives way to it: otherwise
+        // Save would write it a second time (T-178).
+        const append = <R extends { id?: number }>(list: R[], add: R[], key: (r: R) => string) => {
+          const taken = new Set(add.map(key).filter(Boolean))
+          const kept = list.filter((x) => x.id != null || !taken.has(key(x)))
+          return [...kept, ...add.filter((r) => !kept.some((x) => x.id === r.id))]
+        }
+        const emailKey = (r: ContactEmail) => (r.email ?? '').trim().toLowerCase()
+        const phoneKey = (r: ContactPhone) => (r.phone ?? '').replace(/\D/g, '')
+        const webKey = (r: ContactWebsite) =>
+          (r.url ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
+        if (addEmails.length) setEmailList((l) => append(l, addEmails, emailKey))
+        if (addPhones.length) setPhoneList((l) => append(l, addPhones, phoneKey))
+        if (addWebs.length) setWebList((l) => append(l, addWebs, webKey))
         if (base) {
           setBaselinePayload(
             JSON.stringify({
