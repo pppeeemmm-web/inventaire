@@ -4,6 +4,14 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Lead stopped at 95 % weekly (Pem away; batch on a draft PR branch)
+
+- Branch `claude/batch-3-47` (head 55357f0) holds the whole batch: T-188 slices 2–3 (contact card, Overview), ⚑ Bug | Amélioration (T-166 slice 1), corrected voice text first (T-210 a, Kaizen #98), the Séances day screen GET read (Kaizen #101), S·P dials + legend, the « small fixes move no pillar » rule (`Pillars:` line enforced in `ship.ps1` / `land.ps1`, CLAUDE.md). Pem opens the PR from github.com/pppeeemmm-web/inventaire/pull/new/claude/batch-3-47 (no `gh` on this PC), tries the preview, merges. Local `main` has the same commits; once merged, `git pull` and nothing is lost.
+- Not applied: `supabase/sql/contact_place_lines_others_once.sql` (T-188 slice 4) — Pem's OK in the lead's conversation, then `npm run gen:types`. Kaizen #98 / #99 / #101 get `fixed_sha` once on origin/main.
+- Open for Pem: T-213 ✋ (keep or retire the Séances day screen, Kaizen #102); T-134 ✋; the T-188 pillar plan (door + blocking rule + debt n/108); « + n sections vides » wording; « timeline type groups start folded »; T-134 into T-184.
+- Side session « T-188 slice 5 — Contacts tab, one read » (local_60b2f3ea) waits on Pem for a live-SQL permission prompt; its work is uncommitted in its worktree — the next lead reads its report and diff, then lands it with `land.ps1`.
+- Docker stress copy may still be running: `npx -y supabase@3 stop --workdir scripts/stress`.
+
 ## 2026-12-03 — Hand-over to a fresh lead (METHOD §4 step 7: batch pushed)
 
 - **Pem's open asks, in order:**
