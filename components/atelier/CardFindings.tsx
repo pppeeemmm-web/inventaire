@@ -16,6 +16,7 @@ import {
   type TakeFindingResult,
 } from '@/app/atelier/(portal)/contacts/people-actions'
 import { openReadOr } from '@/lib/atelier/open-reads'
+import { useConfirmStep } from '@/hooks/useConfirmStep'
 import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 
 export type TakenAnswer = Extract<TakeFindingResult, { ok: true }>
@@ -214,6 +215,35 @@ function FindingLine({ f, hook, narrow }: { f: CardFinding; hook: Hook; narrow: 
   )
 }
 
+/** « Tout refuser » asks first: it answers every open finding at once (T-178). */
+function RefuseAllButton({ f, narrow }: { f: Hook; narrow: boolean }) {
+  const { t } = useI18n()
+  const { confirmStep, confirmDialog } = useConfirmStep()
+  const onClick = async () => {
+    const ok = await confirmStep({
+      title: t('cf_refuse_all_title_fmt').replace('{n}', String(f.openFindings.length)),
+      body: t('cf_refuse_all_body'),
+      confirmLabel: t('cf_refuse_all'),
+      cancelLabel: t('cf_refuse_all_cancel'),
+    })
+    if (ok) void f.answer('*', false)
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="btn ghost sm"
+        disabled={f.busy.has('*')}
+        onClick={() => void onClick()}
+        style={{ minHeight: narrow ? 44 : 28, width: narrow ? '100%' : undefined, color: 'var(--rust)' }}
+      >
+        {t('cf_refuse_all')}
+      </button>
+      {confirmDialog}
+    </>
+  )
+}
+
 /** The same findings, in the flow of the read-only person view (no overlay): folds with its title, open by default. */
 export function CardFindingsInline({ f, narrow }: { f: Hook; narrow: boolean }) {
   const { t } = useI18n()
@@ -240,15 +270,7 @@ export function CardFindingsInline({ f, narrow }: { f: Hook; narrow: boolean }) 
             ))}
           </ul>
           <div style={{ padding: '8px 0' }}>
-            <button
-              type="button"
-              className="btn ghost sm"
-              disabled={f.busy.has('*')}
-              onClick={() => void f.answer('*', false)}
-              style={{ minHeight: narrow ? 44 : 28, width: narrow ? '100%' : undefined, color: 'var(--rust)' }}
-            >
-              {t('cf_refuse_all')}
-            </button>
+            <RefuseAllButton f={f} narrow={narrow} />
           </div>
         </>
       )}
@@ -291,15 +313,7 @@ export function CardFindingsOverlay({ f, narrow }: { f: Hook; narrow: boolean })
         ))}
       </ul>
       <div style={{ padding: narrow ? '8px 12px max(12px, env(safe-area-inset-bottom))' : '8px 20px 16px' }}>
-        <button
-          type="button"
-          className="btn ghost sm"
-          disabled={f.busy.has('*')}
-          onClick={() => void f.answer('*', false)}
-          style={{ minHeight: narrow ? 44 : 28, width: narrow ? '100%' : undefined, color: 'var(--rust)' }}
-        >
-          {t('cf_refuse_all')}
-        </button>
+        <RefuseAllButton f={f} narrow={narrow} />
       </div>
     </div>
   )

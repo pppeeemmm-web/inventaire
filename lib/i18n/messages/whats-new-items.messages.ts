@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_refuse_all_asks_t: {
+    fr: 'Fiche d’une personne : « Tout refuser » demande d’abord',
+    en: 'A person’s card: « Refuse all » asks first',
+  },
+  wn_refuse_all_asks_d: {
+    fr: 'Dans les propositions du PC sur une fiche, « Tout refuser » affiche maintenant « Refuser les n propositions ? » avant d’agir : un clic de trop ne les efface plus toutes.',
+    en: 'In the PC’s suggestions on a card, « Refuse all » now shows « Refuse the n suggestions? » before acting: one stray click no longer clears them all.',
+  },
   wn_seance_day_opens_t: {
     fr: 'Journal › Séances : l’écran des jours ne reste plus bloqué',
     en: 'Journal › Séances: the days screen no longer gets stuck',

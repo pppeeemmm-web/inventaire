@@ -23,6 +23,12 @@ export const cardFindingsMessages = defineMessages({
   cf_take: { fr: 'Prendre cette proposition', en: 'Take this suggestion' },
   cf_refuse: { fr: 'Refuser cette proposition', en: 'Refuse this suggestion' },
   cf_refuse_all: { fr: 'Tout refuser', en: 'Refuse all' },
+  cf_refuse_all_title_fmt: { fr: 'Refuser les {n} propositions ?', en: 'Refuse the {n} suggestions?' },
+  cf_refuse_all_body: {
+    fr: 'Aucune ne sera ajoutée à la fiche.',
+    en: 'None will be added to the card.',
+  },
+  cf_refuse_all_cancel: { fr: 'Annuler', en: 'Cancel' },
 
   cf_err_admin_only: { fr: 'Réservé à l’administrateur.', en: 'Admin only.' },
   cf_err_not_found: { fr: 'Cette recherche du PC n’existe plus.', en: 'This PC look no longer exists.' },
