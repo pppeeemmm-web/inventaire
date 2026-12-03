@@ -8,7 +8,7 @@
 import { formatAnnee } from '@/lib/dated'
 import { afterForeground, holdBackground } from '@/lib/atelier/foreground-gate'
 import { bumpTabUse } from '@/app/atelier/tab-use-actions'
-import { hasOpenRead, openReadOr, primeAtelierShellOpen } from '@/lib/atelier/open-reads'
+import { fetchWorkRowOpen, hasOpenRead, openReadOr, primeAtelierShellOpen } from '@/lib/atelier/open-reads'
 import { shellOpenKey } from '@/lib/atelier/open-read-keys'
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -759,7 +759,7 @@ export function TeamPortalClient({
     // instead of silently dropping the link (journal → work links).
     if (deepLinkFetchRef.current === oid) return
     deepLinkFetchRef.current = oid
-    void fetchOeuvreById(oid).then((row) => {
+    void fetchWorkRowOpen(oid).then((row) => {
       if (row) openRow(row)
       else {
         stripWorkFromUrl()

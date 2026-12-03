@@ -1,7 +1,8 @@
 'use client'
 
 // One read per screen open (TODO 18, owner GO 2026-11-16). Next.js runs a page's Server Actions one
-// at a time, so a work card whose sections each read on mount waited 8–10 round trips in a row.
+// at a time, so a work card whose sections each read on mount waited 8–10 round trips in a row; since
+// T-188 slice 1 the combined read is a GET (`/api/open/<screen>`), outside that line altogether.
 // The screen now "primes" one combined read in a layout effect (layout effects run before any
 // section's useEffect); each section `openReadOr`s its slice and falls back to its own action when
 // there is none (another screen, a read that failed, a slice already used and expired).
@@ -11,6 +12,8 @@
 // directly, never `openReadOr` — the slice is the state at open time.
 
 import { afterForeground } from '@/lib/atelier/foreground-gate'
+import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import type { Oeuvre } from '@/lib/types/database'
 import {
   drawerOpenKeys,
   overviewOpenKeys,
@@ -18,8 +21,17 @@ import {
   type DrawerOpenOptions,
   type OpenReadBundle,
 } from '@/lib/atelier/open-read-keys'
-import { loadWorkDrawerOpen } from '@/app/atelier/works/drawer-open-actions'
-import { loadAtelierShellOpen, loadOverviewOpen } from '@/app/atelier/atelier-open-actions'
+
+/**
+ * The screen's combined read as a GET (T-188 slice 1, `app/api/open/[screen]/route.ts`): GETs do not queue
+ * behind the page's Server Actions, so the work card no longer waits for the frame's and the list's reads.
+ * A refusal or a network error throws; `primeOpenReads` turns it into « no slice » and each section reads alone.
+ */
+async function fetchOpenRead(screen: 'work' | 'shell' | 'overview' | 'row', params: Record<string, string> = {}): Promise<OpenReadBundle> {
+  const res = await fetch(`/api/open/${screen}?${new URLSearchParams(params)}`, { cache: 'no-store', credentials: 'same-origin' })
+  if (!res.ok) throw new Error(`open read ${screen}: HTTP ${res.status}`)
+  return (await res.json()) as OpenReadBundle
+}
 
 const UNTAKEN_MS = 30_000
 const AFTER_TAKE_MS = 2_000
@@ -77,18 +89,34 @@ export async function openReadOr<T>(key: string, read: () => Promise<T>): Promis
   return read()
 }
 
+/**
+ * One work's list row for a link that opens its card (`?work=`, on-top links) — a GET, so the card does not
+ * wait behind the frame's and the list's Server Actions (T-188). Any failure: the Server Action, as before.
+ */
+export async function fetchWorkRowOpen(oeuvreId: number): Promise<Oeuvre | null> {
+  try {
+    const res = (await fetchOpenRead('row', { id: String(oeuvreId) })) as unknown as { row: Oeuvre | null }
+    return res.row
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
+  } catch {
+    return fetchOeuvreById(oeuvreId)
+  }
+}
+
 // ── Screens ──────────────────────────────────────────────────────────────────
 
 /** Work card: call from a layout effect when the open work changes. */
 export function primeWorkDrawerOpen(oeuvreId: number, opts: DrawerOpenOptions): void {
   if (!Number.isInteger(oeuvreId) || oeuvreId <= 0) return
-  primeOpenReads(drawerOpenKeys(oeuvreId, opts), () => loadWorkDrawerOpen(oeuvreId, opts))
+  primeOpenReads(drawerOpenKeys(oeuvreId, opts), () =>
+    fetchOpenRead('work', { id: String(oeuvreId), cost: opts.cost ? '1' : '0', returnHint: opts.returnHint ? '1' : '0' }),
+  )
 }
 
 /** Atelier frame on page open; waits for the foreground tab like the reads it replaces. */
 export function primeAtelierShellOpen(since: string, overview: boolean): void {
   primeOpenReads(shellOpenKeys(since, overview), () =>
-    afterForeground().then(() => loadAtelierShellOpen({ since, overview })),
+    afterForeground().then(() => fetchOpenRead('shell', { since, overview: overview ? '1' : '0' })),
   )
 }
 
@@ -96,5 +124,5 @@ export function primeAtelierShellOpen(since: string, overview: boolean): void {
 export function primeOverviewOpen(): void {
   const keys = overviewOpenKeys()
   if (keys.every((k) => hasOpenRead(k))) return
-  primeOpenReads(keys, () => loadOverviewOpen())
+  primeOpenReads(keys, () => fetchOpenRead('overview'))
 }

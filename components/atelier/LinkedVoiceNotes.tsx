@@ -10,7 +10,7 @@ import { listLinkedVoiceNotes, listLockedVoiceNotes, type LinkedVoiceNote } from
 import { LockedMediaList } from '@/components/shared/LockedMediaList'
 import type { LockedMedia } from '@/lib/locked-media'
 import { openReadOr } from '@/lib/atelier/open-reads'
-import { linkedVoiceNotesKey } from '@/lib/atelier/open-read-keys'
+import { linkedVoiceNotesKey, lockedVoiceNotesKey } from '@/lib/atelier/open-read-keys'
 import { LinkedText } from '@/components/journal/LinkedText'
 
 export function LinkedVoiceNotes({
@@ -32,7 +32,7 @@ export function LinkedVoiceNotes({
 
   useEffect(() => {
     let live = true
-    void listLockedVoiceNotes(field, value).then((l) => { if (live) setLocked(l) })
+    void openReadOr(lockedVoiceNotesKey(field, value), () => listLockedVoiceNotes(field, value)).then((l) => { if (live) setLocked(l) })
     void openReadOr(linkedVoiceNotesKey(field, value), () => listLinkedVoiceNotes(field, value)).then((r) => {
       if (live) {
         setRows(r)

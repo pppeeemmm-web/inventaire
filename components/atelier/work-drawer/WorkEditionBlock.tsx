@@ -17,6 +17,8 @@ import {
   type WorkEditionView,
 } from '@/app/atelier/works/edition-actions'
 import { SectionTitle } from './drawer-widgets'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { drawerOpenKey } from '@/lib/atelier/open-read-keys'
 
 type PickContact = { ContactID: number }
 
@@ -52,7 +54,7 @@ export function WorkEditionBlock({
   useEffect(() => {
     let live = true
     setView(null); setErr(null); setSetup(null); setRun(null)
-    void fetchWorkEdition(oeuvreId).then((v) => {
+    void openReadOr(drawerOpenKey.edition(oeuvreId), () => fetchWorkEdition(oeuvreId)).then((v) => {
       if (!live) return
       if ('error' in v) setErr(v.error)
       else setView(v)

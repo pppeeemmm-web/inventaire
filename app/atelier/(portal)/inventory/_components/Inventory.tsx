@@ -31,7 +31,7 @@ import { emitWorksRestored } from '@/lib/atelier/works-restored-bus'
 import type { Oeuvre } from '@/lib/types/database'
 import type { ContactAddress } from '@/components/atelier/contact-editor-types'
 import { WorkDrawer, type WorkDrawerGuardHandle } from '@/components/atelier/WorkDrawer'
-import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import { fetchWorkRowOpen } from '@/lib/atelier/open-reads'
 import { SelectionImagesDownloadModal } from '@/components/atelier/SelectionImagesDownloadModal'
 import type { RefObject } from 'react'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -1117,7 +1117,7 @@ export function Inventory({
     }
     // Not in the loaded chunk yet: fetch that one work (same read the overlay would do).
     let cancelled = false
-    void fetchOeuvreById(focusRequest).then((row) => {
+    void fetchWorkRowOpen(focusRequest).then((row) => {
       if (cancelled) return
       if (row) show(row)
       else fallBack()

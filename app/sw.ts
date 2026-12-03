@@ -76,6 +76,12 @@ const pemRuntimeCache = [
     handler: new NetworkOnly(),
   },
   {
+    // A screen's combined read (T-188, app/api/open/[screen]/route.ts) carries private cards: never kept on the
+    // device, never served stale (the default `/api/` rule below would keep it a day in the « apis » cache).
+    matcher: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && url.pathname.startsWith('/api/open/'),
+    handler: new NetworkOnly(),
+  },
+  {
     matcher: ({ request, url, sameOrigin }: { request: Request; url: URL; sameOrigin: boolean }) =>
       sameOrigin && request.method === 'GET' && request.mode === 'navigate' && TODAY_PATHS.has(url.pathname) && url.search === '',
     handler: todayHandler,

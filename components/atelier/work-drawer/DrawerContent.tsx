@@ -257,10 +257,16 @@ export function DrawerContent({
   // ── Order modal (« Don… », « Dépôt… », « Prêt… », « Vendu… » → a draft order, R7) ──
   const [orderModalKind, setOrderModalKind] = useState<WorkOrderKind | null>(null)
   const [orderLink, setOrderLink] = useState<(ProcessOrderLink & { party: string; sale: WorkSaleMoney | null }) | null>(null)
+  /** Work and stage the order link was last read for: a stage change on the same work (a save) reads afresh, not
+   *  the open slice; the same work at the same stage again is the open (React StrictMode runs effects twice). */
+  const orderReadForRef = useRef<{ id: number; status: unknown } | null>(null)
   useEffect(() => {
     let live = true
     setOrderLink(null)
-    findOrderForWork(o.OeuvreID)
+    const last = orderReadForRef.current
+    const opening = last == null || last.id !== o.OeuvreID || last.status === o.statusId
+    orderReadForRef.current = { id: o.OeuvreID, status: o.statusId }
+    ;(opening ? openReadOr(drawerOpenKey.order(o.OeuvreID), () => findOrderForWork(o.OeuvreID)) : findOrderForWork(o.OeuvreID))
       .then((link) => { if (live) setOrderLink(link) })
       // The link is a convenience: without it the stage chip just stays locked.
       // eslint-disable-next-line pem-i18n/no-silent-catch -- the chip falls back to its locked state

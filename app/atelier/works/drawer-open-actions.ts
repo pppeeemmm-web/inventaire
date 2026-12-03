@@ -7,7 +7,11 @@
 
 import { listWorkDrawerImages, loadOeuvreLongText } from '@/app/atelier/works/actions'
 import { listWorkLinks } from '@/app/atelier/works/work-link-actions'
-import { listLinkedVoiceNotes } from '@/app/atelier/(portal)/notes/actions'
+import { listLinkedVoiceNotes, listLockedVoiceNotes } from '@/app/atelier/(portal)/notes/actions'
+import { listWorkNoteLines } from '@/app/atelier/fil/note-lines-actions'
+import { listProvenanceSteps } from '@/app/atelier/works/provenance-actions'
+import { fetchWorkEdition } from '@/app/atelier/works/edition-actions'
+import { findOrderForWork } from '@/app/atelier/(portal)/sales/orders-actions'
 import { listConditionReports } from '@/app/atelier/works/condition-actions'
 import { listWorkSessionsForOeuvre } from '@/app/atelier/session/actions'
 import { fetchWorkSessionLocations } from '@/app/atelier/works/period-source-actions'
@@ -31,6 +35,11 @@ export async function loadWorkDrawerOpen(oeuvreId: number, opts: DrawerOpenOptio
     [k.sessionLocations(id), () => fetchWorkSessionLocations(id)],
     [k.description(id), () => getWorkDescription(id)],
     [k.posts(id), () => listWorkPosts(id)],
+    [k.noteLines(id), () => listWorkNoteLines(id)],
+    [k.lockedVoiceNotes(id), () => listLockedVoiceNotes('oeuvre_id', id)],
+    [k.provenance(id), () => listProvenanceSteps(id)],
+    [k.edition(id), () => fetchWorkEdition(id)],
+    [k.order(id), () => findOrderForWork(id)],
   ]
   // Only what the card will show: cost is admin-only, the return-window banner only on sold works.
   if (opts.cost) jobs.push([k.cost(id), () => fetchWorkCost(id)])

@@ -15,6 +15,8 @@ import { useI18n } from '@/lib/i18n/context'
 import { toast } from '@/lib/ui/toast'
 import { stringifyError } from '@/lib/error'
 import { FIS } from './drawer-widgets'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { drawerOpenKey } from '@/lib/atelier/open-read-keys'
 
 /** « More than one line of text »: a line break, or longer than a phone line. */
 const NUDGE_CHARS = 90
@@ -51,7 +53,8 @@ export function WorkNoteLines({
     let cancelled = false
     setLines(null)
     setFailed(false)
-    void listWorkNoteLines(oeuvreId)
+    // The card's one read carries this slice (T-188); alone (another screen, slice gone) it reads itself.
+    void openReadOr(drawerOpenKey.noteLines(oeuvreId), () => listWorkNoteLines(oeuvreId))
       .then((res) => {
         if (cancelled) return
         if ('error' in res) setFailed(true)

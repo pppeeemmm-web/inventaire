@@ -24,6 +24,8 @@ import { PROVENANCE_KINDS, PROVENANCE_NEEDS_TO, type ProvenanceKind } from '@/li
 import { EMPTY_DATED, formatDated, type Dated } from '@/lib/dated'
 import { useI18n } from '@/lib/i18n/context'
 import { surfaceError } from '@/lib/error-reporter/client'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { drawerOpenKey } from '@/lib/atelier/open-read-keys'
 
 const DONE_REASONS = ['not_latest', 'order_later', 'order_running', 'order_needed', 'record_only', 'same']
 const PEM = 13
@@ -56,9 +58,11 @@ export function WorkProvenanceSection({ oeuvreId, narrow, ownerId, ownerLabel, o
   const [form, setForm] = useState<{ corrects: ProvenanceStep | null } | null>(null)
   const [done, setDone] = useState<string | null>(null)
 
-  const load = useCallback(() => {
+  /** `open`: the card just opened — take the card's read (T-188); every reload after an edit reads afresh. */
+  const load = useCallback((open = false) => {
     let live = true
-    void listProvenanceSteps(oeuvreId).then((r) => {
+    const read = open ? openReadOr(drawerOpenKey.provenance(oeuvreId), () => listProvenanceSteps(oeuvreId)) : listProvenanceSteps(oeuvreId)
+    void read.then((r) => {
       if (!live) return
       if ('ok' in r) {
         setSteps(r.steps)
@@ -79,7 +83,7 @@ export function WorkProvenanceSection({ oeuvreId, narrow, ownerId, ownerLabel, o
     setReadError(null)
     setForm(null)
     setDone(null)
-    return load()
+    return load(true)
   }, [load])
 
   const name = (p: ProvenancePerson | null) => (p ? p.name ?? '—' : null)

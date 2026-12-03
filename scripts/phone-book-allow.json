@@ -1,0 +1,12 @@
+{
+  "_note": "Tables a screen may read whole (scripts/check-phone-book.mjs, rule A): small reference lists whose every row is shown or picked from. Each entry: why, and Pem's OK. Proposed with T-188 slice 7 (2026-12-03), Pem's OK pending.",
+  "tables": {
+    "Technique": "reference list, ~24 rows, every row in the technique picker",
+    "Support": "reference list, a few dozen rows, every row in the support picker",
+    "Format": "reference list, a few rows, every row in the format picker",
+    "OeuvreStatus": "reference list, ~10 statuses, every row shown as a chip",
+    "theme": "~27 themes, every row in the theme picker and filter",
+    "tblPresentation": "reference list, 5 rows",
+    "tblRole": "reference list of contact roles, every row in the role picker"
+  }
+}

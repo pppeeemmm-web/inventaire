@@ -8,6 +8,8 @@ export type OpenReadSlice<T = unknown> = { ok: true; v: T } | { ok: false }
 export type OpenReadBundle = Record<string, OpenReadSlice>
 
 export const linkedVoiceNotesKey = (field: string, value: string | number) => `voiceNotes:${field}:${value}`
+/** Voice notes linked to a record but locked for the reader (shared by works, ideas, processes). */
+export const lockedVoiceNotesKey = (field: string, value: string | number) => `voiceNotesLocked:${field}:${value}`
 
 /** Work card (drawer) — everything its sections read when a work opens. */
 export const drawerOpenKey = {
@@ -22,13 +24,22 @@ export const drawerOpenKey = {
   posts: (id: number) => `drawer.posts:${id}`,
   cost: (id: number) => `drawer.cost:${id}`,
   returnHint: (id: number) => `drawer.returnHint:${id}`,
+  // T-188 slice 1: the five sections that still read on their own after the card's read.
+  noteLines: (id: number) => `drawer.noteLines:${id}`,
+  lockedVoiceNotes: (id: number) => lockedVoiceNotesKey('oeuvre_id', id),
+  provenance: (id: number) => `drawer.provenance:${id}`,
+  edition: (id: number) => `drawer.edition:${id}`,
+  order: (id: number) => `drawer.order:${id}`,
 } as const
 
 export type DrawerOpenOptions = { cost: boolean; returnHint: boolean }
 
 export function drawerOpenKeys(id: number, opts: DrawerOpenOptions): string[] {
   const k = drawerOpenKey
-  const keys = [k.images(id), k.longText(id), k.links(id), k.voiceNotes(id), k.conditionReports(id), k.sessions(id), k.sessionLocations(id), k.description(id), k.posts(id)]
+  const keys = [
+    k.images(id), k.longText(id), k.links(id), k.voiceNotes(id), k.conditionReports(id), k.sessions(id), k.sessionLocations(id), k.description(id), k.posts(id),
+    k.noteLines(id), k.lockedVoiceNotes(id), k.provenance(id), k.edition(id), k.order(id),
+  ]
   if (opts.cost) keys.push(k.cost(id))
   if (opts.returnHint) keys.push(k.returnHint(id))
   return keys
