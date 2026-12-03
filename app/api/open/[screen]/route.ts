@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { canReadContactCard } from '@/lib/contacts/card-read-guard'
 import { loadWorkDrawerOpen } from '@/app/atelier/works/drawer-open-actions'
 import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import { loadJournalBootstrap } from '@/app/atelier/session/actions'
 import { loadAtelierShellOpen, loadOverviewOpen } from '@/app/atelier/atelier-open-actions'
 import { loadContactCardOpen, loadContactListOpen } from '@/lib/atelier/contact-open-read'
 import type { OpenReadBundle } from '@/lib/atelier/open-read-keys'
@@ -16,6 +17,7 @@ import type { OpenReadBundle } from '@/lib/atelier/open-read-keys'
 //   GET /api/open/row?id=<id>                    → one work's list row, to open its card from a link (fetchOeuvreById)
 //   GET /api/open/contact?id=<id>                → the person page's sections + a count per section (loadContactCardOpen)
 //   GET /api/open/contacts                       → the contacts list's sphere chips and counts (loadContactListOpen)
+//   GET /api/open/journal                        → the Journal day screen's list, days and roles (loadJournalBootstrap)
 // Guards: signed in (401) and team (403) here; inside, each bundled read is the existing action called as a
 // function, so its own guard (team / admin / private contact) and the RLS client run exactly as before.
 // Never cached: `no-store`, and the service worker sends /api/open/ to the network only (app/sw.ts).
@@ -43,6 +45,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ screen: str
     const id = Number(q.get('id'))
     if (!Number.isInteger(id) || id <= 0) return refuse('id', 400)
     return NextResponse.json({ row: await fetchOeuvreById(id) }, { headers: NO_STORE })
+  }
+  if (screen === 'journal') {
+    // The Journal's day screen (`?seance=`): list + days + roles in one read, a GET so it never queues behind saves.
+    return NextResponse.json(await loadJournalBootstrap(), { headers: NO_STORE })
   }
   if (screen === 'work') {
     const id = Number(q.get('id'))

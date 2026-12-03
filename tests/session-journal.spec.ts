@@ -36,3 +36,19 @@ test.describe('Session journal tab', () => {
   })
 })
 
+
+// Kaizen #101: the day screen reads through GET /api/open/journal; a failure says so and offers a retry.
+test.describe('Session journal day screen read', () => {
+  test.skip(!process.env.ATELIER_E2E, 'Set ATELIER_E2E=1 with a logged-in app session to run atelier E2E.')
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
+  test('first read fails → error button; retry brings the list back', async ({ page }) => {
+    await page.route('**/api/open/journal', (r) => r.fulfill({ status: 500, body: '{}' }))
+    await page.goto(`/atelier/journal?seance=${today()}`)
+    await expect(page.getByTestId('journal-load-error')).toBeVisible({ timeout: 45_000 })
+    await page.unroute('**/api/open/journal')
+    await page.getByTestId('journal-load-error').click()
+    await expect(page.getByTestId('journal-load-error')).toHaveCount(0)
+    await expect(page.locator('[data-testid^="journal-session-row-"]').first()).toBeVisible({ timeout: 45_000 })
+  })
+})

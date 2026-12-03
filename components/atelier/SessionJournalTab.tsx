@@ -763,6 +763,8 @@ function SessionJournalDayTab() {
   const [composeSignal, setComposeSignal] = useState(0)
   const [captureSignal, setCaptureSignal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [loadedOnce, setLoadedOnce] = useState(false)
   const [editingSession, setEditingSession] = useState(false)
   const [sessionDateInput, setSessionDateInput] = useState('')
   const [sessionNotesInput, setSessionNotesInput] = useState('')
@@ -771,14 +773,25 @@ function SessionJournalDayTab() {
 
   // One request for the list, the days and the roles (see `loadJournalBootstrap`); the first one
   // also lets the Atelier shell start its background loads (`foregroundSettled`).
+  // A GET (`/api/open/journal`), not a Server Action: Next runs a page's Server Actions one at a time, so the read
+  // queued behind the frame's loads and saves and the screen sat on its progress bar (Kaizen #101). A failure or a
+  // 30 s silence says so and offers a retry (PRINCIPLES 3).
   const reload = useCallback(() => {
     setLoading(true)
-    void loadJournalBootstrap()
+    setLoadFailed(false)
+    void fetch('/api/open/journal', { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(30_000) })
+      .then((r) => (r.ok ? (r.json() as Promise<Awaited<ReturnType<typeof loadJournalBootstrap>>>) : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((b) => {
         setSessionRows(b.rows)
         setSourceDays(b.days)
         setIsAdmin(b.isAdmin)
         setJournalTeamReadAccess(b.journalTeamReadAccess)
+        setLoadedOnce(true)
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        console.warn('[journal] day screen read failed', err)
+        setLoadFailed(true)
         setLoading(false)
       })
       .finally(() => foregroundSettled())
@@ -1126,10 +1139,20 @@ function SessionJournalDayTab() {
             </label>
           </div>
 
-          {loading ? (
+          {/* A failed read after rows are showing keeps them (F1) and offers the retry as one line above the list. */}
+          {loadFailed && loadedOnce ? (
+            <button type="button" className="btn ghost sm" data-testid="journal-load-error" onClick={reload} style={{ margin: '8px 20px', minHeight: 44, whiteSpace: 'normal', textAlign: 'left', flex: 'none' }}>
+              {t('js_load_error')}
+            </button>
+          ) : null}
+          {loading && !loadedOnce ? (
             <div className="t-mono-sm" style={{ padding: 20, color: 'var(--tx3)' }}>
               {t('loading')}
             </div>
+          ) : loadFailed && !loadedOnce ? (
+            <button type="button" className="btn ghost sm" data-testid="journal-load-error" onClick={reload} style={{ margin: 20, minHeight: 44, whiteSpace: 'normal', textAlign: 'left', flex: 'none' }}>
+              {t('js_load_error')}
+            </button>
           ) : grouped.length === 0 ? (
             <div style={{ padding: 20 }}>
               <p className="t-mono-sm" style={{ color: 'var(--tx3)', lineHeight: 1.5 }}>
