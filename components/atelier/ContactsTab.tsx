@@ -2,12 +2,15 @@
 
 // ContactsTab — searchable, filterable contact list with full field set + edit/create.
 // Supports multiple addresses per contact: places linked to the card (contact_place_lines, Places phase B).
+// Reads (T-188 slice 5): the list's own data (e-mail, phone, cities, search text, work counts) comes with the tab's
+// one GET read (`/api/open/contacts` → `readContactListIndex`); a card's full rows (e-mails, phones, places, sites,
+// socials, works) are read for the opened card only. No whole detail table and no catalogue on open.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useMemo, useEffect, useCallback, useLayoutEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { openReadOr, primeContactListOpen } from '@/lib/atelier/open-reads'
-import { contactListOpenKey } from '@/lib/atelier/open-read-keys'
+import { openReadOr, primeContactCardOpen, primeContactListOpen, whenOpenRead } from '@/lib/atelier/open-reads'
+import { contactListOpenKey, contactOpenKey } from '@/lib/atelier/open-read-keys'
 
 import { saveContactsBatch } from '@/app/atelier/(portal)/contacts/save-contact'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
@@ -49,9 +52,16 @@ import {
   readSpheres,
   type Sphere,
 } from '@/app/atelier/(portal)/contacts/people-actions'
+import { readContactListIndex } from '@/app/atelier/(portal)/contacts/list-index-actions'
 import { ADDRESS_LINE_COLS } from '@/components/atelier/contact-editor-types'
 import { phoneMatches, phoneQueryDigits } from '@/lib/contacts/phone-search'
-import { contactDetails } from '@/lib/contacts/contact-details'
+import {
+  buildContactListEntry,
+  EMPTY_WORK_COUNTS,
+  type ContactListEntry,
+  type ContactListIndex,
+  type ContactWorkCounts,
+} from '@/lib/contacts/contact-list-entry'
 import type {
   ContactAddress,
   ContactEmail,
@@ -70,7 +80,6 @@ function SortInd({ k, current, dir }: { k: string; current: string; dir: 'asc' |
 
 interface Props {
   contacts: ContactRow[]
-  oeuvres:  Oeuvre[]
   conflicts?: any[]
   /** The Atelier's own contact list (sidebar badge, work-card pickers) follows this tab's adds / edits / deletes / merges. */
   onContactsChange?: (rows: ContactRow[]) => void
@@ -78,9 +87,16 @@ interface Props {
   onContactsMerged?: (fromId: number, intoId: number) => void
   onContactsDeleted?: (ids: number[]) => void
   /** The Atelier's address list (Inventory, work overlay, Curation dock, Compare) follows this tab's address edits,
-   *  merges (rows re-pointed to the kept contact) and deletes. Reports the whole list. */
-  onAddressesChange?: (rows: ContactAddress[]) => void
+   *  merges (rows re-pointed to the kept contact) and deletes. Reports the cards that changed and their rows (this
+   *  tab holds the rows of the cards it opened only): the Atelier replaces those cards' rows. */
+  onAddressesChange?: (contactIds: number[], rows: ContactAddress[]) => void
 }
+
+/** The opened card's own `Contact` columns beyond the list row (editor, person page). */
+const EXTRA_COLS =
+  'ContactID, NomInstitution, Nom, "Prénom", Role, is_private, archived_at, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, born_circa, died_on, died_precision, died_circa, other_names'
+const LIST_COLS = 'ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, archived_at'
+const WORKS_PAGE = 1000
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -93,46 +109,23 @@ function displayName(c: ContactRow): string {
   return contactListLabel(c)
 }
 
-function fmtPhone(ind: string | null | undefined, num: string | null | undefined): string | null {
-  if (!num) return null
-  return ind ? `${ind} ${num}` : num
-}
-
-/** First primary or first row, else legacy Contact.Email */
-function primaryListEmail(
-  id: number,
-  extra: Record<number, ContactRow>,
-  byContact: Record<number, ContactEmail[]>,
-): string {
-  return plainEmail(contactDetails(extra[id], { emails: byContact[id] ?? [] }).email ?? '')
-}
-
-/** Imported rows sometimes hold pasted HTML (`<a href=…>`): show the text, never the markup. */
-function plainEmail(raw: string): string {
-  if (!raw.includes('<')) return raw
-  const mailto = /mailto:([^"'>\s]+)/i.exec(raw)
-  if (mailto) return mailto[1]
-  return raw.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
-}
-
-/** First primary or first phone row, else legacy Téléphone1 */
-function primaryListPhone(
-  id: number,
-  extra: Record<number, ContactRow>,
-  byContact: Record<number, ContactPhone[]>,
-): string {
-  return contactDetails(extra[id], { phones: byContact[id] ?? [] }).phoneFull ?? ''
-}
-
 // ── Component ────────────────────────────────────────────────────────
 
-export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = [], onContactsChange, onContactsMerged, onContactsDeleted, onAddressesChange }: Props) {
+export function ContactsTab({ contacts: initialContacts, conflicts = [], onContactsChange, onContactsMerged, onContactsDeleted, onAddressesChange }: Props) {
   const { t, lang } = useI18n()
   const listLocale = lang === 'fr' ? 'fr-FR' : 'en-GB'
   const narrow = useMediaQuery('(max-width: 767px)')
   const [quickBusy, setQuickBusy] = useState(false)
   const [isAdmin,    setIsAdmin]    = useState(false)
   const [contacts,   setContacts]   = useState<ContactRow[]>(initialContacts)
+  // The Atelier's list arrives after its first paint, often after this tab mounted: follow it (this tab no longer
+  // reads its own copy on open, T-188 slice 5). Its own edits go up first (onContactsChange), so they come back here.
+  const seenContactsPropRef = useRef(initialContacts)
+  useEffect(() => {
+    if (seenContactsPropRef.current === initialContacts) return
+    seenContactsPropRef.current = initialContacts
+    setContacts(initialContacts)
+  }, [initialContacts])
   // Report every change after the first render (a delete used to leave the sidebar badge and the pickers stale).
   const onContactsChangeRef = useRef(onContactsChange)
   onContactsChangeRef.current = onContactsChange
@@ -156,17 +149,30 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   const [sphereCounts, setSphereCounts] = useState<Record<string, number>>({})
   useEffect(() => {
     let alive = true
-    // One GET with the tab (T-188): not two Server Actions in the line ahead of the open card's read.
-    primeContactListOpen()
-    void Promise.all([
+    // One GET with the tab (T-188): the chips, their counts and the list's own data (slice 5), not Server Actions in
+    // the line ahead of the open card's read nor the browser reads of every detail table. Opened on a card by a link
+    // (`?contact=`): the card's read goes first, the list's after it (F5: the card is what was asked for).
+    const linked = Number(new URLSearchParams(window.location.search).get('contact'))
+    const cardFirst = Number.isInteger(linked) && linked > 0
+    if (cardFirst) primeContactCardOpen(linked)
+    void (cardFirst ? whenOpenRead(contactOpenKey.sections(linked)) : Promise.resolve()).then(() => {
+      if (!alive) return null
+      primeContactListOpen()
+      return Promise.all([
       openReadOr(contactListOpenKey.spheres, () => readSpheres()),
       openReadOr(contactListOpenKey.sphereCounts, () => readSphereCounts()),
-    ]).then(([s, c]) => {
-      if (!alive) return
+      openReadOr(contactListOpenKey.index, () => readContactListIndex()),
+      ])
+    }).then((got) => {
+      if (!alive || !got) return
+      const [s, c, ix] = got
       if ('ok' in s) setSpheres(s.all)
       if ('ok' in c) setSphereCounts(c.counts)
+      if ('ok' in ix) applyListIndex(ix.index)
+      else toast.error(`${t('error_prefix')} ${ix.error}`)
     })
     return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tab mount (applyListIndex / t are stable enough: a language switch needs no re-read)
   }, [])
   /** A person's spheres changed on the page: counts and the active filter's ids are asked again. */
   const sphereRef = useRef(sphere)
@@ -230,128 +236,153 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   const [importing,  setImporting]  = useState(false)
   const [urlModalOpen, setUrlModalOpen] = useState(false)
 
-  // Full contact data fetched client-side (extra fields not in server prop)
+  // The opened card's full rows (editor, person page): read for that card only, when it opens. `detailIds` = the
+  // cards whose rows here are complete; the list uses its index (`listIndex`) for every other card.
   const [extra,      setExtra]      = useState<Record<number, ContactRow>>({})
-  // Multiple data per contact
   const [addresses,  setAddresses]  = useState<Record<number, ContactAddress[]>>({})
   const [emails,     setEmails]     = useState<Record<number, ContactEmail[]>>({})
   const [phones,     setPhones]     = useState<Record<number, ContactPhone[]>>({})
   const [websites,   setWebsites]   = useState<Record<number, ContactWebsite[]>>({})
   const [socials,    setSocials]    = useState<Record<number, ContactSocial[]>>({})
-  // Report address changes up (same pattern as contacts above): the shell's list stayed stale until reload.
+  const [detailIds,  setDetailIds]  = useState<ReadonlySet<number>>(() => new Set())
+  /** The opened card's works (owner / custodian / buyer), for the editor's lists — not the whole catalogue. */
+  const [cardWorks,  setCardWorks]  = useState<Record<number, Oeuvre[]>>({})
+  // Report address changes up, per card (the shell's list stayed stale until reload): only the cards whose rows
+  // changed here, so a card never opened here keeps the Atelier's own rows.
   const onAddressesChangeRef = useRef(onAddressesChange)
   onAddressesChangeRef.current = onAddressesChange
   const addressesReportedRef = useRef(addresses)
   useEffect(() => {
-    if (addressesReportedRef.current === addresses) return
+    const prev = addressesReportedRef.current
+    if (prev === addresses) return
     addressesReportedRef.current = addresses
-    onAddressesChangeRef.current?.(Object.values(addresses).flat())
+    const changed = new Set<number>()
+    for (const k of new Set([...Object.keys(prev), ...Object.keys(addresses)])) {
+      const id = Number(k)
+      if (prev[id] !== addresses[id]) changed.add(id)
+    }
+    if (changed.size === 0) return
+    const ids = [...changed]
+    onAddressesChangeRef.current?.(ids, ids.flatMap((id) => addresses[id] ?? []))
   }, [addresses])
 
+  /** The list's own data, from the tab's GET (or its fallback): per card e-mail / phone / cities / search text. */
+  const [listIndex, setListIndex] = useState<Record<number, ContactListEntry>>({})
+  const [workCounts, setWorkCounts] = useState<ContactWorkCounts>(EMPTY_WORK_COUNTS)
   // List of all roles from tblRole
   const [allRoles,   setAllRoles]   = useState<string[]>([])
+  const applyListIndex = useCallback((ix: ContactListIndex) => {
+    setListIndex(ix.entries)
+    setWorkCounts(ix.works)
+    setAllRoles(ix.roles)
+  }, [])
 
-  /** The email / phone / website / address rows arrived (the editor reads them only when it mounts). */
-  const [junctionsLoaded, setJunctionsLoaded] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void createClient().rpc('is_admin').then(({ data }) => { if (alive) setIsAdmin(data === true) })
+    return () => { alive = false }
+  }, [])
 
-  /** Same loads as mount — must run after merge/import so list + editor junctions match DB. */
-  const refreshContactsClientData = useCallback(async (): Promise<boolean> => {
+  /** The opened card's rows arrived (the editor reads them only when it mounts). */
+  const junctionsLoaded = activeId != null && detailIds.has(activeId)
+
+  /** One card's full rows, for its person page and editor (as ContactQuickModal reads them). */
+  const loadCardDetails = useCallback(async (id: number): Promise<boolean> => {
     const sb = createClient()
     try {
-      const [
-        adminRes,
-        listRes,
-        extraRes,
-        addrRes,
-        emailRes,
-        phoneRes,
-        webRes,
-        socialRes,
-        rolesRes,
-      ] = await Promise.all([
-        sb.rpc('is_admin'),
-        sb.from('Contact')
-          .select('ContactID, NomInstitution, Nom, "Prénom", Role, Ville, Pays, is_private, archived_at')
-          .order('ContactID'),
-        sb.from('Contact')
-          .select('ContactID, Email, IndicatifPays1, "Téléphone1", IndicatifPays2, "Téléphone2", Adresse, CodePostal, Ville, Pays, Notes, PersonneResponsable, RoleResponsable, Actif, Genre, is_team_member, auth_user_id, born_on, born_precision, born_circa, died_on, died_precision, died_circa, other_names'),
-        sb.from('contact_place_lines')
-          .select(ADDRESS_LINE_COLS)
-          .order('position'),
-        sb.from('contact_emails').select('*'),
-        sb.from('contact_phones').select('*'),
-        sb.from('contact_websites').select('*'),
-        sb.from('contact_socials').select('*'),
-        sb.from('tblRole').select('Nom').order('Nom'),
+      const [exRes, addrRes, emailRes, phoneRes, webRes, socialRes] = await Promise.all([
+        sb.from('Contact').select(EXTRA_COLS).eq('ContactID', id).maybeSingle(),
+        sb.from('contact_place_lines').select(ADDRESS_LINE_COLS).eq('contact_id', id).order('position'),
+        sb.from('contact_emails').select('*').eq('contact_id', id),
+        sb.from('contact_phones').select('*').eq('contact_id', id),
+        sb.from('contact_websites').select('*').eq('contact_id', id),
+        sb.from('contact_socials').select('*').eq('contact_id', id),
       ])
+      for (const r of [exRes, addrRes, emailRes, phoneRes, webRes, socialRes]) if (r.error) throw new Error(r.error.message)
+      // No row (gone, or not readable): the list keeps its index line; the card shows its own refusal.
+      if (!exRes.data) return false
+      setExtra((p) => ({ ...p, [id]: exRes.data as unknown as ContactRow }))
+      setAddresses((p) => ({ ...p, [id]: (addrRes.data ?? []) as ContactAddress[] }))
+      setEmails((p) => ({ ...p, [id]: (emailRes.data ?? []) as ContactEmail[] }))
+      setPhones((p) => ({ ...p, [id]: (phoneRes.data ?? []) as ContactPhone[] }))
+      setWebsites((p) => ({ ...p, [id]: (webRes.data ?? []) as ContactWebsite[] }))
+      setSocials((p) => ({ ...p, [id]: (socialRes.data ?? []) as ContactSocial[] }))
+      setDetailIds((p) => (p.has(id) ? p : new Set([...p, id])))
+      return true
+    } catch (err) {
+      console.error('[contact card rows]', err)
+      toast.error(`${t('error_prefix')} ${err instanceof Error ? err.message : String(err)}`)
+      return false
+    }
+  }, [t])
 
-      if (adminRes.error) throw adminRes.error
+  /** The opened card's works (owner / custodian / buyer), read when its editor opens — the only place listing them. */
+  const loadCardWorks = useCallback(async (id: number) => {
+    const sb = createClient()
+    const readWorks = async (): Promise<{ data: Oeuvre[]; error: { message: string } | null }> => {
+      const all: Oeuvre[] = []
+      for (let from = 0; ; from += WORKS_PAGE) {
+        const { data, error } = await sb
+          .from('Oeuvres')
+          .select('OeuvreID, ContactID, LocalisationID, AcheteurID')
+          .or(`ContactID.eq.${id},LocalisationID.eq.${id},AcheteurID.eq.${id}`)
+          .is('deleted_at', null)
+          .order('OeuvreID')
+          .range(from, from + WORKS_PAGE - 1)
+        if (error) return { data: all, error }
+        const page = (data ?? []) as unknown as Oeuvre[]
+        all.push(...page)
+        if (page.length < WORKS_PAGE) return { data: all, error: null }
+      }
+    }
+    const res = await readWorks()
+    if (res.error) {
+      toast.error(`${t('error_prefix')} ${res.error.message}`)
+      return
+    }
+    setCardWorks((p) => ({ ...p, [id]: res.data }))
+  }, [t])
+
+  /** After an import / merge / quick add: the list, its index and the opened card's rows again. */
+  const refreshContactsClientData = useCallback(async (): Promise<boolean> => {
+    try {
+      const [listRes, ix] = await Promise.all([
+        createClient().from('Contact').select(LIST_COLS).order('ContactID'),
+        readContactListIndex(),
+      ])
       if (listRes.error) throw listRes.error
-      if (extraRes.error) throw extraRes.error
-      if (addrRes.error) throw addrRes.error
-      if (emailRes.error) throw emailRes.error
-      if (phoneRes.error) throw phoneRes.error
-      if (webRes.error) throw webRes.error
-      if (socialRes.error) throw socialRes.error
-      if (rolesRes.error) throw rolesRes.error
-
-      setIsAdmin(!!adminRes.data)
+      if ('error' in ix) throw new Error(ix.error)
       if (listRes.data) setContacts(listRes.data as ContactRow[])
-
-      const extraMap: Record<number, ContactRow> = {}
-      for (const r of (extraRes.data ?? []) as unknown as ContactRow[]) extraMap[r.ContactID] = r
-      setExtra(extraMap)
-
-      const addrMap: Record<number, ContactAddress[]> = {}
-      for (const a of (addrRes.data ?? []) as ContactAddress[]) {
-        if (!addrMap[a.contact_id]) addrMap[a.contact_id] = []
-        addrMap[a.contact_id].push(a)
-      }
-      setAddresses(addrMap)
-
-      const emailMap: Record<number, ContactEmail[]> = {}
-      for (const x of (emailRes.data ?? []) as ContactEmail[]) {
-        if (!emailMap[x.contact_id]) emailMap[x.contact_id] = []
-        emailMap[x.contact_id].push(x)
-      }
-      setEmails(emailMap)
-
-      const phoneMap: Record<number, ContactPhone[]> = {}
-      for (const x of (phoneRes.data ?? []) as ContactPhone[]) {
-        if (!phoneMap[x.contact_id]) phoneMap[x.contact_id] = []
-        phoneMap[x.contact_id].push(x)
-      }
-      setPhones(phoneMap)
-
-      const webMap: Record<number, ContactWebsite[]> = {}
-      for (const x of (webRes.data ?? []) as ContactWebsite[]) {
-        if (!webMap[x.contact_id]) webMap[x.contact_id] = []
-        webMap[x.contact_id].push(x)
-      }
-      setWebsites(webMap)
-
-      const socialMap: Record<number, ContactSocial[]> = {}
-      for (const x of (socialRes.data ?? []) as ContactSocial[]) {
-        if (!socialMap[x.contact_id]) socialMap[x.contact_id] = []
-        socialMap[x.contact_id].push(x)
-      }
-      setSocials(socialMap)
-
-      if (rolesRes.data) {
-        setAllRoles((rolesRes.data as { Nom: string }[]).map((r) => r.Nom).filter(Boolean))
-      }
-      setJunctionsLoaded(true)
+      applyListIndex(ix.index)
+      setCardWorks({}) // a merge moves works: the editor reads its card's again
+      // Rows read earlier may be stale (a merge moves e-mails / phones / sites onto the kept card): every card
+      // opened from now on reads its rows again; until then the fresh index stands for it.
+      setDetailIds(new Set())
+      const open = activeIdRef.current
+      if (open != null) return await loadCardDetails(open)
       return true
     } catch (err) {
       console.error('[contacts refresh]', err)
       toast.error(`${t('error_prefix')} ${err instanceof Error ? err.message : String(err)}`)
       return false
     }
-  }, [t])
+  }, [applyListIndex, loadCardDetails, t])
 
+  // The opened card: its one GET read starts as soon as the card is known (not once the list row has arrived),
+  // and its own rows are read once.
+  useLayoutEffect(() => {
+    if (activeId != null && !isCreating) primeContactCardOpen(activeId)
+  }, [activeId, isCreating])
   useEffect(() => {
-    refreshContactsClientData()
-  }, [refreshContactsClientData])
+    if (activeId == null || isCreating || detailIds.has(activeId)) return
+    // A private card is admin only: its rows are never asked for by anyone else (the card read refuses it too).
+    if (!isAdmin && contacts.find((c) => c.ContactID === activeId)?.is_private) return
+    void loadCardDetails(activeId)
+  }, [activeId, isCreating, detailIds, loadCardDetails, isAdmin, contacts])
+  useEffect(() => {
+    if (!editing || activeId == null || isCreating || activeId in cardWorks) return
+    void loadCardWorks(activeId)
+  }, [editing, activeId, isCreating, cardWorks, loadCardWorks])
 
   const router = useRouter()
   const pathname = usePathname()
@@ -419,18 +450,22 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     if (!isNaN(id)) setActiveId(id)
   }, [pathname, router, searchParams, t])
 
-  // Work counts
-  const workCounts = useMemo(() => {
-    const owner: Record<number, number> = {}
-    const loc:   Record<number, number> = {}
-    const buyer: Record<number, number> = {}
-    oeuvres.forEach((o) => {
-      if (o.ContactID      != null) owner[o.ContactID]      = (owner[o.ContactID]      ?? 0) + 1
-      if (o.LocalisationID != null) loc[o.LocalisationID]   = (loc[o.LocalisationID]   ?? 0) + 1
-      if (o.AcheteurID     != null) buyer[o.AcheteurID]     = (buyer[o.AcheteurID]     ?? 0) + 1
-    })
-    return { owner, loc, buyer }
-  }, [oeuvres])
+  // Per card what the list shows and searches: from the index, rebuilt here for a card whose full rows are loaded
+  // (opened, saved, a finding taken) so the list follows its edits.
+  const entries = useMemo(() => {
+    if (detailIds.size === 0) return listIndex
+    const next: Record<number, ContactListEntry> = { ...listIndex }
+    for (const id of detailIds) {
+      next[id] = buildContactListEntry(extra[id], {
+        emails: emails[id] ?? [],
+        phones: phones[id] ?? [],
+        websites: websites[id] ?? [],
+        socials: socials[id] ?? [],
+        places: addresses[id] ?? [],
+      })
+    }
+    return next
+  }, [listIndex, detailIds, extra, emails, phones, websites, socials, addresses])
 
   const roles = useMemo(() => {
     const set = new Set<string>(allRoles)
@@ -438,14 +473,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     return [...set].sort((a, b) => a.localeCompare(b, listLocale))
   }, [contacts, allRoles, listLocale])
 
-  const listVille = useCallback((id: number): string => {
-    const addrs = addresses[id]
-    if (addrs && addrs.length > 0) {
-      const cities = addrs.map((a) => a.ville).filter(Boolean) as string[]
-      if (cities.length > 0) return cities.join(' / ')
-    }
-    return extra[id]?.Ville ?? '—'
-  }, [addresses, extra])
+  const listVille = useCallback((id: number): string => entries[id]?.cities || '—', [entries])
 
   // « Privé »: a team member does not browse or search private contacts here (admins see all). The full list still
   // goes up to the Atelier (onContactsChange) so works / orders tied to them keep their names.
@@ -460,46 +488,22 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
       if (isAdmin && privateOnly && !c.is_private) return false
       if (sphere && sphereIds && !sphereIds.has(c.ContactID)) return false
       if (sq) {
-        const id = c.ContactID
-        const ex = extra[id]
-        const addrs = addresses[id] ?? []
-        const addrStr = addrs.map((a) => [a.ville, a.pays, a.adresse, a.label].filter(Boolean).join(' ')).join(' ')
-        const emailRows = emails[id] ?? []
-        const phoneRows = phones[id] ?? []
-        const webRows = websites[id] ?? []
-        const socialRows = socials[id] ?? []
-        const multiEmailStr = emailRows.map((e) => e.email).join(' ')
-        const multiPhoneStr = phoneRows.map((p) => fmtPhone(p.country_code, p.phone) ?? p.phone).join(' ')
-        const webStr = webRows.map((w) => `${w.url} ${w.label}`).join(' ')
-        const socialStr = socialRows.map((s) => `${s.platform} ${s.handle}`).join(' ')
-
+        const e = entries[c.ContactID]
         let target = ''
         if (searchBy === 'all') {
-          target = [
-            c.NomInstitution, c.Nom, c.Prénom, c.Role,
-            multiEmailStr, ex?.Email,
-            multiPhoneStr, ex?.Téléphone1, ex?.Téléphone2,
-            webStr,
-            ex?.Notes,
-            socialStr,
-            ex?.PersonneResponsable, ex?.RoleResponsable,
-            addrStr,
-          ].filter(Boolean).join(' ')
+          target = [c.NomInstitution, c.Nom, c.Prénom, c.Role, e?.find.all].filter(Boolean).join(' ')
         } else if (searchBy === 'name') {
           target = contactSearchText(c)
         } else if (searchBy === 'city') {
-          target = addrStr || [c.Ville, c.Pays].filter(Boolean).join(' ')
+          target = e?.find.city || [c.Ville, c.Pays].filter(Boolean).join(' ')
         } else if (searchBy === 'email') {
-          target = [multiEmailStr, ex?.Email].filter(Boolean).join(' ')
+          target = e?.find.email ?? ''
         } else if (searchBy === 'notes') {
-          target = ex?.Notes || ''
+          target = e?.notes || ''
         }
 
         // A number, typed any way, finds the card (lib/contacts/phone-search.ts).
-        const phoneHit = searchBy === 'all' && phoneMatches(qDigits, [
-          ...phoneRows.map((p) => [p.country_code, p.phone] as const),
-          [ex?.IndicatifPays1, ex?.Téléphone1], [ex?.IndicatifPays2, ex?.Téléphone2],
-        ])
+        const phoneHit = searchBy === 'all' && phoneMatches(qDigits, e?.phoneList ?? [])
         if (!phoneHit && !target.toLowerCase().includes(sq)) return false
       }
       return true
@@ -526,13 +530,13 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         return listVille(a.ContactID).localeCompare(listVille(b.ContactID), listLocale) * dir
       }
       if (sortKey === 'email') {
-        const ea = primaryListEmail(a.ContactID, extra, emails)
-        const eb = primaryListEmail(b.ContactID, extra, emails)
+        const ea = entries[a.ContactID]?.email ?? ''
+        const eb = entries[b.ContactID]?.email ?? ''
         return ea.localeCompare(eb, listLocale) * dir
       }
       if (sortKey === 'phone') {
-        const pa = primaryListPhone(a.ContactID, extra, phones)
-        const pb = primaryListPhone(b.ContactID, extra, phones)
+        const pa = entries[a.ContactID]?.phone ?? ''
+        const pb = entries[b.ContactID]?.phone ?? ''
         return pa.localeCompare(pb, listLocale) * dir
       }
       if (sortKey === 'works') {
@@ -547,7 +551,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
       return 0
     })
     return list
-  }, [browsable, q, role, isAdmin, privateOnly, archivedOnly, sphere, sphereIds, searchBy, sortKey, sortDir, extra, addresses, emails, phones, websites, socials, workCounts, listVille, listLocale, lang])
+  }, [browsable, q, role, isAdmin, privateOnly, archivedOnly, sphere, sphereIds, searchBy, sortKey, sortDir, entries, workCounts, listVille, listLocale, lang])
 
   const privateCount = useMemo(() => contacts.filter((c) => c.is_private).length, [contacts])
   // The list is loaded whole client-side (as for « Privé »), so the count comes from it. Private cards stay out for non-admins.
@@ -582,6 +586,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     setPhones((prev) => ({ ...prev, [c.ContactID]: p }))
     setWebsites((prev) => ({ ...prev, [c.ContactID]: w }))
     setSocials((prev) => ({ ...prev, [c.ContactID]: s }))
+    setDetailIds((prev) => new Set([...prev, c.ContactID]))
     setActiveId(c.ContactID)
     setIsCreating(false)
     setEditorNonce((n) => n + 1)
@@ -595,6 +600,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
     setPhones((prev) => ({ ...prev, [c.ContactID]: p }))
     setWebsites((prev) => ({ ...prev, [c.ContactID]: w }))
     setSocials((prev) => ({ ...prev, [c.ContactID]: s }))
+    setDetailIds((prev) => (prev.has(c.ContactID) ? prev : new Set([...prev, c.ContactID])))
     setEditorNonce((n) => n + 1)
   }, [])
 
@@ -717,7 +723,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         if (data.Actif !== undefined) update.Actif = data.Actif
         if (data.Notes !== undefined) {
           if (data.appendNotes) {
-            const currentNotes = extra[id]?.Notes || ''
+            const currentNotes = entries[id]?.notes || ''
             update.Notes = currentNotes ? `${currentNotes}\n${data.Notes}` : data.Notes
           } else {
             update.Notes = data.Notes
@@ -728,7 +734,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         items.push({
           id,
           fields: update,
-          read: data.Notes !== undefined && data.appendNotes ? { Notes: extra[id]?.Notes || null } : null,
+          read: data.Notes !== undefined && data.appendNotes ? { Notes: entries[id]?.notes || null } : null,
         })
         updates[id] = update
       }
@@ -748,6 +754,26 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
         Object.entries(updates).forEach(([id, u]) => {
           const numId = parseInt(id)
           next[numId] = { ...next[numId], ...u }
+        })
+        return next
+      })
+      // The list's index follows (cards not opened here: « active » and notes; search text gets the new notes).
+      setListIndex(prev => {
+        const next = { ...prev }
+        Object.entries(updates).forEach(([id, u]) => {
+          const numId = parseInt(id)
+          const e = next[numId]
+          if (!e) return
+          const notes = u.Notes !== undefined ? (u.Notes as string | null) : e.notes
+          next[numId] = {
+            ...e,
+            actif: u.Actif !== undefined ? (u.Actif as boolean) : e.actif,
+            notes,
+            // Old notes out of the search text, new ones in (a replace must stop matching the old text).
+            find: u.Notes !== undefined
+              ? { ...e.find, all: `${(e.notes ? e.find.all.replace(e.notes.toLowerCase(), '') : e.find.all)} ${(notes ?? '').toLowerCase()}` }
+              : e.find,
+          }
         })
         return next
       })
@@ -853,7 +879,8 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
 
   const showEditor = isCreating || activeId != null
   const showPage = !isCreating && activeId != null && !editing
-  const editorSourceRow = activeId != null ? contacts.find((c) => c.ContactID === activeId) ?? null : null
+  // The card's own row read (names included) stands in until the Atelier's list has arrived.
+  const editorSourceRow = activeId != null ? contacts.find((c) => c.ContactID === activeId) ?? (extra[activeId]?.ContactID === activeId ? extra[activeId] : null) : null
   const editorContactResolved: ContactRow | null =
     !isCreating && activeId != null && editorSourceRow ? { ...editorSourceRow, ...extra[activeId] } : null
 
@@ -1299,10 +1326,10 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             <tbody>
               {filtered.map((c) => {
                 const isFoc    = c.ContactID === activeId && !isCreating
-                const ex       = extra[c.ContactID]
-                const rowEmail = primaryListEmail(c.ContactID, extra, emails)
-                const rowPhone = primaryListPhone(c.ContactID, extra, phones)
-                const inactive = ex?.Actif === false
+                const entry    = entries[c.ContactID]
+                const rowEmail = entry?.email ?? ''
+                const rowPhone = entry?.phone ?? ''
+                const inactive = entry?.actif === false
                 return (
                   <tr
                     key={c.ContactID}
@@ -1379,7 +1406,7 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
             roleOptions={roles}
             isAdminUser={isAdmin}
             narrow={narrow}
-            oeuvres={oeuvres}
+            oeuvres={!isCreating && activeId != null ? (cardWorks[activeId] ?? []) : []}
             onCardChanged={(c) => handleFindingTaken({ contact: c, rows: {} } as TakenAnswer)}
             onDirtyChange={setEditorDirty}
             onSpheresChanged={refreshSpheres}

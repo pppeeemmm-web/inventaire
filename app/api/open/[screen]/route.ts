@@ -16,7 +16,7 @@ import type { OpenReadBundle } from '@/lib/atelier/open-read-keys'
 //   GET /api/open/overview                       → the Overview tab's reads (loadOverviewOpen)
 //   GET /api/open/row?id=<id>                    → one work's list row, to open its card from a link (fetchOeuvreById)
 //   GET /api/open/contact?id=<id>                → the person page's sections + a count per section (loadContactCardOpen)
-//   GET /api/open/contacts                       → the contacts list's sphere chips and counts (loadContactListOpen)
+//   GET /api/open/contacts                       → the contacts list: sphere chips + counts, per card e-mail / phone / cities / search text / work counts (loadContactListOpen)
 //   GET /api/open/journal                        → the Journal day screen's list, days and roles (loadJournalBootstrap)
 // Guards: signed in (401) and team (403) here; inside, each bundled read is the existing action called as a
 // function, so its own guard (team / admin / private contact) and the RLS client run exactly as before.

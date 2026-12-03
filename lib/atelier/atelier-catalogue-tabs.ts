@@ -29,9 +29,10 @@ export function tabNeedsCatalogueChunkOnColdStart(tab: SegmentedAtelierTab): boo
 /**
  * Tabs that show the first chunk but never the whole catalogue (TODO 18, Pem « OK » 2026-11-18):
  * Overview counts on the server until the list is complete and shows the 16 newest works; Stock reads
- * no works. Checked against `team-portal-segment-panel.tsx` on 2026-11-18.
+ * no works; Contacts gets its work counts with its own read and an opened card reads its own works
+ * (T-188 slice 5, 2026-12-03). Checked against `team-portal-segment-panel.tsx` on 2026-12-03.
  */
-const ATELIER_TABS_FIRST_CHUNK_ONLY: ReadonlySet<SegmentedAtelierTab> = new Set(['overview', 'stock'])
+const ATELIER_TABS_FIRST_CHUNK_ONLY: ReadonlySet<SegmentedAtelierTab> = new Set(['overview', 'stock', 'contacts'])
 
 /** True when the tab reads the whole catalogue: the rest of the works loads in the background there. */
 export function tabNeedsWholeCatalogue(tab: SegmentedAtelierTab): boolean {

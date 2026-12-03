@@ -67,6 +67,15 @@ function live(key: string, now = Date.now()): Entry | null {
   return e
 }
 
+/**
+ * Resolves when a primed read has answered (or failed), without taking its slice; at once when nothing is
+ * primed for `key`. Lets a screen start a second, less urgent read after the one the person came for.
+ */
+export async function whenOpenRead(key: string): Promise<void> {
+  const e = live(key)
+  if (e) await e.p
+}
+
 /** True while a slice is waiting for its section (does not take it). */
 export function hasOpenRead(key: string): boolean {
   return live(key) != null

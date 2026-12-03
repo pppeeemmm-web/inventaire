@@ -424,7 +424,7 @@ export function TeamPortalClient({
     }))
   }, [])
   /** Contacts tab merge / delete: the address list follows too (merge moves the rows to the kept contact, delete drops
-   *  them) — Inventory, the work overlay, Curation dock and Compare read it. Edits arrive whole via onAddressesChange. */
+   *  them) — Inventory, the work overlay, Curation dock and Compare read it. Edits arrive per card via onAddressesChange. */
   const onContactsMerged = useCallback((fromId: number, intoId: number) => {
     remapWorkContacts((id) => (id === fromId ? intoId : id))
     setCurationAddresses((prev) => {
@@ -437,6 +437,11 @@ export function TeamPortalClient({
         .map((a) => (a.contact_id === fromId ? { ...a, contact_id: intoId } : a))
     })
   }, [remapWorkContacts])
+  /** Contacts tab address edits: it reports the cards whose rows changed (it holds only the cards it opened). */
+  const patchCurationAddresses = useCallback((contactIds: number[], rows: ContactAddress[]) => {
+    const drop = new Set(contactIds)
+    setCurationAddresses((prev) => [...prev.filter((a) => !drop.has(a.contact_id)), ...rows])
+  }, [])
   const onContactsDeleted = useCallback((ids: number[]) => {
     remapWorkContacts((id) => (ids.includes(id) ? null : id))
     setCurationAddresses((prev) =>
@@ -1555,7 +1560,7 @@ export function TeamPortalClient({
             onContactsChange={setContacts}
             onContactsMerged={onContactsMerged}
             onContactsDeleted={onContactsDeleted}
-            onAddressesChange={setCurationAddresses}
+            onAddressesChange={patchCurationAddresses}
             oeuvres={oeuvres}
             sortedTechniques={sortedTechniques}
             sortedSupports={sortedSupports}

@@ -74,7 +74,8 @@ export type SegmentRoutePanelProps = {
   onContactsMerged?: (fromId: number, intoId: number) => void
   onContactsDeleted?: (ids: number[]) => void
   /** Contacts tab → the Atelier's address list (Inventory, work overlay, Curation dock, Compare). */
-  onAddressesChange?: (rows: ContactAddress[]) => void
+  /** Contacts tab → the Atelier's address list: the cards whose rows changed, and their rows. */
+  onAddressesChange?: (contactIds: number[], rows: ContactAddress[]) => void
   addresses?: ContactAddress[]
   presentations: { PresentationID: number; Nom: string | null }[]
   tM: Record<number, string>
@@ -203,7 +204,7 @@ export function SegmentRoutePanel({
         />
       )
     case 'contacts':
-      return <ContactsTab contacts={contacts} oeuvres={oeuvres} conflicts={conflicts} onContactsChange={onContactsChange as ((rows: ContactRow[]) => void) | undefined} onContactsMerged={onContactsMerged} onContactsDeleted={onContactsDeleted} onAddressesChange={onAddressesChange} />
+      return <ContactsTab contacts={contacts} conflicts={conflicts} onContactsChange={onContactsChange as ((rows: ContactRow[]) => void) | undefined} onContactsMerged={onContactsMerged} onContactsDeleted={onContactsDeleted} onAddressesChange={onAddressesChange} />
     case 'site':
     case 'portfolio':
     case 'analytics':

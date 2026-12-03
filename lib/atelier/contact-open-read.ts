@@ -11,6 +11,7 @@ import 'server-only'
 import { readPersonLocked, readPersonOrders, readPersonPapers, readPersonSeen, readPersonWorks } from '@/app/atelier/(portal)/contacts/person-page'
 import { readCardFindings, readContactSpheres, readPersonLinks, readSphereCounts, readSpheres } from '@/app/atelier/(portal)/contacts/people-actions'
 import { readPersonTimeline, readPersonTimelineCounts } from '@/app/atelier/(portal)/contacts/person-timeline'
+import { readContactListIndex } from '@/app/atelier/(portal)/contacts/list-index-actions'
 import { readContactJournalMentions } from '@/app/atelier/(portal)/contacts/journal-mentions'
 import { TIMELINE_KINDS } from '@/lib/contacts/person-timeline-kinds'
 import { runOpenReads } from '@/lib/atelier/open-read-server'
@@ -43,12 +44,14 @@ export async function loadContactCardOpen(id: number): Promise<OpenReadBundle> {
   return bundle
 }
 
-/** The contacts list's sphere chips and their counts (asked of the database), with the list. */
+/** The contacts list's sphere chips and their counts (asked of the database), and per card what the list shows
+ *  and searches (e-mail, phone, cities, notes, work counts — private cards left out for a non-admin). */
 export async function loadContactListOpen(): Promise<OpenReadBundle> {
   const k = contactListOpenKey
   return runOpenReads([
     [k.spheres, () => readSpheres()],
     [k.sphereCounts, () => readSphereCounts()],
+    [k.index, () => readContactListIndex()],
   ])
 }
 

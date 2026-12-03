@@ -2,6 +2,7 @@
   "wholeTable": {
     "app/atelier/(portal)/concepts/actions.ts": 1,
     "app/atelier/(portal)/constellation/actions.ts": 2,
+    "app/atelier/(portal)/contacts/list-index-actions.ts": 1,
     "app/atelier/(portal)/contacts/people-actions.ts": 3,
     "app/atelier/(portal)/portfolio/forest-pins-actions.ts": 1,
     "app/atelier/(portal)/portfolio/pdf-action.ts": 3,
@@ -21,7 +22,7 @@
     "app/atelier/works/new/page.tsx": 3,
     "app/atelier/works/period-source-actions.ts": 4,
     "app/works/page.tsx": 1,
-    "components/atelier/ContactsTab.tsx": 7,
+    "components/atelier/ContactsTab.tsx": 1,
     "components/atelier/SupplierHub.tsx": 1,
     "components/atelier/supplies/SuppliesRestock.tsx": 1,
     "components/atelier/supplies/SupplyOrderSheet.tsx": 1,

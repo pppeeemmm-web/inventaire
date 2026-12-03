@@ -138,9 +138,11 @@ export function contactOpenKeys(id: number): string[] {
 export const contactListOpenKey = {
   spheres: 'contacts.spheres',
   sphereCounts: 'contacts.sphereCounts',
+  /** Per card: e-mail, phone, cities, search text, work counts (T-188 slice 5, `readContactListIndex`). */
+  index: 'contacts.index',
 } as const
 
 export function contactListOpenKeys(): string[] {
   const k = contactListOpenKey
-  return [k.spheres, k.sphereCounts]
+  return [k.spheres, k.sphereCounts, k.index]
 }
