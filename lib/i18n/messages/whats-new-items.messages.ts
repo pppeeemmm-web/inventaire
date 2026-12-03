@@ -7,6 +7,14 @@ import { defineMessages } from '../message-core'
  */
 export const whatsNewItemMessages = defineMessages({
   // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_phone_journal_once_t: {
+    fr: 'Téléphone : le Journal mène au Hub sans lecture perdue',
+    en: 'Phone: the Journal leads to the Hub without a wasted read',
+  },
+  wn_phone_journal_once_d: {
+    fr: 'Sur le téléphone, ouvrir le Journal mène au Hub : la liste des jours n’est plus lue pour une page que l’on quitte, et le Hub ne s’affiche qu’une fois. Sur l’ordinateur, le fil du Journal part en une seule lecture à l’ouverture.',
+    en: 'On the phone, opening the Journal leads to the Hub: the list of days is no longer read for a page you are leaving, and the Hub renders once. On the desk, the Journal stream goes out as one read when it opens.',
+  },
   wn_contacts_tab_faster_t: {
     fr: 'L’onglet Contacts s’ouvre plus vite',
     en: 'The Contacts tab opens faster',
