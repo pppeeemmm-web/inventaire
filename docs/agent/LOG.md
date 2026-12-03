@@ -4,6 +4,10 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — T-188 slice 6 landed on claude/batch-3-47 (new lead)
+
+- New lead took over (old lead and slice 6's session archived). Slice 6 = 3bb864f (Journal stream / phone Journal read once on open, the phone on its way to /hub reads nothing; flow-reviewer Sonnet 5/5 pass), What's new + T-188 6/7 = 9569060, pushed to `claude/batch-3-47` (draft PR #17). Mostly a dev-only double (StrictMode); the production gain is the phone redirect. Not walked in a browser by the lead; no spec covers « one request on open » (T-212). T-188 left: slice 4 (address-list SQL, Pem's OK).
+
 ## 2026-12-03 — Hand-over to a fresh lead (Pem away, draft PR #17)
 
 - **Draft PR #17** (https://github.com/pppeeemmm-web/inventaire/pull/17) = branch `claude/batch-3-47` = local `main` (ahead of origin/main). Pem merges it himself; Claude never merges, never pushes to `main`. New work: land on local `main` (`land.ps1` / `ship.ps1 -NoPush`), then `git push origin HEAD:refs/heads/claude/batch-3-47` (separate command from the commit: the guard blocks a push in the same line as a dirty tree). The PR follows the branch.
