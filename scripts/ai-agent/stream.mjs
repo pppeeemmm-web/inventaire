@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 // Loads .env.local (Ollama port) before anything below reads it.
 import '../embed-worker/supabase-admin.mjs'
 import { ollamaBaseUrl } from '../embed-worker/ollama-client.mjs'
+import { guessReminder } from './reminder-guess.mjs'
 
 export const STREAM_MODEL = process.env.AI_STREAM_MODEL?.trim() || 'gemma3:4b'
 const STREAMS = ['creation', 'business', 'operations']
@@ -238,13 +239,20 @@ const usable = (s) => {
   return t && !PLACEHOLDERS.has(t) ? t : ''
 }
 
-/** A line's text: its latest correction, else its own body. */
+/** The day (Europe/Paris, 'YYYY-MM-DD') of a timestamp. */
+export function parisDay(ts) {
+  const t = Date.parse(ts)
+  return Number.isNaN(t) ? null : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t)
+}
+
+/** A line's text: its latest correction, else its own body; and its day — the line's own `event_on`, else the day it was created. */
 async function lineText(sb, id) {
-  const { data } = await sb.from('journal_entry').select('id, body, corrects_id, created_at, hidden_at').or(`id.eq.${id},corrects_id.eq.${id}`).order('created_at', { ascending: true })
+  const { data } = await sb.from('journal_entry').select('id, body, corrects_id, created_at, hidden_at, event_on').or(`id.eq.${id},corrects_id.eq.${id}`).order('created_at', { ascending: true })
   // A hidden correction (discarded, or a PC proposal not taken) is not the line's text (Kaizen #85); the line's own row stays.
   const rows = (data ?? []).filter((r) => r.id === id || !r.hidden_at)
   const last = [...rows].reverse().find((r) => r.corrects_id === id) ?? rows.find((r) => r.id === id)
-  return usable(last?.body)
+  const own = rows.find((r) => r.id === id)
+  return { text: usable(last?.body), day: own?.event_on ?? (own?.created_at ? parisDay(own.created_at) : null) }
 }
 
 async function lineLinks(sb, ids) {
@@ -271,23 +279,24 @@ async function anyPrivate(sb, ids) {
 export async function loadItem(sb, key) {
   if (key.p_entry != null) {
     if (await anyPrivate(sb, [key.p_entry])) return null
-    const text = await lineText(sb, key.p_entry)
+    const { text, day } = await lineText(sb, key.p_entry)
     if (!text) return null
-    return { text, links: await lineLinks(sb, [key.p_entry]), folder: null }
+    return { text, day, links: await lineLinks(sb, [key.p_entry]), folder: null }
   }
   if (key.p_voice) {
-    const { data: v } = await sb.from('voice_note').select('subject, transcript, oeuvre_id, concept_id, private_by').eq('id', key.p_voice).maybeSingle()
+    const { data: v } = await sb.from('voice_note').select('subject, transcript, oeuvre_id, concept_id, private_by, created_at').eq('id', key.p_voice).maybeSingle()
     if (!v) return null
     if (v.private_by) return null // Kaizen #43: locked by its author, never read
     const { data: lines } = await sb.from('journal_entry').select('id').eq('voice_note_id', key.p_voice).is('corrects_id', null)
     const ids = (lines ?? []).map((l) => l.id)
     if (await anyPrivate(sb, ids)) return null
-    const body = ids.length ? await lineText(sb, ids[0]) : ''
+    const body = ids.length ? (await lineText(sb, ids[0])).text : ''
     const words = body || usable(v.transcript)
     if (!words) return null
     const links = await lineLinks(sb, ids)
     return {
       text: [usable(v.subject), words].filter(Boolean).join(' — '),
+      day: parisDay(v.created_at), // the recording day: relative words of a reminder count from it
       links: { ...links, work: links.work || v.oeuvre_id != null, idea: links.idea || v.concept_id != null },
       folder: null,
     }
@@ -306,7 +315,7 @@ export async function loadItem(sb, key) {
   }
   const text = [usable(d.name), body].filter(Boolean).join(' — ')
   if (text.split(/\s+/).length < 3) return null
-  return { text, links: { work: d.oeuvre_id != null, idea: d.concept_id != null, supplier: false }, folder: d.folder ?? null }
+  return { text, day: null, links: { work: d.oeuvre_id != null, idea: d.concept_id != null, supplier: false }, folder: d.folder ?? null }
 }
 
 /** The Bureau IA job: guess, then write the colour through guess_stream_mark (refused over a hand colour). */
@@ -330,7 +339,47 @@ export async function runStreamJob(sb, job, log) {
   }
   const note = g.unusable ? ' — answer not usable' : ''
   log(`stream ${job.target_id}: ${g.streams.join('+') || '?'} (${g.by}, sure ${g.sure}) — ${mark}${note}`)
-  return { code: 0, out: `${g.streams.join('+') || '?'} (${g.by}) — ${mark}${note}`, result: { ...g, mark } }
+  // T-214: a reminder the note dictates, guessed by a plain parser from the recording day — lines and voice notes only
+  // (a document has no day, so `reminder` is absent there). null = no cue in the text.
+  const reminder = key.p_document ? undefined : guessReminder(item.text, item.day)
+  return { code: 0, out: `${g.streams.join('+') || '?'} (${g.by}) — ${mark}${note}`, result: { ...g, mark, ...(reminder === undefined ? {} : { reminder }) } }
+}
+
+// ── Old notes: the reminder guess for jobs done before it existed (T-214, scope sheet step 5) ───────────────────────
+/**
+ * Done `stream` jobs of the last `days` days whose result has no `reminder` key: load the item, run guessReminder, and
+ * merge `reminder` (null = read, no cue) into the job's result. Dry run unless `write`: counts and the proposals, nothing saved.
+ * Documents (no day) and items the PC may not read (private, nothing to read) are left alone. Returns the counts.
+ */
+export async function backfillReminders(sb, days, { write = false, log = console.log } = {}) {
+  const since = new Date(Date.now() - days * DAY_MS).toISOString()
+  const n = { seen: 0, read: 0, cue: 0, written: 0, skipped: 0 }
+  for (let from = 0; ; from += PAGE) {
+    const { data: jobs, error } = await sb.from('ai_job').select('id, target_id, result').eq('kind', 'stream').eq('status', 'done').gte('done_at', since)
+      .order('id', { ascending: true }).range(from, from + PAGE - 1)
+    if (error) throw new Error(`ai_job: ${error.message}`)
+    for (const j of jobs ?? []) {
+      if (j.result && Object.hasOwn(j.result, 'reminder')) continue
+      n.seen++
+      const key = target.parse(j.target_id)
+      if (!key || key.p_document) { n.skipped++; continue }
+      const item = await loadItem(sb, key)
+      if (!item) { n.skipped++; continue }
+      n.read++
+      const reminder = guessReminder(item.text, item.day)
+      if (reminder) {
+        n.cue++
+        log(`${write ? 'write' : 'would write'} job ${j.id} ${j.target_id} (${item.day}): ${reminder.cue} → ${reminder.due ?? 'sans date'} (${reminder.said ?? '—'}, sure ${reminder.sure}) — « ${item.text.slice(0, 70).replace(/\s+/g, ' ')} »`)
+      }
+      if (!write) continue
+      const { error: eu } = await sb.from('ai_job').update({ result: { ...(j.result ?? {}), reminder } }).eq('id', j.id).eq('status', 'done')
+      if (eu) throw new Error(`job ${j.id}: ${eu.message}`)
+      n.written++
+    }
+    if ((jobs ?? []).length < PAGE) break
+  }
+  log(`reminders backfill (${days} days, ${write ? 'WRITTEN' : 'dry run'}): ${n.seen} job(s) without the field, ${n.read} read, ${n.cue} with a cue, ${n.skipped} skipped, ${n.written} written`)
+  return n
 }
 
 // ── The sweep ────────────────────────────────────────────────────────────────────────────────────────────────────

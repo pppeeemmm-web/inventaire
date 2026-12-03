@@ -29,6 +29,8 @@
  *              form waits 3 minutes); one still waiting after 10 minutes is closed « trop tard » unread. `node scripts/ai-agent/cover.mjs --try <file>`.
  * Every pass, after its jobs, readies the Journal tray (tray.mjs): the iPhone's synced photos, previews made on this PC only.
  *   npm run ai:agent -- --tray   the tray step alone
+ *   npm run ai:agent -- --reminders-backfill 60 [--write]   T-214: the reminder guess for done stream jobs of the last 60 days that
+ *                                lack it (dry run: prints what it would write; --write merges it into their `result`)
  * Uses the service key from .env.local (never leaves the PC). Nothing is sent to any other AI service.
  */
 import { spawn } from 'node:child_process'
@@ -45,7 +47,7 @@ import { checkScanKey, readScan, tesseractInstalled } from './scan.mjs'
 import { writeFileSync } from 'node:fs'
 import { runTray } from './tray.mjs'
 import { requeueCardLooks, runWebJob, scheduleSiteRereads } from './web.mjs'
-import { runStreamJob, scheduleStreamGuesses } from './stream.mjs'
+import { backfillReminders, runStreamJob, scheduleStreamGuesses } from './stream.mjs'
 
 const AGENT_ID = process.env.AI_AGENT_ID?.trim() || 'studio-pc'
 const KINDS = ['voice', 'describe', 'embed', 'card', 'equipment', 'scan', 'web', 'stream', 'cover']
@@ -336,6 +338,14 @@ async function main() {
     const file = path.join(os.tmpdir(), `pem-scan-${Date.now()}.txt`)
     writeFileSync(file, r.text)
     console.log(`${r.model}: ${r.pages.length} page(s), ${r.text.length} characters → ${file}`)
+    return
+  }
+  // T-214: the reminder guess for done stream jobs that predate it. Dry run unless --write; touches done jobs only.
+  const backfillAt = process.argv.indexOf('--reminders-backfill')
+  if (backfillAt > -1) {
+    const days = Number(process.argv[backfillAt + 1])
+    if (!Number.isInteger(days) || days < 1) throw new Error('usage: --reminders-backfill <days> [--write]')
+    await backfillReminders(sb, days, { write: process.argv.includes('--write'), log: console.log })
     return
   }
   // One agent at a time (T-175: the hourly task may start while a long pass runs; start-hidden.vbs returns at once, so
