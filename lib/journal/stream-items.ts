@@ -21,7 +21,8 @@ export type StreamItemInfo = {
   href: string | null
 }
 
-const firstWords = (s: string | null | undefined, n = 120) => {
+// Whole text, bounded only against runaway transcripts (Kaizen #98 / T-210: it was cut at 120); the screens clamp lines and offer « plus ».
+const firstWords = (s: string | null | undefined, n = 1500) => {
   const t = (s ?? '').replace(/\s+/g, ' ').trim()
   return t.length > n ? `${t.slice(0, n - 1)}…` : t
 }

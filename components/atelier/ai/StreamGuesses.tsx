@@ -16,6 +16,7 @@ import { toast } from '@/lib/ui/toast'
 import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
 import { setStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-actions'
 import { loadStreamGuesses, markStreamGuessesSeen, type StreamGuess } from '@/app/atelier/(portal)/ai/stream-guess-actions'
+import { ClampedText } from '@/components/journal/ClampedText'
 import { StreamChips, StreamSavedLine, useInstantStreams, type StreamSaveResult } from '@/components/journal/StreamPicker'
 
 /** A changed row stays this long after the last change (a second colour, « Annuler »), then leaves as seen. */
@@ -81,6 +82,8 @@ function Row({ g, onSaved, onSeen }: { g: StreamGuess; onSaved: (jobId: number, 
   )
   const s = useInstantStreams(g.now?.streams ?? g.guessed, save)
   const busy = s.busy || seenBusy
+  const text = g.item?.text ?? ''
+  const href = g.item?.href ?? null
   const changed = !same(s.current, g.guessed)
   const seenOne = async () => {
     if (leave.current) clearTimeout(leave.current)
@@ -98,9 +101,13 @@ function Row({ g, onSaved, onSeen }: { g: StreamGuess; onSaved: (jobId: number, 
     <div data-testid={`ai-guess-${g.jobId}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '4px 12px', padding: '10px 12px', borderTop: '1px solid var(--bd)', alignItems: 'center' }}>
       <div style={{ minWidth: 0, display: 'grid', gap: 4 }}>
         {g.item ? (
-          <a href={g.item.href ?? undefined} style={{ color: 'var(--tx)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            « {g.item.text} »
-          </a>
+          <ClampedText text={g.item.text}>
+            {(clamp, id) => (
+              <a id={id} data-clamp="" data-testid={`ai-guess-text-${g.jobId}`} href={href ?? undefined} style={{ color: 'var(--tx)', ...clamp }}>
+                « {text} »
+              </a>
+            )}
+          </ClampedText>
         ) : (
           <span style={{ color: 'var(--tx3)' }}>{t('ai_stream_gone')}</span>
         )}

@@ -15,6 +15,7 @@ import { decideStreamMark } from '@/app/atelier/(portal)/journal/stream-mark-act
 import { STREAM_COLOUR, type Stream } from '@/lib/journal/streams'
 import { OpenScanButton } from '@/components/journal/ScanPages'
 import type { WaitingColour, WaitingInput, WaitingLink, WaitingList } from '@/lib/journal/team-inputs'
+import { ClampedText } from '@/components/journal/ClampedText'
 import { LinkedText } from '@/components/journal/LinkedText'
 
 const card: CSSProperties = { background: 'var(--bg1)', border: '1px solid var(--bd)', borderRadius: 10, padding: '10px 12px', display: 'grid', gap: 8, minWidth: 0 }
@@ -57,7 +58,7 @@ function ColourCard({ c, busy, onDecide }: { c: WaitingColour; busy: boolean; on
           </a>
         ) : null}
       </div>
-      <div style={{ fontSize: 14, color: 'var(--tx2)', overflowWrap: 'anywhere' }}>{c.item.text}</div>
+      <ClampedText text={c.item.text} style={{ fontSize: 14, color: 'var(--tx2)' }} testId={`ti-colour-text-${c.markId}`} />
       <div style={{ display: 'grid', gap: 4, fontSize: 13 }}>
         <div style={{ color: 'var(--tx3)', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {t('ti_colour_now')} {c.current ? <Colours streams={c.current.streams} /> : <span>{t('ti_colour_by_kind')}</span>}
