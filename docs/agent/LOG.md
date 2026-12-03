@@ -4,6 +4,14 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Hand-over to a fresh lead (Pem away, draft PR #17)
+
+- **Draft PR #17** (https://github.com/pppeeemmm-web/inventaire/pull/17) = branch `claude/batch-3-47` = local `main` (ahead of origin/main). Pem merges it himself; Claude never merges, never pushes to `main`. New work: land on local `main` (`land.ps1` / `ship.ps1 -NoPush`), then `git push origin HEAD:refs/heads/claude/batch-3-47` (separate command from the commit: the guard blocks a push in the same line as a dirty tree). The PR follows the branch.
+- **Pem's rules for this away run:** organise your own work (memory « Away = PR autonomy »); stop at **98 %** weekly usage (`get_usage`) — not before (he was angry the old lead stopped at 95 %); never `main`, live SQL, deletes or anything outside.
+- **Running:** side session « T-188 slice 6 — Journal stream + phone start-up read once » (`local_79d982d4-c82c-4095-b21c-59922ba8ed23`, worktree, leaves work uncommitted). It reports to the old lead: message it to report to you, read its diff + review, land it, add a What's new line, move T-188 to 6/7, push to the branch.
+- **No `gh` on this PC**: the PR was opened through Claude in Chrome (Pem's GitHub sign-in); the app cannot bind it. CI status: `Invoke-RestMethod https://api.github.com/repos/pppeeemmm-web/inventaire/commits/<sha>/check-runs` (public repo). Offered Pem: `winget install GitHub.cli` + his one-time `gh auth login` — not answered.
+- **Remind Pem on return:** switch the lead sessions out of Auto mode; answer T-213 ✋, the address-list SQL (`contact_place_lines_others_once.sql`, T-188 slice 4), T-195 (one of his iPhone photos), and the open questions in the entry below.
+
 ## 2026-12-03 — Lead stopped at 95 % weekly (Pem away; batch on a draft PR branch)
 
 - Branch `claude/batch-3-47` (head 55357f0) holds the whole batch: T-188 slices 2–3 (contact card, Overview), ⚑ Bug | Amélioration (T-166 slice 1), corrected voice text first (T-210 a, Kaizen #98), the Séances day screen GET read (Kaizen #101), S·P dials + legend, the « small fixes move no pillar » rule (`Pillars:` line enforced in `ship.ps1` / `land.ps1`, CLAUDE.md). Pem opens the PR from github.com/pppeeemmm-web/inventaire/pull/new/claude/batch-3-47 (no `gh` on this PC), tries the preview, merges. Local `main` has the same commits; once merged, `git pull` and nothing is lost.
