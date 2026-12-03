@@ -4,6 +4,14 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Retour (METHOD §4 step 6) — fresh lead, batch: T-187 dock, Kaizen #100
+
+- **Took longest:** T-188's field spec runs (9 specs, one worker, ≈10 min each pass, run twice against main); T-188 is not landed yet.
+- **Failed more than once:** the push — a side session reported « typecheck clean » but its type error only showed on `main` (`KaizenRef.tsx`), caught by `ship.ps1`; fixed in e2403b1. Archive calls were refused once each by the auto-mode hook and went through on the second call.
+- **Waited for without need:** side-session reports routed to the old lead after the hand-over; fixed in METHOD step 7 (6da983a).
+- **Pem said twice:** that the old lead should be archived and everyone told where to report.
+- **One thing we change:** the lead re-runs `typecheck` on `main` after each `land.ps1`, before the What's new commit.
+
 ## 2026-12-03 night — Hand-over to a fresh lead (METHOD §4 step 7: this session was compacted)
 
 - **Pem's open asks, in order:**
