@@ -4,6 +4,22 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Hand-over to a fresh lead (context 68 %, weekly 96 %; draft PR #17)
+
+- **Pushed to `claude/batch-3-47`** (head 470d2ab; local `main` = branch, nothing local only): T-188 slice 6 (3bb864f), Atelier frame asks nothing after the phone leaves for /hub (1c388e6), /hub work card by GET (274b5cc), team voice card + work-chip previews by GET (31431ce), bestVoiceText tests (a0d239b), TODO / What's new / LOG lines. None walked in a browser by the lead; no timing gain measured for the GETs (only proven under a save in flight).
+- **Side sessions:** none running (T-212 session archived after landing).
+- **Pem's open asks, in order:** keep working to **98 % weekly** without asking (Pem 03/12, said twice — do not stop to ask « next piece? »); then the list in the entry « Hand-over … (Pem away, draft PR #17) » below. Next pieces that move no pillar: T-212 (phone-book rule B misses `openReadOr(…).then` and `useCallback` reads; a spec for one request on open and the `/api/open` 401 / 403 / 400 + fallback); T-210 `@writes` spec on the copy.
+- **OKs Pem still owes:** unchanged (address-list SQL, T-213 ✋, T-195 photo, allow list, R2 object and worktree deletions).
+- **Remind Pem on return:** as in the entry below; plus Pem asked « why Python, not Rust? » — answered: Python is only the PC's model scripts (Whisper, image reading), the heavy work runs in compiled code underneath; slowness was reads queuing, not the language; Rust only for a measured CPU-bound hot spot.
+
+## 2026-12-03 — Retour (lead of 03/12 midday)
+
+- Longest: waiting on side sessions (about 10 min per piece); landing + checks ~2 min each.
+- Failed more than once: archive calls need a second identical call (hook rewrites the input); a push in the same command as an uncommitted file is refused by the guard.
+- Waited for without need: none.
+- Pem had to say twice: work to 98 % without asking.
+- One thing we change: a lead never ends a turn with « next piece or stop? » during an away run — it picks the next piece itself until 98 %.
+
 ## 2026-12-03 — T-188 slice 6 landed on claude/batch-3-47 (new lead)
 
 - New lead took over (old lead and slice 6's session archived). Slice 6 = 3bb864f (Journal stream / phone Journal read once on open, the phone on its way to /hub reads nothing; flow-reviewer Sonnet 5/5 pass), What's new + T-188 6/7 = 9569060, pushed to `claude/batch-3-47` (draft PR #17). Mostly a dev-only double (StrictMode); the production gain is the phone redirect. Not walked in a browser by the lead; no spec covers « one request on open » (T-212). T-188 left: slice 4 (address-list SQL, Pem's OK).
