@@ -6,6 +6,31 @@ import { defineMessages } from '../message-core'
  * a page's i18n catalog (/hub JS budget, 2026-11-18). New items go here, newest first, FR + EN together.
  */
 export const whatsNewItemMessages = defineMessages({
+  // 3.47 (2026-12-03) — T-188 slices 2–3; ⚑ Bug | Amélioration (T-166); corrected text first (Kaizen #98).
+  wn_person_card_faster_t: {
+    fr: 'La fiche d’une personne et la Vue d’ensemble s’ouvrent plus vite',
+    en: 'A person’s card and the Overview open faster',
+  },
+  wn_person_card_faster_d: {
+    fr: 'Quand vous ouvrez une personne (Contacts ou un lien), toute sa fiche arrive en une seule lecture : environ 10 secondes au lieu de 30 à 45. La Vue d’ensemble est là en 5 secondes au lieu de 20. Les rubriques vides (aucune œuvre, aucun papier…) ne prennent plus de place : elles sont rangées sous une ligne « + n sections vides », un clic les déplie.',
+    en: 'When you open a person (Contacts or a link), their whole card arrives in one read: about 10 seconds instead of 30 to 45. The Overview is there in 5 seconds instead of 20. Empty sections (no works, no papers…) no longer take room: they sit under one line « + n empty sections », one click unfolds them.',
+  },
+  wn_review_improvement_t: {
+    fr: '⚑ : « Bug » ou « Amélioration », tout va dans Kaizen',
+    en: '⚑: « Bug » or « Improvement », everything goes to Kaizen',
+  },
+  wn_review_improvement_d: {
+    fr: 'Le bouton ⚑ propose maintenant « Bug » ou « Amélioration ». Les deux arrivent dans Kaizen « App », avec la page, une capture et l’élément pointé, et une petite étiquette dit lequel c’est. Rien ne part plus dans le Journal : une idée sur l’app n’encombre plus le fil.',
+    en: 'The ⚑ button now offers « Bug » or « Improvement ». Both land in Kaizen « App », with the page, a screenshot and the pointed element, and a small label says which it is. Nothing goes to the Journal any more: an idea about the app no longer clutters the stream.',
+  },
+  wn_voice_corrected_first_t: {
+    fr: 'Une note vocale montre d’abord son texte corrigé',
+    en: 'A voice note shows its corrected text first',
+  },
+  wn_voice_corrected_first_d: {
+    fr: 'Sur la fiche d’une œuvre, dans les couleurs devinées par le PC et sur la carte vocale de l’équipe, une note vocale montre d’abord le texte corrigé (votre correction, sinon le texte du PC) au lieu des mots bruts du téléphone, souvent illisibles. Le texte d’origine reste à un clic.',
+    en: 'On a work’s card, in the colours guessed by the PC and on the team’s voice card, a voice note shows its corrected text first (your fix, else the PC’s text) instead of the phone’s raw words, often unreadable. The original text stays one click away.',
+  },
   // 3.46 (2026-12-03) — T-188 slice 1.
   wn_card_opens_faster_t: {
     fr: 'La fiche d’une œuvre s’ouvre bien plus vite',
