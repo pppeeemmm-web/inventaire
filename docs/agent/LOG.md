@@ -4,6 +4,23 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Hand-over to a fresh lead (METHOD §4 step 7: batch pushed)
+
+- **Pem's open asks, in order:**
+  1. T-188, the slices left, each measured before → after and shown to Pem: contact card, Overview, address picker (SQL, Pem's OK), Contacts tab and catalogue, Journal read twice. Follow-ups are T-212.
+  2. T-210 (Kaizen #98): a voice note shows its corrected transcript first.
+  3. T-166 (Kaizen #99): the ⚑ kinds name / idea / bug.
+  4. T-211, the personal to-do (design page `docs/design/2026-12-03/PersonalTodo.md`): after T-172 and T-177. Two choices are still open with Pem: sub-tasks (checklist lines or a parent link, SQL) and where the list opens. Pem's own sorting page is outside the repo, in `Art db\private\`; its content is private and never goes into the repo.
+  5. Then T-178 / T-179, and T-196 (the dock from anywhere, now that T-187 is in).
+- **Side sessions:** none running. T-188's session (`local_b1ca24f0-c3a7-4ca1-81e4-ce86ac502d2f`) is landed (a000c87), but it still held a background task and the app refused to archive it: archive it first thing.
+- **Pushed with this entry:** everything up to this commit. Nothing is left local.
+- **OKs Pem still owes:**
+  - deleting the stray 428-byte object `paintings/` in R2;
+  - deleting the leftover worktree folders: `f6-step0-a48668` (holds a `.env.local` copy and uncommitted spike files), `t180-t181-da8f58`, `t188-slow-screens-42034e`, `voice-recovery-e9aab2`, `t187-input-dock-mock-ab5940` and `t188-baseline` (git refused to remove the last two during the push);
+  - the whole-table allow list `scripts/phone-book-allow.json`.
+- **Kaizen:** #100 is fixed and marked by Pem; #98 → T-210, #99 → T-166, both open.
+- **Lesson already in the Retour above:** after each `land.ps1`, re-run `typecheck` on `main`.
+
 ## 2026-12-03 — Retour (METHOD §4 step 6) — fresh lead, batch: T-187 dock, Kaizen #100
 
 - **Took longest:** T-188's field spec runs (9 specs, one worker, ≈10 min each pass, run twice against main); T-188 is not landed yet.
