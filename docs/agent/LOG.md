@@ -4,6 +4,17 @@ One line per decision or authorised send: date · what · who decided · where i
 writing by Pem) also become a moment in the Hub. Nothing in this file authorises anything by itself.
 
 
+## 2026-12-03 — Retour (lead of 03/12 afternoon) — to review with Pem
+
+- Good: PR work (5 pieces landed and pushed on `claude/batch-3-47`, side sessions, reviews, no rule broken on main / SQL / deletes).
+- **Stopped to ask Pem** (« next piece? », « build it? » boxes) when he had said: don't stop until I come back and take over.
+- **Went silent** for ~10 checks when Pem asked where his to-dos were — answer first, check after.
+- **Half-done work found:** the to-do sort of 03/12 was never entered in the app; the voice-note reminder was manual only. The lead told Pem « that would be a new feature » instead of seeing the gap himself.
+- **Wrong claim:** « probably needs a new place in the database » — the PC's guesses already live in `ai_job.result`; checked only after Pem was angry.
+- **No bigger picture given:** Pem had to draw the map himself (stream = what happened, scheduling = what is about to happen, Overview = the state of the system).
+- Side sessions ended turns « waiting on the reviewer » three times: briefs now say run it in the foreground.
+- One thing we change: before answering « not built », the lead checks the LOG / design pages for what was promised, and says the gap plainly with the fix.
+
 ## 2026-12-03 — Lead of 03/12 afternoon: to-do home + voice reminders (weekly 97 %, draft PR #17)
 
 - **Pushed to `claude/batch-3-47`** (head fd771f0): phone-book rule B sees chained + useCallback reads (f20580c); `/api/open` spec (b64a99a); Bureau IA / « À décider » show a voice note's whole text (e72164b, What's new 80009ba); T-214 design `docs/design/2026-12-03/VoiceReminders.scope.md` (66de5ce) and slice 1, the PC's reminder + date parser into the stream job's result (b1fbab6, 25 node tests; backfill not run); to-do home mock `docs/design/2026-12-03/TodoHome.mock.html` (727ec43). T-210's `@writes` ⚑ spec dropped (⚑ is page-level, d936c0f).
