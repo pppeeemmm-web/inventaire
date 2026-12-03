@@ -1,5 +1,12 @@
 # PEM Hub — TODO, parked
 
+> **Rating (read first).** Two dials follow each stamp: `[T-nnn] S·P`.
+> - **S = size**, the architect's side: **S1** foundation — a pillar (the graph, doors / reads / access rules, triggers, the logic of a flow, the inputs map, the method, the data model), so it changes many screens · **S2** a feature or a whole screen · **S3** a fix or a small piece.
+> - **P = pull**, Pem's side: **P3** daily friction or it blocks Pem · **P2** felt, livable · **P1** later / nice to have.
+> - ✋ = Pem to rate the pull: he sets P, the ✋ goes. `?` = the lead has not checked the dial.
+> - Order: inside a group P3 first, then S1 first. **S1 before S3** (Pem 03/12): small fixes wait until their foundation is settled and the vision clear, so a fix lands on the finished frame instead of adding a patch — unless it loses data, leaks, or breaks a screen.
+> - Building for other artists is in the back of the mind (T-184, T-088): modular pieces, the artist's own facts in data, not in code.
+
 _Work that waits: parked ideas and what Pem has not given a GO to (§5), and checks that need an event to happen first, no build (§6). Same lines, stamps and dials as [`TODO.md`](./TODO.md) — nothing here is being worked on; a line moves back to TODO when Pem gives it a GO. Closed → [`DONE.md`](./DONE.md). Dropped → [`TODO_REFUSED.md`](./TODO_REFUSED.md)._
 
 ## 5. Parked — no GO
