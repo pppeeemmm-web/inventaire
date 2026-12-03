@@ -2,14 +2,15 @@
 
 // F6 « open on top » on the phone /hub (scope sheet C1, spike decision A, Pem 02/12). The provider for /hub: a work
 // link opens the REAL work card on top, loaded on the tap — /hub's first load fetches nothing new (the drawer's
-// code is a `dynamic()` import, the data one door: `loadHubWorkCard`). The first tap also brings the card's small
+// code is a `dynamic()` import, the data one GET, `/api/open/hubwork`, the Server Action `loadHubWorkCard` as fallback). The first tap also brings the card's small
 // lookups, kept for the visit, so a later tap reads only the work. A person opens through the shared provider.
 
 import dynamic from 'next/dynamic'
 import { useCallback, useMemo, useRef, useState, useEffect, type ReactNode } from 'react'
 import type { WorkDrawerGuardHandle } from '@/components/atelier/WorkDrawer'
 import { OpenOnTopProvider } from '@/components/atelier/on-top/OpenOnTopProvider'
-import { loadHubWorkCard, type HubWorkCardLookups } from '@/app/hub/work-card-actions'
+import type { HubWorkCardLookups } from '@/app/hub/work-card-actions'
+import { fetchHubWorkCardOpen } from '@/lib/atelier/open-reads'
 import { StudioPlacesProvider } from '@/lib/places/studio-places-context'
 import { contactListLabel } from '@/lib/contacts/contact-display'
 import { useI18n } from '@/lib/i18n/context'
@@ -45,7 +46,7 @@ export function HubOnTop({ children }: { children: ReactNode }) {
       timing.current = { id, tapAt: performance.now(), withLookups }
       // Code and data both started by the tap, in parallel.
       const code = loadDrawer()
-      void loadHubWorkCard(id, withLookups)
+      void fetchHubWorkCardOpen(id, withLookups)
         .then(async (res) => {
           await code
           if (busy.current !== id) return

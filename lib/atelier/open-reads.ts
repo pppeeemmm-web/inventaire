@@ -13,6 +13,7 @@
 
 import { afterForeground } from '@/lib/atelier/foreground-gate'
 import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import { loadHubWorkCard, type HubWorkCardPayload } from '@/app/hub/work-card-actions'
 import type { Oeuvre } from '@/lib/types/database'
 import {
   contactListOpenKeys,
@@ -150,6 +151,25 @@ export async function fetchWorkRowOpen(oeuvreId: number): Promise<Oeuvre | null>
   // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
   } catch {
     return fetchOeuvreById(oeuvreId)
+  }
+}
+
+/**
+ * The phone /hub work card as a GET (T-212), so the tap does not wait behind the page's Server Actions and saves.
+ * Same payload and same checks as `loadHubWorkCard` (the route calls it). Any failure, a refusal included: the
+ * Server Action, as before — it answers `forbidden` / `not_found` itself.
+ */
+export async function fetchHubWorkCardOpen(oeuvreId: number, withLookups: boolean): Promise<HubWorkCardPayload> {
+  try {
+    const res = await fetch(`/api/open/hubwork?${new URLSearchParams({ id: String(oeuvreId), lookups: withLookups ? '1' : '0' })}`, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
+    if (!res.ok) throw new Error(`open read hubwork: HTTP ${res.status}`)
+    return (await res.json()) as HubWorkCardPayload
+  // eslint-disable-next-line pem-i18n/no-silent-catch -- not silent: the Server Action reads it and reports its own error
+  } catch {
+    return loadHubWorkCard(oeuvreId, withLookups)
   }
 }
 

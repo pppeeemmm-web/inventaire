@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { canReadContactCard } from '@/lib/contacts/card-read-guard'
 import { loadWorkDrawerOpen } from '@/app/atelier/works/drawer-open-actions'
 import { fetchOeuvreById } from '@/app/atelier/works/actions'
+import { loadHubWorkCard } from '@/app/hub/work-card-actions'
 import { loadJournalBootstrap } from '@/app/atelier/session/actions'
 import { loadAtelierShellOpen, loadOverviewOpen } from '@/app/atelier/atelier-open-actions'
 import { loadContactCardOpen, loadContactListOpen } from '@/lib/atelier/contact-open-read'
@@ -17,7 +18,8 @@ import type { OpenReadBundle } from '@/lib/atelier/open-read-keys'
 //   GET /api/open/row?id=<id>                    → one work's list row, to open its card from a link (fetchOeuvreById)
 //   GET /api/open/contact?id=<id>                → the person page's sections + a count per section (loadContactCardOpen)
 //   GET /api/open/contacts                       → the contacts list: sphere chips + counts, per card e-mail / phone / cities / search text / work counts (loadContactListOpen)
-//   GET /api/open/journal                        → the Journal day screen's list, days and roles (loadJournalBootstrap)
+//   GET /api/open/hubwork?id=<id>&lookups=1      → the phone /hub work card: work + theme / group ids (+ lookups on the first tap) (loadHubWorkCard)
+//   GET /api/open/journal                      → the Journal day screen's list, days and roles (loadJournalBootstrap)
 // Guards: signed in (401) and team (403) here; inside, each bundled read is the existing action called as a
 // function, so its own guard (team / admin / private contact) and the RLS client run exactly as before.
 // Never cached: `no-store`, and the service worker sends /api/open/ to the network only (app/sw.ts).
@@ -45,6 +47,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ screen: str
     const id = Number(q.get('id'))
     if (!Number.isInteger(id) || id <= 0) return refuse('id', 400)
     return NextResponse.json({ row: await fetchOeuvreById(id) }, { headers: NO_STORE })
+  }
+  if (screen === 'hubwork') {
+    // The phone /hub work card (T-212): the same payload as the action, which runs its own team check and RLS reads.
+    const id = Number(q.get('id'))
+    if (!Number.isInteger(id) || id <= 0) return refuse('id', 400)
+    return NextResponse.json(await loadHubWorkCard(id, q.get('lookups') === '1'), { headers: NO_STORE })
   }
   if (screen === 'journal') {
     // The Journal's day screen (`?seance=`): list + days + roles in one read, a GET so it never queues behind saves.
