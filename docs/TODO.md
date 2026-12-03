@@ -142,6 +142,7 @@ Checks
 
 ## 4. Later — once §1 is clear, each its own GO
 
+- [ ] [T-211] **Personal to-do, compact and colour-coded** → [PersonalTodo](./design/2026-12-03/PersonalTodo.md): one list like Microsoft To Do (colour dot per area, a project as one line with progress), done and dated tasks on the stream with a changeable done date, hand order over date › money › person; after T-172 and T-177.
 - [ ] [T-177] Reminders ↔ Google Calendar, both ways (Pem 02/12: personal reminders and the to-do list run in the app, private by default, and his schedule stays manageable in Google). Base exists one way (`lib/calendar/google-calendar.ts`: exhibitions and orders written to Google, scope `calendar.events`); needs: a reminder with a date → an event, a change in Google → back to the reminder, private reminders stay off any shared calendar. Design first.
 - [ ] [T-162] The Constellation draws Journal notes — its own design step (Pem: « an obsidian kind of blooming … when you zoom in »; first say what a Journal link is).
 - [ ] [T-163] Name searches without « Autres noms »: `app/atelier/(portal)/ai/actions.ts` 636 and 670, `lib/library/read.ts` 94; the orphan-node checks (`scripts/live-checks.mjs` 92, `scripts/stress/integrity.mjs` 70) do not count papers as nodes.
