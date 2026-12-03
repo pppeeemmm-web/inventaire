@@ -133,14 +133,14 @@ export function OverviewTab({
   const [biz, setBiz] = useState<OverviewBusiness | null>(null)
   useEffect(() => {
     let cancelled = false
-    void getOverviewBusiness().then((b) => { if (!cancelled) setBiz(b) }).catch(() => { /* the cards show « … » */ })
+    void openReadOr(overviewOpenKey.business, () => getOverviewBusiness()).then((b) => { if (!cancelled) setBiz(b) }).catch(() => { /* the cards show « … » */ })
     return () => { cancelled = true }
   }, [])
   // « Santé des données »: counted by the database on every visit (principle 7, `lib/atelier/health-gaps.ts`).
   const [health, setHealth] = useState<OverviewHealthCounts | null>(null)
   useEffect(() => {
     let cancelled = false
-    void getOverviewHealthCounts().then((h) => { if (!cancelled) setHealth(h) }).catch(() => { /* the lines show « … » */ })
+    void openReadOr(overviewOpenKey.health, () => getOverviewHealthCounts()).then((h) => { if (!cancelled) setHealth(h) }).catch(() => { /* the lines show « … » */ })
     return () => { cancelled = true }
   }, [])
   // « n dates c. à préciser » (CircaAndProvenance.md §6.5): « c. » dates and decades in every home, counted by the
@@ -149,7 +149,7 @@ export function OverviewTab({
   const [guessesOpen, setGuessesOpen] = useState(false)
   useEffect(() => {
     let cancelled = false
-    void getDateGuessCount().then((n) => { if (!cancelled) setGuessCount(n) }).catch(() => { /* the line shows « … » */ })
+    void openReadOr(overviewOpenKey.dateGuesses, () => getDateGuessCount()).then((n) => { if (!cancelled) setGuessCount(n) }).catch(() => { /* the line shows « … » */ })
     return () => { cancelled = true }
   }, [])
   const loadedCounts = useMemo(() => computeOverviewCounts(oeuvres, thisYear), [oeuvres, thisYear])

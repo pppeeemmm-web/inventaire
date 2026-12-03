@@ -6,6 +6,8 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useMemo, useEffect, useCallback, useLayoutEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { openReadOr, primeContactListOpen } from '@/lib/atelier/open-reads'
+import { contactListOpenKey } from '@/lib/atelier/open-read-keys'
 
 import { saveContactsBatch } from '@/app/atelier/(portal)/contacts/save-contact'
 import { saveContactRefusalText } from '@/lib/contacts/save-contact-message'
@@ -154,7 +156,12 @@ export function ContactsTab({ contacts: initialContacts, oeuvres, conflicts = []
   const [sphereCounts, setSphereCounts] = useState<Record<string, number>>({})
   useEffect(() => {
     let alive = true
-    void Promise.all([readSpheres(), readSphereCounts()]).then(([s, c]) => {
+    // One GET with the tab (T-188): not two Server Actions in the line ahead of the open card's read.
+    primeContactListOpen()
+    void Promise.all([
+      openReadOr(contactListOpenKey.spheres, () => readSpheres()),
+      openReadOr(contactListOpenKey.sphereCounts, () => readSphereCounts()),
+    ]).then(([s, c]) => {
       if (!alive) return
       if ('ok' in s) setSpheres(s.all)
       if ('ok' in c) setSphereCounts(c.counts)

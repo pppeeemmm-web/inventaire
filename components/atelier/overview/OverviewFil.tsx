@@ -21,6 +21,8 @@ import { orderBody } from '@/lib/orders/fil-order-text'
 import { RatingDots } from '@/components/shared/RatingDots'
 import { FitList } from '@/components/atelier/overview/FitList'
 import { decideFil, listFil, type FilDecision, type FilItem, type FilSection } from '@/app/atelier/fil/actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { overviewOpenKey } from '@/lib/atelier/open-read-keys'
 
 const UNDO_MS = 6000
 const SECTIONS: FilSection[] = ['creation', 'fiches', 'kaizen']
@@ -60,7 +62,7 @@ export function OverviewFil({ compact = false, fit = true, onCount }: {
 
   useEffect(() => {
     let cancelled = false
-    void listFil()
+    void openReadOr(overviewOpenKey.fil, () => listFil()) // the Overview's one read (T-188); else the action
       .then((res) => {
         if (cancelled) return
         if ('error' in res) setFailed(true)

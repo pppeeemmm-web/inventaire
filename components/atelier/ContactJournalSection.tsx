@@ -7,6 +7,8 @@ import { useI18n } from '@/lib/i18n/context'
 import { thumbUrl } from '@/lib/data'
 import { formatDated } from '@/lib/dated'
 import { readContactJournalMentions, type ContactJournalMention } from '@/app/atelier/(portal)/contacts/journal-mentions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 
 export function ContactJournalSection({ contactId }: { contactId: number }) {
   const { t, lang } = useI18n()
@@ -24,7 +26,8 @@ export function ContactJournalSection({ contactId }: { contactId: number }) {
   useEffect(() => {
     if (!open || items != null) return
     let live = true
-    void readContactJournalMentions(contactId).then((res) => {
+    // Opened while the card's one read is fresh: its slice (T-188); else the action.
+    void openReadOr(contactOpenKey.journal(contactId), () => readContactJournalMentions(contactId), () => ({ error: 'not_found' as const })).then((res) => {
       if (!live) return
       if ('error' in res) {
         setFailed(true)

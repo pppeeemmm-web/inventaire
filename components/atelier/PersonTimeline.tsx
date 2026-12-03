@@ -2,6 +2,8 @@
 
 // The person page's timeline (People.md §5): one stream, newest first, day dividers, kind chips with counts from the
 // database (one colour per kind), « Charger plus ancien » 20 at a time. Reads only (`person-timeline.ts`).
+// T-188 slice 2: the counts and the first page come with the card's one read (`openReadOr`); a reload after an
+// edit (`reloadKey`) and a kind chosen ask the actions. Kinds with nothing are not offered as chips.
 
 import Link from 'next/link'
 import { useOnTopLinks, WORK_HREF_RE } from '@/components/atelier/on-top/OpenOnTopProvider'
@@ -16,6 +18,8 @@ import {
   type TimelineItem,
 } from '@/app/atelier/(portal)/contacts/person-timeline'
 import { formatDated } from '@/lib/dated'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 import { TIMELINE_KINDS, type TimelineKind } from '@/lib/contacts/person-timeline-kinds'
 
 const KIND_COLOUR: Record<TimelineKind, string> = {
@@ -53,7 +57,8 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
     setCounts(null)
     setCountsFailed(false)
     let live = true
-    void readPersonTimelineCounts(contactId).then((res) => {
+    const read = () => readPersonTimelineCounts(contactId)
+    void (reloadKey === 0 ? openReadOr(contactOpenKey.timelineCounts(contactId), read, () => ({ error: 'not_found' as const })) : read()).then((res) => {
       if (!live) return
       if ('error' in res) setCountsFailed(true)
       else setCounts(res.counts)
@@ -69,7 +74,8 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
     let live = true
     const my = ++reqId.current
     setState({ items: [], next: null, loading: true, failed: false })
-    void readPersonTimeline(contactId, null, kind).then((res) => {
+    const read = () => readPersonTimeline(contactId, null, kind)
+    void (reloadKey === 0 && kind === null ? openReadOr(contactOpenKey.timeline(contactId), read, () => ({ error: 'not_found' as const })) : read()).then((res) => {
       if (!live || my !== reqId.current) return
       setState('error' in res ? { items: [], next: null, loading: false, failed: true } : { items: res.items, next: res.next, loading: false, failed: false })
     })
@@ -179,7 +185,7 @@ export function PersonTimeline({ contactId, narrow, reloadKey = 0 }: { contactId
       <div style={{ ...LABEL, marginBottom: 8 }}>{t('pp_tl_title')}</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
         {chip(null, t('pp_tl_all'), total)}
-        {TIMELINE_KINDS.map((k) => chip(k, t(`pp_tl_kind_${k}` as DictKey), counts ? counts[k] : null))}
+        {TIMELINE_KINDS.filter((k) => !counts || counts[k] > 0 || kind === k).map((k) => chip(k, t(`pp_tl_kind_${k}` as DictKey), counts ? counts[k] : null))}
       </div>
       {countsFailed ? <div style={{ fontSize: 12, color: 'var(--rust)', marginBottom: 6 }}>{t('pp_list_err')}</div> : null}
       {state.failed && state.items.length === 0 ? (

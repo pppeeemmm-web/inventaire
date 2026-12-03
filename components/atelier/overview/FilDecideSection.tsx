@@ -9,6 +9,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import { countWaitingInputs, listWaitingInputs } from '@/app/atelier/team-inputs-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { overviewOpenKey } from '@/lib/atelier/open-read-keys'
 import { TeamInputsDecide } from '@/components/journal/TeamInputsDecide'
 import type { WaitingList } from '@/lib/journal/team-inputs'
 
@@ -16,9 +18,12 @@ export function FilDecideSection({ folded = false, onCount }: { folded?: boolean
   const { t } = useI18n()
   const [list, setList] = useState<WaitingList | null>(null)
   const [count, setCount] = useState<number | null>(null)
-  const load = useCallback(() => {
+  const load = useCallback((initial = false) => {
     // The list (capped) and the count, asked of the database apart (principle 7): the count is never the list's length.
-    Promise.all([listWaitingInputs(), countWaitingInputs()])
+    // On mount: slices of the Overview's one read (T-188 slice 3; on /hub/fil there is none: the actions); after a decision: the actions.
+    const list = () => listWaitingInputs()
+    const count = () => countWaitingInputs()
+    Promise.all(initial ? [openReadOr(overviewOpenKey.waitingList, list), openReadOr(overviewOpenKey.waitingCount, count)] : [list(), count()])
       .then(([res, c]) => {
         setList('error' in res ? null : res)
         const n = c ? c.inputs + c.links + c.colours : null
@@ -28,7 +33,7 @@ export function FilDecideSection({ folded = false, onCount }: { folded?: boolean
       // A failed read shows nothing, as when nothing waits: the Journal header's count still says what waits.
       .catch(() => undefined)
   }, [onCount])
-  useEffect(() => load(), [load])
+  useEffect(() => load(true), [load])
   if (!list) return null
   const n = count ?? 0
   if (!n && !list.parked.length && !list.refused.length) return null
@@ -42,7 +47,7 @@ export function FilDecideSection({ folded = false, onCount }: { folded?: boolean
         <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--tx2)' }}>{t('ti_title')}</span>
         {n ? <b data-testid="fil-decide-count" style={{ color: 'var(--rust)' }}>{n}</b> : null}
       </summary>
-      <TeamInputsDecide list={list} onChanged={load} />
+      <TeamInputsDecide list={list} onChanged={() => load()} />
     </details>
   )
 }

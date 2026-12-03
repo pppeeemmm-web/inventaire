@@ -57,6 +57,9 @@ export const personPageMessages = defineMessages({
   pp_tl_none_kind: { fr: 'Rien de cette sorte', en: 'Nothing of this kind' },
   pp_tl_older: { fr: 'Charger plus ancien', en: 'Load older' },
   pp_works_none:{ fr: 'Aucune œuvre', en: 'No works' },
+  // T-188 slice 2: sections with nothing in them fold into one line (wording: Pem's choice, flagged).
+  pp_empty_sections_one: { fr: '+ 1 section vide', en: '+ 1 empty section' },
+  pp_empty_sections_fmt: { fr: '+ {n} sections vides', en: '+ {n} empty sections' },
   pp_works_more: { fr: 'Plus', en: 'More' },
   pp_works_err: { fr: 'Lecture des œuvres impossible', en: 'Could not read the works' },
   pp_orders: { fr: 'Commandes', en: 'Orders' },
@@ -66,6 +69,7 @@ export const personPageMessages = defineMessages({
   pp_list_more: { fr: 'Charger plus', en: 'Load more' },
   pp_list_err: { fr: 'Lecture impossible', en: 'Could not read this' },
   pp_loading: { fr: 'Chargement…', en: 'Loading…' },
+  pp_card_refused: { fr: 'Cette fiche n’est pas accessible.', en: 'This card is not available.' },
   pp_work_open_fmt: { fr: 'Ouvrir l’œuvre {id}', en: 'Open work {id}' },
   pp_contact: { fr: 'Coordonnées', en: 'Contact details' },
   pp_contact_phone_tab: { fr: 'Coordonnées, notes', en: 'Contact details, notes' },

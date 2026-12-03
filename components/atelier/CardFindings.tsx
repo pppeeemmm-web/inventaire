@@ -15,6 +15,8 @@ import {
   type CardFindings,
   type TakeFindingResult,
 } from '@/app/atelier/(portal)/contacts/people-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 
 export type TakenAnswer = Extract<TakeFindingResult, { ok: true }>
 
@@ -29,7 +31,8 @@ export function useCardFindings(contactId: number | null, enabled: boolean, onTa
     setOpen(false)
     if (!enabled || contactId == null) return
     let cancelled = false
-    void readCardFindings(contactId)
+    // The person page's one read carries it (T-188); the editor opened later reads alone.
+    void openReadOr(contactOpenKey.findings(contactId), () => readCardFindings(contactId), () => null)
       .then((r) => {
         if (!cancelled) setData(r)
       })

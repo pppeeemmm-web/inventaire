@@ -7,6 +7,7 @@
 // Read through a loose cast (graph tables / journal_graph.sql not live yet).
 
 import { createClient } from '@/lib/supabase/server'
+import { canReadContactCard } from '@/lib/contacts/card-read-guard'
 
 /** `day` = the entry's first day; `precision` / `circa` say how it is known (printed with formatDated, lib/dated.ts). */
 export type ContactJournalMention = { entryId: number; day: string; precision: string; circa: boolean; snippet: string; photoKey: string | null; proposed: boolean }
@@ -25,6 +26,8 @@ export async function readContactJournalMentions(
   const supabase = await createClient()
   const { data: isTeam } = await supabase.rpc('is_team')
   if (!isTeam) return { error: 'auth' }
+  // A private card is admin only: the same check as the card's GET door.
+  if ((await canReadContactCard(supabase, contactId)) !== true) return { error: 'not_found' }
   const loose = supabase as unknown as Loose
 
   const { data: me, error: meErr } = await loose

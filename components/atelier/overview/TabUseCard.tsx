@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { getTabUse30d, type TabUseRow } from '@/app/atelier/tab-use-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { overviewOpenKey } from '@/lib/atelier/open-read-keys'
 import { FitList } from '@/components/atelier/overview/FitList'
 
 /** The tab's name as the Atelier menu shows it (keys of TABS_RAW in TeamPortalClient). */
@@ -28,7 +30,7 @@ export function TabUseCard({ rowHeight = 28, fit = false }: { rowHeight?: number
 
   useEffect(() => {
     let live = true
-    getTabUse30d()
+    openReadOr(overviewOpenKey.tabUse, () => getTabUse30d()) // the Overview's one read (T-188); else the action
       .then((r) => { if (live) setState(r) })
       .catch((e: unknown) => { if (live) setState({ error: e instanceof Error ? e.message : String(e) }) })
     return () => { live = false }

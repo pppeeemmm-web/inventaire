@@ -169,6 +169,38 @@ Slice 1 = the work card's one GET read (`app/api/open/[screen]/route.ts`); slice
 | §4 rule 1 / rule 2 — the check | **pass, warn-only as briefed** | 54 whole-table reads in 32 files, 108 Server Action reads on open in 61 files, listed in `scripts/phone-book-debt.json`; `--strict` blocks; `--self-test` OK (A 1/1, 0/0; B 1/1, 0/0). Blocking is a later step |
 | Allow list (`scripts/phone-book-allow.json`) | **open** | seven reference tables; Pem's OK pending |
 
+## 8. Slice 2 + slice 3 — ticks (2026-12-03, `flow-reviewer` (top model) on the diff + the side session's checks)
+
+Slice 2 = the contact card's one GET read (`GET /api/open/contact?id=`, `lib/atelier/contact-open-read.ts`) + the contacts list's sphere chips (`/api/open/contacts`); slice 3 = every Overview section in the Overview's one read (`overviewJobs` in `atelier-open-actions.ts`).
+
+Measured with the §1 rig (dev server, team-member dev profile, warm, « last request done »):
+
+| Screen | Before | After |
+|---|---|---|
+| `?contact=13` desk 1440 / phone 375 | 33.0 s / 31.7 s | 10.2 s / 9.3 s |
+| `?contact=977` (near empty) desk / phone | 30.3 s / 46.6 s | 10.5 s / 9.2 s |
+| Overview desk / phone | 22.9 s / 20.0 s | 5.3 s / 4.8 s |
+
+| Line | Result | Proof |
+|---|---|---|
+| Cause (a) — `PersonPage` / `person-page` / `person-timeline` reads join one GET | **pass** | 14 jobs in `loadContactCardOpen`; `useLayoutEffect` primes; strips, links, spheres, timeline (counts + first page), orders, papers, locked, journal, findings take their slice (`openReadOr`); « more » pages and every reload call the action. Re-measure: none in the action line; the GET starts at 4.2 s (behind ContactsTab's whole-table reads — slice 4) and ends at 7.3 s |
+| Cause (c) — empty sections fold | **pass** | `sections` counts asked of the database by the same reads (paged `count`, items, timeline total); 0 → folded into one line « + n sections vides » (≥ 44 px); unknown (null) shows the section; opening is one-way for the visit (a section filled after opening never folds away on a stale count); kind chips at 0 hidden. #13: « + 7 sections vides », strips Possède 1170 / Détient 1170, timeline Tout 129 = Moment 3 + Garde 126, 20 rows — same as before; #977: same, opened state = today's page (desk + phone). Wording is Pem's to decide |
+| « Timeline type groups start folded except the newest » | **not built** | the timeline is one stream by day (People.md §5), not groups by type; only empty kind chips hide → question to Pem |
+| `ContactsTab` spheres | **pass** | `/api/open/contacts` (spheres + counts); `refreshSpheres` still the action |
+| `readContactSpheres` (§3 line 119) | **pass** | `k.spheres` in the bundle; `PersonSpheres` takes it; the editor's copy falls back to the action |
+| `atelier-open-actions.ts` — Overview bundle | **pass** | business, health, date guesses + team column (proposals, todo « me », note lines) or admin column (Fil, waiting list + count, tab use, embed / voice backlog, archive run), `is_admin()` decided on the server; each action keeps its own guard |
+| Overview reads (`OverviewTab`, `OverviewMine`, `OverviewFil`, `FilDecideSection`, `TabUseCard`, `EmbeddingIndexCard`) | **pass** | all take their slice; `FilDecideSection` reload and `EmbeddingIndexCard` polling stay actions; text snapshot desk + phone identical before / after |
+| Security — the new doors | **pass** | signed out → 401 `no-store, private` (contact, contacts, bad id); bad id → 400; private card (674, 664) asked by a team member → 404 `not_found`, nothing read; unknown id → 404; team member's Overview read holds no admin slice (`curl` / browser probe). `createClient()` only; `is_team` → 403 unchanged from slice 1 (not re-tested: no non-team login); admin path not exercised (no admin login on this checkout) |
+| Private-contact guard (§3 line 118) | **pass** (lead's blocker fix) | one check `canReadContactCard` (`lib/contacts/card-read-guard.ts`) for the door and every section action (works, seen, orders, papers, locked, journal; links, spheres, timeline already had it; findings admin only). A door refusal blocks every fallback (`OpenReadRefused`, `refusalBlocks` on the contact card only): the card shows « Cette fiche n’est pas accessible. », no section mounts. Team member: 674 desk / 664 phone → refused state, after the card's GET only the frame's actions (junction hydration, `bumpTabUse`); the 10 section actions POSTed directly for 674 answer not_found / auth / []; #13 unchanged |
+| `SITE_MAP.md` §4 + `docs:routes:check` | **pass** | row names `overview` (admin split), `contact?id=`, `contacts`; check OK |
+| Keys — no orphan (`phonebook:check` rule C) | **pass** | rule C covers work card, contact card, contacts list, Overview; `--strict` OK; debt file shrinks (108 → 92 Server Action reads on open) |
+| Phone 375 px | **pass** | no horizontal scroll on #13, #977, Overview; every control reachable |
+| Checks | **pass** | `typecheck`, `lint` (0 errors), `i18n:check`, `principles:check`, `docs:routes:check` |
+| `tests/note-lines-overview.spec.ts` | **pass** (stubs) / open, pre-existing | the mock also refuses `GET /api/open/overview` and `shell?overview=1`, so the sections read through their mocked actions. Same result on `main` `a582e85` and on this diff, side by side (`:64`/`:70` work-card lines failed, `:100`/`:106` timed out, `:135`/`:141` « Pour vous » failed, Fil skipped as non-admin) |
+| `contact-editor-fits.spec.ts` | **open, pre-existing** | uses contact #100, deleted in live data; on #13: desk passes, 375 px the sticky « Modifier » sits under the phone input bar until scrolled to the end — same on `main` `a582e85` (1280 / 1440 pass, 375 fails) |
+
+Follow-ups (not in this slice): frame reads still actions (`fetchOeuvresRest`, junction hydration, `bumpTabUse`); the contact GET waits behind ContactsTab's whole-table reads (slice 4); an admin's phone Overview fetches Fil + waiting list it does not show; a GET slower than 30 s lets block keys expire (each block then reads twice).
+
 ## 7. Assumptions
 
 - Dev numbers stand in for production (no production trace was allowed in this step); the serial shape holds in production, durations do not.

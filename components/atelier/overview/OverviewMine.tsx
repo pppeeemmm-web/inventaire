@@ -18,6 +18,8 @@ import { listMyNoteLines, type MyNoteLine } from '@/app/atelier/fil/note-lines-a
 import { listMyProposals, type MyProposal } from '@/app/atelier/(portal)/audit/pending-actions'
 import { isUndatedOldNote } from '@/lib/note-line-dates'
 import { listTodo } from '@/app/atelier/reminders-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { overviewOpenKey } from '@/lib/atelier/open-read-keys'
 import type { TodoList, TodoRow } from '@/lib/todo'
 
 const ELLIPSIS: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
@@ -41,7 +43,8 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
 
   useEffect(() => {
     let cancelled = false
-    void listMyProposals()
+    // Slices of the Overview's one read (T-188 slice 3); each falls back to its action.
+    void openReadOr(overviewOpenKey.proposals, () => listMyProposals())
       .then((res) => {
         if (cancelled) return
         if ('error' in res) {
@@ -54,13 +57,13 @@ export function OverviewMine({ onGoIdeas, narrow = false, compact = false, fit =
         setProposals([])
         setProposalsFailed(true)
       })
-    void listTodo('me')
+    void openReadOr(overviewOpenKey.todoMe, () => listTodo('me'))
       .then((l) => {
         // The count is the database's (`given_to_me`); the rows are the ones the read brought.
         if (!cancelled) setGiven({ rows: l.rows.filter((r) => r.source === 'rappel' && r.author_id && r.author_id !== l.me), team: l.team, total: Number(l.counts.given_to_me ?? 0) })
       })
       .catch(() => undefined) // a thrown read leaves these rows out; the card's own lines still show (a failed `todo_list` says so on « À faire »)
-    void listMyNoteLines()
+    void openReadOr(overviewOpenKey.noteLines, () => listMyNoteLines())
       .then((res) => {
         if (cancelled) return
         if ('error' in res) setFailed(true)

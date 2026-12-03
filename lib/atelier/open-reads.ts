@@ -15,6 +15,8 @@ import { afterForeground } from '@/lib/atelier/foreground-gate'
 import { fetchOeuvreById } from '@/app/atelier/works/actions'
 import type { Oeuvre } from '@/lib/types/database'
 import {
+  contactListOpenKeys,
+  contactOpenKeys,
   drawerOpenKeys,
   overviewOpenKeys,
   shellOpenKeys,
@@ -25,18 +27,31 @@ import {
 /**
  * The screen's combined read as a GET (T-188 slice 1, `app/api/open/[screen]/route.ts`): GETs do not queue
  * behind the page's Server Actions, so the work card no longer waits for the frame's and the list's reads.
- * A refusal or a network error throws; `primeOpenReads` turns it into « no slice » and each section reads alone.
+ * A refusal (401 / 403 / 404) throws `OpenReadRefused`; a network or server error throws a plain Error.
  */
-async function fetchOpenRead(screen: 'work' | 'shell' | 'overview' | 'row', params: Record<string, string> = {}): Promise<OpenReadBundle> {
+async function fetchOpenRead(screen: 'work' | 'shell' | 'overview' | 'row' | 'contact' | 'contacts', params: Record<string, string> = {}): Promise<OpenReadBundle> {
   const res = await fetch(`/api/open/${screen}?${new URLSearchParams(params)}`, { cache: 'no-store', credentials: 'same-origin' })
+  if (res.status === 401 || res.status === 403 || res.status === 404) throw new OpenReadRefused(res.status)
   if (!res.ok) throw new Error(`open read ${screen}: HTTP ${res.status}`)
   return (await res.json()) as OpenReadBundle
+}
+
+/**
+ * The door said no (signed out, not team, or a card this person may not read). On a screen primed with
+ * `refusalBlocks` (the contact card) every slice then answers this instead of falling back to its action:
+ * the screen shows its refused state and asks nothing else. A network or server error still falls back.
+ */
+export class OpenReadRefused extends Error {
+  constructor(readonly status: number) {
+    super(`open read refused: HTTP ${status}`)
+    this.name = 'OpenReadRefused'
+  }
 }
 
 const UNTAKEN_MS = 30_000
 const AFTER_TAKE_MS = 2_000
 
-type Hit = { v: unknown } | null
+type Hit = { v: unknown } | { refused: number } | null
 type Entry = { p: Promise<Hit>; primedAt: number; firstTakeAt: number | null }
 
 const entries = new Map<string, Entry>()
@@ -61,29 +76,39 @@ export function hasOpenRead(key: string): boolean {
  * Start one combined read for `keys`. No-op when every key already waits untaken (StrictMode runs
  * layout effects twice on mount); otherwise replaces those keys with a fresh read.
  */
-export function primeOpenReads(keys: string[], load: () => Promise<OpenReadBundle>): void {
+export function primeOpenReads(keys: string[], load: () => Promise<OpenReadBundle>, opts: { refusalBlocks?: boolean } = {}): void {
   const now = Date.now()
   if (keys.length > 0 && keys.every((k) => live(k, now)?.firstTakeAt === null)) return
-  const all = load().catch((err: unknown) => {
+  const all = load().catch((err: unknown): OpenReadBundle | { refused: number } | null => {
+    if (opts.refusalBlocks && err instanceof OpenReadRefused) return { refused: err.status }
     // Sections fall back to their own action and report errors there.
     console.warn('[open-read] combined read failed; sections read on their own', err)
     return null
   })
   for (const key of keys) {
     const p = all.then((bundle): Hit => {
-      const s = bundle?.[key]
+      if (bundle && 'refused' in bundle && typeof bundle.refused === 'number') return { refused: bundle.refused }
+      const s = (bundle as OpenReadBundle | null)?.[key]
       return s && s.ok ? { v: s.v } : null
     })
     entries.set(key, { p, primedAt: now, firstTakeAt: null })
   }
 }
 
-/** The slice from the screen's combined read, or `read()` when there is none. Initial loads only. */
-export async function openReadOr<T>(key: string, read: () => Promise<T>): Promise<T> {
+/**
+ * The slice from the screen's combined read, or `read()` when there is none. Initial loads only.
+ * When a `refusalBlocks` screen's door refused, `read` is never called: `refused()` answers (the section's own
+ * refusal value), else `OpenReadRefused` is thrown.
+ */
+export async function openReadOr<T>(key: string, read: () => Promise<T>, refused?: () => T): Promise<T> {
   const e = live(key)
   if (e) {
     if (e.firstTakeAt == null) e.firstTakeAt = Date.now()
     const hit = await e.p
+    if (hit && 'refused' in hit) {
+      if (refused) return refused()
+      throw new OpenReadRefused(hit.refused)
+    }
     if (hit) return hit.v as T
   }
   return read()
@@ -125,4 +150,16 @@ export function primeOverviewOpen(): void {
   const keys = overviewOpenKeys()
   if (keys.every((k) => hasOpenRead(k))) return
   primeOpenReads(keys, () => fetchOpenRead('overview'))
+}
+
+/** Contact card (person page, T-188 slice 2): call from a layout effect when the open person changes. */
+export function primeContactCardOpen(contactId: number): void {
+  if (!Number.isInteger(contactId) || contactId <= 0) return
+  // A refusal (private card, not team, signed out) blocks every section's fallback: the card asks nothing else.
+  primeOpenReads(contactOpenKeys(contactId), () => fetchOpenRead('contact', { id: String(contactId) }), { refusalBlocks: true })
+}
+
+/** Contacts list (sphere chips), when the tab mounts. */
+export function primeContactListOpen(): void {
+  primeOpenReads(contactListOpenKeys(), () => fetchOpenRead('contacts'))
 }

@@ -4,11 +4,16 @@
 // « Modifier » opens the existing editor (door saveContact, unchanged). Desk: works + orders + papers + Journal in
 // the middle, details in a rail. Phone: name, Appeler / Écrire, works strip (the only sideways scroll), details
 // folded, sticky « Modifier » bar. Every block reads for itself, paged, counts from the database.
+// T-188 slice 2: the page's first reads come in one GET (`/api/open/contact`, primed below); each block takes its
+// slice with `openReadOr` and keeps its own action for « more » and reloads. Sections with nothing in them fold
+// into one line (« + n sections vides »).
 
 import Link from 'next/link'
 import { useOnTopLinks } from '@/components/atelier/on-top/OpenOnTopProvider'
 import { ImageLoupe } from '@/components/atelier/ImageLoupe'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { OpenReadRefused, openReadOr, primeContactCardOpen } from '@/lib/atelier/open-reads'
+import { contactOpenKey, type ContactSection, type ContactSectionCounts } from '@/lib/atelier/open-read-keys'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { thumbUrl } from '@/lib/data'
@@ -67,7 +72,7 @@ type Props = {
 type Paged<T> = { items: T[]; count: number; failed: boolean; loading: boolean }
 
 /** A paged read for one block: first page on mount / contact change, « more » appends the next page. */
-function usePaged<T>(reader: (offset: number) => Promise<{ ok: true; count: number; items: T[] } | { error: string }>, key: string, enabled = true) {
+function usePaged<T>(reader: (offset: number) => Promise<{ ok: true; count: number; items: T[] } | { error: string }>, key: string, enabled = true, openKey?: string) {
   const [state, setState] = useState<Paged<T>>({ items: [], count: 0, failed: false, loading: enabled })
   useEffect(() => {
     if (!enabled) {
@@ -76,7 +81,7 @@ function usePaged<T>(reader: (offset: number) => Promise<{ ok: true; count: numb
     }
     let live = true
     setState({ items: [], count: 0, failed: false, loading: true })
-    void reader(0).then((res) => {
+    void (openKey ? openReadOr(openKey, () => reader(0), () => ({ error: 'not_found' as const })) : reader(0)).then((res) => {
       if (!live) return
       setState('error' in res ? { items: [], count: 0, failed: true, loading: false } : { items: res.items, count: res.count, failed: false, loading: false })
     })
@@ -104,16 +109,19 @@ function WorkStrip({
   label,
   narrow,
   reader,
+  openKey,
 }: {
   contactId: number
   rel: string
   label: string
   narrow: boolean
   reader: (offset: number) => Promise<{ ok: true; count: number; items: PersonWork[] } | { error: string }>
+  /** The card's one read carries the first page (T-188). */
+  openKey?: string
 }) {
   const { t } = useI18n()
   const onTopLinks = useOnTopLinks()
-  const { items: raw, count, failed, loading, more } = usePaged<PersonWork>(reader, `${contactId}-${rel}`)
+  const { items: raw, count, failed, loading, more } = usePaged<PersonWork>(reader, `${contactId}-${rel}`, true, openKey)
   // « Vu » counts showings: the same work sent twice shows one thumb.
   const items = raw.filter((w, i) => raw.findIndex((x) => x.id === w.id) === i)
   return (
@@ -192,6 +200,7 @@ function ListBlock<T>({
   pageKey,
   empty,
   row,
+  openKey,
 }: {
   title: string
   testId: string
@@ -199,13 +208,15 @@ function ListBlock<T>({
   pageKey: string
   empty: string
   row: (x: T) => React.ReactNode
+  /** The card's one read carries the first page (taken when the block opens, while it is fresh). */
+  openKey?: string
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   useEffect(() => {
     setOpen(false)
   }, [pageKey])
-  const { items, count, failed, loading, more } = usePaged<T>(reader, pageKey, open)
+  const { items, count, failed, loading, more } = usePaged<T>(reader, pageKey, open, openKey)
   return (
     <div style={{ marginTop: 16, borderTop: '1px solid var(--bd)', paddingTop: 8 }} data-testid={testId}>
       <button
@@ -266,9 +277,37 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
   const [menu, setMenu] = useState(false)
   // Kaizen #43 slice 2: papers filed here that their author locked.
   const [lockedPapers, setLockedPapers] = useState<LockedMedia[]>([])
+  // T-188 slice 2: one GET read for the whole card, before any block's effect takes its slice.
+  useLayoutEffect(() => {
+    primeContactCardOpen(id)
+  }, [id])
+  // How many items each section holds: undefined while the read runs, null when unknown (then every section shows).
+  const [sections, setSections] = useState<ContactSectionCounts | null | undefined>(undefined)
+  // One-way per card visit: once opened, the empty sections stay (a link or paper added there must not fold away
+  // with a stale count); the next open of the card reads the counts again.
+  const [showEmpty, setShowEmpty] = useState(false)
+  // The door refused this card (private card, not team, signed out): it shows its refused state and no section
+  // mounts, so no section action runs (a network error still lets each section read alone).
+  const [refused, setRefused] = useState(false)
   useEffect(() => {
     let live = true
-    void readPersonLocked(id).then((l) => { if (live) setLockedPapers(l) })
+    setSections(undefined)
+    setShowEmpty(false)
+    setRefused(false)
+    setLockedPapers([])
+    void openReadOr<ContactSectionCounts | null>(contactOpenKey.sections(id), async () => null).then(
+      (c) => {
+        if (!live) return
+        setSections(c ?? null)
+        // Locked papers only once the door said yes (or could not answer).
+        void openReadOr(contactOpenKey.locked(id), () => readPersonLocked(id), () => []).then((l) => { if (live) setLockedPapers(l) })
+      },
+      (err: unknown) => {
+        if (!live) return
+        if (err instanceof OpenReadRefused) setRefused(true)
+        else setSections(null)
+      },
+    )
     return () => { live = false }
   }, [id])
   // The PC's findings (T-175), read when the card opens, admin only; a ✓ merges its answer into this card's data only.
@@ -451,7 +490,7 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
           {[bornText, diedText].filter(Boolean).join(' — ')}
         </div>
       ) : null}
-      <PersonSpheres contactId={id} narrow={narrow} onChanged={onSpheresChanged ? () => onSpheresChanged() : undefined} />
+      {sections !== undefined && !refused ? <PersonSpheres contactId={id} narrow={narrow} onChanged={onSpheresChanged ? () => onSpheresChanged() : undefined} /> : null}
       {isAdmin ? <CardFindingsInline f={findings} narrow={narrow} /> : null}
       {narrow ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 10 }}>
@@ -462,15 +501,25 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
     </div>
   )
 
-  const main = (
+  // Cause (c), F2: a section the card's read counted empty folds into one line; « + n » opens them all (to add a
+  // link, say) and stay open for this visit. Unknown counts (read failed) show the section. A moment just added shows the timeline.
+  const isEmpty = (k: ContactSection) => sections != null && sections[k] === 0 && !(k === 'timeline' && timelineKey > 0)
+  const show = (k: ContactSection) => showEmpty || !isEmpty(k)
+  const emptyN = sections ? (Object.keys(sections) as ContactSection[]).filter(isEmpty).length : 0
+  const k = contactOpenKey
+  const main = refused ? (
+    <div style={{ fontSize: 12, color: 'var(--tx3)', padding: '4px 0 8px' }} data-testid="person-card-refused">{t('pp_card_refused')}</div>
+  ) : sections === undefined ? (
+    <div style={{ fontSize: 12, color: 'var(--tx3)', padding: '4px 0 8px' }} data-testid="person-sections-loading">{t('pp_loading')}</div>
+  ) : (
     <>
-      <WorkStrip contactId={id} rel="owns" label={t('pp_works_owns')} narrow={narrow} reader={(o) => readPersonWorks(id, 'owns', o)} />
-      <WorkStrip contactId={id} rel="holds" label={t('pp_works_holds')} narrow={narrow} reader={(o) => readPersonWorks(id, 'holds', o)} />
-      <WorkStrip contactId={id} rel="bought" label={t('pp_works_bought')} narrow={narrow} reader={(o) => readPersonWorks(id, 'bought', o)} />
-      <WorkStrip contactId={id} rel="seen-kit" label={t('pp_works_seen_kit')} narrow={narrow} reader={(o) => readPersonSeen(id, 'kit', o)} />
-      <WorkStrip contactId={id} rel="seen-event" label={t('pp_works_seen_event')} narrow={narrow} reader={(o) => readPersonSeen(id, 'event', o)} />
+      {show('owns') ? <WorkStrip contactId={id} rel="owns" label={t('pp_works_owns')} narrow={narrow} reader={(o) => readPersonWorks(id, 'owns', o)} openKey={k.owns(id)} /> : null}
+      {show('holds') ? <WorkStrip contactId={id} rel="holds" label={t('pp_works_holds')} narrow={narrow} reader={(o) => readPersonWorks(id, 'holds', o)} openKey={k.holds(id)} /> : null}
+      {show('bought') ? <WorkStrip contactId={id} rel="bought" label={t('pp_works_bought')} narrow={narrow} reader={(o) => readPersonWorks(id, 'bought', o)} openKey={k.bought(id)} /> : null}
+      {show('seenKit') ? <WorkStrip contactId={id} rel="seen-kit" label={t('pp_works_seen_kit')} narrow={narrow} reader={(o) => readPersonSeen(id, 'kit', o)} openKey={k.seenKit(id)} /> : null}
+      {show('seenEvent') ? <WorkStrip contactId={id} rel="seen-event" label={t('pp_works_seen_event')} narrow={narrow} reader={(o) => readPersonSeen(id, 'event', o)} openKey={k.seenEvent(id)} /> : null}
 
-      <PersonLinks contactId={id} narrow={narrow} />
+      {show('links') ? <PersonLinks contactId={id} narrow={narrow} /> : null}
 
       {narrow ? (
         <div style={{ marginTop: 8, borderTop: '1px solid var(--bd)', paddingTop: 4 }}>
@@ -488,13 +537,14 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
         </div>
       ) : null}
 
-      <PersonTimeline contactId={id} narrow={narrow} reloadKey={timelineKey} />
+      {show('timeline') ? <PersonTimeline contactId={id} narrow={narrow} reloadKey={timelineKey} /> : null}
 
-      <ListBlock
+      {show('orders') ? <ListBlock
         title={t('pp_orders')}
         testId="person-orders"
         reader={(o) => readPersonOrders(id, o)}
         pageKey={`${id}-orders`}
+        openKey={k.orders(id)}
         empty={t('pp_orders_none')}
         row={(o) => (
           <Link key={o.id} href={`/atelier/sales?order=${o.id}`} style={ROW}>
@@ -506,12 +556,13 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
             {o.priceFinal != null ? <span className="t-mono-sm" style={{ flexShrink: 0 }}>{formatPriceFull(o.priceFinal, lang)}</span> : null}
           </Link>
         )}
-      />
-      <ListBlock
+      /> : null}
+      {show('papers') ? <ListBlock
         title={t('pp_papers')}
         testId="person-papers"
         reader={(o) => readPersonPapers(id, o)}
         pageKey={`${id}-papers`}
+        openKey={k.papers(id)}
         empty={lockedPapers.length ? '' : t('pp_papers_none')}
         row={(p) => (
           <Link key={p.id} href={p.book ? `/atelier/library?book=${p.id}` : '/atelier/vault'} style={ROW}>
@@ -520,9 +571,23 @@ export function PersonPage({ contact, emails, phones, addresses, websites, socia
             {p.kind ? <span style={{ color: 'var(--tx3)', flexShrink: 0 }}>{p.book ? t(`bk_kind_${p.kind}` as DictKey) : p.kind}</span> : null}
           </Link>
         )}
-      />
-      <LockedMediaList items={lockedPapers} testId="person-papers-locked" />
-      <ContactJournalSection contactId={id} />
+      /> : null}
+      {show('papers') ? <LockedMediaList items={lockedPapers} testId="person-papers-locked" /> : null}
+      {show('journal') ? <ContactJournalSection contactId={id} /> : null}
+      {emptyN > 0 && !showEmpty ? (
+        <div style={{ marginTop: 16, borderTop: '1px solid var(--bd)', paddingTop: 8 }}>
+          <button
+            type="button"
+            aria-expanded={false}
+            onClick={() => setShowEmpty(true)}
+            data-testid="person-empty-sections"
+            style={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: 'var(--tx3)', cursor: 'pointer', padding: 0, textAlign: 'left', fontSize: 12 }}
+          >
+            <span style={{ fontSize: 10 }}>▸</span>
+            {emptyN === 1 ? t('pp_empty_sections_one') : t('pp_empty_sections_fmt').replace('{n}', String(emptyN))}
+          </button>
+        </div>
+      ) : null}
       {!archived ? (
         <MomentSheet open={momentOpen} contactId={id} contactName={name} narrow={narrow} onClose={() => setMomentOpen(false)} onSaved={() => setTimelineKey((k) => k + 1)} />
       ) : null}

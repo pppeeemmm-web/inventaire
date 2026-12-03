@@ -48,7 +48,13 @@ test.describe('Note lines + Overview Fil (R1 step 6 slice 4b)', () => {
       const req = route.request()
       // The work card's combined read (GET /api/open/work, T-188) carries the note lines and would answer
       // before the mocks: refuse it, so each card section falls back to its own action, which the mocks answer.
-      if (req.method() === 'GET' && new URL(req.url()).pathname === '/api/open/work') return route.abort('blockedbyclient')
+      // Same for the Overview's (T-188 slice 3: GET /api/open/overview, or the frame's read with overview=1),
+      // which carries the note lines and the Fil.
+      if (req.method() === 'GET') {
+        const u = new URL(req.url())
+        if (u.pathname === '/api/open/work' || u.pathname === '/api/open/overview') return route.abort('blockedbyclient')
+        if (u.pathname === '/api/open/shell' && u.searchParams.get('overview') === '1') return route.abort('blockedbyclient')
+      }
       const id = req.headers()['next-action']
       if (req.method() !== 'POST' || !id) return route.continue()
       if (![...known.values()].includes(id)) await resolveIds(names, known)

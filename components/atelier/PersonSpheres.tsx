@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/lib/i18n/context'
 import type { DictKey } from '@/lib/i18n/dictionary'
 import { readContactSpheres, setContactSpheres, type Sphere } from '@/app/atelier/(portal)/contacts/people-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 
 const CHIP: React.CSSProperties = {
   border: '1px solid var(--bd)',
@@ -56,7 +58,8 @@ export function PersonSpheres({
     setFailed(false)
     setOpen(false)
     setRefused(null)
-    void readContactSpheres(contactId).then((res) => {
+    // The card's one read carries it when the person page opens (T-188); the editor's copy reads alone.
+    void openReadOr(contactOpenKey.spheres(contactId), () => readContactSpheres(contactId), () => ({ error: 'not_found' as const })).then((res) => {
       if (!live) return
       if ('ok' in res) {
         setAll(res.all)

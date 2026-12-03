@@ -9,6 +9,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { countEmbeddingBacklog, countVoiceTranscriptBacklog, getLastArchiveRun } from '@/app/atelier/embedding-status-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { overviewOpenKey } from '@/lib/atelier/open-read-keys'
 
 const PROTOCOL_HREF = 'pem-embed:run'
 const WORKER_COMMAND = 'pwsh scripts/embed-run.ps1'
@@ -43,9 +45,13 @@ export function useLocalJobs(enabled: boolean): LocalJobs {
 
   useEffect(() => {
     if (!enabled) return
-    void refresh()
+    // First counts: slices of the Overview's one read (T-188 slice 3); polling after « Run » asks the actions.
+    void Promise.all([
+      openReadOr(overviewOpenKey.voiceBacklog, () => countVoiceTranscriptBacklog()),
+      openReadOr(overviewOpenKey.embedBacklog, () => countEmbeddingBacklog()),
+    ]).then(([voice, index]) => setCounts({ voice, index }))
     // PC archive age (`npm run archive` stamps each run; the site cannot read the PC itself).
-    void getLastArchiveRun().then((r) => {
+    void openReadOr(overviewOpenKey.archiveRun, () => getLastArchiveRun()).then((r) => {
       if (!r) return
       setArchiveDays(r.at ? Math.floor((Date.now() - new Date(r.at).getTime()) / 86_400_000) : null)
     })

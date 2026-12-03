@@ -61,14 +61,86 @@ export const overviewOpenKey = {
   reminders: 'overview.reminders',
   /** Counts over the whole catalogue (TODO 18): right before the background load finishes. */
   counts: 'overview.counts',
+  // T-188 slice 3: the Overview's other sections, which read one after the other in the action line.
+  business: 'overview.business',
+  health: 'overview.health',
+  dateGuesses: 'overview.dateGuesses',
+  /** A team member's column (`OverviewMine`); served to non-admins only. */
+  proposals: 'overview.proposals',
+  todoMe: 'overview.todoMe',
+  noteLines: 'overview.noteLines',
+  /** Admin's column and cards (`OverviewFil`, `FilDecideSection`, `TabUseCard`, local jobs); served to admins only. */
+  fil: 'overview.fil',
+  waitingList: 'overview.waitingList',
+  waitingCount: 'overview.waitingCount',
+  tabUse: 'overview.tabUse',
+  embedBacklog: 'overview.embedBacklog',
+  voiceBacklog: 'overview.voiceBacklog',
+  archiveRun: 'overview.archiveRun',
 } as const
 
 export const OVERVIEW_REMINDER_LIMIT = 200
 
 export function shellOpenKeys(since: string, overview: boolean): string[] {
   const keys: string[] = [shellOpenKey.postPaint, shellOpenKey.teamActivity(since), shellOpenKey.kaizen, shellOpenKey.conflicts, shellOpenKey.sidebar]
-  if (overview) keys.push(overviewOpenKey.seeAgain, overviewOpenKey.reminders, overviewOpenKey.counts)
+  if (overview) keys.push(...overviewOpenKeys())
   return keys
 }
 
-export const overviewOpenKeys = (): string[] => [overviewOpenKey.seeAgain, overviewOpenKey.reminders, overviewOpenKey.counts]
+/**
+ * Every Overview slice. The server serves the team member's or the admin's set (it checks `is_admin()` itself);
+ * a key it does not serve resolves to « no slice » at once and that section reads alone (no wait).
+ */
+export function overviewOpenKeys(): string[] {
+  const k = overviewOpenKey
+  return [
+    k.seeAgain, k.reminders, k.counts, k.business, k.health, k.dateGuesses,
+    k.proposals, k.todoMe, k.noteLines,
+    k.fil, k.waitingList, k.waitingCount, k.tabUse, k.embedBacklog, k.voiceBacklog, k.archiveRun,
+  ]
+}
+
+/** Contact card (person page, T-188 slice 2) — everything it reads when a person opens. */
+export const contactOpenKey = {
+  owns: (id: number) => `contact.owns:${id}`,
+  holds: (id: number) => `contact.holds:${id}`,
+  bought: (id: number) => `contact.bought:${id}`,
+  seenKit: (id: number) => `contact.seenKit:${id}`,
+  seenEvent: (id: number) => `contact.seenEvent:${id}`,
+  locked: (id: number) => `contact.locked:${id}`,
+  links: (id: number) => `contact.links:${id}`,
+  spheres: (id: number) => `contact.spheres:${id}`,
+  timelineCounts: (id: number) => `contact.timelineCounts:${id}`,
+  /** First page of the whole timeline (no kind chosen). */
+  timeline: (id: number) => `contact.timeline:${id}`,
+  orders: (id: number) => `contact.orders:${id}`,
+  papers: (id: number) => `contact.papers:${id}`,
+  journal: (id: number) => `contact.journal:${id}`,
+  /** The PC's findings (admin only; null for anyone else). */
+  findings: (id: number) => `contact.findings:${id}`,
+  /** How many items each section holds (`ContactSectionCounts`): empty sections stay folded. */
+  sections: (id: number) => `contact.sections:${id}`,
+} as const
+
+/** Items per person-page section; null = unknown (its read failed or was refused): the section shows. */
+export type ContactSection = 'owns' | 'holds' | 'bought' | 'seenKit' | 'seenEvent' | 'links' | 'timeline' | 'orders' | 'papers' | 'journal'
+export type ContactSectionCounts = Record<ContactSection, number | null>
+
+export function contactOpenKeys(id: number): string[] {
+  const k = contactOpenKey
+  return [
+    k.owns(id), k.holds(id), k.bought(id), k.seenKit(id), k.seenEvent(id), k.locked(id), k.links(id), k.spheres(id),
+    k.timelineCounts(id), k.timeline(id), k.orders(id), k.papers(id), k.journal(id), k.findings(id), k.sections(id),
+  ]
+}
+
+/** Contacts list (sphere chips), with the tab. */
+export const contactListOpenKey = {
+  spheres: 'contacts.spheres',
+  sphereCounts: 'contacts.sphereCounts',
+} as const
+
+export function contactListOpenKeys(): string[] {
+  const k = contactListOpenKey
+  return [k.spheres, k.sphereCounts]
+}

@@ -242,23 +242,32 @@ for (const key of ['wholeTable', 'mountActions']) {
     if (n < was) shrunk.push(`${key} ${file}: ${was} → ${n}`)
   }
 }
-// ── rule C (blocking, holds today): every key the work card primes is served by its one read, and back ──
-// A primed key the read never serves leaves that section waiting 30 s for nothing (then it reads itself).
+// ── rule C (blocking, holds today): every key a screen primes is served by its one read, and back ──
+// A primed key the read never serves leaves that section without its slice (it then reads alone); a served key
+// nobody primes is a read for nothing. Work card, contact card and contacts list (T-188 slice 2), Overview (slice 3).
 {
   const keysSrc = await fs.readFile(path.join(root, 'lib', 'atelier', 'open-read-keys.ts'), 'utf8')
-  const jobsSrc = await fs.readFile(path.join(root, 'app', 'atelier', 'works', 'drawer-open-actions.ts'), 'utf8')
   const fnBody = (src, name) => {
     const at = src.indexOf(`function ${name}(`)
     return at < 0 ? '' : src.slice(at, src.indexOf('\n}', at))
   }
-  const names = (body) => [...new Set([...body.matchAll(/\bk\.(\w+)\(/g)].map((m) => m[1]))].sort()
-  const primed = names(fnBody(keysSrc, 'drawerOpenKeys'))
-  const served = names(fnBody(jobsSrc, 'loadWorkDrawerOpen'))
-  const missing = primed.filter((n) => !served.includes(n))
-  const extra = served.filter((n) => !primed.includes(n))
-  if (!primed.length || missing.length || extra.length) {
-    console.error(`phonebook:check — FAIL work card open-read keys: primed but not served [${missing}], served but not primed [${extra}]${primed.length ? '' : ' (drawerOpenKeys not found)'}`)
-    process.exit(1)
+  const names = (body) => [...new Set([...body.matchAll(/\bk\.(\w+)\b/g)].map((m) => m[1]))].sort()
+  const screens = [
+    ['work card', 'drawerOpenKeys', ['app', 'atelier', 'works', 'drawer-open-actions.ts'], 'loadWorkDrawerOpen'],
+    ['contact card', 'contactOpenKeys', ['lib', 'atelier', 'contact-open-read.ts'], 'loadContactCardOpen'],
+    ['contacts list', 'contactListOpenKeys', ['lib', 'atelier', 'contact-open-read.ts'], 'loadContactListOpen'],
+    ['Overview', 'overviewOpenKeys', ['app', 'atelier', 'atelier-open-actions.ts'], 'overviewJobs'],
+  ]
+  for (const [label, keysFn, jobsFile, jobsFn] of screens) {
+    const jobsSrc = await fs.readFile(path.join(root, ...jobsFile), 'utf8')
+    const primed = names(fnBody(keysSrc, keysFn))
+    const served = names(fnBody(jobsSrc, jobsFn))
+    const missing = primed.filter((n) => !served.includes(n))
+    const extra = served.filter((n) => !primed.includes(n))
+    if (!primed.length || !served.length || missing.length || extra.length) {
+      console.error(`phonebook:check — FAIL ${label} open-read keys: primed but not served [${missing}], served but not primed [${extra}]${primed.length && served.length ? '' : ` (${keysFn} / ${jobsFn} not found)`}`)
+      process.exit(1)
+    }
   }
 }
 

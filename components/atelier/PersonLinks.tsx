@@ -18,6 +18,8 @@ import {
   type PersonLink,
   type PersonLinkKind,
 } from '@/app/atelier/(portal)/contacts/people-actions'
+import { openReadOr } from '@/lib/atelier/open-reads'
+import { contactOpenKey } from '@/lib/atelier/open-read-keys'
 import { searchLinkTargets, type LinkTarget } from '@/app/atelier/(portal)/journal/link-targets'
 
 const LABEL: React.CSSProperties = { fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--tx3)' }
@@ -82,7 +84,8 @@ export function PersonLinks({
     setLoading(true)
     setAdding(false)
     setRefusal(null)
-    void readPersonLinks(contactId).then((res) => {
+    // First read: the card's one read when it carries it (T-188); later reloads call the action.
+    void openReadOr(contactOpenKey.links(contactId), () => readPersonLinks(contactId), () => ({ error: 'not_found' as const })).then((res) => {
       if (!live) return
       if ('error' in res) {
         setFailed(true)

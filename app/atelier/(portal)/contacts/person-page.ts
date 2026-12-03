@@ -6,6 +6,7 @@
 // « Dans le Journal » keeps its own read (`journal-mentions.ts`).
 
 import { createClient } from '@/lib/supabase/server'
+import { canReadContactCard } from '@/lib/contacts/card-read-guard'
 import { boughtBookIds } from '@/lib/contacts/bought-books'
 import { fetchLockedMedia, type LockedMedia } from '@/lib/locked-media'
 
@@ -36,10 +37,12 @@ export type PersonPaper = { id: string; name: string; kind: string | null; date:
 
 type Page<T> = { ok: true; count: number; items: T[] } | { error: string }
 
-async function teamClient() {
+/** Team only, and a private card is admin only (`canReadContactCard`, the same check as the card's GET door). */
+async function teamClient(contactId: number) {
   const supabase = await createClient()
   const { data: isTeam } = await supabase.rpc('is_team')
-  return isTeam ? supabase : null
+  if (!isTeam) return null
+  return (await canReadContactCard(supabase, contactId)) === true ? supabase : null
 }
 
 function validId(n: number): boolean {
@@ -53,7 +56,7 @@ function validOffset(n: number): number {
 /** One strip of works: head count + one page of thumbs, newest number first. */
 export async function readPersonWorks(contactId: number, rel: PersonWorkRel, offset = 0): Promise<Page<PersonWork>> {
   if (!validId(contactId) || !(rel in REL_COLUMN)) return { error: 'not_found' }
-  const supabase = await teamClient()
+  const supabase = await teamClient(contactId)
   if (!supabase) return { error: 'auth' }
   const from = validOffset(offset)
   const { data, error, count } = await supabase
@@ -80,7 +83,7 @@ export type PersonSeenRel = 'kit' | 'event'
  */
 export async function readPersonSeen(contactId: number, rel: PersonSeenRel, offset = 0): Promise<Page<PersonWork>> {
   if (!validId(contactId) || (rel !== 'kit' && rel !== 'event')) return { error: 'not_found' }
-  const supabase = await teamClient()
+  const supabase = await teamClient(contactId)
   if (!supabase) return { error: 'auth' }
   const from = validOffset(offset)
   // Embedded filters are outside the generated types: a loose builder, rows mapped by hand.
@@ -115,7 +118,7 @@ export async function readPersonSeen(contactId: number, rel: PersonSeenRel, offs
 /** Orders where this person is the party, newest first. */
 export async function readPersonOrders(contactId: number, offset = 0): Promise<Page<PersonOrder>> {
   if (!validId(contactId)) return { error: 'not_found' }
-  const supabase = await teamClient()
+  const supabase = await teamClient(contactId)
   if (!supabase) return { error: 'auth' }
   const from = validOffset(offset)
   const { data, error, count } = await supabase
@@ -143,7 +146,7 @@ export async function readPersonOrders(contactId: number, offset = 0): Promise<P
 /** Kaizen #43 slice 2: papers filed under this person that their author locked — « 🔒 Privé · <name> » only. */
 export async function readPersonLocked(contactId: number): Promise<LockedMedia[]> {
   if (!validId(contactId)) return []
-  const supabase = await teamClient()
+  const supabase = await teamClient(contactId)
   if (!supabase) return []
   return fetchLockedMedia(supabase, { contact: contactId, kinds: ['document'] })
 }
@@ -151,7 +154,7 @@ export async function readPersonLocked(contactId: number): Promise<LockedMedia[]
 /** Papers filed under this person, newest first. */
 export async function readPersonPapers(contactId: number, offset = 0): Promise<Page<PersonPaper>> {
   if (!validId(contactId)) return { error: 'not_found' }
-  const supabase = await teamClient()
+  const supabase = await teamClient(contactId)
   if (!supabase) return { error: 'auth' }
   const from = validOffset(offset)
   // A book bought from this person is covered by its purchase row (the timeline): left out here too.
