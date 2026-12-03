@@ -78,7 +78,9 @@ const pemRuntimeCache = [
   {
     // A screen's combined read (T-188, app/api/open/[screen]/route.ts) carries private cards: never kept on the
     // device, never served stale (the default `/api/` rule below would keep it a day in the « apis » cache).
-    matcher: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) => sameOrigin && url.pathname.startsWith('/api/open/'),
+    // The Journal stream's read (/api/journal/stream) carries private lines too, and a stale copy hides new ones (T-212).
+    matcher: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+      sameOrigin && (url.pathname.startsWith('/api/open/') || url.pathname.startsWith('/api/journal/stream')),
     handler: new NetworkOnly(),
   },
   {
