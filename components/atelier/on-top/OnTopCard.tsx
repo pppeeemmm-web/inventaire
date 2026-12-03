@@ -106,6 +106,17 @@ export function OnTopCard({ kind, title, titleText, thumb, tabHref, onCloseAttem
     return () => dropCard(key)
   }, [key])
 
+  // The open card's record has its Save bar at the bottom, where toasts land: lift them above it (T-203,
+  // `--pem-card-bar-h` in globals.css). Only the top, unfolded card; a folded one leaves the bottom free.
+  useLayoutEffect(() => {
+    if (!isTop || folded) return
+    const root = document.documentElement
+    root.style.setProperty('--pem-card-bar-h', '72px')
+    return () => {
+      root.style.removeProperty('--pem-card-bar-h')
+    }
+  }, [isTop, folded])
+
   // C7: focus goes into the card, and back to the link that opened it when it closes.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
