@@ -166,7 +166,13 @@ export function primeWorkDrawerOpen(oeuvreId: number, opts: DrawerOpenOptions): 
 /** Atelier frame on page open; waits for the foreground tab like the reads it replaces. */
 export function primeAtelierShellOpen(since: string, overview: boolean): void {
   primeOpenReads(shellOpenKeys(since, overview), () =>
-    afterForeground().then(() => fetchOpenRead('shell', { since, overview: overview ? '1' : '0' })),
+    afterForeground().then(() =>
+      // The page left the Atelier while waiting (the phone Journal goes on to `/hub`, T-212): no one reads the frame
+      // any more, so nothing is asked; a later Atelier open primes its own read.
+      window.location.pathname.startsWith('/atelier')
+        ? fetchOpenRead('shell', { since, overview: overview ? '1' : '0' })
+        : ({} as OpenReadBundle),
+    ),
   )
 }
 
